@@ -1,0 +1,27 @@
+<div class="wrapper">
+  <app-sidebar />
+  <div class="color-line"></div>
+
+  <app-topbar [title]="title" [subTitle]="subTitle"
+    (settingsButtonClicked)="onSettingsButtonClicked()"
+    (mobileMenuButtonClicked)="onToggleMobileMenu()"
+  />
+  <div class="page-content">
+    <div class="page-container">
+      <router-outlet  (activate)="onActivate($event)"/>
+    </div>
+    <footer class="footer">
+      <div class="page-container">
+        <div class="row">
+          <div class="col-md-6 text-center text-md-start">
+            {{ year }} - By
+            <span
+              class="fw-bold text-decoration-underline text-uppercase text-reset fs-12"
+              >UMBRELLA HUB</span>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>

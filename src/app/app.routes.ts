@@ -1,0 +1,66 @@
+import { Routes } from '@angular/router';
+import { LayoutComponent } from './layout/layout/layout.component';
+import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+import { HorizontalLayoutComponent } from './layout/horizontal-layout/horizontal-layout.component';
+import { AuthLayoutComponent } from './layout/auth-layout/auth-layout.component';
+import { AuthGuard } from './guards/auth.guard';
+import { RoleGuard } from './guards/role.guard';
+import { LoginComponent } from '@views/auth/login/login.component';
+
+export const routes: Routes = [
+  // Redirección inicial al home
+  {
+    path: '',
+    redirectTo: '/login',
+    pathMatch: 'full'
+  },
+
+  // Layout de autenticación
+  {
+    path: '',
+    component: AuthLayoutComponent,
+    children: [
+      { path: 'login', component: LoginComponent },
+    ]
+  },
+
+  // Layout principal con guardia (permite tanto admin como client)
+  {
+    path: '',
+    component: LayoutComponent,
+    canActivate: [AuthGuard],
+    children: [
+      {
+        path: '',
+        loadChildren: () =>
+          import('./views/views.route').then((mod) => mod.VIEWS_ROUTES),
+      },
+    ]
+  },
+
+  // Vistas del admin (control total)
+  {
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { expectedRole: 'admin' },
+    loadChildren: () =>
+      import('./views/layout-pages/layout.route').then((mod) => mod.LAYOUT_ROUTES),
+  },
+
+  // Layout horizontal exclusivo del admin
+  {
+    path: '',
+    component: HorizontalLayoutComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { expectedRole: 'admin' },
+    loadChildren: () =>
+      import('./views/layout-pages/horizontal/detached.route').then((mod) => mod.HORIZONTAL_ROUTE),
+  },
+
+  // Ruta por defecto (no encontrada)
+  {
+    path: '**',
+    redirectTo: '/login'
+  }
+];
