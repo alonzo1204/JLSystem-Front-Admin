@@ -24,11 +24,11 @@ import {
   ɵɵdefineNgModule,
   ɵɵinject
 } from "./chunk-B7X7H74G.js";
+import "./chunk-KKSL7W6X.js";
 import {
   defer,
   merge
 } from "./chunk-CXNAVVMS.js";
-import "./chunk-KKSL7W6X.js";
 import {
   Observable,
   Subject,

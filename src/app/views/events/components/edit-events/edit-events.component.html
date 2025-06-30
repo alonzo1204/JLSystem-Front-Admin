@@ -1,0 +1,95 @@
+<div class="modal-header">
+  <h5 class="modal-title">Editar Evento</h5>
+  <button type="button" class="btn-close" (click)="close.emit()" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+  <form>
+    <div class="mb-3">
+      <label class="form-label">Nombre del Evento</label>
+      <input type="text" class="form-control" [(ngModel)]="selectedEvent.name" name="name" />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Fecha de Inicio</label>
+      <input type="date" class="form-control" [(ngModel)]="selectedEvent.startDate" name="startDate" />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Fecha de Fin</label>
+      <input type="date" class="form-control" [(ngModel)]="selectedEvent.endDate" name="endDate" />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Precio</label>
+      <input type="number" class="form-control" [(ngModel)]="selectedEvent.price" name="price" />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Cantidad de Tickets</label>
+      <input type="number" class="form-control" [(ngModel)]="selectedEvent.ticketCount" name="ticketCount" />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Premio</label>
+      <input type="number" class="form-control" [(ngModel)]="selectedEvent.prize" name="prize" />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Descripción</label>
+      <textarea class="form-control" [(ngModel)]="selectedEvent.description" name="description"
+                rows="3"></textarea>
+    </div>
+
+    <!-- Imagen actual -->
+    <div class="mb-3" *ngIf="selectedEvent.imageUrl">
+      <label class="form-label">Imagen Actual</label>
+      <div class="text-center">
+        <img [src]="selectedEvent.imageUrl" alt="Imagen actual" class="img-thumbnail"
+             style="width: 100px; height: 100px; object-fit: contain;" />
+      </div>
+    </div>
+
+    <!-- Subir nueva imagen -->
+    <div class="mb-3">
+      <label class="form-label">Actualizar Imagen</label>
+      <FileUploader [showPreview]="true" [maxFiles]="1"
+                    (fileUploaded)="onFileUploadSuccess($event)" (fileSelected)="isLoadingImage = true">
+      </FileUploader>
+    </div>
+
+    <!-- Spinner -->
+    <div *ngIf="isLoadingImage" class="d-flex align-items-center justify-content-center mt-2">
+      <strong>Cargando...</strong>
+      <div class="spinner-border ms-2" role="status" aria-hidden="true"></div>
+    </div>
+
+    <!-- Vista previa -->
+    <div *ngIf="uploadedFile?.url" class="text-center mt-2">
+      <p><strong>Vista previa:</strong></p>
+      <img [src]="uploadedFile.url" alt="Vista previa" class="img-thumbnail"
+           style="width: 100px; height: 100px; object-fit: contain;" />
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="close.emit()">Cerrar</button>
+  <button type="button" class="btn btn-primary" (click)="updateEvent()">Guardar</button>
+</div>
+
+<!-- Modal de confirmación -->
+<ng-template #updateSuccessModal let-modal>
+  <div class="modal-filled bg-success text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">✔ Evento actualizado</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      <p>Los datos del evento fueron actualizados correctamente.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
+    </div>
+  </div>
+</ng-template>

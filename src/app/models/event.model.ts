@@ -1,14 +1,12 @@
-export type EventDataTableItemsType = {
-  id: number;
-  eventCode: string;
+export interface Event {
+  id?: number;
+  eventCode?: string;
   name: string;
   startDate: string;
   endDate: string;
-  price: string;
+  price: number;
   ticketCount: number;
-  description: string;
+  description?: string;
   prize: number;
-  imgUrl: string;
-  createdAt: string;
-  updatedAt: string;
-};
+  imageUrl?: string;
+}
