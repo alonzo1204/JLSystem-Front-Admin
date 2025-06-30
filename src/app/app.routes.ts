@@ -11,7 +11,7 @@ export const routes: Routes = [
   // Redirección inicial al home
   {
     path: '',
-    redirectTo: '/login',
+    redirectTo: 'home',
     pathMatch: 'full'
   },
 
