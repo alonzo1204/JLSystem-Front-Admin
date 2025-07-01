@@ -37,9 +37,9 @@
 
       <!-- Ver Foto -->
       <td>
-        <a *ngIf="event.imageUrl" href="javascript:void(0);"
+        <a href="javascript:void(0);"
            class="link-secondary text-decoration-underline"
-           (click)="openPhoto.emit(event.imageUrl)">
+           (click)="openPhoto.emit(event.imageUrl || '')">
           Ver Foto
         </a>
       </td>

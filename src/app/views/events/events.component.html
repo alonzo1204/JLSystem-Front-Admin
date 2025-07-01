@@ -12,14 +12,12 @@
       <div class="card-body">
         <app-list-events
           [displayedEvents]="events"
-          (edit)="openEditModal(editModal, $event)"
+          (edit)="openEditModal($event)"
           [remove]="openDeleteModal.bind(this)"
           (openPhoto)="openPhotoModal($event)"
           (openDescription)="openDescriptionModal($event)">
         </app-list-events>
       </div>
-
-
     </div>
   </div>
 </div>
@@ -78,7 +76,16 @@
     [uploadedFile]="uploadedFile"
     [isLoadingImage]="isLoadingImage"
     [onFileUploadSuccess]="onFileUploadSuccess.bind(this)"
-    (close)="modal.dismiss()"
+    [modalRef]="modalRef"
+    (close)="modalRef.dismiss()"
     (updated)="onEventUpdated()"
   ></app-edit-event>
+</ng-template>
+
+<ng-template #modalAdd let-modal>
+  <app-add-event
+    [modalRef]="modal"
+    (close)="modal.dismiss()"
+    (created)="onEventCreated()"
+  ></app-add-event>
 </ng-template>

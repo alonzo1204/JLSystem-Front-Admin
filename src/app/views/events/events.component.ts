@@ -7,6 +7,7 @@ import {ListEventsComponent} from '@views/events/components/list-events/list-eve
 import {UploadService} from '@core/services/upload.Service';
 import {UploadedFile} from '@components/file-uploader.component';
 import {EditEventComponent} from '@views/events/components/edit-events/edit-events.component';
+import {AddEventComponent} from '@views/events/components/add-events/add-events.component';
 
 @Component({
   selector: 'app-events',
@@ -14,7 +15,8 @@ import {EditEventComponent} from '@views/events/components/edit-events/edit-even
   imports: [
     NgIf,
     ListEventsComponent,
-    EditEventComponent
+    EditEventComponent,
+    AddEventComponent
   ],
   styleUrls: ['./events.component.scss']
 })
@@ -28,6 +30,7 @@ export class EventsComponent implements OnInit {
   isLoadingImage: boolean = false;
   selectedEvent!: Event;
   fileUploaderVisible: boolean = true;
+  modalRef: any;
 
   @ViewChild('modalAdd', { static: false }) modalAdd!: TemplateRef<any>;
   @ViewChild('deleteModal', { static: false }) deleteModal!: TemplateRef<any>;
@@ -64,7 +67,7 @@ export class EventsComponent implements OnInit {
 
 
   openModal(modalRef: TemplateRef<any>): void {
-    this.modalService.open(modalRef, { centered: true, size: 'lg' });
+    this.modalService.open(modalRef, { centered: true, windowClass: 'custom-small-modal' });
   }
 
   openPhotoModal(imgUrl: string): void {
@@ -87,8 +90,8 @@ export class EventsComponent implements OnInit {
       }
     });
   }
-  openEditModal(modal: TemplateRef<any>, event: Event): void {
-    this.selectedEvent = { ...event }; // copia por seguridad
+  openEditModal(event: Event): void {
+    this.selectedEvent = { ...event };
     this.uploadedFile = event.imageUrl
       ? {
         name: '',
@@ -99,7 +102,8 @@ export class EventsComponent implements OnInit {
       : null;
 
     this.uploadImageUrl = event.imageUrl || '';
-    this.modalService.open(modal, { centered: true, size: 'lg' });
+    this.modalRef = this.modalService.open(this.editModal, { centered: true,   windowClass: 'custom-small-modal' });
+
   }
 
   onEventUpdated(): void {
@@ -140,4 +144,7 @@ export class EventsComponent implements OnInit {
     });
   }
 
+  onEventCreated(): void {
+    this.loadEvents();
+  }
 }

@@ -5,34 +5,101 @@
 
 <div class="modal-body">
   <form>
-    <div class="mb-3">
-      <label class="form-label">Nombre del Evento</label>
-      <input type="text" class="form-control" [(ngModel)]="selectedEvent.name" name="name" />
+    <!-- Nombre del Evento -->
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <label class="form-label">Nombre del Evento *</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="selectedEvent.name"
+          name="name"
+          required
+          [class.is-invalid]="showValidation && !selectedEvent.name"
+        />
+        <div *ngIf="showValidation && !selectedEvent.name" class="invalid-feedback">
+          El nombre del evento es obligatorio.
+        </div>
+      </div>
     </div>
 
-    <div class="mb-3">
-      <label class="form-label">Fecha de Inicio</label>
-      <input type="date" class="form-control" [(ngModel)]="selectedEvent.startDate" name="startDate" />
+
+    <!-- Fila: Fecha de Inicio y Fecha de Fin -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Fecha de Inicio *</label>
+        <input
+          type="date"
+          class="form-control"
+          [(ngModel)]="selectedEvent.startDate"
+          name="startDate"
+          required
+          [class.is-invalid]="showValidation && !selectedEvent.startDate"
+        />
+        <div *ngIf="showValidation && !selectedEvent.startDate" class="invalid-feedback">
+          La fecha de inicio es obligatoria.
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Fecha de Fin *</label>
+        <input
+          type="date"
+          class="form-control"
+          [(ngModel)]="selectedEvent.endDate"
+          name="endDate"
+          required
+          [class.is-invalid]="showValidation && !selectedEvent.endDate"
+        />
+        <div *ngIf="showValidation && !selectedEvent.endDate" class="invalid-feedback">
+          La fecha de fin es obligatoria.
+        </div>
+      </div>
     </div>
 
-    <div class="mb-3">
-      <label class="form-label">Fecha de Fin</label>
-      <input type="date" class="form-control" [(ngModel)]="selectedEvent.endDate" name="endDate" />
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label">Precio</label>
-      <input type="number" class="form-control" [(ngModel)]="selectedEvent.price" name="price" />
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label">Cantidad de Tickets</label>
-      <input type="number" class="form-control" [(ngModel)]="selectedEvent.ticketCount" name="ticketCount" />
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label">Premio</label>
-      <input type="number" class="form-control" [(ngModel)]="selectedEvent.prize" name="prize" />
+    <!-- Fila: Precio, Tickets y Premio -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <label class="form-label">Precio *</label>
+        <input
+          type="number"
+          class="form-control"
+          [(ngModel)]="selectedEvent.price"
+          name="price"
+          required
+          [class.is-invalid]="showValidation && selectedEvent.price == null"
+        />
+        <div *ngIf="showValidation && selectedEvent.price == null" class="invalid-feedback">
+          El precio es obligatorio.
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Tickets *</label>
+        <input
+          type="number"
+          class="form-control"
+          [(ngModel)]="selectedEvent.ticketCount"
+          name="ticketCount"
+          required
+          [class.is-invalid]="showValidation && selectedEvent.ticketCount == null"
+        />
+        <div *ngIf="showValidation && selectedEvent.ticketCount == null" class="invalid-feedback">
+          La cantidad de tickets es obligatoria.
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Premio *</label>
+        <input
+          type="number"
+          class="form-control"
+          [(ngModel)]="selectedEvent.prize"
+          name="prize"
+          required
+          [class.is-invalid]="showValidation && selectedEvent.prize == null"
+        />
+        <div *ngIf="showValidation && selectedEvent.prize == null" class="invalid-feedback">
+          El premio es obligatorio.
+        </div>
+      </div>
     </div>
 
     <div class="mb-3">

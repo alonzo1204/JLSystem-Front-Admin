@@ -14,7 +14,6 @@ export const routes: Routes = [
     redirectTo: 'home',
     pathMatch: 'full'
   },
-
   // Layout de autenticación
   {
     path: '',
