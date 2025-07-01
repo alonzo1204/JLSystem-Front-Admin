@@ -1,0 +1,20 @@
+export interface User {
+  id?: number;
+  firstName: string;
+  lastName: string;
+  dni: string;
+  phone: string;
+  location?: string;
+  amountPaid?: number;
+  paymentImage?: string;
+  status?: boolean;
+  code?: string;
+  eventId: number;
+  event?: {
+    id: number;
+    name: string;
+    startDate: string;
+    endDate: string;
+
+  };
+}

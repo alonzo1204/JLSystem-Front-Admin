@@ -32,7 +32,7 @@ export const MENU_ITEMS: MenuItemType[] = [
     key: "users",
     label: "Usuarios",
     icon: "ri-group-line",
-    url: "/home",
+    url: "/users",
   },
 ];
 

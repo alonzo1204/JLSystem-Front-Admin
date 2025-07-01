@@ -6,6 +6,7 @@ import { AuthLayoutComponent } from './layout/auth-layout/auth-layout.component'
 import { AuthGuard } from './guards/auth.guard';
 import { RoleGuard } from './guards/role.guard';
 import { LoginComponent } from '@views/auth/login/login.component';
+import {AddUsersPageComponent} from '@views/users/pages/add-users/add-users-page.component';
 
 export const routes: Routes = [
   // Redirección inicial al home
@@ -13,6 +14,10 @@ export const routes: Routes = [
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'
+  },
+  {
+    path: 'users/agregar',
+    component: AddUsersPageComponent
   },
   // Layout de autenticación
   {
