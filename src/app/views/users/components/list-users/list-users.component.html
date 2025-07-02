@@ -12,9 +12,8 @@
       <th>Teléfono</th>
       <th>Ubicación</th>
       <th>Monto Pagado</th>
-      <th>Estado</th>
-      <th>Evento</th>
       <th>Comprobante</th>
+      <th>Estado</th>
       <th class="text-center">Acciones</th>
     </tr>
     </thead>
@@ -26,7 +25,16 @@
       <td>{{ user.phone }}</td>
       <td>{{ user.location }}</td>
       <td>S/ {{ user.amountPaid }}</td>
-
+      <td>
+        <a
+          *ngIf="user.paymentImage"
+          href="javascript:void(0);"
+          (click)="openImage(user.paymentImage)"
+          class="link-secondary text-decoration-underline"
+        >
+          Ver
+        </a>
+      </td>
       <!-- Columna de estado con switch -->
       <td>
         <div>
@@ -45,21 +53,6 @@
           ></label>
         </div>
       </td>
-
-
-      <td>{{ user.event?.name || '-' }}</td>
-
-      <td>
-        <a
-          *ngIf="user.paymentImage"
-          href="javascript:void(0);"
-          (click)="openImage(user.paymentImage)"
-          class="link-secondary text-decoration-underline"
-        >
-          Ver
-        </a>
-      </td>
-
       <!-- Acciones -->
       <td class="text-center">
         <button class="btn btn-sm btn-soft-primary" (click)="edit.emit(user)">Editar</button>

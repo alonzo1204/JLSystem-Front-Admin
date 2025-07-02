@@ -63,4 +63,13 @@ export class EventService {
     );
   }
 
+  getPublicEventList(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/public-events`).pipe(
+      catchError(error => {
+        console.error('Error al obtener lista pública de eventos:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
 }

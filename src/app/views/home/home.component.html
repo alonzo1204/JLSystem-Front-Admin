@@ -1,6 +1,63 @@
-<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
-  <div class="text-center">
-    <h1 class="display-4">Página en progreso</h1>
-    <p class="lead">Estamos trabajando en esta sección. ¡Vuelve pronto!</p>
+<div class="container mt-4">
+  <h4 class="text-center mb-3">Consultar Código por DNI</h4>
+
+  <form [formGroup]="dniForm" (ngSubmit)="onSubmit()" class="row justify-content-center g-2">
+    <div class="col-md-4">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese su DNI"
+        formControlName="dni"
+        [class.is-invalid]="dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched"
+      />
+      <div class="invalid-feedback">
+        Ingrese un DNI válido (8 dígitos).
+      </div>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100" type="submit" [disabled]="loading || dniForm.invalid">
+        {{ loading ? 'Buscando...' : 'Buscar Código' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="text-center mt-3">
+    <span
+      *ngIf="resultMessage"
+      [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }"
+    >
+      {{ resultMessage }}
+    </span>
+  </div>
+</div>
+
+<div class="container py-5">
+  <h2 class="text-center mb-4">Eventos Públicos</h2>
+
+  <div *ngIf="publicEvents.length === 0" class="text-muted text-center">
+    No hay eventos disponibles.
+  </div>
+
+  <div class="row g-4 justify-content-center" *ngIf="publicEvents.length > 0">
+    <div class="col-md-4 col-sm-6" *ngFor="let event of publicEvents">
+      <a
+        [routerLink]="['/users/agregar']"
+        [queryParams]="{ eventId: event.id }"
+        class="text-decoration-none text-dark"
+      >
+        <div class="card shadow-sm h-100" style="cursor: pointer;">
+          <img
+            *ngIf="event.imageUrl"
+            [src]="event.imageUrl"
+            class="card-img-top"
+            alt="Imagen del evento"
+            style="object-fit: cover; height: 200px;"
+          />
+          <div class="card-body text-center">
+            <h5 class="card-title">Código: {{ event.eventCode }}</h5>
+          </div>
+        </div>
+      </a>
+    </div>
   </div>
 </div>

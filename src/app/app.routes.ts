@@ -10,6 +10,7 @@ import {AddUsersPageComponent} from '@views/users/pages/add-users/add-users-page
 import {HomeComponent} from '@views/home/home.component';
 
 export const routes: Routes = [
+  //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
   {
     path: 'home',
     component: HomeComponent

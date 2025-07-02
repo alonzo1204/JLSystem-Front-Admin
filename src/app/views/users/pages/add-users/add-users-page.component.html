@@ -70,33 +70,14 @@
           <!-- Estado y URL de imagen -->
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Estado</label>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="statusSwitch"
-                       [(ngModel)]="user.status" name="status" />
-                <label class="form-check-label" for="statusSwitch">
-                  {{ user.status ? 'Activo' : 'Inactivo' }}
-                </label>
-              </div>
-            </div>
-            <div class="col-md-6">
               <label class="form-label">URL del Comprobante</label>
               <input type="text" class="form-control" [(ngModel)]="user.paymentImage" name="paymentImage" />
             </div>
           </div>
 
-          <!-- Evento (dropdown) -->
-          <div class="mb-3">
-            <label class="form-label">Evento *</label>
-            <select class="form-select" [(ngModel)]="user.eventId" name="eventId"
-                    [class.is-invalid]="showValidation && !user.eventId">
-              <option *ngFor="let e of events" [value]="e.id">{{ e.name }}</option>
-            </select>
-          </div>
-
           <!-- Botones -->
           <div class="text-end">
-            <button type="button" class="btn btn-secondary me-2" routerLink="/users">Cancelar</button>
+            <button type="button" class="btn btn-secondary me-2" routerLink="/home">Cancelar</button>
             <button type="button" class="btn btn-primary" (click)="submit()">Guardar</button>
           </div>
         </form>

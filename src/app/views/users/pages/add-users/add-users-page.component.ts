@@ -2,9 +2,9 @@ import {Component, OnInit, TemplateRef, ViewChild} from '@angular/core';
 import { User } from '@/app/models/user.model';
 import { EventService } from '@core/services/event.service';
 import { UserService } from '@core/services/user.service';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {FormsModule} from '@angular/forms';
-import {NgForOf, NgIf} from '@angular/common';
+import {NgIf} from '@angular/common';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
@@ -14,7 +14,6 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
   imports: [
     RouterLink,
     FormsModule,
-    NgForOf,
     NgIf
   ],
 })
@@ -39,12 +38,26 @@ export class AddUsersPageComponent implements OnInit {
   constructor(
     private eventService: EventService,
     private userService: UserService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this.eventService.getEventList().subscribe({
-      next: (res) => this.events = res,
+      next: (res) => {
+        this.events = res;
+
+        // Leer el eventId desde la URL
+        this.route.queryParams.subscribe(params => {
+          const eventIdFromQuery = +params['eventId'];
+          if (eventIdFromQuery) {
+            this.user.eventId = eventIdFromQuery;
+          } else {
+            // fallback si no hay parámetro
+            this.user.eventId = this.events[0]?.id || 1;
+          }
+        });
+      },
       error: (err) => console.error('Error al cargar eventos', err)
     });
   }
