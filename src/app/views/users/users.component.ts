@@ -7,6 +7,8 @@ import {FormsModule} from '@angular/forms';
 import {NgForOf} from '@angular/common';
 import {ListUsersComponent} from '@views/users/components/list-users/list-users.component';
 import {RouterLink} from '@angular/router';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {EditUserComponent} from '@views/users/components/edit-users/edit-users.component';
 
 @Component({
   selector: 'app-users',
@@ -23,12 +25,14 @@ export class UsersComponent implements OnInit {
   users: User[] = [];
   events: Event[] = [];
   selectedEventCode: string = '';
+  userIdToDelete: number | null = null;
+  errorMessage: string = '';
 
-  @ViewChild('modalAdd', { static: false }) modalAdd!: TemplateRef<any>;
+  @ViewChild('deleteModal') deleteModal!: TemplateRef<any>;
 
   constructor(
     private userService: UserService,
-    private eventService: EventService
+    private eventService: EventService,  private modalService: NgbModal
   ) {}
 
   ngOnInit(): void {
@@ -62,10 +66,6 @@ export class UsersComponent implements OnInit {
     this.loadUsersByEventCode(code);
   }
 
-  openModal(modalRef: TemplateRef<any>): void {
-    // Abre el modal para agregar usuario
-  }
-
   onToggleUserStatus(user: User): void {
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
       next: () => {
@@ -77,6 +77,38 @@ export class UsersComponent implements OnInit {
         alert('Error al actualizar el estado del usuario.');
         console.error(err);
       }
+    });
+  }
+
+  openDeleteModal(userId: number): void {
+    this.userIdToDelete = userId;
+    this.errorMessage = '';
+    this.modalService.open(this.deleteModal, { centered: true });
+  }
+
+  confirmDeleteUser(modalRef: any): void {
+    if (!this.userIdToDelete) return;
+
+    this.userService.deleteUser(this.userIdToDelete).subscribe({
+      next: () => {
+        modalRef.close();
+        this.userIdToDelete = null;
+        this.loadUsersByEventCode(this.selectedEventCode);
+      },
+      error: err => {
+        console.error('Error al eliminar usuario:', err);
+        this.errorMessage = 'No se pudo eliminar el usuario. Intente nuevamente.';
+      }
+    });
+  }
+
+  openEditModal(user: User): void {
+    const modalRef = this.modalService.open(EditUserComponent, { centered: true, size: 'lg' });
+    modalRef.componentInstance.user = { ...user }; // pasar copia del usuario
+    modalRef.componentInstance.events = this.events;
+
+    modalRef.componentInstance.updated.subscribe(() => {
+      this.loadUsersByEventCode(this.selectedEventCode); // recargar lista después de editar
     });
   }
 }

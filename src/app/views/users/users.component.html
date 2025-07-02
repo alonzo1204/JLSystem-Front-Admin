@@ -34,3 +34,26 @@
     </div>
   </div>
 </div>
+
+<!-- Modal de Confirmación para Eliminar Usuario -->
+<ng-template #deleteModal let-modal>
+  <div class="modal-filled bg-danger text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body">
+      <p>¿Estás seguro de que deseas eliminar este usuario?</p>
+      <div *ngIf="errorMessage" class="alert alert-light text-danger">
+        {{ errorMessage }}
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
+      <button type="button" class="btn btn-outline-light" (click)="confirmDeleteUser(modal)">Eliminar</button>
+    </div>
+  </div>
+</ng-template>
+

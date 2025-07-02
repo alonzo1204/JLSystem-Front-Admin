@@ -5,20 +5,20 @@
   <tr>
     <th>Código</th>
     <th>Nombre</th>
-    <th>DNI</th>
-    <th>Teléfono</th>
-    <th>Ubicación</th>
-    <th>Monto Pagado</th>
-    <th>Estado</th>
-    <th>Evento</th>
-    <th>Comprobante</th>
+    <th>Inicio</th>
+    <th>Fin</th>
+    <th>Precio</th>
+    <th>Premio</th>
+    <th>Tickets</th>
+    <th>Descripcion</th>
+    <th>Foto</th>
     <th class="text-center">Acciones</th>
   </tr>
   </thead>
     <tbody>
     <tr *ngFor="let event of displayedEvents">
-      <td>{{ event.name }}</td>
       <td>{{ event.eventCode }}</td>
+      <td>{{ event.name }}</td>
       <td>{{ event.startDate }}</td>
       <td>{{ event.endDate }}</td>
       <td>S/ {{ event.price }}</td>
