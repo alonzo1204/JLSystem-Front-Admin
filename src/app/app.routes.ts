@@ -7,17 +7,22 @@ import { AuthGuard } from './guards/auth.guard';
 import { RoleGuard } from './guards/role.guard';
 import { LoginComponent } from '@views/auth/login/login.component';
 import {AddUsersPageComponent} from '@views/users/pages/add-users/add-users-page.component';
+import {HomeComponent} from '@views/home/home.component';
 
 export const routes: Routes = [
-  // Redirección inicial al home
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full'
+    path: 'home',
+    component: HomeComponent
   },
   {
     path: 'users/agregar',
     component: AddUsersPageComponent
+  },
+  // Redirección inicial
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full'
   },
   // Layout de autenticación
   {

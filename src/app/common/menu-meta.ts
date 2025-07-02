@@ -17,12 +17,6 @@ export type MenuItemType = {
 
 export const MENU_ITEMS: MenuItemType[] = [
   {
-    key: "home",
-    label: "Home",
-    icon: "ri-home-line",
-    url: "/home",
-  },
-  {
     key: "events",
     label: "Eventos",
     icon: "ri-hand-heart-line",

@@ -4,11 +4,11 @@ import { EventService } from '@core/services/event.service';
 import { User } from '@/app/models/user.model';
 import { Event } from '@/app/models/event.model';
 import {FormsModule} from '@angular/forms';
-import {NgForOf} from '@angular/common';
+import {NgForOf, NgIf} from '@angular/common';
 import {ListUsersComponent} from '@views/users/components/list-users/list-users.component';
-import {RouterLink} from '@angular/router';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {EditUserComponent} from '@views/users/components/edit-users/edit-users.component';
+import {AddUserComponent} from '@views/users/components/add-users/add-users.component';
 
 @Component({
   selector: 'app-users',
@@ -17,7 +17,7 @@ import {EditUserComponent} from '@views/users/components/edit-users/edit-users.c
     FormsModule,
     NgForOf,
     ListUsersComponent,
-    RouterLink
+    NgIf,
   ],
   styleUrls: ['./users.component.scss']
 })
@@ -109,6 +109,18 @@ export class UsersComponent implements OnInit {
 
     modalRef.componentInstance.updated.subscribe(() => {
       this.loadUsersByEventCode(this.selectedEventCode); // recargar lista después de editar
+    });
+  }
+
+  openAddModal(): void {
+    const selectedEvent = this.events.find(e => e.eventCode === this.selectedEventCode);
+    const modalRef = this.modalService.open(AddUserComponent, { centered: true, size: 'lg' });
+
+    modalRef.componentInstance.events = this.events;
+    modalRef.componentInstance.preselectedEventId = selectedEvent?.id ?? null;
+
+    modalRef.componentInstance.userAdded.subscribe(() => {
+      this.loadUsersByEventCode(this.selectedEventCode);
     });
   }
 }

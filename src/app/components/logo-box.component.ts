@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router'
   selector: 'app-logo-box',
   standalone: true,
   imports: [RouterLink, CommonModule, NgOptimizedImage],
-  template: ` <a routerLink="/home" class="logo">
+  template: ` <a routerLink="/events" class="logo">
     <span class="logo-light">
       <span class="logo-lg"
       ><img ngSrc="assets/images/logoJL.png" alt="logo" height="150" width="150" priority

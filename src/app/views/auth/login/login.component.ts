@@ -53,7 +53,7 @@ export class LoginComponent {
       next: (res) => {
         localStorage.setItem('token', res.token);
         this.errorMessage = '';
-        this.router.navigate(['/home']);
+        this.router.navigate(['/events']);
       },
       error: (err) => {
 

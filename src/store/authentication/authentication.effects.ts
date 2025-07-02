@@ -30,7 +30,7 @@ export class AuthenticationEffects {
         this.authService.login(email, password).pipe(
           map((res) => {
             const returnUrl =
-              this.route.snapshot.queryParams['returnUrl'] || '/home';
+              this.route.snapshot.queryParams['returnUrl'] || '/events';
             this.router.navigateByUrl(returnUrl);
 
             const user = {
