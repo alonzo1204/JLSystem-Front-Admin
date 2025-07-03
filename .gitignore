@@ -137,3 +137,5 @@ dist
 
 # Angular
 ·angular
+.angular/cache/19.2.15/Highdmin/vite/deps/@angular_common.js
+/.angular
