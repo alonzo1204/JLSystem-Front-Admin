@@ -7,6 +7,7 @@ import { NgForOf, NgIf } from "@angular/common";
 @Component({
   selector: "app-questions",
   templateUrl: "questions.component.html",
+    styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None,
   imports: [RouterLink, NgbCollapseModule, NgIf, NgForOf],
 })
