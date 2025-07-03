@@ -1,17 +1,22 @@
-import {Component, OnInit, OnDestroy, ViewEncapsulation, HostListener} from "@angular/core";
-import Chart from 'chart.js/auto';
-import {RouterLink} from '@angular/router';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import {NgForOf, NgIf} from '@angular/common';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewEncapsulation,
+  HostListener,
+} from "@angular/core";
+import Chart from "chart.js/auto";
+import { RouterLink } from "@angular/router";
+import { NgbCollapseModule } from "@ng-bootstrap/ng-bootstrap";
+import { NgForOf, NgIf } from "@angular/common";
 
 @Component({
   selector: "app-home",
+  standalone: true,
+  imports: [RouterLink, NgbCollapseModule, NgIf, NgForOf],
   templateUrl: "home.component.html",
-  styleUrls: ['../../../styles-landing.scss'],
-  encapsulation: ViewEncapsulation.None,
-  imports: [
-    RouterLink, NgbCollapseModule, NgIf, NgForOf
-  ]
+  styleUrls: ["../../../styles-landing.scss"],
+  encapsulation: ViewEncapsulation.None
 })
 export class HomeComponent implements OnInit, OnDestroy {
   images = [
@@ -42,17 +47,17 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   isScrolled = false;
 
-  @HostListener('window:scroll', [])
+  @HostListener("window:scroll", [])
   onWindowScroll() {
-    const nav = document.getElementById('navbar-top');
+    const nav = document.getElementById("navbar-top");
     const offset = window.pageYOffset || document.documentElement.scrollTop;
 
     if (offset > 50) {
-      nav?.classList.add('scrolled');
-      nav?.classList.remove('navbar-transparent');
+      nav?.classList.add("scrolled");
+      nav?.classList.remove("navbar-transparent");
     } else {
-      nav?.classList.remove('scrolled');
-      nav?.classList.add('navbar-transparent');
+      nav?.classList.remove("scrolled");
+      nav?.classList.add("navbar-transparent");
     }
   }
 
@@ -161,10 +166,10 @@ export class HomeComponent implements OnInit, OnDestroy {
             suggestedMin: 0,
             suggestedMax: 350,
             grid: {
-              display: false,         // Oculta la cuadrícula completamente
-              color: "rgba(0,0,0,0)",  // También puedes dejar las líneas invisibles si `display: true`
-              lineWidth: 0            // Alternativa: no dibuja líneas
-            }
+              display: false, // Oculta la cuadrícula completamente
+              color: "rgba(0,0,0,0)", // También puedes dejar las líneas invisibles si `display: true`
+              lineWidth: 0, // Alternativa: no dibuja líneas
+            },
           },
           x: {
             ticks: {
@@ -172,15 +177,13 @@ export class HomeComponent implements OnInit, OnDestroy {
               padding: 20,
             },
             grid: {
-              display: false,         // Oculta la cuadrícula completamente
-              color: "rgba(0,0,0,0)",  // También puedes dejar las líneas invisibles si `display: true`
-              lineWidth: 0            // Alternativa: no dibuja líneas
-            }
+              display: false, // Oculta la cuadrícula completamente
+              color: "rgba(0,0,0,0)", // También puedes dejar las líneas invisibles si `display: true`
+              lineWidth: 0, // Alternativa: no dibuja líneas
+            },
           },
         },
-      }
-
-
+      },
     });
   }
   ngOnDestroy() {

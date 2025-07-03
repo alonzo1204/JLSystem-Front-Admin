@@ -1,4 +1,10 @@
-import { Component, OnInit, TemplateRef, ViewChild } from "@angular/core";
+import {
+  Component,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+  ViewEncapsulation,
+} from "@angular/core";
 import { User } from "@/app/models/user.model";
 import { EventService } from "@core/services/event.service";
 import { UserService } from "@core/services/user.service";
@@ -12,6 +18,8 @@ import { Router } from "@angular/router";
 @Component({
   selector: "app-register",
   templateUrl: "./register.component.html",
+  styleUrls: ["../../../styles-landing.scss"],
+  encapsulation: ViewEncapsulation.None,
   standalone: true,
   imports: [RouterLink, FormsModule, NgIf, CommonModule],
 })
@@ -130,15 +138,13 @@ export class RegisterComponent implements OnInit {
         this.resetForm();
         this.openSuccessModal();
         this.resetForm();
-        this.router.navigate(['/allevents']);
+        this.router.navigate(["/allevents"]);
       },
       error: (err) => {
         console.error("Error al crear usuario:", err);
         alert("Hubo un error al registrar el usuario.");
       },
     });
-
-    
   }
 
   resetForm(): void {

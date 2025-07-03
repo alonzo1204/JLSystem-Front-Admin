@@ -1,6 +1,7 @@
 import { Component, inject, ViewChild } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, type Event,} from '@angular/router';
 import { TitleService } from '@core/services/title.service';
+import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 import {
   NgProgressComponent,
   NgProgressModule,
@@ -8,7 +9,7 @@ import {
 } from 'ngx-progressbar'
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgProgressModule],
+  imports: [RouterOutlet, NgProgressModule, NgbCollapseModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

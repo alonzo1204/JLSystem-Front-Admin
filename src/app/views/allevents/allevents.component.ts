@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from "@angular/core";
+import { Component, OnInit, ViewEncapsulation, HostListener } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { EventService } from "@core/services/event.service";
 import { RouterLink } from "@angular/router";
@@ -14,12 +14,26 @@ import { UserService } from "@core/services/user.service";
 @Component({
   selector: "app-allevents",
   standalone: true,
-  encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
   templateUrl: "./allevents.component.html",
   styleUrls: ["../../../styles-landing.scss"],
+  encapsulation: ViewEncapsulation.None,
+  imports: [CommonModule, RouterLink, ReactiveFormsModule],
 })
 export class AllEventsComponent implements OnInit {
+  images = [
+    "assets/img/ganador1.jpeg",
+    "assets/img/ganador2.jpeg",
+    "assets/img/ganador3.jpeg",
+    "assets/img/ganador4.jpeg",
+    "assets/img/ganador5.jpeg",
+    "assets/img/ganador6.jpeg",
+    "assets/img/ganador7.jpeg",
+    "assets/img/ganador8.jpeg",
+    "assets/img/ganador9.jpeg",
+    "assets/img/ganador10.jpeg",
+    "assets/img/ganador11.jpeg",
+    "assets/img/ganador12.jpeg",
+  ];
   publicEvents: any[] = [];
 
   public dniForm: FormGroup;
@@ -36,7 +50,19 @@ export class AllEventsComponent implements OnInit {
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
     });
   }
+  @HostListener("window:scroll", [])
+  onWindowScroll() {
+    const nav = document.getElementById("navbar-top");
+    const offset = window.pageYOffset || document.documentElement.scrollTop;
 
+    if (offset > 50) {
+      nav?.classList.add("scrolled");
+      nav?.classList.remove("navbar-transparent");
+    } else {
+      nav?.classList.remove("scrolled");
+      nav?.classList.add("navbar-transparent");
+    }
+  }
   ngOnInit(): void {
     this.eventService.getPublicEventList().subscribe({
       next: (events) => {
