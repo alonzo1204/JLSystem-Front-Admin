@@ -1,0 +1,199 @@
+<nav class="navbar navbar-expand-lg fixed-top navbar-transparent custom-navbar" id="navbar-top">
+  <div class="container">
+    <div class="navbar-translate d-flex flex-column flex-lg-row align-items-center text-center text-lg-left">
+      <a class="navbar-brand d-flex flex-column flex-lg-row align-items-center text-center text-lg-left"
+         [routerLink]="['/home']"
+         placement="bottom"
+         tooltip="Inicio">
+        <img
+          src="assets/img/logoJL.png"
+          alt="Logo JL"
+          class=""
+          style="height: 100px; width: auto;" />
+        <span class="d-block brand-text">
+          <strong>JL•</strong> Pasión Por Las Motos
+        </span>
+      </a>
+
+      <button
+        aria-controls="navigation-index"
+        aria-label="Toggle navigation"
+        class="navbar-toggler navbar-toggler"
+        [attr.aria-expanded]="!isCollapsed"
+        (click)="isCollapsed = !isCollapsed"
+        id="navigation"
+        type="button">
+        <span class="navbar-toggler-bar bar1"> </span>
+        <span class="navbar-toggler-bar bar2"> </span>
+        <span class="navbar-toggler-bar bar3"> </span>
+      </button>
+    </div>
+
+    <div class="navbar-collapse justify-content-end" [collapse]="isCollapsed" id="navbar-toggler">
+      <div class="navbar-collapse-header">
+        <div class="row">
+          <div class="col-6 collapse-brand"><a> JL• </a></div>
+          <div class="col-6 collapse-close text-right">
+            <button
+              aria-controls="navigation-index"
+              aria-label="Toggle navigation"
+              class="navbar-toggler"
+              [attr.aria-expanded]="!isCollapsed"
+              (click)="isCollapsed = !isCollapsed"
+              id="navbar-toggle-button"
+              type="button">
+              <i class="tim-icons icon-simple-remove"> </i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="navbar-nav">
+        <li class="nav-item p-0">
+          <a class="nav-link" href="https://twitter.com" target="_blank" tooltip="Twitter">
+            <i class="fab fa-twitter"></i>
+            <p class="d-lg-none d-xl-none">Twitter</p>
+          </a>
+        </li>
+        <li class="nav-item p-0">
+          <a class="nav-link" href="https://facebook.com" target="_blank" tooltip="Facebook">
+            <i class="fab fa-facebook-square"></i>
+            <p class="d-lg-none d-xl-none">Facebook</p>
+          </a>
+        </li>
+        <li class="nav-item p-0">
+          <a class="nav-link" href="https://instagram.com" target="_blank" tooltip="Instagram">
+            <i class="fab fa-instagram"></i>
+            <p class="d-lg-none d-xl-none">Instagram</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/home']">Inicio</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/home']">Sorteos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/home']">Tu Ticket</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Preguntas Frecuentes?</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="wrapper">
+  <div class="page-header">
+    <img class="path" src="assets/img/blob.png" />
+
+    <img class="path2" src="assets/img/path2.png" />
+
+    <img class="shapes triangle" src="assets/img/triunghiuri.png" />
+
+    <img class="shapes wave" src="assets/img/waves.png" />
+
+    <img class="shapes squares" src="assets/img/patrat.png" />
+
+    <img class="shapes circle" src="assets/img/cercuri.png" />
+
+<div class="banner-container">
+  <img
+    src="assets/img/FLYER.png"
+    alt="Banner JL"
+    class="banner-image"
+  />
+</div>
+
+
+
+</div>
+<div class="countdown-container">
+  <div class="countdown-title">🎉 EL SORTEO EMPIEZA EN:</div>
+  <div class="countdown">
+    <div class="countdown-box">
+      <span class="number">{{ days }}</span>
+      <span class="label">Días</span>
+    </div>
+    <div class="countdown-box">
+      <span class="number">{{ hours }}</span>
+      <span class="label">Horas</span>
+    </div>
+    <div class="countdown-box">
+      <span class="number">{{ minutes }}</span>
+      <span class="label">Minutos</span>
+    </div>
+    <div class="countdown-box">
+      <span class="number">{{ seconds }}</span>
+      <span class="label">Segundos</span>
+    </div>
+  </div>
+</div>
+
+<!-- Carrusel responsive duplicado con hover -->
+<div class="carousel-wrapper">
+  <div class="carousel-track">
+    <div class="slide" *ngFor="let img of images" (click)="openModal(img)">
+      <img [src]="img" [alt]="img" />
+    </div>
+  </div>
+</div>
+
+<!-- Modal de imagen ampliada -->
+<div class="image-modal" *ngIf="selectedImage" (click)="closeModal()">
+  <img [src]="selectedImage" alt="Imagen ampliada" />
+</div>
+
+
+<!-- Footer -->
+<footer class="custom-footer">
+  <div class="social-banner">
+    <h2>¡SÉ PARTE DEL RIDE! DESCUBRE TODO LO NUEVO QUE TENEMOS PARA TI 🏍️</h2>
+    <div class="social-icons">
+      <a href="https://instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+      <a href="https://tiktok.com" target="_blank"><i class="fab fa-tiktok"></i></a>
+      <a href="https://youtube.com" target="_blank"><i class="fab fa-youtube"></i></a>
+    </div>
+  </div>
+
+  <div class="footer-main">
+    <div class="container">
+      <div class="row">
+        <!-- Columna 1 -->
+        <div class="col-md-4 text-center text-md-left mb-4 mb-md-0">
+          <img src="assets/img/logoJL.png" alt="Logo Footer" class="footer-logo" />
+        </div>
+
+        <!-- Columna 2 -->
+        <div class="col-md-4 text-center">
+          <ul class="footer-links">
+            <li><a href="#">Términos y condiciones</a></li>
+            <li><a href="#">Política de privacidad</a></li>
+            <li><a href="#">Cookies</a></li>
+            <li><a href="#">Reglamento</a></li>
+            <li><a href="#">Preguntas frecuentes</a></li>
+          </ul>
+        </div>
+
+        <!-- Columna 3 -->
+        <div class="col-md-4 text-center text-md-left">
+          <p><strong class="text-warning">¿Necesitas ayuda?</strong></p>
+          <p>📧 soporte&#64;jlmotos.com</p>
+          <p>🕒 Horario: L-V de 9 a 6pm | Sáb. 9am - 2pm</p>
+          <p><a href="#" class="text-info font-weight-bold">📖 Libro de Reclamaciones</a></p>
+          <p class="small text-white-50">RUC: 20202020201<br />JL VozPasala S.A.C.</p>
+        </div>
+      </div>
+
+      <hr class="footer-divider" />
+      <div class="text-center mt-3 text-light small">
+        © JL• PASIÓN POR LAS MOTOS 2025
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+</div>

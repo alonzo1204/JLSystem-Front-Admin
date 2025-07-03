@@ -41,8 +41,8 @@
     <button type="button" class="btn-close" (click)="modal.dismiss()" aria-label="Close"></button>
   </div>
   <div class="modal-body text-center">
-    <img [src]="modalData.imgUrl" alt="Foto del Evento" class="img-fluid rounded"
-         *ngIf="modalData.imgUrl; else noImage" />
+    <img [src]="modalData.paymentImage" alt="Foto del Evento" class="img-fluid rounded"
+         *ngIf="modalData.paymentImage; else noImage" />
     <ng-template #noImage>
       <p class="text-muted">No hay imagen disponible</p>
     </ng-template>

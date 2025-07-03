@@ -10,6 +10,7 @@ import { HomeComponent } from "@views/home/home.component";
 import { CodeByDniComponent } from "@views/codebydni/codebydni.component";
 import { AllEventsComponent } from "@views/allevents/allevents.component";
 import { RegisterComponent } from "@views/register/register.component";
+import {LandingpageComponent} from '@views/landingpage/landingpage.component';
 
 export const routes: Routes = [
   //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
@@ -20,6 +21,10 @@ export const routes: Routes = [
     {
     path: "allevents",
     component: AllEventsComponent,
+  },
+  {
+    path: "test",
+    component: LandingpageComponent,
   },
   {
     path: "verifycode",
@@ -83,6 +88,6 @@ export const routes: Routes = [
   // Ruta por defecto (no encontrada)
   {
     path: "**",
-    redirectTo: "/login",
+    redirectTo: "/home",
   },
 ];
