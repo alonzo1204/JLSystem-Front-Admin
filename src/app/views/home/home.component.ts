@@ -14,55 +14,10 @@ import {UserService} from "@core/services/user.service";
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
-  publicEvents: any[] = [];
 
-  public dniForm: FormGroup;
-  resultMessage: string = '';
-  codeFound: string | null = null;
-  loading = false;
-
-  constructor(private eventService: EventService, public fb: FormBuilder, private userService: UserService) {
-    this.dniForm = this.fb.group({
-      dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]]
-    });
+  constructor() {
   }
 
   ngOnInit(): void {
-    this.eventService.getPublicEventList().subscribe({
-      next: (events) => {
-        this.publicEvents = events;
-      },
-      error: (err) => {
-        console.error('Error cargando eventos públicos:', err);
-      }
-    });
-  }
-
-  onSubmit(): void {
-    if (this.dniForm.invalid) return;
-
-    this.resultMessage = '';
-    this.codeFound = null;
-    this.loading = true;
-
-    const dni = this.dniForm.value.dni;
-
-    this.userService.getCodeByDni(dni).pipe(
-        catchError(err => {
-          this.loading = false;
-          if (err.status === 404) {
-            this.resultMessage = 'Usuario no encontrado.';
-          } else if (err.status === 403) {
-            this.resultMessage = 'Tu registro aún no ha sido validado.';
-          } else {
-            this.resultMessage = 'Ocurrió un error al consultar el código.';
-          }
-          return throwError(() => err);
-        })
-    ).subscribe(res => {
-      this.loading = false;
-      this.codeFound = res.code;
-      this.resultMessage = `Tu código es: ${res.code}`;
-    });
   }
 }

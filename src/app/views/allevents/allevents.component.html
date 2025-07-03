@@ -1,0 +1,31 @@
+
+<div class="container py-5">
+  <h2 class="text-center mb-4">Eventos Públicos</h2>
+
+  <div *ngIf="publicEvents.length === 0" class="text-muted text-center">
+    No hay eventos disponibles.
+  </div>
+
+  <div class="row g-4 justify-content-center" *ngIf="publicEvents.length > 0">
+    <div class="col-md-4 col-sm-6" *ngFor="let event of publicEvents">
+      <a
+        [routerLink]="['/register']"
+        [queryParams]="{ eventId: event.id }"
+        class="text-decoration-none text-dark"
+      >
+        <div class="card shadow-sm h-100" style="cursor: pointer;">
+          <img
+            *ngIf="event.imageUrl"
+            [src]="event.imageUrl"
+            class="card-img-top"
+            alt="Imagen del evento"
+            style="object-fit: cover; height: 200px;"
+          />
+          <div class="card-body text-center">
+            <h5 class="card-title">Código: {{ event.eventCode }}</h5>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

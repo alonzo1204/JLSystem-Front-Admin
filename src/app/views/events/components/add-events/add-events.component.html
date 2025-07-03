@@ -107,28 +107,27 @@
       <textarea class="form-control" [(ngModel)]="newEvent.description" name="description" rows="3"></textarea>
     </div>
 
-    <!-- Subir Imagen -->
+ <!-- Subir Imagen del Evento -->
     <div class="mb-3">
       <label class="form-label">Imagen del Evento</label>
-      <FileUploader
-        [showPreview]="true"
-        [maxFiles]="1"
-        (fileUploaded)="onFileUploadSuccess($event)"
-        (fileSelected)="isLoadingImage = true">
-      </FileUploader>
+      <input 
+        type="file" 
+        class="form-control" 
+        accept="image/*" 
+        (change)="onFileSelected($event)" />  <!-- ✅ Input para seleccionar la imagen -->
     </div>
 
-    <!-- Spinner de carga -->
+    <!-- Spinner de carga mientras se sube la imagen -->
     <div *ngIf="isLoadingImage" class="d-flex align-items-center justify-content-center mt-2">
-      <strong>Cargando...</strong>
-      <div class="spinner-border ms-2" role="status" aria-hidden="true"></div>
+      <strong>Cargando imagen...</strong>
+      <div class="spinner-border ms-2 text-primary" role="status" aria-hidden="true"></div>
     </div>
 
-    <!-- Vista previa -->
-    <div *ngIf="uploadedFile?.dataURL" class="text-center mt-2">
+    <!-- Vista previa de la imagen subida -->
+    <div *ngIf="uploadedFile?.url" class="text-center mt-2">
       <p><strong>Vista previa:</strong></p>
-      <img [src]="uploadedFile.dataURL" alt="Vista previa" class="img-thumbnail"
-           style="width: 100px; height: 100px; object-fit: contain;" />
+      <img [src]="uploadedFile.url" alt="Vista previa" class="img-thumbnail shadow-sm"
+           style="width: 120px; height: 120px; object-fit: contain;" />
     </div>
   </form>
 </div>

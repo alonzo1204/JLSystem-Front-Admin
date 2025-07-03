@@ -2,14 +2,13 @@ import { Component, EventEmitter, Output, TemplateRef, ViewChild, Input } from '
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import {FileUploaderComponent, UploadedFile} from '@components/file-uploader.component';
 import { EventService } from '@core/services/event.service';
 import { Event as EventModel } from '@/app/models/event.model';
 
 @Component({
   selector: 'app-add-event',
   standalone: true,
-  imports: [CommonModule, FormsModule, FileUploaderComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './add-events.component.html'
 })
 export class AddEventComponent {
@@ -31,19 +30,12 @@ export class AddEventComponent {
     imageUrl: ''
   };
 
-  uploadedFile: UploadedFile | null = null;
+
   isLoadingImage: boolean = false;
   showValidation: boolean = false;
 
   constructor(private modalService: NgbModal, private eventService: EventService) {}
 
-  onFileUploadSuccess(event: UploadedFile) {
-    this.uploadedFile = {
-      ...event,
-      dataURL: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6' // temporal
-    };
-    this.isLoadingImage = false;
-  }
 
   createEvent(): void {
     this.showValidation = true;
@@ -61,7 +53,6 @@ export class AddEventComponent {
 
     const eventToCreate: EventModel = {
       ...this.newEvent,
-      imageUrl: this.uploadedFile?.dataURL || ''
     };
 
     this.eventService.postEventList(eventToCreate).subscribe({
@@ -88,7 +79,7 @@ export class AddEventComponent {
       description: '',
       imageUrl: ''
     };
-    this.uploadedFile = null;
+
     this.isLoadingImage = false;
     this.showValidation = false;
   }

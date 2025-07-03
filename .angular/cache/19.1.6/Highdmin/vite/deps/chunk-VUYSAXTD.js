@@ -1,12 +1,14 @@
 import {
   DestroyRef,
+  Injector,
+  PendingTasks,
   RuntimeError,
   assertInInjectionContext,
   assertNotInReactiveContext,
   computed,
   inject,
   signal
-} from "./chunk-B7X7H74G.js";
+} from "./chunk-NHOYKMK4.js";
 import {
   Observable,
   takeUntil
@@ -86,10 +88,50 @@ function toSignal(source, options) {
 function makeToSignalEqual(userEquality = Object.is) {
   return (a, b) => a.kind === 1 && b.kind === 1 && userEquality(a.value, b.value);
 }
+function pendingUntilEvent(injector) {
+  if (injector === void 0) {
+    assertInInjectionContext(pendingUntilEvent);
+    injector = inject(Injector);
+  }
+  const taskService = injector.get(PendingTasks);
+  return (sourceObservable) => {
+    return new Observable((originalSubscriber) => {
+      const removeTask = taskService.add();
+      let cleanedUp = false;
+      function cleanupTask() {
+        if (cleanedUp) {
+          return;
+        }
+        removeTask();
+        cleanedUp = true;
+      }
+      const innerSubscription = sourceObservable.subscribe({
+        next: (v) => {
+          originalSubscriber.next(v);
+          cleanupTask();
+        },
+        complete: () => {
+          originalSubscriber.complete();
+          cleanupTask();
+        },
+        error: (e) => {
+          originalSubscriber.error(e);
+          cleanupTask();
+        }
+      });
+      innerSubscription.add(() => {
+        originalSubscriber.unsubscribe();
+        cleanupTask();
+      });
+      return innerSubscription;
+    });
+  };
+}
 
 export {
   takeUntilDestroyed,
-  toSignal
+  toSignal,
+  pendingUntilEvent
 };
 /*! Bundled license information:
 
@@ -100,4 +142,4 @@ export {
    * License: MIT
    *)
 */
-//# sourceMappingURL=chunk-435JXW3F.js.map
+//# sourceMappingURL=chunk-VUYSAXTD.js.map

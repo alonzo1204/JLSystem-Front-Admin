@@ -1,0 +1,34 @@
+<div class="container mt-4">
+  <h4 class="text-center mb-3">Consultar Código por DNI</h4>
+
+  <form [formGroup]="dniForm" (ngSubmit)="onSubmit()" class="row justify-content-center g-2">
+    <div class="col-md-4">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Ingrese su DNI"
+        formControlName="dni"
+        [class.is-invalid]="dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched"
+      />
+      <div class="invalid-feedback">
+        Ingrese un DNI válido (8 dígitos).
+      </div>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100" type="submit" [disabled]="loading || dniForm.invalid">
+        {{ loading ? 'Buscando...' : 'Buscar Código' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="text-center mt-3">
+    <span
+      *ngIf="resultMessage"
+      [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }"
+    >
+      {{ resultMessage }}
+    </span>
+  </div>
+</div>
+
+

@@ -7,10 +7,10 @@ import {
   ScannedActionsSubject,
   StateObservable,
   UPDATE
-} from "./chunk-3PL7XX4E.js";
+} from "./chunk-5MQJH6YG.js";
 import {
   toSignal
-} from "./chunk-435JXW3F.js";
+} from "./chunk-VUYSAXTD.js";
 import {
   ErrorHandler,
   Inject,
@@ -26,12 +26,12 @@ import {
   ɵɵdefineNgModule,
   ɵɵgetInheritedFactory,
   ɵɵinject
-} from "./chunk-B7X7H74G.js";
-import "./chunk-KKSL7W6X.js";
+} from "./chunk-NHOYKMK4.js";
 import {
   merge,
   queueScheduler
 } from "./chunk-CXNAVVMS.js";
+import "./chunk-KKSL7W6X.js";
 import {
   EMPTY,
   Observable,
@@ -56,7 +56,7 @@ import "./chunk-HM5YLMWO.js";
 import {
   __spreadProps,
   __spreadValues
-} from "./chunk-TXDUYLVM.js";
+} from "./chunk-TWWAJFRB.js";
 
 // node_modules/@ngrx/store-devtools/fesm2022/ngrx-store-devtools.mjs
 var PERFORM_ACTION = "PERFORM_ACTION";

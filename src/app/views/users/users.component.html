@@ -26,6 +26,7 @@
       <div class="card-body">
         <app-list-users
           [displayedUsers]="users"
+          (openPhoto)="openPhotoModal($event)"
           (toggleStatus)="onToggleUserStatus($event)"
           (edit)="openEditModal($event)"
           (remove)="openDeleteModal($event)"
@@ -34,6 +35,20 @@
     </div>
   </div>
 </div>
+<ng-template #photoModal let-modal let-imgUrl="imgUrl">
+  <div class="modal-header">
+    <h4 class="modal-title">Foto del Evento</h4>
+    <button type="button" class="btn-close" (click)="modal.dismiss()" aria-label="Close"></button>
+  </div>
+  <div class="modal-body text-center">
+    <img [src]="modalData.imgUrl" alt="Foto del Evento" class="img-fluid rounded"
+         *ngIf="modalData.imgUrl; else noImage" />
+    <ng-template #noImage>
+      <p class="text-muted">No hay imagen disponible</p>
+    </ng-template>
+  </div>
+</ng-template>
+
 
 <!-- Modal de Confirmación para Eliminar Usuario -->
 <ng-template #deleteModal let-modal>

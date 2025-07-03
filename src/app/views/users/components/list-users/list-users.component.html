@@ -25,14 +25,12 @@
       <td>{{ user.phone }}</td>
       <td>{{ user.location }}</td>
       <td>S/ {{ user.amountPaid }}</td>
+           <!-- Ver Foto -->
       <td>
-        <a
-          *ngIf="user.paymentImage"
-          href="javascript:void(0);"
-          (click)="openImage(user.paymentImage)"
-          class="link-secondary text-decoration-underline"
-        >
-          Ver
+        <a href="javascript:void(0);"
+           class="link-secondary text-decoration-underline"
+           (click)="openPhoto.emit(event.imgUrl || '')">
+          Ver Foto
         </a>
       </td>
       <!-- Columna de estado con switch -->

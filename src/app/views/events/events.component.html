@@ -73,9 +73,7 @@
 <ng-template #editModal let-modal>
   <app-edit-event
     [selectedEvent]="selectedEvent"
-    [uploadedFile]="uploadedFile"
     [isLoadingImage]="isLoadingImage"
-    [onFileUploadSuccess]="onFileUploadSuccess.bind(this)"
     [modalRef]="modalRef"
     (close)="modalRef.dismiss()"
     (updated)="onEventUpdated()"

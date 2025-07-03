@@ -1,76 +1,88 @@
-import { Routes } from '@angular/router';
-import { LayoutComponent } from './layout/layout/layout.component';
-import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
-import { HorizontalLayoutComponent } from './layout/horizontal-layout/horizontal-layout.component';
-import { AuthLayoutComponent } from './layout/auth-layout/auth-layout.component';
-import { AuthGuard } from './guards/auth.guard';
-import { RoleGuard } from './guards/role.guard';
-import { LoginComponent } from '@views/auth/login/login.component';
-import {AddUsersPageComponent} from '@views/users/pages/add-users/add-users-page.component';
-import {HomeComponent} from '@views/home/home.component';
+import { Routes } from "@angular/router";
+import { LayoutComponent } from "./layout/layout/layout.component";
+import { MainLayoutComponent } from "./layout/main-layout/main-layout.component";
+import { HorizontalLayoutComponent } from "./layout/horizontal-layout/horizontal-layout.component";
+import { AuthLayoutComponent } from "./layout/auth-layout/auth-layout.component";
+import { AuthGuard } from "./guards/auth.guard";
+import { RoleGuard } from "./guards/role.guard";
+import { LoginComponent } from "@views/auth/login/login.component";
+import { HomeComponent } from "@views/home/home.component";
+import { CodeByDniComponent } from "@views/codebydni/codebydni.component";
+import { AllEventsComponent } from "@views/allevents/allevents.component";
+import { RegisterComponent } from "@views/register/register.component";
 
 export const routes: Routes = [
   //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
   {
-    path: 'home',
-    component: HomeComponent
+    path: "home",
+    component: HomeComponent,
+  },
+    {
+    path: "allevents",
+    component: AllEventsComponent,
   },
   {
-    path: 'users/agregar',
-    component: AddUsersPageComponent
+    path: "verifycode",
+    component: CodeByDniComponent,
+  },
+  {
+    path: "register",
+    component: RegisterComponent,
   },
   // Redirección inicial
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
+    path: "",
+    redirectTo: "home",
+    pathMatch: "full",
   },
   // Layout de autenticación
   {
-    path: '',
+    path: "",
     component: AuthLayoutComponent,
-    children: [
-      { path: 'login', component: LoginComponent },
-    ]
+    children: [{ path: "login", component: LoginComponent }],
   },
 
   // Layout principal con guardia (permite tanto admin como client)
   {
-    path: '',
+    path: "",
     component: LayoutComponent,
     canActivate: [AuthGuard],
     children: [
       {
-        path: '',
+        path: "",
         loadChildren: () =>
-          import('./views/views.route').then((mod) => mod.VIEWS_ROUTES),
+          import("./views/views.route").then((mod) => mod.VIEWS_ROUTES),
       },
-    ]
+    ],
   },
 
   // Vistas del admin (control total)
   {
-    path: '',
+    path: "",
     component: MainLayoutComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { expectedRole: 'admin' },
+    data: { expectedRole: "admin" },
     loadChildren: () =>
-      import('./views/layout-pages/layout.route').then((mod) => mod.LAYOUT_ROUTES),
+      import("./views/layout-pages/layout.route").then(
+        (mod) => mod.LAYOUT_ROUTES
+      ),
   },
 
   // Layout horizontal exclusivo del admin
   {
-    path: '',
+    path: "",
     component: HorizontalLayoutComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { expectedRole: 'admin' },
+    data: { expectedRole: "admin" },
     loadChildren: () =>
-      import('./views/layout-pages/horizontal/detached.route').then((mod) => mod.HORIZONTAL_ROUTE),
+      import("./views/layout-pages/horizontal/detached.route").then(
+        (mod) => mod.HORIZONTAL_ROUTE
+      ),
   },
 
   // Ruta por defecto (no encontrada)
   {
-    path: '**',
-    redirectTo: '/login'
-  }
+    path: "**",
+    redirectTo: "/login",
+  },
 ];

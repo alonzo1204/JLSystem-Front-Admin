@@ -4,8 +4,6 @@ import { Event } from '@/app/models/event.model';
 import {NgIf} from '@angular/common';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {ListEventsComponent} from '@views/events/components/list-events/list-events.component';
-import {UploadService} from '@core/services/upload.Service';
-import {UploadedFile} from '@components/file-uploader.component';
 import {EditEventComponent} from '@views/events/components/edit-events/edit-events.component';
 import {AddEventComponent} from '@views/events/components/add-events/add-events.component';
 
@@ -25,11 +23,9 @@ export class EventsComponent implements OnInit {
   eventToDeleteId: number | null = null;
   errorMessage: string = '';
   modalData: any = {};
-  uploadedFile: { name: string; size: number; type: string; url: string } | null = null;
   uploadImageUrl: string = '';
   isLoadingImage: boolean = false;
   selectedEvent!: Event;
-  fileUploaderVisible: boolean = true;
   modalRef: any;
 
   @ViewChild('modalAdd', { static: false }) modalAdd!: TemplateRef<any>;
@@ -38,7 +34,7 @@ export class EventsComponent implements OnInit {
   @ViewChild('descriptionModal', { static: false }) descriptionModal!: TemplateRef<any>;
   @ViewChild('editModal', { static: false }) editModal!: TemplateRef<any>;
 
-  constructor(private eventService: EventService, private modalService: NgbModal, private uploadService: UploadService) {}
+  constructor(private eventService: EventService, private modalService: NgbModal) {}
 
   ngOnInit(): void {
     this.loadEvents();
@@ -92,14 +88,7 @@ export class EventsComponent implements OnInit {
   }
   openEditModal(event: Event): void {
     this.selectedEvent = { ...event };
-    this.uploadedFile = event.imageUrl
-      ? {
-        name: '',
-        size: 0,
-        type: 'image',
-        url: event.imageUrl
-      }
-      : null;
+
 
     this.uploadImageUrl = event.imageUrl || '';
     this.modalRef = this.modalService.open(this.editModal, { centered: true,   windowClass: 'custom-small-modal' });
@@ -108,40 +97,6 @@ export class EventsComponent implements OnInit {
 
   onEventUpdated(): void {
     this.loadEvents(); // recarga tabla
-  }
-
-  onFileUploadSuccess(event: UploadedFile) {
-    if (!event || !event.file) {
-      alert("No se encontró un archivo válido para subir.");
-      return;
-    }
-
-    this.fileUploaderVisible = false;
-    setTimeout(() => {
-      this.fileUploaderVisible = true;
-    }, 10);
-
-    this.uploadedFile = {
-      name: event.file.name,
-      size: event.file.size,
-      type: event.file.type,
-      url: ''
-    };
-
-    this.uploadService.uploadFile(event.file).subscribe({
-      next: (response) => {
-        if (response.success && response.imageUrl) {
-          this.uploadImageUrl = response.imageUrl;
-          this.uploadedFile!.url = response.imageUrl;
-        } else {
-          alert("Error al subir la imagen. La respuesta del servidor no contiene URL.");
-        }
-      },
-      error: (error) => {
-        console.error("Error en la subida:", error);
-        alert("Error al subir la imagen. Inténtelo nuevamente.");
-      }
-    });
   }
 
   onEventCreated(): void {
