@@ -10,7 +10,9 @@ import { HomeComponent } from "@views/home/home.component";
 import { CodeByDniComponent } from "@views/codebydni/codebydni.component";
 import { AllEventsComponent } from "@views/allevents/allevents.component";
 import { RegisterComponent } from "@views/register/register.component";
-import {LandingpageComponent} from '@views/landingpage/landingpage.component';
+import { LandingpageComponent } from "@views/landingpage/landingpage.component";
+import { SoatComponent } from "@views/soat/soat.component";
+import { QuestionsComponent } from "@views/questions/questions.component";
 
 export const routes: Routes = [
   //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
@@ -18,17 +20,21 @@ export const routes: Routes = [
     path: "home",
     component: HomeComponent,
   },
-    {
+  {
     path: "allevents",
     component: AllEventsComponent,
   },
   {
-    path: "test",
-    component: LandingpageComponent,
-  },
-  {
     path: "verifycode",
     component: CodeByDniComponent,
+  },
+  {
+    path: "soat",
+    component: SoatComponent,
+  },
+  {
+    path: "questions",
+    component: QuestionsComponent,
   },
   {
     path: "register",
