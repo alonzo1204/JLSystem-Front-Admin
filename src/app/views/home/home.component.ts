@@ -8,12 +8,12 @@ import {
 import Chart from "chart.js/auto";
 import { RouterLink } from "@angular/router";
 import { NgbCollapseModule } from "@ng-bootstrap/ng-bootstrap";
-import { NgForOf, NgIf } from "@angular/common";
+import {NgClass, NgForOf, NgIf} from "@angular/common";
 
 @Component({
   selector: "app-home",
   standalone: true,
-  imports: [NgbCollapseModule, NgIf, NgForOf, RouterLink],
+  imports: [NgbCollapseModule, NgIf, NgForOf, RouterLink, NgClass],
   templateUrl: "home.component.html",
   styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None
@@ -191,4 +191,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     var body = document.getElementsByTagName("body")[0];
     body.classList.remove("landing-page");
   }
+
+  cerrarMenu() {
+    console.log('Cerrar menú clickeado');
+    this.isCollapsed = true;
+  }
+
 }

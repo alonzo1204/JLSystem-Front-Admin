@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { EventService } from '@core/services/event.service';
 import { Event as EventModel } from '@/app/models/event.model';
+import { FirebaseStorageService } from "@core/services/firebase-storage.service";
 
 @Component({
   selector: 'app-add-event',
@@ -30,11 +31,17 @@ export class AddEventComponent {
     imageUrl: ''
   };
 
+  uploadedFile: {
+    name: string;
+    size: number;
+    type: string;
+    url: string;
+  } | null = null;
 
   isLoadingImage: boolean = false;
   showValidation: boolean = false;
 
-  constructor(private modalService: NgbModal, private eventService: EventService) {}
+  constructor(private modalService: NgbModal, private eventService: EventService, private firebaseStorage: FirebaseStorageService) {}
 
 
   createEvent(): void {
@@ -86,5 +93,25 @@ export class AddEventComponent {
 
   openSuccessModal(): void {
     this.modalService.open(this.createSuccessModal, { centered: true });
+  }
+
+  async onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    if (!file) return;
+
+    this.isLoadingImage = true;
+    try {
+      const url = await this.firebaseStorage.uploadImage(file);
+      this.uploadedFile = {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        url,
+      };
+    } catch (err: any) {
+      alert(err.message || "Error al subir imagen");
+    } finally {
+      this.isLoadingImage = false;
+    }
   }
 }

@@ -1,4 +1,4 @@
-<!-- 
+<!--
 <div class="container py-5">
   <h2 class="text-center mb-4">Eventos Públicos</h2>
 
@@ -74,7 +74,7 @@
 
     <div
       class="navbar-collapse justify-content-end"
-      [collapse]="isCollapsed"
+      [ngClass]="{ 'show': !isCollapsed }"
       id="navbar-toggler"
     >
       <div class="navbar-collapse-header">

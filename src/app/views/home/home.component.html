@@ -4,11 +4,9 @@
   id="navbar-top"
 >
   <div class="container">
-    <div
-      class="navbar-translate d-flex flex-column flex-lg-row align-items-center text-center text-lg-left"
-    >
+    <div class="navbar-translate d-flex justify-content-between align-items-center">
       <a
-        class="navbar-brand d-flex flex-column flex-lg-row align-items-center text-center text-lg-left"
+        class="navbar-brand d-flex align-items-center"
         [routerLink]="['/home']"
         placement="bottom"
         tooltip="Inicio"
@@ -27,7 +25,7 @@
       <button
         aria-controls="navigation-index"
         aria-label="Toggle navigation"
-        class="navbar-toggler navbar-toggler"
+        class="navbar-toggler"
         [attr.aria-expanded]="!isCollapsed"
         (click)="isCollapsed = !isCollapsed"
         id="navigation"
@@ -41,7 +39,7 @@
 
     <div
       class="navbar-collapse justify-content-end"
-      [collapse]="isCollapsed"
+      [ngClass]="{ 'show': !isCollapsed }"
       id="navbar-toggler"
     >
       <div class="navbar-collapse-header">

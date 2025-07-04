@@ -110,10 +110,10 @@
  <!-- Subir Imagen del Evento -->
     <div class="mb-3">
       <label class="form-label">Imagen del Evento</label>
-      <input 
-        type="file" 
-        class="form-control" 
-        accept="image/*" 
+      <input
+        type="file"
+        class="form-control"
+        accept="image/*"
         (change)="onFileSelected($event)" />  <!-- ✅ Input para seleccionar la imagen -->
     </div>
 
@@ -126,7 +126,7 @@
     <!-- Vista previa de la imagen subida -->
     <div *ngIf="uploadedFile?.url" class="text-center mt-2">
       <p><strong>Vista previa:</strong></p>
-      <img [src]="uploadedFile.url" alt="Vista previa" class="img-thumbnail shadow-sm"
+      <img [src]="uploadedFile?.url" alt="Vista previa" class="img-thumbnail shadow-sm"
            style="width: 120px; height: 120px; object-fit: contain;" />
     </div>
   </form>
