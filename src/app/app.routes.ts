@@ -10,7 +10,6 @@ import { HomeComponent } from "@views/home/home.component";
 import { CodeByDniComponent } from "@views/codebydni/codebydni.component";
 import { AllEventsComponent } from "@views/allevents/allevents.component";
 import { RegisterComponent } from "@views/register/register.component";
-import { LandingpageComponent } from "@views/landingpage/landingpage.component";
 import { SoatComponent } from "@views/soat/soat.component";
 import { QuestionsComponent } from "@views/questions/questions.component";
 

@@ -13,7 +13,7 @@ import { NgForOf, NgIf } from "@angular/common";
 @Component({
   selector: "app-home",
   standalone: true,
-  imports: [RouterLink, NgbCollapseModule, NgIf, NgForOf],
+  imports: [NgbCollapseModule, NgIf, NgForOf, RouterLink],
   templateUrl: "home.component.html",
   styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None
