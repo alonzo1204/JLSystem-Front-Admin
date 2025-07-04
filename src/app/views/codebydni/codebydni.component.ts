@@ -9,12 +9,14 @@ import {
 } from "@angular/forms";
 import { catchError, throwError } from "rxjs";
 import { UserService } from "@core/services/user.service";
+import { FooterComponent } from "@/app/shared/footer/footer.component";
+import { HeaderComponent } from "@/app/shared/header/header.component";
 
 @Component({
   selector: "app-codebydni",
   standalone: true,
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FooterComponent, HeaderComponent],
   templateUrl: "./codebydni.component.html",
   styleUrls: ["../../../styles-landing.scss"],
 })

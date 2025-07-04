@@ -1,34 +1,84 @@
-<div class="container mt-4">
-  <h4 class="text-center mb-3">Consultar Código por DNI</h4>
+<app-header></app-header>
 
-  <form [formGroup]="dniForm" (ngSubmit)="onSubmit()" class="row justify-content-center g-2">
-    <div class="col-md-4">
-      <input
-        type="text"
-        class="form-control"
-        placeholder="Ingrese su DNI"
-        formControlName="dni"
-        [class.is-invalid]="dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched"
-      />
-      <div class="invalid-feedback">
-        Ingrese un DNI válido (8 dígitos).
-      </div>
-    </div>
-    <div class="col-md-2">
-      <button class="btn btn-primary w-100" type="submit" [disabled]="loading || dniForm.invalid">
-        {{ loading ? 'Buscando...' : 'Buscar Código' }}
-      </button>
-    </div>
-  </form>
+<div class="wrapper">
+  <div class="page-header">
+    <!--     <img class="path" src="assets/img/blob.png" />
 
-  <div class="text-center mt-3">
-    <span
-      *ngIf="resultMessage"
-      [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }"
+    <img class="path2" src="assets/img/path2.png" />
+
+    <img class="shapes triangle" src="assets/img/triunghiuri.png" />
+
+    <img class="shapes wave" src="assets/img/waves.png" />
+
+    <img class="shapes squares" src="assets/img/patrat.png" />
+
+    <img class="shapes circle" src="assets/img/cercuri.png" /> -->
+
+    <div class="banner-container">
+      <img src="assets/img/FLYER.png" alt="Banner JL" class="banner-image" />
+    </div>
+  </div>
+
+  <div class="container mt-4">
+    <h4 class="text-center mb-3">Consultar Código por DNI</h4>
+
+    <form
+      [formGroup]="dniForm"
+      (ngSubmit)="onSubmit()"
+      class="row justify-content-center g-2"
     >
-      {{ resultMessage }}
-    </span>
+      <div class="col-md-4">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Ingrese su DNI"
+          formControlName="dni"
+          [class.is-invalid]="
+            dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
+          "
+        />
+        <div class="invalid-feedback">Ingrese un DNI válido (8 dígitos).</div>
+      </div>
+      <div class="col-md-2">
+        <button
+          class="btn btn-primary w-100"
+          type="submit"
+          [disabled]="loading || dniForm.invalid"
+        >
+          {{ loading ? "Buscando..." : "Buscar Código" }}
+        </button>
+      </div>
+    </form>
+
+    <div class="text-center mt-3">
+      <span
+        *ngIf="resultMessage"
+        [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }"
+      >
+        {{ resultMessage }}
+      </span>
+    </div>
   </div>
 </div>
 
+  <!-- Mensaje -->
+  <div class="custom-footer">
+    <div class="social-banner">
+      <h2>¡SORPRESAS EN CADA CURVA! ¿YA TE ANOTASTE PARA GANAR? 🏁</h2>
+      <div class="social-icons">
+        <a href="https://instagram.com" target="_blank"
+          ><i class="fab fa-instagram"></i
+        ></a>
+        <a
+          href="https://www.facebook.com/profile.php?id=100067511791778"
+          target="_blank"
+          ><i class="fab fa-tiktok"></i
+        ></a>
+        <a href="https://www.instagram.com/jl_vz28/" target="_blank"
+          ><i class="fab fa-facebook"></i
+        ></a>
+      </div>
+    </div>
+  </div>
 
+<app-footer></app-footer>

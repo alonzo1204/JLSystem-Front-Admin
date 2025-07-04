@@ -10,6 +10,8 @@ import {
 } from "@angular/forms";
 import { catchError, throwError } from "rxjs";
 import { UserService } from "@core/services/user.service";
+import { FooterComponent } from "@/app/shared/footer/footer.component";
+import { HeaderComponent } from "@/app/shared/header/header.component";
 
 @Component({
   selector: "app-allevents",
@@ -17,7 +19,7 @@ import { UserService } from "@core/services/user.service";
   templateUrl: "./allevents.component.html",
   styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, FooterComponent, HeaderComponent],
 })
 export class AllEventsComponent implements OnInit {
   images = [

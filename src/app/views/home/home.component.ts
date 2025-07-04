@@ -9,11 +9,14 @@ import Chart from "chart.js/auto";
 import { RouterLink } from "@angular/router";
 import { NgbCollapseModule } from "@ng-bootstrap/ng-bootstrap";
 import {NgClass, NgForOf, NgIf} from "@angular/common";
+import { FooterComponent } from "@/app/shared/footer/footer.component";
+import { HeaderComponent } from "@/app/shared/header/header.component";
+
 
 @Component({
   selector: "app-home",
   standalone: true,
-  imports: [NgbCollapseModule, NgIf, NgForOf, RouterLink, NgClass],
+  imports: [NgbCollapseModule, NgIf, NgForOf, RouterLink, NgClass, FooterComponent, HeaderComponent],
   templateUrl: "home.component.html",
   styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None

@@ -1,0 +1,121 @@
+<nav
+  class="navbar navbar-expand-lg fixed-top navbar-transparent custom-navbar"
+  [class.scrolled]="isScrolled"
+  id="navbar-top"
+>
+  <div class="container">
+    <div
+      class="navbar-translate d-flex justify-content-between align-items-center"
+    >
+      <a
+        class="navbar-brand d-flex align-items-center"
+        [routerLink]="['/home']"
+        placement="bottom"
+        tooltip="Inicio"
+      >
+        <img
+          src="assets/img/logoJL.png"
+          alt="Logo JL"
+          class=""
+          style="height: 100px; width: auto"
+        />
+        <span class="d-block brand-text">
+          <strong>JL•</strong> Pasión Por Las Motos
+        </span>
+      </a>
+
+      <button
+        aria-controls="navigation-index"
+        aria-label="Toggle navigation"
+        class="navbar-toggler"
+        [attr.aria-expanded]="!isCollapsed"
+        (click)="isCollapsed = !isCollapsed"
+        id="navigation"
+        type="button"
+      >
+        <span class="navbar-toggler-bar bar1"> </span>
+        <span class="navbar-toggler-bar bar2"> </span>
+        <span class="navbar-toggler-bar bar3"> </span>
+      </button>
+    </div>
+
+    <div
+      class="navbar-collapse justify-content-end"
+      [ngClass]="{ show: !isCollapsed }"
+      id="navbar-toggler"
+    >
+      <div class="navbar-collapse-header">
+        <div class="row">
+          <div class="col-6 collapse-brand"><a> JL• </a></div>
+          <div class="col-6 collapse-close text-right">
+            <button
+              aria-controls="navigation-index"
+              aria-label="Toggle navigation"
+              class="navbar-toggler"
+              [attr.aria-expanded]="!isCollapsed"
+              (click)="isCollapsed = !isCollapsed"
+              id="navbar-toggle-button"
+              type="button"
+            >
+              <i class="tim-icons icon-simple-remove"> </i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="navbar-nav">
+        <li class="nav-item p-0">
+          <a
+            class="nav-link"
+            href="https://www.tiktok.com/@jloficial1.0"
+            target="_blank"
+            tooltip="Twitter"
+          >
+            <i class="fab fa-tiktok"></i>
+            <p class="d-lg-none d-xl-none">Twitter</p>
+          </a>
+        </li>
+        <li class="nav-item p-0">
+          <a
+            class="nav-link"
+            href="https://www.facebook.com/profile.php?id=100067511791778"
+            target="_blank"
+            tooltip="Facebook"
+          >
+            <i class="fab fa-facebook-square"></i>
+            <p class="d-lg-none d-xl-none">Facebook</p>
+          </a>
+        </li>
+        <li class="nav-item p-0">
+          <a
+            class="nav-link"
+            href="https://www.instagram.com/jl_vz28/"
+            target="_blank"
+            tooltip="Instagram"
+          >
+            <i class="fab fa-instagram"></i>
+            <p class="d-lg-none d-xl-none">Instagram</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/']">Inicio</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/allevents']">Sorteos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/verifycode']">Tu Ticket</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/soat']">SOAT</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [routerLink]="['/questions']"
+            >Preguntas Frecuentes?</a
+          >
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
