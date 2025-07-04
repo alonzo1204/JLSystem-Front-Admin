@@ -42,8 +42,6 @@ export class AllEventsComponent implements OnInit {
   resultMessage: string = "";
   codeFound: string | null = null;
   loading = false;
-  isScrolled = false;
-  isCollapsed = true;
   selectedImage: string | null = null;
 
   constructor(
@@ -55,19 +53,7 @@ export class AllEventsComponent implements OnInit {
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
     });
   }
-  @HostListener("window:scroll", [])
-  onWindowScroll() {
-    const nav = document.getElementById("navbar-top");
-    const offset = window.pageYOffset || document.documentElement.scrollTop;
 
-    if (offset > 50) {
-      nav?.classList.add("scrolled");
-      nav?.classList.remove("navbar-transparent");
-    } else {
-      nav?.classList.remove("scrolled");
-      nav?.classList.add("navbar-transparent");
-    }
-  }
   ngOnInit(): void {
     this.eventService.getPublicEventList().subscribe({
       next: (events) => {

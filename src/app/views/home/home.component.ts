@@ -48,21 +48,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   seconds: number = 0;
   selectedImage: string | null = null;
 
-  isScrolled = false;
-
-  @HostListener("window:scroll", [])
-  onWindowScroll() {
-    const nav = document.getElementById("navbar-top");
-    const offset = window.pageYOffset || document.documentElement.scrollTop;
-
-    if (offset > 50) {
-      nav?.classList.add("scrolled");
-      nav?.classList.remove("navbar-transparent");
-    } else {
-      nav?.classList.remove("scrolled");
-      nav?.classList.add("navbar-transparent");
-    }
-  }
 
   openModal(img: string) {
     this.selectedImage = img;
