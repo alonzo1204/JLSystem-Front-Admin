@@ -2,10 +2,11 @@ import {Component, OnInit, TemplateRef, ViewChild} from '@angular/core';
 import { EventService } from '@core/services/event.service';
 import { Event } from '@/app/models/event.model';
 import {NgIf} from '@angular/common';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {NgbModal, NgbPagination} from '@ng-bootstrap/ng-bootstrap';
 import {ListEventsComponent} from '@views/events/components/list-events/list-events.component';
 import {EditEventComponent} from '@views/events/components/edit-events/edit-events.component';
 import {AddEventComponent} from '@views/events/components/add-events/add-events.component';
+import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-events',
@@ -14,7 +15,9 @@ import {AddEventComponent} from '@views/events/components/add-events/add-events.
     NgIf,
     ListEventsComponent,
     EditEventComponent,
-    AddEventComponent
+    AddEventComponent,
+    NgbPagination,
+    FormsModule
   ],
   styleUrls: ['./events.component.scss']
 })
@@ -27,6 +30,12 @@ export class EventsComponent implements OnInit {
   isLoadingImage: boolean = false;
   selectedEvent!: Event;
   modalRef: any;
+  filter: string = "";
+  filteredEvents: Event[] = [];
+  currentPage: number = 1;
+  itemsPerPage: number = 13;
+  paginatedEvents: Event[] = [];
+  collectionSize: number = 0;
 
   @ViewChild('modalAdd', { static: false }) modalAdd!: TemplateRef<any>;
   @ViewChild('deleteModal', { static: false }) deleteModal!: TemplateRef<any>;
@@ -61,6 +70,16 @@ export class EventsComponent implements OnInit {
     });
   }
 
+  updatePaginatedEvents(): void {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    this.paginatedEvents = this.filteredEvents.slice(start, end);
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.updatePaginatedEvents();
+  }
 
   openModal(modalRef: TemplateRef<any>): void {
     this.modalService.open(modalRef, { centered: true, windowClass: 'custom-small-modal' });
@@ -80,12 +99,30 @@ export class EventsComponent implements OnInit {
     this.eventService.getEventList().subscribe({
       next: (data) => {
         this.events = data;
+        this.applyFilter();
       },
       error: (err) => {
         console.error('Error al cargar eventos:', err);
       }
     });
   }
+  applyFilter(): void {
+    const term = this.filter.toLowerCase().trim();
+
+    if (!term) {
+      this.filteredEvents = [...this.events];
+    } else {
+      this.filteredEvents = this.events.filter((event) =>
+        event.name.toLowerCase().includes(term) ||
+        event.eventCode?.toLowerCase().includes(term)
+      );
+    }
+
+    this.collectionSize = this.filteredEvents.length;
+    this.currentPage = 1;
+    this.updatePaginatedEvents();
+  }
+
   openEditModal(event: Event): void {
     this.selectedEvent = { ...event };
 

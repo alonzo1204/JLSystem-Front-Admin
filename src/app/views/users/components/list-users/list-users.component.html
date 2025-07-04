@@ -1,8 +1,8 @@
-<div *ngIf="displayedUsers.length === 0" class="text-muted">
+<div *ngIf="users.length === 0" class="text-muted">
   No hay usuarios registrados para este evento.
 </div>
 
-<div *ngIf="displayedUsers.length > 0" class="table-responsive">
+<div *ngIf="users.length > 0" class="table-responsive">
   <table class="table table-hover align-middle mb-0">
     <thead class="table-light">
     <tr>
@@ -18,7 +18,7 @@
     </tr>
     </thead>
     <tbody>
-    <tr *ngFor="let user of displayedUsers">
+    <tr *ngFor="let user of users">
       <td>{{ user.code }}</td>
       <td>{{ user.firstName }} {{ user.lastName }}</td>
       <td>{{ user.dni }}</td>

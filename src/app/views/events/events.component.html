@@ -10,13 +10,40 @@
       </div>
 
       <div class="card-body">
+
+        <!-- Buscador -->
+        <div class="mb-3 row">
+          <label for="event-filter" class="col-sm-auto col-form-label">Filtrar eventos</label>
+          <div class="col-sm-6 col-md-4 col-lg-3">
+            <input
+              id="event-filter"
+              class="form-control"
+              type="text"
+              [(ngModel)]="filter"
+              (ngModelChange)="applyFilter()"
+              placeholder="Buscar por nombre de evento..."
+            />
+          </div>
+        </div>
         <app-list-events
-          [displayedEvents]="events"
+          [displayedEvents]="paginatedEvents"
           (edit)="openEditModal($event)"
           [remove]="openDeleteModal.bind(this)"
           (openPhoto)="openPhotoModal($event)"
           (openDescription)="openDescriptionModal($event)">
         </app-list-events>
+
+        <!-- Paginación -->
+        <ngb-pagination
+          class="d-flex justify-content-end mt-3"
+          [collectionSize]="collectionSize"
+          [pageSize]="itemsPerPage"
+          [(page)]="currentPage"
+          (pageChange)="onPageChange($event)"
+          [boundaryLinks]="true"
+          [maxSize]="5"
+          size="sm">
+        </ngb-pagination>
       </div>
     </div>
   </div>

@@ -24,13 +24,44 @@
       </div>
 
       <div class="card-body">
+        <!-- Buscador -->
+        <div class="mb-3 row">
+          <label for="table-filtering-search" class="col-sm-auto col-form-label">
+            Filtrar Búsqueda
+          </label>
+          <div class="col-sm-6 col-md-4 col-lg-3">
+            <input
+              id="table-filtering-search"
+              class="form-control"
+              type="text"
+              [(ngModel)]="filter"
+              (ngModelChange)="onSearchChange()"
+              placeholder="Buscar por nombre, DNI, código..."
+            />
+          </div>
+        </div>
+
+        <!-- Tabla de usuarios -->
         <app-list-users
-          [displayedUsers]="users"
+          [users]="paginatedUsers"
           (openPhoto)="openPhotoModal($event)"
           (toggleStatus)="onToggleUserStatus($event)"
           (edit)="openEditModal($event)"
           (remove)="openDeleteModal($event)"
         ></app-list-users>
+
+        <!-- Paginación con ng-bootstrap -->
+        <ngb-pagination
+          class="d-flex justify-content-end mt-3"
+          [collectionSize]="collectionSize"
+          [pageSize]="itemsPerPage"
+          [(page)]="currentPage"
+          (pageChange)="onPageChange($event)"
+          [boundaryLinks]="true"
+          [maxSize]="5"
+          size="sm"
+        >
+        </ngb-pagination>
       </div>
     </div>
   </div>

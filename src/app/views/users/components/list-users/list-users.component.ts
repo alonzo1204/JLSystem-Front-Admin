@@ -10,6 +10,7 @@ import { NgForOf, NgIf } from "@angular/common";
 })
 export class ListUsersComponent {
   @Input() displayedUsers: User[] = [];
+  @Input() users: User[] = [];
 
   @Output() edit = new EventEmitter<User>();
   @Output() remove = new EventEmitter<number>();

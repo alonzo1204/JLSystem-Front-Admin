@@ -6,14 +6,14 @@ import { Event } from "@/app/models/event.model";
 import { FormsModule } from "@angular/forms";
 import { NgForOf, NgIf } from "@angular/common";
 import { ListUsersComponent } from "@views/users/components/list-users/list-users.component";
-import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
+import {NgbModal, NgbPagination} from "@ng-bootstrap/ng-bootstrap";
 import { EditUserComponent } from "@views/users/components/edit-users/edit-users.component";
 import { AddUserComponent } from "@views/users/components/add-users/add-users.component";
 
 @Component({
   selector: "app-users",
   templateUrl: "./users.component.html",
-  imports: [FormsModule, NgForOf, ListUsersComponent, NgIf],
+  imports: [FormsModule, NgForOf, ListUsersComponent, NgIf, NgbPagination],
   styleUrls: ["./users.component.scss"],
 })
 export class UsersComponent implements OnInit {
@@ -24,6 +24,13 @@ export class UsersComponent implements OnInit {
   userIdToDelete: number | null = null;
   errorMessage: string = "";
   modalRef: any;
+  filteredUsers: User[] = [];
+  filter: string = "";
+
+  currentPage: number = 1;
+  itemsPerPage: number = 7;
+  paginatedUsers: User[] = [];
+  collectionSize: number = 0;
 
   @ViewChild("deleteModal") deleteModal!: TemplateRef<any>;
   @ViewChild("photoModal", { static: false }) photoModal!: TemplateRef<any>;
@@ -55,10 +62,47 @@ export class UsersComponent implements OnInit {
     this.userService.getUsersByEventCode(code).subscribe({
       next: (data: User[]) => {
         this.users = data;
-        console.log(this.users)
+        this.applyFilter();
       },
       error: (err) => console.error("Error al cargar usuarios:", err),
     });
+  }
+
+  onSearchChange(): void {
+    this.applyFilter();
+  }
+
+  applyFilter(): void {
+    const term = this.filter.toLowerCase().trim();
+
+    if (!term) {
+      this.filteredUsers = [...this.users];
+    } else {
+      this.filteredUsers = this.users.filter((user) => {
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        return (
+          user.code?.toLowerCase().includes(term) ||
+          fullName.includes(term) ||
+          user.dni?.toLowerCase().includes(term) ||
+          user.phone?.toLowerCase().includes(term) ||
+          user.location?.toLowerCase().includes(term)
+        );
+      });
+    }
+
+    this.collectionSize = this.filteredUsers.length;
+    this.currentPage = 1;
+    this.updatePaginatedUsers();
+  }
+
+  updatePaginatedUsers(): void {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    this.paginatedUsers = this.filteredUsers.slice(start, end);
+  }
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.updatePaginatedUsers();
   }
 
   onEventChange(code: string): void {
@@ -71,6 +115,7 @@ export class UsersComponent implements OnInit {
     console.log(imgUrl);
     this.modalService.open(this.photoModal, { centered: true });
   }
+
 
   onToggleUserStatus(user: User): void {
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
