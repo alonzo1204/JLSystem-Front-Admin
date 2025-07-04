@@ -1,7 +1,6 @@
 import { Component, OnInit ,ViewEncapsulation} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { EventService } from "@core/services/event.service";
-import { RouterLink } from "@angular/router";
 import {
   FormBuilder,
   FormGroup,
@@ -15,7 +14,7 @@ import { UserService } from "@core/services/user.service";
   selector: "app-codebydni",
   standalone: true,
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: "./codebydni.component.html",
   styleUrls: ["../../../styles-landing.scss"],
 })
