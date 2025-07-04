@@ -40,6 +40,9 @@ export class AllEventsComponent implements OnInit {
   resultMessage: string = "";
   codeFound: string | null = null;
   loading = false;
+  isScrolled = false;
+  isCollapsed = true;
+  selectedImage: string | null = null;
 
   constructor(
     private eventService: EventService,
@@ -104,4 +107,13 @@ export class AllEventsComponent implements OnInit {
         this.resultMessage = `Tu código es: ${res.code}`;
       });
   }
+
+  openModal(img: string) {
+    this.selectedImage = img;
+  }
+
+  closeModal() {
+    this.selectedImage = null;
+  }
+
 }
