@@ -286,9 +286,12 @@ nav.scrolled {
 }
 
 .footer-divider {
-  border-top: 1px solid #555;
-  margin-top: 2rem;
+  border: none;
+  border-top: 2px solid #888; // línea más gruesa y visible
+  width: 60%; // controlas el ancho
+  margin: 2rem auto; // centrado horizontal con separación vertical
 }
+
 
 .text-info {
   color: #00c8ff !important;
@@ -1035,23 +1038,34 @@ input[type="checkbox"] {
   transform: scale(1.05);
 }
 
-  //inicio- eduardo
+//inicio- eduardo
 
+//fin- eduardo
 
+//inicio- alonzo
 
+@media (max-width: 768px) {
+  .footer-main .col-md-4:last-child {
+    margin-top: 2rem; // Aplica margen en responsive
+    padding: auto;
+  }
+    .footer-links {
+    text-align: center;
+  }
+}
 
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+  transition: transform 0.3s ease;
+  text-decoration: none;
 
-  //fin- eduardo
+  &:hover {
+    transform: scale(1.05);
+    text-decoration: underline;
+  }
+}
 
-
-  //inicio- alonzo
-
-
-
-
-
-
-
-
-  
-  //alonzo
+//alonzo
