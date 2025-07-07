@@ -12,9 +12,9 @@ import {
 import { User } from "@/app/models/user.model";
 import { EventService } from "@core/services/event.service";
 import { UserService } from "@core/services/user.service";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute } from "@angular/router";
 import { FormsModule } from "@angular/forms";
-import { CommonModule, NgClass, NgIf } from "@angular/common";
+import { CommonModule, NgIf } from "@angular/common";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
 import { Router } from "@angular/router";
@@ -28,9 +28,7 @@ import { HeaderComponent } from "@/app/shared/header/header.component";
   encapsulation: ViewEncapsulation.None,
   standalone: true,
   imports: [
-    RouterLink,
     FormsModule,
-    NgClass,
     NgIf,
     CommonModule,
     FooterComponent,
@@ -87,7 +85,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     "Moquegua",
     "Huancavelica",
   ].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
-
+  private successModalRef: any;
   events: { id: number; name: string }[] = [];
   showValidation = false;
   @Output() close = new EventEmitter<void>();
@@ -113,9 +111,22 @@ export class RegisterComponent implements OnInit, OnDestroy {
     url: string;
   } | null = null;
   openSuccessModal(): void {
-    this.modalService.open(this.createSuccessModal, { centered: true });
-  }
+    const modalRef = this.modalService.open(this.createSuccessModal, {
+      centered: true,
+      backdrop: 'static',
+      keyboard: false,
+    });
 
+
+    setTimeout(() => {
+      modalRef.close();
+    }, 1000);
+  }
+  closeSuccessModal(): void {
+    if (this.successModalRef) {
+      this.successModalRef.close();
+    }
+  }
   updateCountdown() {
     const now = new Date().getTime();
     const distance = this.targetDate.getTime() - now;
