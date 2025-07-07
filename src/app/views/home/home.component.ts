@@ -8,33 +8,42 @@ import {
 import Chart from "chart.js/auto";
 import { RouterLink } from "@angular/router";
 import { NgbCollapseModule } from "@ng-bootstrap/ng-bootstrap";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import { NgClass, NgForOf, NgIf } from "@angular/common";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
-
 
 @Component({
   selector: "app-home",
   standalone: true,
-  imports: [NgbCollapseModule, NgIf, NgForOf, RouterLink, NgClass, FooterComponent, HeaderComponent],
+  imports: [
+    NgbCollapseModule,
+    NgIf,
+    NgForOf,
+    RouterLink,
+    NgClass,
+    FooterComponent,
+    HeaderComponent,
+  ],
   templateUrl: "home.component.html",
   styleUrls: ["../../../styles-landing.scss"],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
 })
 export class HomeComponent implements OnInit, OnDestroy {
   images = [
-    "assets/img/ganador1.jpeg",
-    "assets/img/ganador2.jpeg",
-    "assets/img/ganador3.jpeg",
-    "assets/img/ganador4.jpeg",
-    "assets/img/ganador5.jpeg",
-    "assets/img/ganador6.jpeg",
-    "assets/img/ganador7.jpeg",
-    "assets/img/ganador8.jpeg",
-    "assets/img/ganador9.jpeg",
-    "assets/img/ganador10.jpeg",
-    "assets/img/ganador11.jpeg",
-    "assets/img/ganador12.jpeg",
+    "assets/img/1.png",
+    "assets/img/2.png",
+    "assets/img/3.png",
+    "assets/img/4.png",
+    "assets/img/5.png",
+    "assets/img/6.png",
+    "assets/img/7.png",
+    "assets/img/8.png",
+    "assets/img/9.png",
+    "assets/img/10.png",
+    "assets/img/11.png",
+    "assets/img/12.png",
+    "assets/img/13.png",
+    "assets/img/14.png",
   ];
   currentIndex = 0;
   isCollapsed = true;
@@ -47,7 +56,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   minutes: number = 0;
   seconds: number = 0;
   selectedImage: string | null = null;
-
 
   openModal(img: string) {
     this.selectedImage = img;
@@ -181,8 +189,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   cerrarMenu() {
-    console.log('Cerrar menú clickeado');
+    console.log("Cerrar menú clickeado");
     this.isCollapsed = true;
   }
-
 }

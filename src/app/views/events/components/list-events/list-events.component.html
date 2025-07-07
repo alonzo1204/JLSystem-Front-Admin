@@ -1,55 +1,91 @@
-<div *ngIf="displayedEvents.length === 0" class="text-muted">No hay eventos registrados.</div>
+<div *ngIf="displayedEvents.length === 0" class="text-muted">
+  No hay eventos registrados.
+</div>
 
 <div *ngIf="displayedEvents.length > 0" class="table-responsive">
-  <table class="table table-hover align-middle mb-0"><thead class="table-light">
-  <tr>
-    <th>Código</th>
-    <th>Nombre</th>
-    <th>Inicio</th>
-    <th>Fin</th>
-    <th>Precio</th>
-    <th>Premio</th>
-    <th>Tickets</th>
-    <th>Descripcion</th>
-    <th>Foto</th>
-    <th class="text-center">Acciones</th>
-  </tr>
-  </thead>
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Inicio</th>
+        <th>Fin</th>
+        <th>Precio</th>
+        <th>Tickets Disponibles</th>
+        <th>Tickets Vendidos</th>
+        <th>Estado</th>
+        <th>Descripción</th>
+        <th>Foto</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
     <tbody>
-    <tr *ngFor="let event of displayedEvents">
-      <td>{{ event.eventCode }}</td>
-      <td>{{ event.name }}</td>
-      <td>{{ event.startDate }}</td>
-      <td>{{ event.endDate }}</td>
-      <td>S/ {{ event.price }}</td>
-      <td>{{ event.prize }}</td>
-      <td>{{ event.ticketCount }}</td>
+      <tr *ngFor="let event of enrichedEvents">
+        <td>{{ event.eventCode }}</td>
+        <td>{{ event.name }}</td>
+        <td>{{ event.startDate }}</td>
+        <td>{{ event.endDate }}</td>
+        <td>S/ {{ event.price }}</td>
+        <td>{{ event.disponibles ?? "—" }}</td>
+        <td>{{ event.vendidos ?? "—" }}</td>
 
-      <!-- Descripción con tooltip o modal -->
-      <td>
-        <button
-          type="button"
-          class="btn btn-link btn-sm p-0"
-          (click)="showDescription(event.description!)">
-          Ver
-        </button>
-      </td>
+        <!-- Estado (switch personalizado) -->
+        <td>
+          <div>
+            <input
+              type="checkbox"
+              [id]="'switch-' + event.id"
+              [checked]="event.status"
+              (change)="onToggleStatus(event)"
+              data-switch="success"
+            />
+            <label
+              [for]="'switch-' + event.id"
+              [attr.data-on-label]="'Sí'"
+              [attr.data-off-label]="'No'"
+              class="mb-0 d-block"
+            ></label>
+          </div>
+        </td>
 
-      <!-- Ver Foto -->
-      <td>
-        <a href="javascript:void(0);"
-           class="link-secondary text-decoration-underline"
-           (click)="openPhoto.emit(event.imageUrl || '')">
-          Ver Foto
-        </a>
-      </td>
+        <!-- Descripción con modal -->
+        <td>
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0"
+            (click)="showDescription(event.description!)"
+          >
+            Ver
+          </button>
+        </td>
 
-      <!-- Acciones -->
-      <td class="text-center">
-        <button class="btn btn-sm btn-soft-primary" (click)="edit.emit(event)">Editar</button>
-        <button class="btn btn-sm btn-soft-danger" (click)="remove(event.id!)">Eliminar</button>
-      </td>
-    </tr>
+        <!-- Ver Foto -->
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="openPhoto.emit(event.imageUrl || '')"
+          >
+            Ver Foto
+          </a>
+        </td>
+
+        <!-- Acciones -->
+        <td class="text-center">
+          <button
+            class="btn btn-sm btn-soft-primary"
+            (click)="edit.emit(event)"
+          >
+            Editar
+          </button>
+          <button
+            class="btn btn-sm btn-soft-danger"
+            (click)="remove(event.id!)"
+          >
+            Eliminar
+          </button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>

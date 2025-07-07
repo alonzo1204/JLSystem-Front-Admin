@@ -1,203 +1,290 @@
-<div class="row">
-  <div class="col-lg-6 col-md-8 mx-auto">
-    <div class="card">
-      <div
-        class="card-header border-bottom border-dashed d-flex justify-content-between align-items-center"
-      >
-        <h4 class="card-title mb-0">Registrar Usuario</h4>
+<app-header></app-header>
+
+<div class="wrapper">
+  <!-- CONTADOR + NOMBRE + DISPONIBILIDAD --------------------------------->
+  <section class="countdown-section text-white py-4">
+    <div class="text-center">
+      <!-- Nombre del evento -->
+      <h2 class="fw-bold mb-2 fs-4">
+        {{ eventInfo?.name || "Sorteo" }}
+      </h2>
+
+      <div class="countdown-title">EL SORTEO EMPIEZA EN:</div>
+
+      <!-- Reloj -->
+      <div class="d-flex justify-content-center gap-4">
+        <div class="countdown-box">
+          <span class="number">{{ days }}</span>
+          <span class="label">Días</span>
+        </div>
+        <div class="countdown-box">
+          <span class="number">{{ hours }}</span>
+          <span class="label">Horas</span>
+        </div>
+        <div class="countdown-box">
+          <span class="number">{{ minutes }}</span>
+          <span class="label">Minutos</span>
+        </div>
+        <div class="countdown-box">
+          <span class="number">{{ seconds }}</span>
+          <span class="label">Segundos</span>
+        </div>
       </div>
 
-      <div class="card-body">
-        <form>
-          <!-- Nombre y Apellido -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Nombre *</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="user.firstName"
-                name="firstName"
-                [class.is-invalid]="showValidation && !user.firstName?.trim()"
-              />
-              <div
-                *ngIf="showValidation && !user.firstName?.trim()"
-                class="invalid-feedback"
-              >
-                El nombre es obligatorio.
+      <!-- Tickets disponibles / totales -->
+      <p class="mt-3 fs-5">
+        Tickets disponibles:
+        <strong>{{ eventInfo?.disponibles }}</strong> /
+        {{ eventInfo?.totalTickets }}
+      </p>
+    </div>
+  </section>
+
+  <!-- INFO + FORMULARIO --------------------------------------------------->
+  <section
+    *ngIf="eventInfo?.disponibles > 0"
+    class="info-form-section flyer-background text-white py-5"
+  >
+    <div class="container position-relative z-1">
+      <div class="row align-items-center">
+        <!-- Columna Izquierda: Pasos -->
+        <div
+          class="col-md-6 mb-5 mb-md-0 text-center text-md-start flyer-steps"
+        >
+          <!-- Nombre dinámico del sorteo -->
+          <h2 class="mb-4 text-white fw-bold fs-2">
+            {{ eventInfo?.name || "Sorteo" }}
+          </h2>
+
+          <!-- PASO 1 -->
+          <div class="paso">
+            <h4 class="fw-bold text-white mb-3">PASO 1: Medios de Pago</h4>
+            <p class="text-light fs-5 mb-3">
+              Elige cualquiera de los siguientes métodos:
+            </p>
+            <ul class="list-unstyled text-light fs-5">
+              <li>
+                📲 <strong>Yape / Plin</strong> al
+                <span class="highlight">920582662</span> (Noelia Onton)
+              </li>
+              <li>
+                📲 <strong>Yape / Plin</strong> al
+                <span class="highlight">920582911</span> (José Luis Veramendi)
+              </li>
+              <li>
+                🏦 <strong>Cuenta Interbank:</strong>
+                <span class="highlight">2003003548919</span> (JLMOTORSCOMPANY)
+              </li>
+              <li>
+                🏦 <strong>CCI:</strong>
+                <span class="highlight">00320000300354891931</span>
+              </li>
+            </ul>
+
+            <!-- QRs -->
+            <div class="qr-grid my-4">
+              <div class="qr-item">
+                <img
+                  src="assets/img/qr_alonzo.png"
+                  alt="QR Noelia"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
+              </div>
+              <div class="qr-item">
+                <img
+                  src="assets/img/qr_alonzo.png"
+                  alt="QR Veramendi"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">José Luis Veramendi</p>
+              </div>
+              <div class="qr-item">
+                <img
+                  src="assets/img/qr_alonzo.png"
+                  alt="QR Interbank"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">Interbank</p>
+              </div>
+              <div class="qr-item">
+                <img src="assets/img/qr_alonzo.png" alt="QR CCI" width="120" />
+                <p class="qr-label fs-6 mt-2 text-light">CCI Interbank</p>
               </div>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Apellido *</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="user.lastName"
-                name="lastName"
-                [class.is-invalid]="showValidation && !user.lastName?.trim()"
-              />
-              <div
-                *ngIf="showValidation && !user.lastName?.trim()"
-                class="invalid-feedback"
-              >
-                El apellido es obligatorio.
-              </div>
-            </div>
+
+            <!-- Precio dinámico -->
+            <p class="mt-3 fs-5 text-light">Costo del ticket:</p>
+            <h2 class="fw-bold text-white mb-0">
+              S/{{ eventInfo?.price || "—" }}
+            </h2>
           </div>
 
-          <!-- DNI y Teléfono -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">DNI *</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="user.dni"
-                name="dni"
-                [class.is-invalid]="showValidation && !user.dni?.trim()"
-              />
-              <div
-                *ngIf="showValidation && !user.dni?.trim()"
-                class="invalid-feedback"
-              >
-                El DNI es obligatorio.
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">WhatsApp*</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="user.phone"
-                name="phone"
-                [class.is-invalid]="showValidation && !user.phone?.trim()"
-              />
-              <div
-                *ngIf="showValidation && !user.phone?.trim()"
-                class="invalid-feedback"
-              >
-                El teléfono es obligatorio.
-              </div>
-            </div>
+          <!-- PASO 2 -->
+          <div class="paso mt-5">
+            <h4 class="fw-bold text-white mb-3">
+              PASO 2: Rellena el formulario y sube tu comprobante
+            </h4>
+            <p class="text-light fs-5">
+              <strong
+                >Completa el siguiente formulario con toda la información
+                correspondiente</strong
+              ><br />
+              y sube tu captura de Yape/Plin o Transferencia Bancaria
+            </p>
           </div>
 
-          <!-- Ubicación y Monto -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Ubicación *</label>
-              <select
-                class="form-select"
-                [(ngModel)]="user.location"
-                name="location"
-                [class.is-invalid]="showValidation && !user.location?.trim()"
-              >
-                <option value="" disabled selected>
-                  Selecciona una provincia
-                </option>
-                <option
-                  *ngFor="let provincia of provinciasPeru"
-                  [value]="provincia"
+          <!-- PASO 3 -->
+          <div class="paso mt-5">
+            <h4 class="fw-bold text-white mb-3">PASO 3: Espera confirmación</h4>
+            <p class="text-light fs-5">
+              <strong
+                >Para visualizar tu código dirígete a la sección “Tu
+                Ticket”</strong
+              >.<br />
+              Ten paciencia, puede demorar hasta <strong>2 días</strong> en
+              confirmarse.
+            </p>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario -->
+        <div class="col-md-6">
+          <div class="card form-glass p-4">
+            <div class="card-body">
+              <h4 class="card-title text-center mb-4">¡Registra tu ticket!</h4>
+
+              <form>
+                <!-- DNI + WhatsApp -->
+                <div class="row mb-3">
+                  <div class="col">
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="DNI"
+                      [(ngModel)]="user.dni"
+                      name="dni"
+                    />
+                  </div>
+                  <div class="col">
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="WhatsApp"
+                      [(ngModel)]="user.phone"
+                      name="phone"
+                    />
+                  </div>
+                </div>
+
+                <!-- Nombre + Apellido -->
+                <div class="row mb-3">
+                  <div class="col">
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Nombres"
+                      [(ngModel)]="user.firstName"
+                      name="firstName"
+                    />
+                  </div>
+                  <div class="col">
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Apellidos"
+                      [(ngModel)]="user.lastName"
+                      name="lastName"
+                    />
+                  </div>
+                </div>
+
+                <!-- Ubicación -->
+                <div class="mb-3">
+                  <select
+                    class="form-select"
+                    [(ngModel)]="user.location"
+                    name="location"
+                  >
+                    <option value="" disabled selected>
+                      Selecciona Departamento
+                    </option>
+                    <option
+                      *ngFor="let provincia of provinciasPeru"
+                      [value]="provincia"
+                    >
+                      {{ provincia }}
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Monto abonado -->
+                <div class="mb-3">
+                  <input
+                    type="number"
+                    class="form-control"
+                    placeholder="Monto Abonado"
+                    [(ngModel)]="user.amountPaid"
+                    name="amountPaid"
+                  />
+                </div>
+
+                <!-- Imagen comprobante -->
+                <div class="mb-3">
+                  <input
+                    type="file"
+                    class="form-control"
+                    accept="image/*"
+                    (change)="onFileSelected($event)"
+                  />
+                </div>
+
+                <!-- Mayor de edad -->
+                <div class="checkbox-wrap mb-3">
+                  <input
+                    type="checkbox"
+                    id="isAdult"
+                    [(ngModel)]="formState.isAdult"
+                    name="isAdult"
+                    class="force-visible-checkbox"
+                  />
+                  <label for="isAdult">Confirmo que soy mayor de edad</label>
+                </div>
+
+                <!-- Botón -->
+                <button
+                  class="btn btn-primary w-100"
+                  (click)="submit()"
+                  [disabled]="!formState.isAdult || isLoadingImage"
                 >
-                  {{ provincia }}
-                </option>
-              </select>
-              <div
-                *ngIf="showValidation && !user.location?.trim()"
-                class="invalid-feedback"
-              >
-                La ubicación es obligatoria.
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label">Monto Abonado *</label>
-              <input
-                type="number"
-                class="form-control"
-                [(ngModel)]="user.amountPaid"
-                name="amountPaid"
-                [class.is-invalid]="
-                  showValidation && (!user.amountPaid || user.amountPaid <= 0)
-                "
-              />
-              <div
-                *ngIf="
-                  showValidation && (!user.amountPaid || user.amountPaid <= 0)
-                "
-                class="invalid-feedback"
-              >
-                El monto debe ser mayor a 0.
-              </div>
+                  {{ isLoadingImage ? "Subiendo imagen..." : "Guardar" }}
+                </button>
+              </form>
             </div>
           </div>
-
-          <!-- Estado y URL de imagen -->
-          <!--           <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">URL del Comprobante</label>
-              <input type="text" class="form-control" [(ngModel)]="user.paymentImage" name="paymentImage" />
-            </div>
-          </div> -->
-
-          <div class="mb-3">
-            <label class="form-label">Comprobante *</label>
-            <input
-              type="file"
-              class="form-control"
-              accept="image/*"
-              (change)="onFileSelected($event)"
-            />
-            <div *ngIf="isLoadingImage" class="form-text text-muted">
-              Subiendo imagen...
-            </div>
-            <div
-              *ngIf="showValidation && !user.paymentImage"
-              class="text-danger"
-            >
-              El comprobante es obligatorio.
-            </div>
-          </div>
-
-          <!-- Vista previa -->
-          <div *ngIf="uploadedFile?.url" class="text-center mt-2">
-            <p class="fw-semibold">Vista previa:</p>
-            <img
-              [src]="uploadedFile?.url"
-              alt="Vista previa"
-              class="img-thumbnail shadow-sm"
-              style="width: 250px; height: 250px; object-fit: contain"
-            />
-          </div>
-
-          <!-- Botones -->
-          <div class="text-end">
-            <button
-              type="button"
-              class="btn btn-secondary me-2"
-              routerLink="/home"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              class="btn btn-primary"
-              [disabled]="isLoadingImage"
-              (click)="submit()"
-            >
-              {{ isLoadingImage ? "Cargando imagen..." : "Guardar" }}
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
+  <!-- Si NO hay tickets disponibles -->
+  <section
+    *ngIf="eventInfo?.disponibles === 0"
+    class="py-5 text-center bg-dark text-white"
+  >
+    <div class="container">
+      <h2 class="fw-bold mb-3">¡Entradas agotadas!</h2>
+      <p class="fs-5">
+        Gracias por tu interés. Este evento ya no tiene tickets disponibles.
+      </p>
+    </div>
+  </section>
 </div>
 
 <!-- Modal de éxito -->
 <ng-template #createSuccessModal let-modal>
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">
-      <h4 class="modal-title">✔ Usuario registrado</h4>
+      <h4 class="modal-title">✔ Evento creado</h4>
       <button
         type="button"
         class="btn-close btn-close-white"
@@ -206,7 +293,7 @@
       ></button>
     </div>
     <div class="modal-body">
-      <p>El usuario fue registrado exitosamente.</p>
+      <p>El evento fue creado exitosamente.</p>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-light" (click)="modal.dismiss()">
@@ -215,3 +302,5 @@
     </div>
   </div>
 </ng-template>
+
+<app-footer></app-footer>

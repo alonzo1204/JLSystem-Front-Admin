@@ -10,6 +10,7 @@ export interface User {
   status?: boolean;
   code?: string;
   eventId: number;
+  ticketsBought: number;
   event?: {
     id: number;
     name: string;

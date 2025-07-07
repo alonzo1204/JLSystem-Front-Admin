@@ -8,5 +8,7 @@ export interface Event {
   ticketCount: number;
   description?: string;
   prize: number;
+  status: boolean;
   imageUrl?: string;
 }
+

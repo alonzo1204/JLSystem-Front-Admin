@@ -1,6 +1,11 @@
 <div class="modal-header">
   <h5 class="modal-title">Agregar Evento</h5>
-  <button type="button" class="btn-close" (click)="close.emit()" aria-label="Close"></button>
+  <button
+    type="button"
+    class="btn-close"
+    (click)="close.emit()"
+    aria-label="Close"
+  ></button>
 </div>
 
 <div class="modal-body">
@@ -35,7 +40,10 @@
           required
           [class.is-invalid]="showValidation && !newEvent.startDate"
         />
-        <div *ngIf="showValidation && !newEvent.startDate" class="invalid-feedback">
+        <div
+          *ngIf="showValidation && !newEvent.startDate"
+          class="invalid-feedback"
+        >
           La fecha de inicio es obligatoria.
         </div>
       </div>
@@ -49,7 +57,10 @@
           required
           [class.is-invalid]="showValidation && !newEvent.endDate"
         />
-        <div *ngIf="showValidation && !newEvent.endDate" class="invalid-feedback">
+        <div
+          *ngIf="showValidation && !newEvent.endDate"
+          class="invalid-feedback"
+        >
           La fecha de fin es obligatoria.
         </div>
       </div>
@@ -67,7 +78,10 @@
           required
           [class.is-invalid]="showValidation && newEvent.price == null"
         />
-        <div *ngIf="showValidation && newEvent.price == null" class="invalid-feedback">
+        <div
+          *ngIf="showValidation && newEvent.price == null"
+          class="invalid-feedback"
+        >
           El precio es obligatorio.
         </div>
       </div>
@@ -81,11 +95,14 @@
           required
           [class.is-invalid]="showValidation && newEvent.ticketCount == null"
         />
-        <div *ngIf="showValidation && newEvent.ticketCount == null" class="invalid-feedback">
+        <div
+          *ngIf="showValidation && newEvent.ticketCount == null"
+          class="invalid-feedback"
+        >
           La cantidad de tickets es obligatoria.
         </div>
       </div>
-      <div class="col-md-4">
+      <!--       <div class="col-md-4">
         <label class="form-label">Premio *</label>
         <input
           type="number"
@@ -98,43 +115,65 @@
         <div *ngIf="showValidation && newEvent.prize == null" class="invalid-feedback">
           El premio es obligatorio.
         </div>
-      </div>
+      </div> -->
     </div>
 
     <!-- Descripción -->
     <div class="mb-3">
       <label class="form-label">Descripción</label>
-      <textarea class="form-control" [(ngModel)]="newEvent.description" name="description" rows="3"></textarea>
+      <textarea
+        class="form-control"
+        [(ngModel)]="newEvent.description"
+        name="description"
+        rows="3"
+      ></textarea>
     </div>
 
- <!-- Subir Imagen del Evento -->
+    <!-- Subir Imagen del Evento -->
     <div class="mb-3">
       <label class="form-label">Imagen del Evento</label>
       <input
         type="file"
         class="form-control"
         accept="image/*"
-        (change)="onFileSelected($event)" />  <!-- ✅ Input para seleccionar la imagen -->
+        (change)="onFileSelected($event)"
+      />
+      <!-- ✅ Input para seleccionar la imagen -->
     </div>
 
     <!-- Spinner de carga mientras se sube la imagen -->
-    <div *ngIf="isLoadingImage" class="d-flex align-items-center justify-content-center mt-2">
+    <div
+      *ngIf="isLoadingImage"
+      class="d-flex align-items-center justify-content-center mt-2"
+    >
       <strong>Cargando imagen...</strong>
-      <div class="spinner-border ms-2 text-primary" role="status" aria-hidden="true"></div>
+      <div
+        class="spinner-border ms-2 text-primary"
+        role="status"
+        aria-hidden="true"
+      ></div>
     </div>
 
     <!-- Vista previa de la imagen subida -->
     <div *ngIf="uploadedFile?.url" class="text-center mt-2">
       <p><strong>Vista previa:</strong></p>
-      <img [src]="uploadedFile?.url" alt="Vista previa" class="img-thumbnail shadow-sm"
-           style="width: 120px; height: 120px; object-fit: contain;" />
+      <img
+        [src]="uploadedFile?.url"
+        alt="Vista previa"
+        class="img-thumbnail shadow-sm"
+        style="width: 120px; height: 120px; object-fit: contain"
+      />
     </div>
   </form>
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-secondary" (click)="close.emit()">Cancelar</button>
-  <button type="button" class="btn btn-primary" (click)="createEvent()">Guardar</button>
+  <button type="button" class="btn btn-secondary" (click)="close.emit()">
+    Cancelar
+  </button>
+  <button type="button" class="btn btn-primary" (click)="createEvent()">
+    Guardar
+  </button>
 </div>
 
 <!-- Modal de éxito -->
@@ -142,13 +181,20 @@
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">
       <h4 class="modal-title">✔ Evento creado</h4>
-      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+        aria-label="Close"
+      ></button>
     </div>
     <div class="modal-body">
       <p>El evento fue creado exitosamente.</p>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">
+        Cerrar
+      </button>
     </div>
   </div>
 </ng-template>

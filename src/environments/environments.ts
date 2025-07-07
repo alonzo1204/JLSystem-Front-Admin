@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
-  apiUrl: "http://localhost:3000/api", // LOCAL
-  //apiUrl: 'https://fap-websystem-back-production.up.railway.app/api' // URL del BACKEND DESPLEGADO
+  //apiUrl: "http://localhost:3000/api", // LOCAL
+  apiUrl: 'https://jlsystem-back-production.up.railway.app/api', // URL del BACKEND DESPLEGADO
 
   firebase: {
     apiKey: "AIzaSyBhc1VzxZUL9OdKSA7cALO_EGizs1A-1AQ",

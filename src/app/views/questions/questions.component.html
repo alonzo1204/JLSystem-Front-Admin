@@ -1,23 +1,32 @@
 <app-header></app-header>
 
 <div class="wrapper">
-  <div class="page-header">
-    <!--     <img class="path" src="assets/img/blob.png" />
+<!--   <div class="page-header">
 
-    <img class="path2" src="assets/img/path2.png" />
-
-    <img class="shapes triangle" src="assets/img/triunghiuri.png" />
-
-    <img class="shapes wave" src="assets/img/waves.png" />
-
-    <img class="shapes squares" src="assets/img/patrat.png" />
-
-    <img class="shapes circle" src="assets/img/cercuri.png" /> -->
 
     <div class="banner-container">
       <img src="assets/img/z900se.jpg" alt="Banner JL" class="banner-image" />
     </div>
-  </div>
+  </div> -->
 
+  <section class="faq-container">
+    <h2>Preguntas Frecuentes</h2>
+    <p class="lead">
+      ¿Tienes dudas? ¡Aquí encontrarás todas las respuestas antes de unirte al
+      ride!
+    </p>
 
-<app-footer></app-footer>
+    <div *ngFor="let faq of faqs; let i = index" class="faq-item">
+      <button class="faq-question" (click)="toggle(i)">
+        <span>{{ faq.q }}</span>
+        <span class="faq-icon" [class.rotate]="faq.open">▲</span>
+      </button>
+
+      <div class="faq-answer" [class.show]="faq.open">
+        <p class="mb-0">{{ faq.a }}</p>
+      </div>
+    </div>
+  </section>
+
+  <app-footer></app-footer>
+</div>

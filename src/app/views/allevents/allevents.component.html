@@ -48,73 +48,89 @@
     <img class="shapes circle" src="assets/img/cercuri.png" /> -->
 
     <div class="banner-container">
-      <img src="assets/img/FLYER.png" alt="Banner JL" class="banner-image" />
+      <img src="assets/img/FLYER_2.png" alt="Banner JL" class="banner-image" />
     </div>
   </div>
 
-  <div class="container py-5">
-    <h2 class="text-center mb-4">Eventos</h2>
+  <section class="eventos-section">
+    <h2 class="text-center">Eventos Recientes</h2>
 
     <div *ngIf="publicEvents.length === 0" class="text-muted text-center">
       No hay eventos disponibles.
     </div>
 
-    <div class="row g-4 justify-content-center" *ngIf="publicEvents.length > 0">
-      <div class="col-md-4 col-sm-6" *ngFor="let event of publicEvents">
-        <a
-          [routerLink]="['/users/agregar']"
-          [queryParams]="{ eventId: event.id }"
-          class="text-decoration-none text-dark"
-        >
-          <div class="card shadow-sm h-100" style="cursor: pointer">
-            <img
-              *ngIf="event.imageUrl"
-              [src]="event.imageUrl"
-              class="card-img-top"
-              alt="Imagen del evento"
-              style="object-fit: cover; height: 200px"
-            />
-            <div class="card-body text-center">
-              <h5 class="card-title">Código: {{ event.eventCode }}</h5>
-            </div>
-          </div>
-        </a>
-      </div>
-    </div>
-  </div>
-  <!-- Carrusel responsive duplicado con hover -->
-  <div class="carousel-wrapper">
-    <div class="carousel-track">
-      <div class="slide" *ngFor="let img of images" (click)="openModal(img)">
-        <img [src]="img" [alt]="img" />
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal de imagen ampliada -->
-  <div class="image-modal" *ngIf="selectedImage" (click)="closeModal()">
-    <img [src]="selectedImage" alt="Imagen ampliada" />
-  </div>
-</div>
-
-<!-- Mensaje -->
-<div class="custom-footer">
-  <div class="social-banner">
-    <h2>¡SÉ PARTE DEL RIDE! DESCUBRE TODO LO NUEVO QUE TENEMOS PARA TI 🏍️</h2>
-    <div class="social-icons">
-      <a href="https://instagram.com" target="_blank"
-        ><i class="fab fa-instagram"></i
-      ></a>
+    <div class="event-grid" *ngIf="publicEvents.length > 0">
       <a
-        href="https://www.facebook.com/profile.php?id=100067511791778"
-        target="_blank"
-        ><i class="fab fa-tiktok"></i
-      ></a>
-      <a href="https://www.instagram.com/jl_vz28/" target="_blank"
-        ><i class="fab fa-facebook"></i
-      ></a>
+        class="event-card"
+        *ngFor="let event of publicEvents; index as i"
+        [style.--i]="i"
+        [routerLink]="['/register']"
+        [queryParams]="{ eventId: event.id }"
+      >
+        <img
+          [src]="event.imageUrl || 'assets/img/placeholder.png'"
+          alt="Evento"
+        />
+        <!--  <div class="event-code">Código: {{ event.eventCode }}</div> -->
+      </a>
     </div>
-  </div>
-</div>
+  </section>
 
-<app-footer></app-footer>
+  <section
+    class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5"
+  >
+    <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
+      ¡Consulta tu Código de Usuario desde Aquí!
+    </h1>
+
+    <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">
+      <h4 class="text-center mb-4">Consultar Código por DNI/CE</h4>
+
+      <form
+        [formGroup]="dniForm"
+        (ngSubmit)="onSubmit()"
+        class="row g-3 align-items-center justify-content-center"
+      >
+        <div class="col-md-7">
+          <input
+            type="text"
+            class="form-control dni-input"
+            placeholder="Ingrese su DNI"
+            formControlName="dni"
+            [class.is-invalid]="
+              dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
+            "
+          />
+          <div class="invalid-feedback text-start">
+            Ingrese un DNI válido (8 dígitos).
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <button
+            class="btn dni-btn btn-lg w-100 animate-fade delay-2"
+            type="submit"
+            [disabled]="loading || dniForm.invalid"
+          >
+            {{ loading ? "Buscando..." : "Buscar Código" }}
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-3">
+        <span
+          *ngIf="resultMessage"
+          class="dni-result-message"
+          [ngClass]="{
+            'text-success': codeFound,
+            'text-danger': !codeFound
+          }"
+        >
+          {{ resultMessage }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <app-footer></app-footer>
+</div>

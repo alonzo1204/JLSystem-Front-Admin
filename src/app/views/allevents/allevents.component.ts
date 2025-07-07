@@ -12,6 +12,7 @@ import { catchError, throwError } from "rxjs";
 import { UserService } from "@core/services/user.service";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
+import { Console } from "console";
 
 @Component({
   selector: "app-allevents",
@@ -58,6 +59,7 @@ export class AllEventsComponent implements OnInit {
     this.eventService.getPublicEventList().subscribe({
       next: (events) => {
         this.publicEvents = events;
+        console.log(this.publicEvents)
       },
       error: (err) => {
         console.error("Error cargando eventos públicos:", err);
