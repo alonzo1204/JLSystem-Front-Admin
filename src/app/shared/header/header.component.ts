@@ -1,17 +1,16 @@
 import {Component, HostListener} from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { CommonModule, NgIf, NgForOf } from '@angular/common';
+import { CommonModule} from '@angular/common';
 import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterModule, CommonModule, NgIf, NgForOf, NgbCollapseModule],
+  imports: [RouterModule, CommonModule, NgbCollapseModule],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent {
-
   isScrolled = false;
   isCollapsed = true;
   @HostListener("window:scroll", [])
@@ -27,4 +26,17 @@ export class HeaderComponent {
       nav?.classList.add("navbar-transparent");
     }
   }
+
+  onCloseButtonClick(event: Event): void {
+    event.stopPropagation();
+    this.isCollapsed = true;
+  }
+
+  openMenu() {
+    if (!this.isCollapsed) {
+      return;
+    }
+    this.isCollapsed = false;
+  }
+
 }
