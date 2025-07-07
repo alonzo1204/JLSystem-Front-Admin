@@ -901,7 +901,9 @@ input[type="checkbox"] {
 
 @media (max-width: 576px) {
   .qr-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    justify-items: center;
   }
 }
 .countdown-section {
@@ -1126,6 +1128,19 @@ input[type="checkbox"] {
     text-decoration: underline;
   }
 }
+
+.available-text {
+  font-size: 2.8rem !important;
+  font-weight: 700 !important;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+  text-align: center !important;
+
+  @media (max-width: 576px) {
+    font-size: 2rem !important;
+  }
+}
+
 
 //inicio- alonzo
 
