@@ -26,13 +26,10 @@
       </a>
 
       <button
-        aria-controls="navigation-index"
-        aria-label="Toggle navigation"
         class="navbar-toggler"
-        [attr.aria-expanded]="!isCollapsed"
-        (click)="isCollapsed = !isCollapsed"
-        id="navigation"
         type="button"
+        aria-label="Abrir menú"
+        (click)="openMenu()"
       >
         <span class="navbar-toggler-bar bar1"> </span>
         <span class="navbar-toggler-bar bar2"> </span>
@@ -42,24 +39,22 @@
 
     <div
       class="navbar-collapse justify-content-end"
-      [ngClass]="{ show: !isCollapsed }"
+      [class.collapse]="isCollapsed"
+      [class.show]="!isCollapsed"
       id="navbar-toggler"
-      style="background-color: rgb(252, 5, 25);"
+      style="background-color: rgb(252, 5, 25); transition: height 0.3s ease;"
     >
       <div class="navbar-collapse-header">
         <div class="row">
           <div class="col-6 collapse-brand"><a> JL• </a></div>
           <div class="col-6 collapse-close text-right">
             <button
-              aria-controls="navigation-index"
-              aria-label="Toggle navigation"
-              class="navbar-toggler"
-              [attr.aria-expanded]="!isCollapsed"
-              (click)="isCollapsed = !isCollapsed"
-              id="navbar-toggle-button"
+              class="close"
               type="button"
+              aria-label="Cerrar menú"
+              (click)="onCloseButtonClick($event)"
             >
-              <i class="tim-icons icon-simple-remove"> </i>
+            <i class="tim-icons icon-simple-remove"></i>
             </button>
           </div>
         </div>
