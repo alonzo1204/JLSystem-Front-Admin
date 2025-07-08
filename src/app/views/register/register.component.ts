@@ -91,6 +91,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
   paymentType: 'total' | 'parcial' = 'parcial';
   paymentAmount: number = 0;
 
+  ticketCount: number = 1;
+  totalCalculatedAmount: number = 0;
+
   @Output() close = new EventEmitter<void>();
   @Output() created = new EventEmitter<void>();
 
@@ -281,4 +284,11 @@ export class RegisterComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearInterval(this.intervalId);
   }
+
+  updateTotalAmount(): void {
+    const eventPrice = this.eventInfo?.price || 0;
+    this.totalCalculatedAmount = this.ticketCount * eventPrice;
+    this.paymentAmount = this.totalCalculatedAmount;
+  }
+
 }

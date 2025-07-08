@@ -251,8 +251,8 @@
                   </div>
                 </div>
 
-                <!-- Monto -->
-                <div class="mb-3">
+                <!-- Monto o Cantidad según tipo de pago -->
+                <div class="mb-3" *ngIf="paymentType === 'partial'">
                   <input
                     type="number"
                     class="form-control"
@@ -262,6 +262,33 @@
                     required
                   />
                 </div>
+
+                <div *ngIf="paymentType === 'total'">
+                  <div class="mb-2">
+                    <label for="ticketCount" class="form-label">Cantidad de Tickets</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="ticketCount"
+                      min="1"
+                      step="1"
+                      [(ngModel)]="ticketCount"
+                      name="ticketCount"
+                      (input)="updateTotalAmount()"
+                    />
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Monto Total</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      [value]="totalCalculatedAmount | currency:'S/'"
+                      readonly
+                    />
+                  </div>
+                </div>
+
 
                 <!-- Imagen comprobante -->
                 <div class="mb-3">
