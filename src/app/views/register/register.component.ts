@@ -88,6 +88,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
   private successModalRef: any;
   events: { id: number; name: string }[] = [];
   showValidation = false;
+  paymentType: 'total' | 'parcial' = 'parcial';
+  paymentAmount: number = 0;
+
   @Output() close = new EventEmitter<void>();
   @Output() created = new EventEmitter<void>();
 
@@ -209,11 +212,18 @@ export class RegisterComponent implements OnInit, OnDestroy {
       !location?.trim() ||
       !paymentImage?.trim() ||
       !eventId ||
-      amountPaid === null ||
-      amountPaid === undefined ||
-      amountPaid <= 0
+      this.paymentAmount === null ||
+      this.paymentAmount === undefined ||
+      this.paymentAmount <= 0
     ) {
       return;
+    }
+    if (this.paymentType === 'total') {
+      this.user.amountPaid = this.paymentAmount;
+      this.user.partialAmountPaid = 0;
+    } else {
+      this.user.amountPaid = 0;
+      this.user.partialAmountPaid = this.paymentAmount;
     }
     console.log("Usuario a registrar:", this.user);
     this.userService.createUser(this.user).subscribe({
@@ -237,10 +247,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
       phone: "",
       location: "",
       amountPaid: 0,
+      partialAmountPaid: 0,
       status: false,
       paymentImage: "",
       eventId: this.events[0]?.id || 1,
     };
+    this.paymentType = "parcial";
+    this.paymentAmount = 0;
     this.showValidation = false;
     this.uploadedFile = null;
   }

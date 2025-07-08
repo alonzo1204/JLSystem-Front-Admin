@@ -218,14 +218,48 @@
                   </select>
                 </div>
 
-                <!-- Monto abonado -->
+                <!-- Tipo de pago (radio buttons) -->
+                <div class="mb-3">
+                  <label class="form-label d-block text-center mb-2">Tipo de Pago</label>
+                  <div class="d-flex justify-content-center gap-4">
+                    <div class="form-check d-flex align-items-center gap-1">
+                      <input
+                        class="form-check-input m-0"
+                        type="radio"
+                        name="paymentType"
+                        id="paymentTotal"
+                        value="total"
+                        [(ngModel)]="paymentType"
+                      />
+                      <label class="form-check-label mb-0" for="paymentTotal">
+                        Pago Total
+                      </label>
+                    </div>
+                    <div class="form-check d-flex align-items-center gap-1">
+                      <input
+                        class="form-check-input m-0"
+                        type="radio"
+                        name="paymentType"
+                        id="paymentPartial"
+                        value="partial"
+                        [(ngModel)]="paymentType"
+                      />
+                      <label class="form-check-label mb-0" for="paymentPartial">
+                        Pago Parcial
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Monto -->
                 <div class="mb-3">
                   <input
                     type="number"
                     class="form-control"
                     placeholder="Monto Abonado"
-                    [(ngModel)]="user.amountPaid"
-                    name="amountPaid"
+                    [(ngModel)]="paymentAmount"
+                    name="paymentAmount"
+                    required
                   />
                 </div>
 

@@ -6,6 +6,7 @@ export interface User {
   phone: string;
   location?: string;
   amountPaid?: number;
+  partialAmountPaid?: number;
   paymentImage?: string;
   status?: boolean;
   code?: string;

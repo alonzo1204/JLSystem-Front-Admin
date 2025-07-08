@@ -567,7 +567,7 @@ nav.scrolled {
     border-radius: 20px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 
-    input.form-control,
+    input.form-control:not([type="radio"]),
     select.form-select,
     input[type="file"] {
       background: rgba(0, 0, 0, 0.4); // oscuro con transparencia
@@ -582,8 +582,8 @@ nav.scrolled {
       color: rgba(255, 255, 255, 0.6);
     }
 
-    input:focus,
-    select:focus {
+    input.form-control:not([type="radio"]):focus,
+    select.form-select:focus {
       background: rgba(0, 0, 0, 0.6);
       border-color: #ff45a2;
       box-shadow: 0 0 0 0.15rem rgba(255, 69, 162, 0.25);
