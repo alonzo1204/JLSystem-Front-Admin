@@ -11,8 +11,9 @@
         <th>Inicio</th>
         <th>Fin</th>
         <th>Precio</th>
-        <th>Tickets Disponibles</th>
-        <th>Tickets Vendidos</th>
+        <th>Cupos Disponibles</th>
+        <th>Cupos Vendidos</th>
+        <th>Tickets</th>
         <th>Estado</th>
         <th>Descripción</th>
         <th>Foto</th>
@@ -28,7 +29,7 @@
         <td>S/ {{ event.price }}</td>
         <td>{{ event.disponibles ?? "—" }}</td>
         <td>{{ event.vendidos ?? "—" }}</td>
-
+        <td>{{ event.ticketsPerSlot ?? "—" }}</td>
         <!-- Estado (switch personalizado) -->
         <td>
           <div>

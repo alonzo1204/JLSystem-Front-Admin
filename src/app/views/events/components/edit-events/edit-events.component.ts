@@ -50,7 +50,7 @@ export class EditEventComponent {
       !this.selectedEvent.endDate ||
       this.selectedEvent.price == null ||
       this.selectedEvent.ticketCount == null ||
-      this.selectedEvent.prize == null
+      this.selectedEvent.ticketsPerSlot == null
     ) {
       this.showValidation = true;
       return;

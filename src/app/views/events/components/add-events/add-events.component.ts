@@ -39,7 +39,7 @@ export class AddEventComponent {
     endDate: "",
     price: 1,
     ticketCount: 1,
-    prize: 1,
+    ticketsPerSlot: 1,
     description: "",
     imageUrl: "",
     status: false,
@@ -65,7 +65,7 @@ export class AddEventComponent {
   createEvent(): void {
     this.showValidation = true;
 
-    const { name, startDate, endDate, price, ticketCount, prize, imageUrl } =
+    const { name, startDate, endDate, price, ticketCount, ticketsPerSlot, imageUrl } =
       this.newEvent;
 
     if (
@@ -74,7 +74,7 @@ export class AddEventComponent {
       !endDate ||
       price <= 0 ||
       ticketCount <= 0 ||
-      prize <= 0
+      ticketsPerSlot <= 0
     )
       return;
 
@@ -105,7 +105,7 @@ export class AddEventComponent {
       endDate: "",
       price: 1,
       ticketCount: 1,
-      prize: 1,
+      ticketsPerSlot: 1,
       description: "",
       imageUrl: "",
       status: false,

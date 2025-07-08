@@ -7,7 +7,7 @@ export interface Event {
   price: number;
   ticketCount: number;
   description?: string;
-  prize: number;
+  ticketsPerSlot: number;
   status: boolean;
   imageUrl?: string;
 }

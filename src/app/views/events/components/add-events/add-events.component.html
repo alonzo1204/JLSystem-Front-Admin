@@ -102,20 +102,20 @@
           La cantidad de tickets es obligatoria.
         </div>
       </div>
-      <!--       <div class="col-md-4">
-        <label class="form-label">Premio *</label>
+      <div class="col-md-4">
+        <label class="form-label">Tickets por Cupo *</label>
         <input
           type="number"
           class="form-control"
-          [(ngModel)]="newEvent.prize"
-          name="prize"
+          [(ngModel)]="newEvent.ticketsPerSlot"
+          name="ticketsPerSlot"
           required
-          [class.is-invalid]="showValidation && newEvent.prize == null"
+          [class.is-invalid]="showValidation && newEvent.ticketsPerSlot == null"
         />
-        <div *ngIf="showValidation && newEvent.prize == null" class="invalid-feedback">
-          El premio es obligatorio.
+        <div *ngIf="showValidation && newEvent.ticketsPerSlot == null" class="invalid-feedback">
+          Este valor es obligatorio.
         </div>
-      </div> -->
+      </div>
     </div>
 
     <!-- Descripción -->
