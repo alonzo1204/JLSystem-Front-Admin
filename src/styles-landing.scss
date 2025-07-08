@@ -77,7 +77,7 @@ nav.scrolled {
 }
 
 .countdown-container {
-  background: #b51515;
+  background: linear-gradient(150deg, #200808, #b40505);
   padding: 2rem 1rem;
   text-align: center;
   color: white;
@@ -98,10 +98,10 @@ nav.scrolled {
 }
 
 .countdown-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: popIn 0.5s ease forwards;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1rem;
+  border-radius: 10px;
+  min-width: 80px;
 }
 
 .countdown-box .number {
@@ -301,7 +301,6 @@ nav.scrolled {
   margin: 2rem auto; // centrado horizontal con separación vertical
 }
 
-
 .text-info {
   color: #00c8ff !important;
 }
@@ -422,7 +421,6 @@ nav.scrolled {
       border-radius: 12px;
     }
   }
-
 }
 
 @keyframes fadeInUp {
@@ -907,7 +905,7 @@ input[type="checkbox"] {
   }
 }
 .countdown-section {
-  background-color: #b31111;
+  background: linear-gradient(150deg, #200808, #b40505);
   padding: 2rem 0;
   margin-top: 150px;
 }
@@ -1082,8 +1080,6 @@ input[type="checkbox"] {
   height: auto !important;
 }
 
-
-
 @media (max-width: 576px) {
   .navbar-brand img {
     height: 60px !important;
@@ -1136,11 +1132,16 @@ input[type="checkbox"] {
   color: #ffffff !important;
   text-align: center !important;
 
+  @media (max-width: 768px) {
+    font-size: 3rem !important;
+  }
   @media (max-width: 576px) {
+    font-size: 2.2rem !important;
+  }
+  @media (max-width: 403px) {
     font-size: 2rem !important;
   }
 }
-
 
 //inicio- alonzo
 
@@ -1149,170 +1150,12 @@ input[type="checkbox"] {
     margin-top: 2rem; // Aplica margen en responsive
     padding: auto;
   }
-    .footer-links {
+  .footer-links {
     text-align: center;
-    }
   }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  //alonzo
+//alonzo
 .countdown-container {
   text-align: center;
   margin-bottom: 2rem;
@@ -1329,16 +1172,60 @@ input[type="checkbox"] {
     padding: 1rem;
     border-radius: 10px;
     min-width: 80px;
+    text-align: center;
 
     .number {
-      font-size: 2rem;
+      font-size: 3.5rem;
       font-weight: bold;
       display: block;
+      transition: font-size 0.3s ease;
     }
 
     .label {
-      font-size: 0.9rem;
+      font-size: 1.2rem;
       color: #ccc;
+      transition: font-size 0.3s ease;
     }
+    @media (max-width: 768px) {
+      .number {
+        font-size: 3.2rem;
+      }
+
+      .label {
+        font-size: 1rem;
+      }
+    }
+
+    // 📱 Móviles pequeños
+    @media (max-width: 480px) {
+      .number {
+        font-size: 3rem;
+      }
+
+      .label {
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+.ticket-info-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 1rem;
+
+  .ticket-label {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .ticket-values {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    margin-top: 0.5rem;
   }
 }
