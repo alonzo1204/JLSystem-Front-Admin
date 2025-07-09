@@ -12,20 +12,23 @@
       <th>Teléfono</th>
       <th>Ubicación</th>
       <th>Monto Pagado</th>
-      <th>Tickets Comprados</th>
+      <th>Abono Parcial</th>
+      <th>Cupos</th>
       <th>Comprobante</th>
       <th>Estado</th>
       <th class="text-center">Acciones</th>
     </tr>
     </thead>
     <tbody>
-    <tr *ngFor="let user of users">
+    <tr *ngFor="let user of users" [class.table-warning]="user.amountPaid > 0 && user.partialAmountPaid > 0">
       <td>{{ user.code }}</td>
       <td>{{ user.firstName }} {{ user.lastName }}</td>
       <td>{{ user.dni }}</td>
       <td>{{ user.phone }}</td>
       <td>{{ user.location }}</td>
       <td>S/ {{ user.amountPaid }}</td>
+      <td>S/ {{ user.partialAmountPaid }}</td>
+
       <td>{{ user.ticketsBought }}</td>
            <!-- Ver Foto -->
       <td>
