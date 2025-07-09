@@ -88,7 +88,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
   private successModalRef: any;
   events: { id: number; name: string }[] = [];
   showValidation = false;
-  paymentType: 'total' | 'parcial' = 'parcial';
+  paymentType: 'total' | 'parcial' = 'total';
   paymentAmount: number = 0;
 
   ticketCount: number = 1;
@@ -99,6 +99,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   @Input() modalRef: any;
   @ViewChild("createSuccessModal") createSuccessModal!: TemplateRef<any>;
+  @ViewChild('partialInput') partialInput!: any;
 
   constructor(
     private eventService: EventService,
@@ -186,6 +187,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
         // Re-iniciar contador
         this.intervalId = setInterval(() => this.updateCountdown(), 1000);
+
+        if (this.paymentType === 'total') {
+          this.updateTotalAmount();
+        }
       },
       error: (err) => {
         console.error("Error al obtener datos del evento:", err);
@@ -287,8 +292,48 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   updateTotalAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
+
+    let ticketCountInt = Math.floor(Number(this.ticketCount));
+
+    if (Number.isNaN(ticketCountInt) || ticketCountInt < 1) {
+      this.totalCalculatedAmount = 0;
+      this.paymentAmount = 0;
+      return;
+    }
+
+    this.ticketCount = ticketCountInt;
+
     this.totalCalculatedAmount = this.ticketCount * eventPrice;
     this.paymentAmount = this.totalCalculatedAmount;
   }
+
+  onPaymentTypeChange(): void {
+    if (this.paymentType === 'total') {
+      this.updateTotalAmount();
+    } else if (this.paymentType === 'parcial') {
+      const price = this.eventInfo?.price || 0;
+      const safePartial = Math.max(price - 1, 1);
+      this.paymentAmount = safePartial;
+      this.totalCalculatedAmount = price;
+    }
+  }
+
+  validatePartialAmount(): void {
+    const eventPrice = this.eventInfo?.price || 0;
+
+    let enteredAmount = Math.floor(Math.abs(this.paymentAmount || 0));
+
+    if (enteredAmount >= eventPrice) {
+      enteredAmount = Math.max(eventPrice - 1, 1);
+      this.paymentAmount = enteredAmount;
+
+      if (this.partialInput?.nativeElement) {
+        this.partialInput.nativeElement.value = enteredAmount;
+      }
+    } else {
+      this.paymentAmount = enteredAmount;
+    }
+  }
+
 
 }

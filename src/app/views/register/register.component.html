@@ -230,6 +230,7 @@
                         id="paymentTotal"
                         value="total"
                         [(ngModel)]="paymentType"
+                        (ngModelChange)="onPaymentTypeChange()"
                       />
                       <label class="form-check-label mb-0" for="paymentTotal">
                         Pago Total
@@ -241,8 +242,9 @@
                         type="radio"
                         name="paymentType"
                         id="paymentPartial"
-                        value="partial"
+                        value="parcial"
                         [(ngModel)]="paymentType"
+                        (ngModelChange)="onPaymentTypeChange()"
                       />
                       <label class="form-check-label mb-0" for="paymentPartial">
                         Pago Parcial
@@ -252,13 +254,15 @@
                 </div>
 
                 <!-- Monto o Cantidad según tipo de pago -->
-                <div class="mb-3" *ngIf="paymentType === 'partial'">
+                <div class="mb-3" *ngIf="paymentType === 'parcial'">
                   <input
+                    #partialInput
                     type="number"
                     class="form-control"
                     placeholder="Monto Abonado"
                     [(ngModel)]="paymentAmount"
                     name="paymentAmount"
+                    (input)="validatePartialAmount()"
                     required
                   />
                 </div>
