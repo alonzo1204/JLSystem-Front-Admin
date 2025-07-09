@@ -1,3 +1,6 @@
+import {TICKET_GENERATOR_ROUTE} from '@views/ticketGenerator/ticketGenerator.route';
+import {TICKET_LIST_ROUTE} from '@views/ticketList/ticketList.route';
+
 export type MenuItemType = {
   key: string;
   label: string;
@@ -27,6 +30,29 @@ export const MENU_ITEMS: MenuItemType[] = [
     label: "Usuarios",
     icon: "ri-group-line",
     url: "/users",
+  },
+  {
+    key: "tickets",
+    label: "Tickets",
+    icon: "ri-ticket-line",
+    url: "#",
+    collapsed: true,
+    children: [
+      {
+        key: "ticket-generator",
+        label: "Generador",
+        url: "/generador",
+        parentKey: "tickets",
+        icon: "ri-magic-line",
+      },
+      {
+        key: "ticket-list",
+        label: "Listado",
+        url: "/lista",
+        parentKey: "tickets",
+        icon: "ri-list-check",
+      },
+    ],
   },
 ];
 
