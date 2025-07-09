@@ -335,5 +335,17 @@ export class RegisterComponent implements OnInit, OnDestroy {
     }
   }
 
+  incrementTicketCount(): void {
+    this.ticketCount++;
+    this.updateTotalAmount();
+  }
+
+  decrementTicketCount(): void {
+    if (this.ticketCount > 1) {
+      this.ticketCount--;
+      this.updateTotalAmount();
+    }
+  }
+
 
 }
