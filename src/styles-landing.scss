@@ -1274,3 +1274,41 @@ input[type="checkbox"] {
     margin-top: 0.5rem;
   }
 }
+
+
+//modals
+/* Ajusta el tamaño del modal */
+.modal-dialog-top {
+  margin-top: 2rem !important;
+  margin-bottom: auto !important;
+}
+
+.modal.show .modal-dialog {
+  transform: none !important; /* elimina el centrado vertical */
+}
+
+.custom-rules-modal {
+  max-width: 80vw;
+}
+
+/* Corrige visibilidad del texto dentro del modal */
+.modal-body {
+  color: #fff; /* blanco real */
+}
+
+.modal-body p {
+  color: #f8f9fa !important;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Botón personalizado (opcional) */
+.btn-magenta {
+  background-color: #d63384;
+  border: none;
+  color: white;
+}
+
+.btn-magenta:hover {
+  background-color: #c21875;
+}

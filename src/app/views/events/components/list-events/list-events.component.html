@@ -11,9 +11,10 @@
         <th>Inicio</th>
         <th>Fin</th>
         <th>Precio</th>
-        <th>Cupos Disponibles</th>
-        <th>Cupos Vendidos</th>
-        <th>Tickets</th>
+        <th>Cupos Totales</th>
+        <th>Disponibles</th>
+        <th>Vendidos</th>
+        <th>Tickets x Cupo</th>
         <th>Estado</th>
         <th>Descripción</th>
         <th>Foto</th>
@@ -27,6 +28,7 @@
         <td>{{ event.startDate }}</td>
         <td>{{ event.endDate }}</td>
         <td>S/ {{ event.price }}</td>
+        <td>{{ event.ticketCount ?? "—" }}</td>
         <td>{{ event.disponibles ?? "—" }}</td>
         <td>{{ event.vendidos ?? "—" }}</td>
         <td>{{ event.ticketsPerSlot ?? "—" }}</td>
