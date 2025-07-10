@@ -32,6 +32,7 @@ export interface RaffleNumbersByDniResponse {
   dni: string;
   eventId: number | null;
   tickets: string[];
+  message?: string; // ✅ <-- Agregado
 }
 
 export interface GroupedTickets {

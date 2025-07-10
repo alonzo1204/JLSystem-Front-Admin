@@ -52,7 +52,7 @@
           class="col-md-6 mb-5 mb-md-0 text-center text-md-start flyer-steps"
         >
           <!-- Nombre dinámico del sorteo -->
-<!--           <h2 class="mb-4 text-white fw-bold fs-2">
+          <!--           <h2 class="mb-4 text-white fw-bold fs-2">
             {{ eventInfo?.name || "Sorteo" }}
           </h2> -->
 
@@ -108,7 +108,11 @@
                 <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
               </div>
               <div class="qr-item">
-                <img src="assets/img/Qr_NOE_Plin.png" alt="QR CCI" width="120" />
+                <img
+                  src="assets/img/Qr_NOE_Plin.png"
+                  alt="QR CCI"
+                  width="120"
+                />
                 <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
               </div>
             </div>
@@ -220,7 +224,9 @@
 
                 <!-- Tipo de pago (radio buttons) -->
                 <div class="mb-3">
-                  <label class="form-label d-block text-center mb-2">Tipo de Pago</label>
+                  <label class="form-label d-block text-center mb-2"
+                    >Tipo de Pago</label
+                  >
                   <div class="d-flex justify-content-center gap-4">
                     <div class="form-check d-flex align-items-center gap-1">
                       <input
@@ -269,8 +275,12 @@
 
                 <div *ngIf="paymentType === 'total'">
                   <div class="mb-2">
-                    <label for="ticketCount" class="form-label">Cantidad de Tickets</label>
-                    <div class="d-flex align-items-center justify-content-center gap-3">
+                    <label for="ticketCount" class="form-label"
+                      >Cantidad de Tickets</label
+                    >
+                    <div
+                      class="d-flex align-items-center justify-content-center gap-3"
+                    >
                       <button
                         class="btn btn-light"
                         (click)="decrementTicketCount()"
@@ -279,7 +289,9 @@
                       >
                         <i class="ri-subtract-line"></i>
                       </button>
-                      <span class="fw-bold fs-4 text-white" id="ticketCount">{{ ticketCount }}</span>
+                      <span class="fw-bold fs-4 text-white" id="ticketCount">{{
+                        ticketCount
+                      }}</span>
 
                       <button
                         class="btn btn-light"
@@ -296,12 +308,11 @@
                     <input
                       type="text"
                       class="form-control"
-                      [value]="totalCalculatedAmount | currency:'S/'"
+                      [value]="totalCalculatedAmount | currency : 'S/'"
                       readonly
                     />
                   </div>
                 </div>
-
 
                 <!-- Imagen comprobante -->
                 <div class="mb-3">
@@ -350,6 +361,76 @@
       <p class="fs-5">
         Gracias por tu interés. Este evento ya no tiene tickets disponibles.
       </p>
+    </div>
+  </section>
+
+  <section
+    class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5"
+  >
+    <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
+      ¡Consulta tu Código de Usuario desde Aquí!
+    </h1>
+
+    <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">
+      <h4 class="text-center mb-4">Consultar Código por DNI/CE</h4>
+
+      <form
+        [formGroup]="dniForm"
+        (ngSubmit)="onSubmitDni()"
+        class="row g-3 align-items-center justify-content-center"
+      >
+        <div class="col-md-7">
+          <input
+            type="text"
+            class="form-control dni-input"
+            placeholder="Ingrese su DNI"
+            formControlName="dni"
+            [class.is-invalid]="
+              dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
+            "
+          />
+          <div class="invalid-feedback text-start">
+            Ingrese un DNI válido (8 dígitos).
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <button
+            class="btn dni-btn btn-lg w-100 animate-fade delay-2"
+            type="submit"
+            [disabled]="loadingDni || dniForm.invalid"
+          >
+            {{ loadingDni ? "Buscando..." : "Buscar Código" }}
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-3">
+        <span
+          *ngIf="resultMessage"
+          class="dni-result-message d-block mb-3"
+          [ngClass]="{
+            'text-success': codeFound,
+            'text-danger': !codeFound
+          }"
+        >
+          {{ resultMessage }}
+        </span>
+
+        <!-- Mostrar tickets como badges si hay -->
+        <div
+          *ngIf="codeFound"
+          class="d-flex flex-wrap justify-content-center gap-2"
+        >
+          <span
+            *ngFor="let ticket of codeFound.split(',')"
+            class="badge fs-6 px-3 py-2"
+            style="background-color: #f26100; color: white"
+          >
+            {{ ticket.trim() }}
+          </span>
+        </div>
+      </div>
     </div>
   </section>
 </div>

@@ -5,63 +5,75 @@
 <div *ngIf="users.length > 0" class="table-responsive">
   <table class="table table-hover align-middle mb-0">
     <thead class="table-light">
-    <tr>
-      <th>Código</th>
-      <th>Nombre</th>
-      <th>DNI</th>
-      <th>Teléfono</th>
-      <th>Ubicación</th>
-      <th>Monto Pagado</th>
-      <th>Abono Parcial</th>
-      <th>Cupos</th>
-      <th>Comprobante</th>
-      <th>Estado</th>
-      <th class="text-center">Acciones</th>
-    </tr>
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>DNI</th>
+        <th>Teléfono</th>
+        <th>Ubicación</th>
+        <th>Monto Pagado</th>
+        <th>Abono Parcial</th>
+        <th>Cupos</th>
+        <th>Comprobante</th>
+        <th>Estado</th>
+        <th class="text-center">Acciones</th>
+      </tr>
     </thead>
     <tbody>
-    <tr *ngFor="let user of users" [class.table-warning]="user.amountPaid > 0 && user.partialAmountPaid > 0">
-      <td>{{ user.code }}</td>
-      <td>{{ user.firstName }} {{ user.lastName }}</td>
-      <td>{{ user.dni }}</td>
-      <td>{{ user.phone }}</td>
-      <td>{{ user.location }}</td>
-      <td>S/ {{ user.amountPaid }}</td>
-      <td>S/ {{ user.partialAmountPaid }}</td>
+      <tr
+        *ngFor="let user of users"
+        [class.table-warning]="!!user?.amountPaid && !!user?.partialAmountPaid"
+      >
+        <td>{{ user.code }}</td>
+        <td>{{ user.firstName }} {{ user.lastName }}</td>
+        <td>{{ user.dni }}</td>
+        <td>{{ user.phone }}</td>
+        <td>{{ user.location }}</td>
+        <td>S/ {{ user.amountPaid }}</td>
+        <td>S/ {{ user.partialAmountPaid }}</td>
 
-      <td>{{ user.ticketsBought }}</td>
-           <!-- Ver Foto -->
-      <td>
-        <a href="javascript:void(0);"
-           class="link-secondary text-decoration-underline"
-           (click)="openPhoto.emit(user.paymentImage || '')">
-          Ver Foto
-        </a>
-      </td>
-      <!-- Columna de estado con switch -->
-      <td>
-        <div>
-          <input
-            type="checkbox"
-            [id]="'switch-' + user.id"
-            [checked]="user.status"
-            (change)="onToggleStatus(user)"
-            data-switch="success"
-          />
-          <label
-            [for]="'switch-' + user.id"
-            [attr.data-on-label]="'Sí'"
-            [attr.data-off-label]="'No'"
-            class="mb-0 d-block"
-          ></label>
-        </div>
-      </td>
-      <!-- Acciones -->
-      <td class="text-center">
-        <button class="btn btn-sm btn-soft-primary" (click)="edit.emit(user)">Editar</button>
-        <button class="btn btn-sm btn-soft-danger" (click)="remove.emit(user.id!)">Eliminar</button>
-      </td>
-    </tr>
+        <td>{{ user.ticketsBought }}</td>
+        <!-- Ver Foto -->
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="openPhoto.emit(user.paymentImage || '')"
+          >
+            Ver Foto
+          </a>
+        </td>
+        <!-- Columna de estado con switch -->
+        <td>
+          <div>
+            <input
+              type="checkbox"
+              [id]="'switch-' + user.id"
+              [checked]="user.status"
+              (change)="onToggleStatus(user)"
+              data-switch="success"
+            />
+            <label
+              [for]="'switch-' + user.id"
+              [attr.data-on-label]="'Sí'"
+              [attr.data-off-label]="'No'"
+              class="mb-0 d-block"
+            ></label>
+          </div>
+        </td>
+        <!-- Acciones -->
+        <td class="text-center">
+          <button class="btn btn-sm btn-soft-primary" (click)="edit.emit(user)">
+            Editar
+          </button>
+          <button
+            class="btn btn-sm btn-soft-danger"
+            (click)="remove.emit(user.id!)"
+          >
+            Eliminar
+          </button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>

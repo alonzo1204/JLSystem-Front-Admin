@@ -1,4 +1,9 @@
-import { Component, OnInit, ViewEncapsulation, HostListener } from "@angular/core";
+import {
+  Component,
+  OnInit,
+  ViewEncapsulation,
+  HostListener,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { EventService } from "@core/services/event.service";
 import { RouterLink } from "@angular/router";
@@ -10,9 +15,9 @@ import {
 } from "@angular/forms";
 import { catchError, throwError } from "rxjs";
 import { UserService } from "@core/services/user.service";
+import { RaffleNumberService } from "@core/services/raffleNumber.service";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
-import { Console } from "console";
 
 @Component({
   selector: "app-allevents",
@@ -20,7 +25,13 @@ import { Console } from "console";
   templateUrl: "./allevents.component.html",
   styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, FooterComponent, HeaderComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ReactiveFormsModule,
+    FooterComponent,
+    HeaderComponent,
+  ],
 })
 export class AllEventsComponent implements OnInit {
   images = [
@@ -38,31 +49,38 @@ export class AllEventsComponent implements OnInit {
     "assets/img/ganador12.jpeg",
   ];
   publicEvents: any[] = [];
-
   public dniForm: FormGroup;
   resultMessage: string = "";
   codeFound: string | null = null;
   loading = false;
   selectedImage: string | null = null;
+  loadingEvents: boolean = false;
+  selectedEventId: number | null = null;
 
   constructor(
     private eventService: EventService,
     public fb: FormBuilder,
-    private userService: UserService
+    private userService: UserService,
+    private raffleService: RaffleNumberService
   ) {
     this.dniForm = this.fb.group({
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
+      eventId: ["", Validators.required],
     });
   }
 
   ngOnInit(): void {
+    this.loadingEvents = true;
     this.eventService.getPublicEventList().subscribe({
       next: (events) => {
-        this.publicEvents = events;
-        console.log(this.publicEvents)
+        this.publicEvents = events.sort(
+          (a: { id: number }, b: { id: number }) => a.id - b.id
+        );
+        this.loadingEvents = false;
       },
       error: (err) => {
         console.error("Error cargando eventos públicos:", err);
+        this.loadingEvents = false;
       },
     });
   }
@@ -74,27 +92,35 @@ export class AllEventsComponent implements OnInit {
     this.codeFound = null;
     this.loading = true;
 
-    const dni = this.dniForm.value.dni;
+    const { dni, eventId } = this.dniForm.value;
 
-    this.userService
-      .getCodeByDni(dni)
+    this.raffleService
+      .getTicketsByDni(dni, eventId)
       .pipe(
         catchError((err) => {
           this.loading = false;
           if (err.status === 404) {
-            this.resultMessage = "Usuario no encontrado.";
+            this.resultMessage = "Usuario no registrado en el evento.";
           } else if (err.status === 403) {
-            this.resultMessage = "Tu registro aún no ha sido validado.";
+            this.resultMessage =
+              "Gracias por registrarte, tu pago está siendo validado.";
           } else {
-            this.resultMessage = "Ocurrió un error al consultar el código.";
+            this.resultMessage = "Ocurrió un error al consultar tus tickets.";
           }
           return throwError(() => err);
         })
       )
       .subscribe((res) => {
         this.loading = false;
-        this.codeFound = res.code;
-        this.resultMessage = `Tu código es: ${res.code}`;
+        if (res.total === 0) {
+          this.resultMessage =
+            res.message ||
+            "Gracias por registrarte, tu pago está siendo validado.";
+          this.codeFound = null;
+        } else {
+        this.resultMessage = `Tienes ${res.total} ticket(s): ${res.tickets.join(", ")}`;
+          this.codeFound = res.tickets.join(", ");
+        }
       });
   }
 
@@ -105,5 +131,4 @@ export class AllEventsComponent implements OnInit {
   closeModal() {
     this.selectedImage = null;
   }
-
 }

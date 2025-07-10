@@ -55,11 +55,23 @@
   <section class="eventos-section">
     <h2 class="text-center">Eventos Recientes</h2>
 
-    <div *ngIf="publicEvents.length === 0" class="text-muted text-center">
+    <!-- SPINNER -->
+    <div *ngIf="loadingEvents" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <!-- SIN EVENTOS -->
+    <div
+      *ngIf="!loadingEvents && publicEvents.length === 0"
+      class="text-muted text-center"
+    >
       No hay eventos disponibles.
     </div>
 
-    <div class="event-grid" *ngIf="publicEvents.length > 0">
+    <!-- CON EVENTOS -->
+    <div class="event-grid" *ngIf="!loadingEvents && publicEvents.length > 0">
       <a
         class="event-card"
         *ngFor="let event of publicEvents; index as i"
@@ -71,7 +83,6 @@
           [src]="event.imageUrl || 'assets/img/placeholder.png'"
           alt="Evento"
         />
-        <!--  <div class="event-code">Código: {{ event.eventCode }}</div> -->
       </a>
     </div>
   </section>
@@ -91,6 +102,24 @@
         (ngSubmit)="onSubmit()"
         class="row g-3 align-items-center justify-content-center"
       >
+        <div class="col-md-7 col-12">
+          <select
+            class="dni-select"
+            formControlName="eventId"
+            [class.is-invalid]="
+              dniForm.get('eventId')?.invalid && dniForm.get('eventId')?.touched
+            "
+          >
+            <option value="" disabled selected>Seleccione un evento</option>
+            <option *ngFor="let ev of publicEvents" [value]="ev.id">
+              {{ ev.name }}
+            </option>
+          </select>
+          <div class="invalid-feedback text-start">
+            Debe seleccionar un evento.
+          </div>
+        </div>
+
         <div class="col-md-7">
           <input
             type="text"
@@ -120,7 +149,7 @@
       <div class="text-center mt-3">
         <span
           *ngIf="resultMessage"
-          class="dni-result-message"
+          class="dni-result-message d-block mb-3"
           [ngClass]="{
             'text-success': codeFound,
             'text-danger': !codeFound
@@ -128,9 +157,22 @@
         >
           {{ resultMessage }}
         </span>
+
+        <!-- Mostrar tickets como badges si hay -->
+        <div
+          *ngIf="codeFound"
+          class="d-flex flex-wrap justify-content-center gap-2"
+        >
+          <span
+            *ngFor="let ticket of codeFound.split(',')"
+            class="badge fs-6 px-3 py-2"
+            style="background-color: #f26100; color: white"
+          >
+            {{ ticket.trim() }}
+          </span>
+        </div>
       </div>
     </div>
   </section>
-
   <app-footer></app-footer>
 </div>
