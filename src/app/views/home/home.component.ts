@@ -17,7 +17,6 @@ import { EventService } from "@core/services/event.service";
     NgIf,
     NgForOf,
     RouterLink,
-    NgClass,
     FooterComponent,
     HeaderComponent,
   ],

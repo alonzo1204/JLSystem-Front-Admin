@@ -7,9 +7,10 @@ import {
   NgProgressModule,
 
 } from 'ngx-progressbar'
+import {CookieBannerComponent} from '@components/cookies/cookie-banner.component';
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgProgressModule, NgbCollapseModule],
+  imports: [RouterOutlet, NgProgressModule, NgbCollapseModule, CookieBannerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
