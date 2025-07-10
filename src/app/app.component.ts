@@ -42,6 +42,7 @@ export class AppComponent {
     ) {
       setTimeout(() => {
         this.progressBar.complete()
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }, 200)
     }
   }
