@@ -84,25 +84,9 @@
       </div>
     </div>
 
-    <!-- Ubicación y Monto -->
+    <!-- Fila 1: Monto Pagado, Abono Parcial, Tickets Comprados -->
     <div class="row mb-3">
-      <div class="col-md-6">
-        <label class="form-label">Ubicación *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="user.location"
-          name="location"
-          [class.is-invalid]="showValidation && !user.location?.trim()"
-        />
-        <div
-          *ngIf="showValidation && !user.location?.trim()"
-          class="invalid-feedback"
-        >
-          La ubicación es obligatoria.
-        </div>
-      </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
         <label class="form-label">Monto Pagado *</label>
         <input
           type="number"
@@ -118,11 +102,8 @@
           El monto no puede ser negativo.
         </div>
       </div>
-    </div>
 
-    <!-- Monto Parcial -->
-    <div class="row mb-3">
-      <div class="col-md-6">
+      <div class="col-md-4">
         <label class="form-label">Abono Parcial</label>
         <input
           type="number"
@@ -138,9 +119,19 @@
           El abono parcial no puede ser negativo.
         </div>
       </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Tickets Comprados</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="user.ticketsBought"
+          name="ticketsBought"
+        />
+      </div>
     </div>
 
-    <!-- Estado y URL de imagen -->
+    <!-- Fila 2: Estado, Ubicación -->
     <div class="row mb-3">
       <div class="col-md-6">
         <label class="form-label">Estado</label>
@@ -157,24 +148,23 @@
           </label>
         </div>
       </div>
+
       <div class="col-md-6">
-        <label class="form-label">Tickets Comprados</label>
+        <label class="form-label">Ubicación *</label>
         <input
           type="text"
           class="form-control"
-          [(ngModel)]="user.ticketsBought"
-          name="ticketsBought"
+          [(ngModel)]="user.location"
+          name="location"
+          [class.is-invalid]="showValidation && !user.location?.trim()"
         />
+        <div
+          *ngIf="showValidation && !user.location?.trim()"
+          class="invalid-feedback"
+        >
+          La ubicación es obligatoria.
+        </div>
       </div>
-<!--       <div class="col-md-6">
-        <label class="form-label">URL del Comprobante</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="user.paymentImage"
-          name="paymentImage"
-        />
-      </div> -->
     </div>
 
     <!-- Evento -->
