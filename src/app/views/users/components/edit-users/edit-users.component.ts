@@ -48,7 +48,7 @@ export class EditUserComponent implements OnChanges {
   submit(): void {
     this.showValidation = true;
 
-    const { firstName, lastName, dni, phone, location, amountPaid, eventId } = this.user;
+    const { firstName, lastName, dni, phone, location, amountPaid, partialAmountPaid, eventId } = this.user;
 
     if (
       !firstName?.trim() ||
@@ -57,8 +57,8 @@ export class EditUserComponent implements OnChanges {
       !phone?.trim() ||
       !location?.trim() ||
       !eventId ||
-      amountPaid == null ||
-      amountPaid <= 0
+      amountPaid == null || amountPaid < 0 ||
+      (partialAmountPaid != null && partialAmountPaid < 0)
     ) {
       return;
     }
