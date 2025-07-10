@@ -23,7 +23,6 @@ import {
   ReactiveFormsModule,
 } from "@angular/forms";
 import { CommonModule, NgIf } from "@angular/common";
-import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
 import { Router } from "@angular/router";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
@@ -94,7 +93,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
     "Moquegua",
     "Huancavelica",
   ].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
-  private successModalRef: any;
   events: { id: number; name: string }[] = [];
   showValidation = false;
   paymentType: "total" | "parcial" = "total";
@@ -120,7 +118,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
     private eventService: EventService,
     private userService: UserService,
     private raffleService: RaffleNumberService,
-    private modalService: NgbModal,
     private route: ActivatedRoute,
     private firebaseStorage: FirebaseStorageService,
     private router: Router
@@ -133,24 +130,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
     type: string;
     url: string;
   } | null = null;
-
-  openSuccessModal(): void {
-    const modalRef = this.modalService.open(this.createSuccessModal, {
-      centered: true,
-      backdrop: "static",
-      keyboard: false,
-    });
-
-    setTimeout(() => {
-      modalRef.close();
-    }, 1000);
-  }
-
-  closeSuccessModal(): void {
-    if (this.successModalRef) {
-      this.successModalRef.close();
-    }
-  }
 
   updateCountdown() {
     const now = new Date().getTime();
@@ -298,7 +277,12 @@ onSubmitDni(): void {
       next: () => {
         this.resetForm();
         this.router.navigate(["/allevents"]);
-        this.openSuccessModal();
+        const modalElement = document.getElementById('successModal');
+        if (modalElement) {
+          const bootstrapModal = new (window as any).bootstrap.Modal(modalElement);
+          bootstrapModal.show();
+        }
+
       },
       error: (err) => {
         console.error("Error al crear usuario:", err);

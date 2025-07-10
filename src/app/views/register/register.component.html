@@ -436,26 +436,39 @@
 </div>
 
 <!-- Modal de éxito -->
-<ng-template #createSuccessModal let-modal>
-  <div class="modal-filled bg-success text-white">
-    <div class="modal-header">
-      <h4 class="modal-title">✔ Usuario registrado</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
-    </div>
-    <div class="modal-body">
-      <p>El usuario fue registrado exitosamente.</p>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-light" (click)="closeSuccessModal()">
-        Cerrar
-      </button>
+<div
+  class="modal fade"
+  id="successModal"
+  tabindex="-1"
+  aria-labelledby="successModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-top">
+    <div class="modal-content bg-success text-white">
+      <div class="modal-header">
+        <h5 class="modal-title" id="successModalLabel">✔ Usuario registrado</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p>El usuario fue registrado exitosamente.</p>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-light"
+          data-bs-dismiss="modal"
+        >
+          Cerrar
+        </button>
+      </div>
     </div>
   </div>
-</ng-template>
+</div>
+
 
 <app-footer></app-footer>
