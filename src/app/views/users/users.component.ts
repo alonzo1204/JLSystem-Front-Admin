@@ -112,7 +112,6 @@ export class UsersComponent implements OnInit {
 
   openPhotoModal(imgUrl: string): void {
     this.modalData.paymentImage = imgUrl;
-    console.log(imgUrl);
     this.modalService.open(this.photoModal, { centered: true });
   }
 
@@ -120,7 +119,6 @@ export class UsersComponent implements OnInit {
   onToggleUserStatus(user: User): void {
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
       next: () => {
-        console.log(`Estado actualizado para usuario ${user.id}`);
         // Opcional:
         // this.loadUsersByEvent();
       },

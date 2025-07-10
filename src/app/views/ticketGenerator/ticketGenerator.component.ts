@@ -112,7 +112,6 @@ export class TicketGeneratorComponent implements OnInit {
         }
 
         this.groupedTickets = Object.values(grouped);
-        console.log('✅ Tickets agrupados por DNI:', this.groupedTickets);
       },
       error: (err) => console.error('Error al agrupar tickets:', err),
     });

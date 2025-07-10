@@ -272,7 +272,6 @@ onSubmitDni(): void {
       this.user.amountPaid = 0;
       this.user.partialAmountPaid = this.paymentAmount;
     }
-    console.log("Usuario a registrar:", this.user);
     this.userService.createUser(this.user).subscribe({
       next: () => {
         this.resetForm();

@@ -42,7 +42,6 @@ export class EditUserComponent implements OnChanges {
     if (changes['userData'] && this.userData) {
       this.user = { ...this.userData };
       this.user.eventId = Number(this.user.eventId);
-      console.log(this.user)
     }
   }
 
