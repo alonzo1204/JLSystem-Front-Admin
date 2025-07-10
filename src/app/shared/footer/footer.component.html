@@ -18,11 +18,11 @@
             <!-- Columna 2 -->
             <div class="col-md-6 text-center text-md-left mb-4 mb-md-0">
               <ul class="footer-links list-unstyled">
-                <li><a href="#">Términos y condiciones</a></li>
-                <li><a href="#">Política de privacidad</a></li>
+                <li><a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Términos y condiciones</a></li>
+                <li><a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Política de privacidad</a></li>
+                <li><a href="#" data-bs-toggle="modal" data-bs-target="#rulesModal">Reglamento</a></li>
                 <li><a href="#">Cookies</a></li>
-                <li><a href="#">Reglamento</a></li>
-                <li><a href="#">Preguntas frecuentes</a></li>
+                <li><a href="/questions">Preguntas frecuentes</a></li>
               </ul>
             </div>
 
@@ -76,3 +76,7 @@
     </div>
   </div>
 </footer>
+
+<app-terms-modal></app-terms-modal>
+<app-privacy-modal></app-privacy-modal>
+<app-rules-modal></app-rules-modal>
