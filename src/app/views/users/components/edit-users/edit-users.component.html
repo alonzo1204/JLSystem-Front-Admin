@@ -93,10 +93,14 @@
           class="form-control"
           [(ngModel)]="user.amountPaid"
           name="amountPaid"
-          [class.is-invalid]="showValidation && user.amountPaid < 0"
+          [class.is-invalid]="
+            showValidation && (user.amountPaid == null || user.amountPaid < 0)
+          "
         />
         <div
-          *ngIf="showValidation && user.amountPaid < 0"
+          *ngIf="
+            showValidation && (user.amountPaid == null || user.amountPaid < 0)
+          "
           class="invalid-feedback"
         >
           El monto no puede ser negativo.
@@ -110,10 +114,16 @@
           class="form-control"
           [(ngModel)]="user.partialAmountPaid"
           name="partialAmountPaid"
-          [class.is-invalid]="showValidation && user.partialAmountPaid < 0"
+          [class.is-invalid]="
+            showValidation &&
+            (user.partialAmountPaid == null || user.partialAmountPaid < 0)
+          "
         />
         <div
-          *ngIf="showValidation && user.partialAmountPaid < 0"
+          *ngIf="
+            showValidation &&
+            (user.partialAmountPaid == null || user.partialAmountPaid < 0)
+          "
           class="invalid-feedback"
         >
           El abono parcial no puede ser negativo.

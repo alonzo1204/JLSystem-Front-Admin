@@ -28,7 +28,7 @@ export class UsersComponent implements OnInit {
   filter: string = "";
 
   currentPage: number = 1;
-  itemsPerPage: number = 7;
+  itemsPerPage: number = 12;
   paginatedUsers: User[] = [];
   collectionSize: number = 0;
 
