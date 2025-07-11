@@ -93,7 +93,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     "Moquegua",
     "Huancavelica",
   ].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
-  events: { id: number; name: string }[] = [];
+  events: { id: number; name: string, imageUrl: string }[] = [];
   showValidation = false;
   paymentType: "total" | "parcial" = "total";
   paymentAmount: number = 0;

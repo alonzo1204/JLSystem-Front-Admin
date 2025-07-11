@@ -1,6 +1,12 @@
 <app-header></app-header>
 
 <div class="wrapper">
+  <div class="page-header">
+    <div class="banner-container">
+      <img [src]="eventInfo?.imageUrl" alt="Banner del Evento" class="banner-image" />
+    </div>
+  </div>
+
   <!-- CONTADOR + NOMBRE + DISPONIBILIDAD --------------------------------->
   <section class="countdown-section text-white py-4">
     <div class="text-center">
@@ -458,17 +464,12 @@
         <p>El usuario fue registrado exitosamente.</p>
       </div>
       <div class="modal-footer">
-        <button
-          type="button"
-          class="btn btn-light"
-          data-bs-dismiss="modal"
-        >
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
           Cerrar
         </button>
       </div>
     </div>
   </div>
 </div>
-
 
 <app-footer></app-footer>
