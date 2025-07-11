@@ -74,6 +74,7 @@ nav.scrolled {
   object-fit: contain;
   margin-bottom: 0;
   padding-bottom: 0;
+  border-radius: 0 !important;
 }
 
 .countdown-container {
@@ -1033,7 +1034,7 @@ input[type="checkbox"] {
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 0.5rem;
-  
+
 }
 
 .dni-input::placeholder {
@@ -1312,3 +1313,6 @@ input[type="checkbox"] {
 .btn-magenta:hover {
   background-color: #c21875;
 }
+
+
+
