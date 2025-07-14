@@ -1,7 +1,7 @@
 import {Component, HostListener} from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule} from '@angular/common';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
+import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-header',
