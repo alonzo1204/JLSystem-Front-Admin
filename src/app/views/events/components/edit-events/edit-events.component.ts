@@ -100,7 +100,7 @@ export class EditEventComponent {
 
     this.isLoadingImage = true;
     try {
-      const url = await this.firebaseStorage.uploadImage(file);
+      const url = await this.firebaseStorage.uploadImage(file, 'events');
       this.uploadedFile = {
         name: file.name,
         size: file.size,

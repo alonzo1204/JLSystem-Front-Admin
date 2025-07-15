@@ -25,7 +25,7 @@ import { FirebaseStorageService } from "@core/services/firebase-storage.service"
 })
 export class AddEventComponent {
   /* ---------- Inputs / Outputs ---------- */
-  @Input() modalRef!: NgbModalRef; // modal que contiene este componente
+  @Input() modalRef!: any; // modal que contiene este componente
   @Output() close = new EventEmitter<void>();
   @Output() created = new EventEmitter<void>();
 
@@ -65,8 +65,15 @@ export class AddEventComponent {
   createEvent(): void {
     this.showValidation = true;
 
-    const { name, startDate, endDate, price, ticketCount, ticketsPerSlot, imageUrl } =
-      this.newEvent;
+    const {
+      name,
+      startDate,
+      endDate,
+      price,
+      ticketCount,
+      ticketsPerSlot,
+      imageUrl,
+    } = this.newEvent;
 
     if (
       !name.trim() ||
@@ -88,6 +95,7 @@ export class AddEventComponent {
     this.eventService.postEventList(this.newEvent).subscribe({
       next: () => {
         this.created.emit(); // notifica al padre
+        this.modalRef.close();
         this.openSuccessModal(); // muestra modal de éxito
       },
       error: (err) => {
@@ -137,7 +145,7 @@ export class AddEventComponent {
 
     this.isLoadingImage = true;
     try {
-      const url = await this.firebaseStorage.uploadImage(file);
+      const url = await this.firebaseStorage.uploadImage(file, 'events');
       this.uploadedFile = {
         name: file.name,
         size: file.size,

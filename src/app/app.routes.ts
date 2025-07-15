@@ -12,6 +12,7 @@ import { AllEventsComponent } from "@views/allevents/allevents.component";
 import { RegisterComponent } from "@views/register/register.component";
 import { SoatComponent } from "@views/soat/soat.component";
 import { QuestionsComponent } from "@views/questions/questions.component";
+import { RouletteComponent } from "@views/roulette/roulette.component";
 
 export const routes: Routes = [
   //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
@@ -34,6 +35,10 @@ export const routes: Routes = [
   {
     path: "questions",
     component: QuestionsComponent,
+  },
+    {
+    path: "roulette",
+    component: RouletteComponent,
   },
   {
     path: "register",

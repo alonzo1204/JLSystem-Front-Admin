@@ -2,18 +2,25 @@
   <div class="col-lg-12">
     <div class="card">
       <!-- Encabezado de la tarjeta -->
-      <div class="card-header border-bottom border-dashed d-flex justify-content-between align-items-center">
+      <div
+        class="card-header border-bottom border-dashed d-flex justify-content-between align-items-center"
+      >
         <h4 class="card-title mb-0">Gestión de Eventos</h4>
-        <button type="button" class="btn btn-soft-secondary" (click)="openModal(modalAdd)">
+        <button
+          type="button"
+          class="btn btn-soft-secondary"
+          (click)="openModal(modalAdd)"
+        >
           Agregar
         </button>
       </div>
 
       <div class="card-body">
-
         <!-- Buscador -->
         <div class="mb-3 row">
-          <label for="event-filter" class="col-sm-auto col-form-label">Filtrar eventos</label>
+          <label for="event-filter" class="col-sm-auto col-form-label"
+            >Filtrar eventos</label
+          >
           <div class="col-sm-6 col-md-4 col-lg-3">
             <input
               id="event-filter"
@@ -30,7 +37,8 @@
           (edit)="openEditModal($event)"
           [remove]="openDeleteModal.bind(this)"
           (openPhoto)="openPhotoModal($event)"
-          (openDescription)="openDescriptionModal($event)">
+          (openDescription)="openDescriptionModal($event)"
+        >
         </app-list-events>
 
         <!-- Paginación -->
@@ -42,20 +50,25 @@
           (pageChange)="onPageChange($event)"
           [boundaryLinks]="true"
           [maxSize]="5"
-          size="sm">
+          size="sm"
+        >
         </ngb-pagination>
       </div>
     </div>
   </div>
 </div>
 
-
 <!-- Modal de Confirmación para Eliminar Evento -->
 <ng-template #deleteModal let-modal>
   <div class="modal-filled bg-danger text-white">
     <div class="modal-header">
       <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
-      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+        aria-label="Close"
+      ></button>
     </div>
     <div class="modal-body">
       <p>¿Estás seguro de que deseas eliminar este evento?</p>
@@ -67,8 +80,16 @@
     </div>
 
     <div class="modal-footer">
-      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
-      <button type="button" class="btn btn-outline-light" (click)="confirmDeleteEvent(modal)">Eliminar</button>
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-light"
+        (click)="confirmDeleteEvent(modal)"
+      >
+        Eliminar
+      </button>
     </div>
   </div>
 </ng-template>
@@ -76,11 +97,20 @@
 <ng-template #photoModal let-modal let-imgUrl="imgUrl">
   <div class="modal-header">
     <h4 class="modal-title">Foto del Evento</h4>
-    <button type="button" class="btn-close" (click)="modal.dismiss()" aria-label="Close"></button>
+    <button
+      type="button"
+      class="btn-close"
+      (click)="modal.dismiss()"
+      aria-label="Close"
+    ></button>
   </div>
   <div class="modal-body text-center">
-    <img [src]="modalData.imgUrl" alt="Foto del Evento" class="img-fluid rounded"
-         *ngIf="modalData.imgUrl; else noImage" />
+    <img
+      [src]="modalData.imgUrl"
+      alt="Foto del Evento"
+      class="img-fluid rounded"
+      *ngIf="modalData.imgUrl; else noImage"
+    />
     <ng-template #noImage>
       <p class="text-muted">No hay imagen disponible</p>
     </ng-template>
@@ -90,7 +120,12 @@
 <ng-template #descriptionModal let-modal>
   <div class="modal-header">
     <h4 class="modal-title">Descripción del Evento</h4>
-    <button type="button" class="btn-close" (click)="modal.dismiss()" aria-label="Close"></button>
+    <button
+      type="button"
+      class="btn-close"
+      (click)="modal.dismiss()"
+      aria-label="Close"
+    ></button>
   </div>
   <div class="modal-body">
     <p class="text-muted">{{ modalData.description }}</p>

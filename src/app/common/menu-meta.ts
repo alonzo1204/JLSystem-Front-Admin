@@ -1,4 +1,3 @@
-
 export type MenuItemType = {
   key: string;
   label: string;
@@ -34,6 +33,18 @@ export const MENU_ITEMS: MenuItemType[] = [
     label: "Generador",
     url: "/generador",
     parentKey: "tickets",
+    icon: "ri-magic-line",
+  },
+  {
+    key: "products",
+    label: "Productos",
+    url: "/products",
+    icon: "ri-magic-line",
+  },
+      {
+    key: "used-vehicles",
+    label: "Anuncios Motos Usadas",
+    url: "/used-vehicles",
     icon: "ri-magic-line",
   },
 ];

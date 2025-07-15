@@ -314,7 +314,7 @@ onSubmitDni(): void {
     if (!file) return;
     this.isLoadingImage = true;
     try {
-      const url = await this.firebaseStorage.uploadImage(file);
+      const url = await this.firebaseStorage.uploadImage(file, 'users');
       this.uploadedFile = {
         name: file.name,
         size: file.size,

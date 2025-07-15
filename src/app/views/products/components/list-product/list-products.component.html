@@ -1,0 +1,142 @@
+<div *ngIf="displayedProducts.length === 0" class="text-muted">
+  No hay productos registrados.
+</div>
+
+<div *ngIf="displayedProducts.length > 0" class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Nombre</th>
+        <th>Marca</th>
+        <th>Modelo</th>
+        <th>Precio</th>
+        <th>Descuento</th>
+        <th>Stock</th>
+        <th>Garantía</th>
+        <th>Tipo</th>
+        <th>SKU</th>
+        <th>Estado</th>
+        <th>Descripcion</th>
+        <th>Imagen</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let product of displayedProducts">
+        <td>{{ product.name }}</td>
+        <td>{{ product.brand }}</td>
+        <td>{{ product.model || "—" }}</td>
+        <td>S/ {{ product.price }}</td>
+        <td>{{ product.discount ?? 0 }}</td>
+        <td>{{ product.stock ?? 0 }}</td>
+        <td>{{ product.warranty ?? "—" }} meses</td>
+        <td>{{ productTypes[product.type] || "Desconocido" }}</td>
+        <td>{{ product.sku || "—" }}</td>
+
+        <td>
+          <input
+            type="checkbox"
+            [checked]="product.status"
+            (change)="onToggleStatus(product)"
+            [id]="'switch-' + product.id"
+            data-switch="success"
+          />
+          <label
+            [for]="'switch-' + product.id"
+            [attr.data-on-label]="'Sí'"
+            [attr.data-off-label]="'No'"
+            class="mb-0 d-block"
+          ></label>
+        </td>
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="showDescription(product.description || 'Sin descripción')"
+          >
+            Ver
+          </a>
+        </td>
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="openPhoto.emit(product.imgUrls || [])"
+          >
+            Ver Fotos
+          </a>
+        </td>
+
+        <td class="text-center">
+          <button
+            class="btn btn-sm btn-soft-primary"
+            (click)="edit.emit(product)"
+          >
+            Editar
+          </button>
+          <button
+            class="btn btn-sm btn-soft-danger"
+            (click)="confirmDelete(product)"
+          >
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Descripción -->
+<div
+  class="modal fade"
+  id="descriptionModal"
+  tabindex="-1"
+  aria-labelledby="descriptionModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0">
+      <div class="modal-header">
+        <h4 class="modal-title" id="descriptionModalLabel">
+          Descripción del Producto
+        </h4>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <p class="modal-body text-start">{{ selectedDescription }}</p>
+    </div>
+  </div>
+</div>
+
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-filled bg-danger text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+        aria-label="Close"
+      ></button>
+    </div>
+    <div class="modal-body">
+      ¿Estás seguro de que deseas eliminar el producto
+      <strong>{{ productToDelete?.name }}</strong
+      >?
+
+      <!-- Mostrar error si existe -->
+      <div *ngIf="errorMessage" class="alert alert-light text-danger">
+        {{ errorMessage }}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
+      <button class="btn btn-danger" (click)="deleteProduct()">Eliminar</button>
+    </div>
+  </div>
+</ng-template>
