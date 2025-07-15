@@ -66,8 +66,8 @@ export class ProductService {
     );
   }
 
-  getPublicProductList(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/public-products`).pipe(
+  getPublicProductList(): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/public-products`).pipe(
       catchError((error) => {
         console.error("Error al obtener lista pública de productos:", error);
         return throwError(() => error);

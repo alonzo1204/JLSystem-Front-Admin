@@ -1,14 +1,17 @@
-import {Component, HostListener} from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { CommonModule} from '@angular/common';
-import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
+import { Component, HostListener } from "@angular/core";
+import { RouterModule } from "@angular/router";
+import { CommonModule } from "@angular/common";
+import {
+  NgbCollapseModule,
+  NgbDropdownModule,
+} from "@ng-bootstrap/ng-bootstrap";
 
 @Component({
-  selector: 'app-header',
+  selector: "app-header",
   standalone: true,
-  imports: [RouterModule, CommonModule, NgbCollapseModule],
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+  imports: [RouterModule, CommonModule, NgbCollapseModule, NgbDropdownModule],
+  templateUrl: "./header.component.html",
+  styleUrls: ["./header.component.scss"],
 })
 export class HeaderComponent {
   isScrolled = false;
@@ -38,5 +41,4 @@ export class HeaderComponent {
     }
     this.isCollapsed = false;
   }
-
 }

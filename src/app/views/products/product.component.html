@@ -1,23 +1,190 @@
 <app-header></app-header>
 
 <div class="wrapper">
+  <!-- Banner -->
   <div class="page-header">
     <div class="banner-container">
-      <!-- Imagen para pantallas grandes -->
       <img
-        src="assets/img/FLYER_3.png"
+        src="assets/img/Flyer_6_Venta_tecnológica_horizontal.png"
         alt="Banner JL"
         class="banner-image d-none d-md-block"
       />
-
-      <!-- Imagen para pantallas pequeñas -->
       <img
-        src="assets/img/Flyer_3_Soat_y_Seguros_cuadrado.png"
+        src="assets/img/Flyer_6_Venta_tecnológica_cuadrado.png"
         alt="Banner JL móvil"
         class="banner-image d-block d-md-none"
       />
     </div>
   </div>
 
-  <app-footer></app-footer>
+  <!-- Filtros -->
+  <div class="container mt-4">
+    <div class="row mb-3">
+      <div class="col-md-4 mb-2">
+        <label>Filtrar por marca:</label>
+        <select
+          class="form-select"
+          [(ngModel)]="selectedBrand"
+          (change)="applyFilters()"
+        >
+          <option value="">Todas</option>
+          <option *ngFor="let brand of brands" [value]="brand">
+            {{ brand }}
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-4 mb-2">
+        <label>Ordenar por:</label>
+        <select
+          class="form-select"
+          [(ngModel)]="selectedOrder"
+          (change)="applyFilters()"
+        >
+          <option value="recommended">Recomendados</option>
+          <option value="price-asc">Precio: menor a mayor</option>
+          <option value="price-desc">Precio: mayor a menor</option>
+        </select>
+      </div>
+
+      <div class="col-md-4 d-flex align-items-end mb-2">
+        <button class="btn btn-secondary w-100" (click)="resetFilters()">
+          Reiniciar filtros
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de Productos -->
+    <div class="row">
+      <div class="col-md-4 mb-4" *ngFor="let product of paginatedProducts">
+        <div
+          class="card h-100 shadow-sm"
+          (click)="openProductModal(productModal, product)"
+          style="cursor: pointer"
+        >
+          <img
+            [src]="product.imgUrls?.[0] || 'assets/img/placeholder.jpg'"
+            class="card-img-top"
+            alt="Imagen del producto"
+            style="height: 250px; object-fit: cover"
+          />
+          <div class="card-body">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="card-text text-muted">
+              {{ product.brand }} • {{ product.model }}
+            </p>
+            <p class="card-text fw-bold text-primary">S/ {{ product.price }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paginación -->
+    <div class="d-flex justify-content-center mt-4">
+      <ngb-pagination
+        [(page)]="currentPage"
+        [pageSize]="pageSize"
+        [collectionSize]="filteredProducts.length"
+        [maxSize]="5"
+        [rotate]="true"
+        [ellipses]="false"
+      ></ngb-pagination>
+    </div>
+  </div>
 </div>
+
+<!-- Modal Estático -->
+<div
+  class="modal-backdrop fade show"
+  *ngIf="showStaticModal"
+  style="z-index: 1050"
+></div>
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  *ngIf="showStaticModal"
+  style="z-index: 1060"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ selectedProduct?.name }}</h5>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="closeStaticModal()"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <!-- Imagen + Navegación -->
+        <div class="text-center mb-3">
+          <img
+            [src]="selectedProduct?.imgUrls?.[activeImageIndex]"
+            class="img-fluid rounded"
+            style="max-height: 300px; object-fit: contain"
+            alt="Imagen del producto"
+          />
+          <div class="mt-2">
+            <button
+              class="btn btn-outline-secondary me-2"
+              (click)="prevImage()"
+              [disabled]="activeImageIndex === 0"
+            >
+              ◀
+            </button>
+            <button
+              class="btn btn-outline-secondary"
+              (click)="nextImage()"
+              [disabled]="
+                activeImageIndex >= (selectedProduct?.imgUrls?.length || 1) - 1
+              "
+            >
+              ▶
+            </button>
+          </div>
+        </div>
+
+        <ul class="list-group mb-3">
+          <li class="list-group-item">
+            <strong>Marca:</strong> {{ selectedProduct?.brand }}
+          </li>
+          <li class="list-group-item">
+            <strong>Modelo:</strong> {{ selectedProduct?.model }}
+          </li>
+          <li class="list-group-item">
+            <strong>Precio:</strong> S/ {{ selectedProduct?.price }}
+          </li>
+          <li class="list-group-item">
+            <strong>Stock:</strong> {{ selectedProduct?.stock }}
+          </li>
+          <li class="list-group-item">
+            <strong>Garantía:</strong> {{ selectedProduct?.warranty }} meses
+          </li>
+          <li class="list-group-item">
+            <strong>Distribuidor:</strong> {{ selectedProduct?.distributor }}
+          </li>
+          <li class="list-group-item">
+            <strong>Descripción:</strong><br />
+            {{ selectedProduct?.description }}
+          </li>
+        </ul>
+
+        <a
+          class="btn btn-success w-100"
+          target="_blank"
+          [href]="
+            'https://wa.me/51987654321?text=' +
+            encodeURIComponent(
+              'Hola, estoy interesado en el producto: ' + selectedProduct?.name
+            )
+          "
+        >
+          Consultar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

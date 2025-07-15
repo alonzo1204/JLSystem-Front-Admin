@@ -1,17 +1,119 @@
-import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { FooterComponent } from '@/app/shared/footer/footer.component';
-import { HeaderComponent } from '@/app/shared/header/header.component';
+import { Component, OnInit, ViewEncapsulation } from "@angular/core";
+import { ProductService } from "../../core/services/product.service";
+import { Product } from "@/app/models/product.model";
+import {
+  NgbModal,
+  NgbModalModule,
+  NgbPagination,
+  NgbPaginationModule,
+} from "@ng-bootstrap/ng-bootstrap";
+import { CommonModule, NgForOf, NgIf } from "@angular/common";
+import { FormsModule } from "@angular/forms";
+import { HeaderComponent } from "@/app/shared/header/header.component";
+import { FooterComponent } from "@/app/shared/footer/footer.component";
 
 @Component({
-  selector: 'app-product',
-  templateUrl: './product.component.html',
-  styleUrls: ['../../../styles-landing.scss'],
-  encapsulation: ViewEncapsulation.None,
+  selector: "app-product",
   standalone: true,
-  imports: [NgbCollapseModule, FooterComponent, HeaderComponent],
+  templateUrl: "./product.component.html",
+  styleUrls: ["../../../styles-landing.scss"],
+  encapsulation: ViewEncapsulation.None,
+  imports: [
+    CommonModule,
+    FormsModule,
+    NgbPaginationModule,
+    NgbModalModule,
+    HeaderComponent,
+    FooterComponent,
+    NgIf,
+    NgForOf,
+    FormsModule,
+    NgbPagination,
+  ],
 })
-export class ProductComponent implements OnInit, OnDestroy {
-  ngOnInit() {}
-  ngOnDestroy() {}
+export class ProductComponent implements OnInit {
+  products: Product[] = [];
+  filteredProducts: Product[] = [];
+  selectedProduct: Product | null = null;
+
+  brands: string[] = [];
+  selectedBrand: string = "";
+  selectedOrder: string = "recommended";
+  showStaticModal: boolean = false;
+  currentPage: number = 1;
+  pageSize: number = 6;
+
+  activeImageIndex: number = 0;
+
+  constructor(
+    private productService: ProductService,
+    private modalService: NgbModal
+  ) {}
+  encodeURIComponent(text: string): string {
+    return encodeURIComponent(text);
+  }
+
+  ngOnInit(): void {
+    this.productService.getPublicProductList().subscribe({
+      next: (res: Product[]) => {
+        console.log("🟢 Productos recibidos:", res);
+        this.products = res;
+        this.brands = Array.from(
+          new Set(res.map((p) => p.brand).filter((b): b is string => !!b))
+        ).sort();
+        this.applyFilters();
+      },
+      error: (err) => console.error("❌ Error al obtener productos:", err),
+    });
+  }
+
+  applyFilters(): void {
+    let result = [...this.products];
+
+    if (this.selectedBrand) {
+      result = result.filter((p) => p.brand === this.selectedBrand);
+    }
+
+    if (this.selectedOrder === "price-asc") {
+      result.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+    } else if (this.selectedOrder === "price-desc") {
+      result.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
+    }
+
+    this.filteredProducts = result;
+    this.currentPage = 1;
+  }
+
+  resetFilters(): void {
+    this.selectedBrand = "";
+    this.selectedOrder = "recommended";
+    this.applyFilters();
+  }
+
+  openProductModal(modal: any, product: Product): void {
+    this.selectedProduct = product;
+    this.activeImageIndex = 0;
+    this.showStaticModal = true; // ✅ Activa el modal estático
+  }
+  closeStaticModal(): void {
+    this.showStaticModal = false;
+  }
+  nextImage(): void {
+    if (!this.selectedProduct || !this.selectedProduct.imgUrls) return;
+    this.activeImageIndex =
+      (this.activeImageIndex + 1) % this.selectedProduct.imgUrls.length;
+  }
+
+  prevImage(): void {
+    if (!this.selectedProduct || !this.selectedProduct.imgUrls) return;
+    this.activeImageIndex =
+      (this.activeImageIndex - 1 + this.selectedProduct.imgUrls.length) %
+      this.selectedProduct.imgUrls.length;
+  }
+
+  get paginatedProducts(): Product[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    const end = start + this.pageSize;
+    return this.filteredProducts.slice(start, end);
+  }
 }

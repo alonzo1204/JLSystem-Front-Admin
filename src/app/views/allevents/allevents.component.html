@@ -1,54 +1,20 @@
-<!--
-<div class="container py-5">
-  <h2 class="text-center mb-4">Eventos Públicos</h2>
-
-  <div *ngIf="publicEvents.length === 0" class="text-muted text-center">
-    No hay eventos disponibles.
-  </div>
-
-  <div class="row g-4 justify-content-center" *ngIf="publicEvents.length > 0">
-    <div class="col-md-4 col-sm-6" *ngFor="let event of publicEvents">
-      <a
-        [routerLink]="['/users/agregar']"
-        [queryParams]="{ eventId: event.id }"
-        class="text-decoration-none text-dark"
-      >
-        <div class="card shadow-sm h-100" style="cursor: pointer;">
-          <img
-            *ngIf="event.imageUrl"
-            [src]="event.imageUrl"
-            class="card-img-top"
-            alt="Imagen del evento"
-            style="object-fit: cover; height: 200px;"
-          />
-          <div class="card-body text-center">
-            <h5 class="card-title">Código: {{ event.eventCode }}</h5>
-          </div>
-        </div>
-      </a>
-    </div>
-  </div>
-</div>
- -->
-
 <app-header></app-header>
 
 <div class="wrapper">
   <div class="page-header">
-    <!--     <img class="path" src="assets/img/blob.png" />
-
-    <img class="path2" src="assets/img/path2.png" />
-
-    <img class="shapes triangle" src="assets/img/triunghiuri.png" />
-
-    <img class="shapes wave" src="assets/img/waves.png" />
-
-    <img class="shapes squares" src="assets/img/patrat.png" />
-
-    <img class="shapes circle" src="assets/img/cercuri.png" /> -->
-
     <div class="banner-container">
-      <img src="assets/img/FLYER_2.png" alt="Banner JL" class="banner-image" />
+      <!-- Imagen para pantallas grandes -->
+      <img
+        src="assets/img/FLYER_2.png"
+        alt="Banner JL"
+        class="banner-image d-none d-md-block"
+      />
+      <!-- Imagen para pantallas pequeñas -->
+      <img
+        src="assets/img/Flyer_2_Proximos_eventos_calendario_cuadrado.png"
+        alt="Banner JL móvil"
+        class="banner-image d-block d-md-none"
+      />
     </div>
   </div>
 

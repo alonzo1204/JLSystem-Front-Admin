@@ -1,16 +1,17 @@
 import { Component, inject, ViewChild } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, type Event,} from '@angular/router';
 import { TitleService } from '@core/services/title.service';
-import { NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbCollapseModule, NgbDropdownModule ,  NgbPaginationModule, NgbModalModule} from '@ng-bootstrap/ng-bootstrap';
 import {
   NgProgressComponent,
   NgProgressModule,
 
 } from 'ngx-progressbar'
+import { FormsModule } from '@angular/forms';
 import {CookieBannerComponent} from '@components/cookies/cookie-banner.component';
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgProgressModule, NgbCollapseModule, CookieBannerComponent],
+  imports: [RouterOutlet, NgProgressModule, FormsModule,NgbPaginationModule, NgbModalModule, NgbCollapseModule, CookieBannerComponent, NgbDropdownModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
