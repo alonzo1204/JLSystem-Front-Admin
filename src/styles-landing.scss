@@ -1408,3 +1408,35 @@ input[type="checkbox"] {
 .modal-body img {
   border: 1px solid #ccc;
 }
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 2rem;
+  z-index: 1;
+  cursor: pointer;
+  padding: 0 10px;
+  transition: color 0.2s ease;
+}
+
+.carousel-arrow:hover {
+  color: #ccc;
+}
+
+.carousel-arrow:disabled {
+  color: rgba(255, 255, 255, 0.2);
+  cursor: default;
+}
+
+.left-arrow {
+  left: 0;
+}
+
+.right-arrow {
+  right: 0;
+}
+

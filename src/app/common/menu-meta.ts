@@ -39,13 +39,12 @@ export const MENU_ITEMS: MenuItemType[] = [
     key: "products",
     label: "Productos",
     url: "/products",
-    icon: "ri-magic-line",
+    icon: "ri-shopping-bag-3-line",
   },
       {
     key: "used-vehicles",
     label: "Anuncios Motos Usadas",
-    url: "/used-vehicles",
-    icon: "ri-magic-line",
+    url: "/used-vehicles", icon: "ri-motorbike-line",
   },
 ];
 

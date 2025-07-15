@@ -90,13 +90,15 @@ export class ProductComponent implements OnInit {
     this.applyFilters();
   }
 
-  openProductModal(modal: any, product: Product): void {
+  openProductModal(product: Product): void {
     this.selectedProduct = product;
     this.activeImageIndex = 0;
     this.showStaticModal = true; // ✅ Activa el modal estático
+    document.body.style.overflow = 'hidden';
   }
   closeStaticModal(): void {
     this.showStaticModal = false;
+    document.body.style.overflow = 'auto';
   }
   nextImage(): void {
     if (!this.selectedProduct || !this.selectedProduct.imgUrls) return;

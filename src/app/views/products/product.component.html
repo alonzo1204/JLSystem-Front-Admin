@@ -59,7 +59,7 @@
       <div class="col-md-4 mb-4" *ngFor="let product of paginatedProducts">
         <div
           class="card h-100 shadow-sm"
-          (click)="openProductModal(productModal, product)"
+          (click)="openProductModal(product)"
           style="cursor: pointer"
         >
           <img
@@ -93,85 +93,119 @@
   </div>
 </div>
 
-<!-- Modal Estático -->
+<!-- Backdrop manual -->
 <div
   class="modal-backdrop fade show"
   *ngIf="showStaticModal"
   style="z-index: 1050"
 ></div>
+
+<!-- Modal Estático Angular -->
 <div
   class="modal fade show d-block"
   tabindex="-1"
   role="dialog"
+  aria-modal="true"
+  aria-labelledby="productModalLabel"
   *ngIf="showStaticModal"
   style="z-index: 1060"
 >
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">{{ selectedProduct?.name }}</h5>
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+    <div
+      class="modal-content"
+      style="background-color: #212529; color: white;"
+    >
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title text-white fs-3" id="productModalLabel">
+          {{ selectedProduct?.name }}
+        </h5>
         <button
           type="button"
-          class="btn-close"
+          class="btn-close btn-close-white"
+          aria-label="Cerrar"
           (click)="closeStaticModal()"
         ></button>
       </div>
       <div class="modal-body">
         <!-- Imagen + Navegación -->
-        <div class="text-center mb-3">
+        <div class="position-relative text-center mb-3">
+          <!-- Imagen del producto -->
           <img
             [src]="selectedProduct?.imgUrls?.[activeImageIndex]"
             class="img-fluid rounded"
             style="max-height: 300px; object-fit: contain"
             alt="Imagen del producto"
           />
-          <div class="mt-2">
-            <button
-              class="btn btn-outline-secondary me-2"
-              (click)="prevImage()"
-              [disabled]="activeImageIndex === 0"
-            >
-              ◀
-            </button>
-            <button
-              class="btn btn-outline-secondary"
-              (click)="nextImage()"
-              [disabled]="
-                activeImageIndex >= (selectedProduct?.imgUrls?.length || 1) - 1
-              "
-            >
-              ▶
-            </button>
-          </div>
+
+          <!-- Botón izquierda -->
+          <button
+            class="carousel-arrow left-arrow"
+            (click)="prevImage()"
+            [disabled]="activeImageIndex === 0"
+          >
+            <i class="ri-arrow-left-s-line"></i>
+          </button>
+
+          <!-- Botón derecha -->
+          <button
+            class="carousel-arrow right-arrow"
+            (click)="nextImage()"
+            [disabled]="activeImageIndex >= (selectedProduct?.imgUrls?.length || 1) - 1"
+          >
+            <i class="ri-arrow-right-s-line"></i>
+          </button>
         </div>
 
-        <ul class="list-group mb-3">
-          <li class="list-group-item">
+
+        <ul class="list-group mb-3" style="background-color: #212529; color: white;">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Marca:</strong> {{ selectedProduct?.brand }}
           </li>
-          <li class="list-group-item">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Modelo:</strong> {{ selectedProduct?.model }}
           </li>
-          <li class="list-group-item">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Precio:</strong> S/ {{ selectedProduct?.price }}
           </li>
-          <li class="list-group-item">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Stock:</strong> {{ selectedProduct?.stock }}
           </li>
-          <li class="list-group-item">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Garantía:</strong> {{ selectedProduct?.warranty }} meses
           </li>
-          <li class="list-group-item">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Distribuidor:</strong> {{ selectedProduct?.distributor }}
           </li>
-          <li class="list-group-item">
+          <li
+            class="list-group-item"
+            style="background-color: #212529; color: white;"
+          >
             <strong>Descripción:</strong><br />
             {{ selectedProduct?.description }}
           </li>
         </ul>
 
         <a
-          class="btn btn-success w-100"
+          class="btn w-100"
+          style="background-color: #344675; color: white; border: none;"
           target="_blank"
           [href]="
             'https://wa.me/51987654321?text=' +
@@ -186,5 +220,6 @@
     </div>
   </div>
 </div>
+
 
 <app-footer></app-footer>
