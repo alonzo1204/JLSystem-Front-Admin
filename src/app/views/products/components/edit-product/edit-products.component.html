@@ -185,7 +185,7 @@
         accept="image/*"
         multiple
         (change)="onFilesSelected($event)"
-        [disabled]="selectedProduct.imgUrls?.length >= 4"
+        [disabled]="(selectedProduct.imgUrls?.length ?? 0) >= 4"
       />
     </div>
 

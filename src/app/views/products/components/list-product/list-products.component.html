@@ -30,7 +30,7 @@
         <td>{{ product.discount ?? 0 }}</td>
         <td>{{ product.stock ?? 0 }}</td>
         <td>{{ product.warranty ?? "—" }} meses</td>
-        <td>{{ productTypes[product.type] || "Desconocido" }}</td>
+        <td>{{ productTypes[product.type ?? -1] || "Desconocido" }}</td>
         <td>{{ product.sku || "—" }}</td>
 
         <td>
