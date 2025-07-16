@@ -1735,3 +1735,11 @@ input[type="checkbox"] {
     object-fit: cover;
   }
 }
+
+@media (max-width: 768px) {
+  .modal-body {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
