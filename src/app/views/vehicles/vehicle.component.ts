@@ -50,7 +50,6 @@ export class VehicleComponent implements OnInit {
   ngOnInit(): void {
     this.vehicleService.getPublicVehicleList().subscribe({
       next: (res: Vehicle[]) => {
-        console.log(res, "resr");
         this.vehicles = res;
         this.brands = Array.from(
           new Set(res.map((v) => v.brand).filter((b): b is string => !!b))

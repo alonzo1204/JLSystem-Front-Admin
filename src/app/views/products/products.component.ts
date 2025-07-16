@@ -126,7 +126,7 @@ export class ProductsComponent implements OnInit {
       .updateProduct(event.id, { status: event.status })
       .subscribe({
         next: () => {
-          console.log("Producto actualizado");
+
         },
         error: (err) => {
           console.error("Error al cambiar estado", err);

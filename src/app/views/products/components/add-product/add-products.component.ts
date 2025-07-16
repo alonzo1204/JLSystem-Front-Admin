@@ -79,8 +79,6 @@ export class AddProductsComponent {
     // Asignar imágenes
     p.imgUrls = [...this.uploadedImages];
 
-    console.log("📦 Producto a enviar:", p);
-
     if (
       !p.name.trim() ||
       !p.brand.trim() ||

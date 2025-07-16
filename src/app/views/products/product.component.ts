@@ -56,7 +56,6 @@ export class ProductComponent implements OnInit {
   ngOnInit(): void {
     this.productService.getPublicProductList().subscribe({
       next: (res: Product[]) => {
-        console.log("🟢 Productos recibidos:", res);
         this.products = res;
         this.brands = Array.from(
           new Set(res.map((p) => p.brand).filter((b): b is string => !!b))
@@ -91,7 +90,6 @@ export class ProductComponent implements OnInit {
   }
 
   openProductModal(product: Product): void {
-    console.log("🟢 Producto seleccionado:", product);
     this.selectedProduct = product;
     this.activeImageIndex = 0;
     this.showStaticModal = true;

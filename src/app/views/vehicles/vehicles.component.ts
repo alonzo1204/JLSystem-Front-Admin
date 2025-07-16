@@ -129,7 +129,7 @@ export class VehiclesComponent implements OnInit {
       .updateVehicle(event.id, { status: event.status })
       .subscribe({
         next: () => {
-          console.log("Vehículo actualizado");
+
         },
         error: (err) => {
           console.error("Error al cambiar estado", err);
