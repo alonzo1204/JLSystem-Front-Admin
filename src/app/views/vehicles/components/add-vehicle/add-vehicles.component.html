@@ -130,6 +130,18 @@
         <input
           class="form-check-input"
           type="checkbox"
+          id="statusSwitch"
+          [(ngModel)]="newVehicle.status"
+          name="status"
+        />
+        <label class="form-check-label" for="statusSwitch">¿Activo?</label>
+      </div>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <div class="form-check form-switch">
+        <input
+          class="form-check-input"
+          type="checkbox"
           [(ngModel)]="newVehicle.soat"
           name="soat"
           id="soatSwitch"
@@ -148,6 +160,17 @@
         />
         <label class="form-check-label" for="tiSwitch">Revisión Técnica</label>
       </div>
+    </div>
+
+    <!-- Descripción -->
+    <div class="col-12 mb-3">
+      <label class="form-label">Descripción</label>
+      <textarea
+        class="form-control"
+        rows="3"
+        name="description"
+        [(ngModel)]="newVehicle.description"
+      ></textarea>
     </div>
 
     <!-- Carga de Imágenes -->

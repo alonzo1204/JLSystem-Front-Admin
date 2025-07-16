@@ -6,6 +6,7 @@ export interface Vehicle {
   model?: string;
   year?: number | null;
   technicalInspection?: boolean;
+  description: string;
   soat?: boolean;
   mileage?: number | null;
   lastMaintenance?: string; // formato ISO YYYY-MM-DD

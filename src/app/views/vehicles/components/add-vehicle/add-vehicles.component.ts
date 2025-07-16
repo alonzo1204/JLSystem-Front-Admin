@@ -134,6 +134,7 @@ export class AddVehiclesComponent {
       name: "",
       brand: "",
       model: "",
+      description: "",
       year: null,
       technicalInspection: false,
       soat: false,

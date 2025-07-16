@@ -19,7 +19,7 @@ $gray-500: #adb5bd !default;
 $gray-600: #6c757d !default; // Line footer color
 $gray-700: #525f7f !default; // Line p color
 $gray-800: #32325d !default; // Line heading color
-$gray-900: #212529 !default;
+$gray-900: #000000 !default;
 $link-disabled: #666666 !default;
 $transparent-bg: transparent !default;
 $light-bg: #f5f6fa !default;
@@ -36,7 +36,7 @@ $grays: map-merge(
     "600": $gray-600,
     "700": $gray-700,
     "800": $gray-800,
-    "900": $gray-900
+    "900": $gray-900,
   ),
   $grays
 );
@@ -86,7 +86,7 @@ $colors: map-merge(
     "gray": $gray-600,
     "light": $gray-400,
     "lighter": $gray-200,
-    "gray-dark": $gray-800
+    "gray-dark": $gray-800,
   ),
   $colors
 );
@@ -95,17 +95,18 @@ $default-color-opacity: rgba(182, 182, 182, 0.6) !default;
 $orange-color: #f96332 !default;
 
 $default: #344675 !default;
-$primary: #e14eca !default;
+$primary: #ffffff !default;
 $secondary: #f4f5f7 !default;
 $success: #00f2c3 !default;
-$info: #1d8cf8 !default;
-$warning: #ff8d72 !default;
-$danger: #0000005b !default;
+$card: #0012af !default;
+$info: #ffffff !default;
+$warning: #37dd0d !default;
+$danger: #ff0000 !default;
 $black: #222a42 !default;
 
 // gradient
 $default-states: #263148 !default;
-$primary-states: #ba54f5 !default;
+$primary-states: rgb(0, 0, 0) !default;
 $success-states: #0098f0 !default;
 $info-states: #3358f4 !default;
 $warning-states: #ff6491 !default;
@@ -115,12 +116,11 @@ $black-states: #1d253b !default;
 $background-black: #000000 !default;
 $background-states-black: #1e1e24 !default;
 
-
 #navbar-top {
   font-size: 1.1rem;
 
   .navbar-brand .brand-text {
-    font-size: 1.0rem;
+    font-size: 1rem;
     font-weight: bold;
   }
 
@@ -148,7 +148,7 @@ $background-states-black: #1e1e24 !default;
     }
 
     .navbar-nav .nav-link {
-      font-size: 1.0rem;
+      font-size: 1rem;
     }
 
     .nav-link i {
@@ -244,7 +244,6 @@ $background-states-black: #1e1e24 !default;
   transition: transform 0.4s ease;
 }
 
-
 .slide:hover {
   transform: scale(1.05);
   z-index: 2;
@@ -323,10 +322,9 @@ $background-states-black: #1e1e24 !default;
   object-fit: contain;
 }
 
-
 //footer
 .custom-footer {
-  font-family: 'Montserrat', sans-serif;
+  font-family: "Montserrat", sans-serif;
 }
 
 .social-banner {
@@ -401,19 +399,31 @@ $background-states-black: #1e1e24 !default;
   color: #ffc107 !important;
 }
 
-
 @keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.1); opacity: 0.8; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 @keyframes popIn {
-  0% { opacity: 0; transform: translateY(-10px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
-
 
 // opacity
 $default-opacity: rgba(182, 182, 182, 0.6) !default;
@@ -469,13 +479,14 @@ $theme-colors: map-merge(
     "primary": $primary,
     "secondary": $secondary,
     "success": $success,
+    "card": $card,
     "info": $info,
     "warning": $warning,
     "danger": $danger,
     "white": $white,
     "neutral": $white,
     "dark": $dark,
-    "darker": $darker
+    "darker": $darker,
   ),
   $theme-colors
 );
@@ -494,7 +505,7 @@ $brand-colors: map-merge(
     "reddit": $reddit,
     "behance": $behance,
     "tumblr": $tumblr,
-    "linkedin": $linkedin
+    "linkedin": $linkedin,
   ),
   $brand-colors
 );
@@ -545,7 +556,7 @@ $section-colors: map-merge(
     "secondary": $secondary,
     "light": $gray-400,
     "dark": $dark,
-    "darker": $darker
+    "darker": $darker,
   ),
   $section-colors
 );
@@ -564,7 +575,7 @@ $grid-breakpoints: (
   sm: 576px,
   md: 768px,
   lg: 992px,
-  xl: 1200px
+  xl: 1200px,
 );
 
 @include _assert-ascending($grid-breakpoints, "$grid-breakpoints");
@@ -582,30 +593,30 @@ $spacers: map-merge(
   (
     0: 0,
     1: (
-      $spacer * 0.25
+      $spacer * 0.25,
     ),
     2: (
-      $spacer * 0.5
+      $spacer * 0.5,
     ),
     3: $spacer,
     4: (
-      $spacer * 1.5
+      $spacer * 1.5,
     ),
     5: (
-      $spacer * 3
+      $spacer * 3,
     ),
     "sm": (
-      $spacer * 2
+      $spacer * 2,
     ),
     "md": (
-      $spacer * 4
+      $spacer * 4,
     ),
     "lg": (
-      $spacer * 6
+      $spacer * 6,
     ),
     "xl": (
-      $spacer * 8
-    )
+      $spacer * 8,
+    ),
   ),
   $spacers
 );
@@ -634,7 +645,7 @@ $sizes: map-merge(
     25: 25%,
     50: 50%,
     75: 75%,
-    100: 100%
+    100: 100%,
   ),
   $sizes
 );

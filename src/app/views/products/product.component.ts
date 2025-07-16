@@ -42,17 +42,17 @@ export class ProductComponent implements OnInit {
   showStaticModal: boolean = false;
   currentPage: number = 1;
   pageSize: number = 6;
-
   activeImageIndex: number = 0;
 
-  constructor(
-    private productService: ProductService,
-    private modalService: NgbModal
-  ) {}
+  constructor(private productService: ProductService) {}
+
   encodeURIComponent(text: string): string {
     return encodeURIComponent(text);
   }
 
+  ngOnDestroy(): void {
+    document.body.style.overflow = "auto"; // asegura scroll normal al salir
+  }
   ngOnInit(): void {
     this.productService.getPublicProductList().subscribe({
       next: (res: Product[]) => {
@@ -91,23 +91,28 @@ export class ProductComponent implements OnInit {
   }
 
   openProductModal(product: Product): void {
+    console.log("🟢 Producto seleccionado:", product);
     this.selectedProduct = product;
     this.activeImageIndex = 0;
-    this.showStaticModal = true; // ✅ Activa el modal estático
-    document.body.style.overflow = 'hidden';
+    this.showStaticModal = true;
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("modal-open-dark");
   }
+
   closeStaticModal(): void {
     this.showStaticModal = false;
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = "auto";
+    document.body.classList.remove("modal-open-dark");
   }
+
   nextImage(): void {
-    if (!this.selectedProduct || !this.selectedProduct.imgUrls) return;
+    if (!this.selectedProduct?.imgUrls) return;
     this.activeImageIndex =
       (this.activeImageIndex + 1) % this.selectedProduct.imgUrls.length;
   }
 
   prevImage(): void {
-    if (!this.selectedProduct || !this.selectedProduct.imgUrls) return;
+    if (!this.selectedProduct?.imgUrls) return;
     this.activeImageIndex =
       (this.activeImageIndex - 1 + this.selectedProduct.imgUrls.length) %
       this.selectedProduct.imgUrls.length;
@@ -115,7 +120,8 @@ export class ProductComponent implements OnInit {
 
   get paginatedProducts(): Product[] {
     const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    return this.filteredProducts.slice(start, end);
+    return this.filteredProducts.slice(start, start + this.pageSize);
   }
 }
+
+

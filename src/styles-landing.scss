@@ -3,7 +3,7 @@
 @import "assets/css/nucleo-icons.css";
 
 nav.scrolled {
-  background-color: #00000080;
+  background-color: #000000c7;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
   color: white;
   transition: all 0.3s ease-in-out;
@@ -1440,3 +1440,276 @@ input[type="checkbox"] {
   right: 0;
 }
 
+//producto
+
+.product-section {
+  background: url("/assets/img/FLYER_FONDO.png") center/cover no-repeat; // fondo degradado suave
+  padding: 3rem 0;
+
+  label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #333;
+  }
+
+  .form-select {
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.3s ease-in-out;
+    &:focus {
+      border-color: #007bff;
+    }
+  }
+
+  .btn-secondary {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    background-color: #6c757d;
+    border: none;
+    &:hover {
+      background-color: #5a6268;
+    }
+  }
+
+  .card {
+    border: none;
+    border-radius: 1rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+
+    &:hover {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-img-top {
+      transition: transform 0.3s ease-in-out;
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+
+    .card-body {
+      padding: 1rem;
+
+      .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .card-text {
+        font-size: 0.95rem;
+
+        &.text-primary {
+          font-size: 1rem;
+          font-weight: bold;
+        }
+      }
+    }
+  }
+
+  ngb-pagination {
+    .page-item {
+      .page-link {
+        border-radius: 50%;
+        margin: 0 4px;
+        color: #007bff;
+        border: 1px solid #007bff;
+
+        &:hover {
+          background-color: #007bff;
+          color: white;
+        }
+
+        &.active {
+          background-color: #007bff;
+          border-color: #007bff;
+          color: white;
+        }
+      }
+    }
+  }
+}
+
+.custom-product-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+
+.modal-dialog {
+  background-color: #1f1f2c;
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 1000px;
+  width: 90%;
+}
+
+.modal-header-custom {
+  background-color: #111827;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #2c2c3a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+//
+/* Modal de Producto - Estilo Falabella */
+.modal-content {
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  background-color: #ffffff;
+  color: #212529;
+}
+
+.modal-body h3 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.modal-body h4 {
+  font-size: 1.4rem;
+}
+
+.modal-body .badge {
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.modal-body .btn-success {
+  background: linear-gradient(to right, #00c6ff, #0072ff);
+  border: none;
+  font-weight: 500;
+}
+
+.modal-body .btn-success:hover {
+  background: linear-gradient(to right, #0072ff, #00c6ff);
+  transform: scale(1.02);
+}
+
+.modal-body img {
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.modal-footer {
+  background-color: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+}
+
+.btn-outline-dark {
+  border-radius: 8px;
+  padding: 6px 18px;
+}
+
+/* Botones de navegación de imagen */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: #fff;
+  font-size: 1.4rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.left-arrow {
+  left: 10px;
+}
+
+.right-arrow {
+  right: 10px;
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Miniaturas futuras si se agregan */
+.thumbnail-preview {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.thumbnail-preview.active {
+  border-color: #007bff;
+}
+
+.thumbnail-vertical {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0.8;
+}
+
+.thumbnail-vertical.active {
+  border-color: #00d084;
+  box-shadow: 0 0 5px rgba(0, 208, 132, 0.5);
+  opacity: 1;
+}
+
+.thumbnail-vertical:hover {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.left-arrow {
+  left: 10px;
+}
+
+.right-arrow {
+  right: 10px;
+}
+
+.modal-open-dark::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7); // opacidad fuerte
+  backdrop-filter: blur(2px); // efecto blur
+  z-index: 1049;
+}

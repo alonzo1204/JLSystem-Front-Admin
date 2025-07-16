@@ -4,106 +4,120 @@
   <!-- Banner -->
   <div class="page-header">
     <div class="banner-container">
-      <!-- Imagen para pantallas grandes -->
       <img
         src="assets/img/Flyer_7_Venta_motos_usadas_horizontal.png"
         alt="Banner JL"
         class="banner-image d-none d-md-block"
       />
-
-      <!-- Imagen para pantallas pequeñas -->
       <img
-        src="assets/img/Flyer_3_Soat_y_Seguros_cuadrado.png"
+        src="assets/img/Flyer_6_Venta_tecnológica_cuadrado.png"
         alt="Banner JL móvil"
         class="banner-image d-block d-md-none"
       />
     </div>
   </div>
 
-  <!-- Filtros -->
-  <div class="container mt-4">
-    <div class="row mb-3">
-      <div class="col-md-4 mb-2">
-        <label>Filtrar por marca:</label>
-        <select
-          class="form-select"
-          [(ngModel)]="selectedBrand"
-          (change)="applyFilters()"
-        >
-          <option value="">Todas</option>
-          <option *ngFor="let brand of brands" [value]="brand">
-            {{ brand }}
-          </option>
-        </select>
+  <!-- Sección de Vehículos con fondo degradado -->
+  <section class="product-section py-5">
+    <div class="container">
+      <div class="row mb-3">
+        <!-- Filtros -->
+        <div class="col-md-4 mb-2">
+          <label>Filtrar por marca:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedBrand"
+            (change)="applyFilters()"
+          >
+            <option value="">Todas</option>
+            <option *ngFor="let brand of brands" [value]="brand">
+              {{ brand }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-4 mb-2">
+          <label>Ordenar por:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedOrder"
+            (change)="applyFilters()"
+          >
+            <option value="recommended">Recomendados</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end mb-2">
+          <button class="btn btn-secondary w-100" (click)="resetFilters()">
+            Reiniciar filtros
+          </button>
+        </div>
       </div>
 
-      <div class="col-md-4 mb-2">
-        <label>Ordenar por:</label>
-        <select
-          class="form-select"
-          [(ngModel)]="selectedOrder"
-          (change)="applyFilters()"
-        >
-          <option value="recommended">Recomendados</option>
-          <option value="price-asc">Precio: menor a mayor</option>
-          <option value="price-desc">Precio: mayor a menor</option>
-        </select>
-      </div>
+      <!-- Lista de Vehículos -->
+      <div class="row">
+        <div class="col-md-4 mb-4" *ngFor="let vehicle of paginatedVehicles">
+          <div
+            class="card h-100 shadow-sm"
+            (click)="openVehicleModal(vehicle)"
+            style="cursor: pointer; background-color: #00000094; opacity: 100"
+          >
+            <img
+              [src]="vehicle.imgUrls?.[0] || 'assets/img/placeholder.jpg'"
+              class="card-img-top"
+              alt="Imagen del vehículo"
+              style="height: 350px; object-fit: cover"
+            />
+            <div class="card-body" style="margin-bottom: -2.5rem;">
+              <h5 class="card-title">{{ vehicle.name }}</h5>
+              <p class="card-text text-muted">
+                {{ vehicle.brand }} • {{ vehicle.model }}
+              </p>
 
-      <div class="col-md-4 d-flex align-items-end mb-2">
-        <button class="btn btn-secondary w-100" (click)="resetFilters()">
-          Reiniciar filtros
-        </button>
-      </div>
-    </div>
+              <h6 class="text-white d-flex align-items-center gap-2">
+                <del
+                  >S/
+                  {{ vehicle?.price * 1.01 | number : "1.2-2" }}</del
+                >
+                <span
+                  class="badge bg-danger"
+                  style="font-size: 0.7rem; padding: 2px 6px"
+                  >-15%</span
+                >
+              </h6>
 
-    <!-- Lista de Vehículos -->
-    <div class="row">
-      <div class="col-md-4 mb-4" *ngFor="let vehicle of paginatedVehicles">
-        <div
-          class="card h-100 shadow-sm"
-          (click)="openVehicleModal(vehicle)"
-          style="cursor: pointer"
-        >
-          <img
-            [src]="vehicle.imgUrls?.[0] || 'assets/img/placeholder.jpg'"
-            class="card-img-top"
-            alt="Imagen del vehículo"
-            style="height: 250px; object-fit: cover"
-          />
-          <div class="card-body">
-            <h5 class="card-title">{{ vehicle.name }}</h5>
-            <p class="card-text text-muted">
-              {{ vehicle.brand }} • {{ vehicle.model }}
-            </p>
-            <p class="card-text fw-bold text-primary">S/ {{ vehicle.price }}</p>
+              <h4 class="text-white fw-bold">
+                Ahora S/ {{ vehicle?.price }}
+              </h4>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Paginación -->
-    <div class="d-flex justify-content-center mt-4">
-      <ngb-pagination
-        [(page)]="currentPage"
-        [pageSize]="pageSize"
-        [collectionSize]="filteredVehicles.length"
-        [maxSize]="5"
-        [rotate]="true"
-        [ellipses]="false"
-      ></ngb-pagination>
+      <!-- Paginación -->
+      <div class="d-flex justify-content-center mt-4">
+        <ngb-pagination
+          [(page)]="currentPage"
+          [pageSize]="pageSize"
+          [collectionSize]="filteredVehicles.length"
+          [maxSize]="5"
+          [rotate]="true"
+          [ellipses]="false"
+        ></ngb-pagination>
+      </div>
     </div>
-  </div>
+  </section>
 </div>
 
-<!-- Backdrop manual -->
+<!-- Modal Dark Rediseñado para Vehículo -->
 <div
   class="modal-backdrop fade show"
   *ngIf="showStaticModal"
   style="z-index: 1050"
 ></div>
 
-<!-- Modal Estático para Vehículos -->
 <div
   class="modal fade show d-block"
   tabindex="-1"
@@ -112,99 +126,164 @@
   aria-labelledby="vehicleModalLabel"
   *ngIf="showStaticModal"
   style="z-index: 1060"
+  (click)="closeStaticModal()"
 >
-  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
-    <div
-      class="modal-content"
-      style="background-color: #212529; color: white;"
-    >
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title text-white fs-3" id="vehicleModalLabel">
-          {{ selectedVehicle?.name }}
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          aria-label="Cerrar"
-          (click)="closeStaticModal()"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <!-- Imagen + Navegación -->
-        <div class="position-relative text-center mb-3">
-          <img
-            [src]="selectedVehicle?.imgUrls?.[activeImageIndex]"
-            class="img-fluid rounded"
-            style="max-height: 300px; object-fit: contain"
-            alt="Imagen del vehículo"
-          />
-
-          <!-- Flechas -->
-          <button
-            class="carousel-arrow left-arrow"
-            (click)="prevImage()"
-            [disabled]="activeImageIndex === 0"
-          >
-            <i class="ri-arrow-left-s-line"></i>
-          </button>
-
-          <button
-            class="carousel-arrow right-arrow"
-            (click)="nextImage()"
-            [disabled]="
-              activeImageIndex >= (selectedVehicle?.imgUrls?.length || 1) - 1
+  <div
+    class="d-flex align-items-center justify-content-center min-vh-100"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-dialog modal-lg" (click)="$event.stopPropagation()">
+      <div class="modal-content bg-dark text-white rounded-4 shadow">
+        <!-- Header -->
+        <div class="modal-header border-secondary">
+          <h5
+            class="modal-title fs-1"
+            style="
+              color: aliceblue;
+              margin-bottom: 1rem;
+              margin-left: 2rem;
+              margin-top: 2rem;
             "
+            id="vehicleModalLabel"
           >
-            <i class="ri-arrow-right-s-line"></i>
-          </button>
+            {{ selectedVehicle?.name }}
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            aria-label="Cerrar"
+            (click)="closeStaticModal()"
+          ></button>
         </div>
 
-        <ul class="list-group mb-3" style="background-color: #212529; color: white;">
-          <li class="list-group-item bg-dark text-white">
-            <strong>Marca:</strong> {{ selectedVehicle?.brand }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Modelo:</strong> {{ selectedVehicle?.model }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Año:</strong> {{ selectedVehicle?.year }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Precio:</strong> S/ {{ selectedVehicle?.price }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>SOAT:</strong> {{ selectedVehicle?.soat ? 'Sí' : 'No' }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Revisión Técnica:</strong> {{ selectedVehicle?.technicalInspection ? 'Sí' : 'No' }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Kilometraje:</strong> {{ selectedVehicle?.mileage }} km
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Distrito:</strong> {{ selectedVehicle?.district }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>N° Dueños anteriores:</strong> {{ selectedVehicle?.ownerCount }}
-          </li>
-          <li class="list-group-item bg-dark text-white">
-            <strong>Método de pago:</strong> {{ selectedVehicle?.paymentMethod }}
-          </li>
-        </ul>
+        <!-- Body -->
+        <div class="modal-body row g-0">
+          <!-- Contenedor de imagen principal y miniaturas -->
+          <div
+            class="col-md-6 p-3 d-flex justify-content-center align-items-start"
+          >
+            <!-- Imagen Principal -->
+            <div class="position-relative me-3">
+              <img
+                [src]="selectedVehicle?.imgUrls?.[activeImageIndex]"
+                class="img-fluid rounded shadow"
+                style="max-height: 400px; max-width: 100%; object-fit: contain"
+                alt="Imagen del vehículo"
+              />
+              <!-- Flechas -->
+              <button
+                class="carousel-arrow left-arrow"
+                (click)="prevImage()"
+                [disabled]="activeImageIndex === 0"
+              >
+                <i class="ri-arrow-left-s-line"></i>
+              </button>
+              <button
+                class="carousel-arrow right-arrow"
+                (click)="nextImage()"
+                [disabled]="
+                  activeImageIndex >=
+                  (selectedVehicle?.imgUrls?.length || 1) - 1
+                "
+              >
+                <i class="ri-arrow-right-s-line"></i>
+              </button>
+            </div>
 
-        <a
-          class="btn w-100"
-          style="background-color: #344675; color: white; border: none;"
-          target="_blank"
-          [href]="
-            'https://wa.me/51987654321?text=' +
-            encodeURIComponent(
-              'Hola, estoy interesado en el vehículo: ' + selectedVehicle?.name
-            )
-          "
-        >
-          Consultar por WhatsApp
-        </a>
+            <!-- Miniaturas verticales -->
+            <div class="d-flex flex-column align-items-center gap-2">
+              <img
+                *ngFor="let img of selectedVehicle?.imgUrls; let i = index"
+                [src]="img"
+                class="thumbnail-vertical"
+                [class.active]="i === activeImageIndex"
+                (click)="activeImageIndex = i"
+                alt="Miniatura"
+              />
+            </div>
+          </div>
+
+          <!-- Info del Vehículo -->
+          <div class="col-md-6 p-4">
+            <h6 class="text-white d-flex align-items-center gap-2">
+              <del
+                >S/ {{ selectedVehicle?.price * 1.01 | number : "1.2-2" }}</del
+              >
+              <span
+                class="badge bg-danger"
+                style="font-size: 0.7rem; padding: 2px 6px"
+                >-15%</span
+              >
+            </h6>
+
+            <h4 class="text-white fw-bold">
+              Ahora S/ {{ selectedVehicle?.price }}
+            </h4>
+
+            <div class="mb-2">
+              <span
+                class="badge bg-warning me-2"
+                style="color: #000; font-size: small"
+                >DISPONIBLE</span
+              >
+            </div>
+
+            <p class="mt-3 mb-1" style="font-weight: 500">
+              <strong>Marca:</strong> {{ selectedVehicle?.brand }}<br />
+              <strong>Modelo:</strong> {{ selectedVehicle?.model }}<br />
+              <strong>Año:</strong> {{ selectedVehicle?.year }}<br />
+              <strong>Kilometraje:</strong> {{
+                selectedVehicle?.mileage
+              }} km<br />
+              <strong>SOAT:</strong>
+              {{ selectedVehicle?.soat ? 'Sí' : 'No' }}<br />
+              <strong>Revisión Técnica:</strong>
+              {{ selectedVehicle?.technicalInspection ? 'Sí' : 'No' }}<br />
+              <strong>Mantenimiento:</strong>
+              {{
+                selectedVehicle?.lastMaintenance
+                  ? (selectedVehicle.lastMaintenance | date: 'yyyy-MM-dd')
+                  : 'N/A'
+              }}<br />
+              <strong>N° Dueños:</strong> {{ selectedVehicle?.ownerCount }}<br />
+              <strong>Tipo:</strong> {{ selectedVehicle?.type }}<br />
+              <strong>Distrito:</strong> {{ selectedVehicle?.district }}<br />
+              <strong>Método de pago:</strong>
+              {{ selectedVehicle?.paymentMethod }}<br />
+            </p>
+
+            <span class="badge bg-danger me-1" style="font-size: small"
+              >STOCK: 1 UNI</span
+            >
+
+            <a
+              class="btn w-100 mt-4 d-flex align-items-center justify-content-center gap-2"
+              style="background: linear-gradient(150deg, #200808, #b40505)"
+              target="_blank"
+              [href]="
+                'https://wa.me/51987654321?text=' +
+                encodeURIComponent(
+                  'Hola, estoy interesado en el vehículo: ' +
+                    selectedVehicle?.name
+                )
+              "
+            >
+              <i class="fab fa-whatsapp"></i>
+              Consultar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer bg-dark border-top border-secondary">
+          <button
+            type="button"
+            class="btn btn-outline-light mt-3"
+            (click)="closeStaticModal()"
+          >
+            Cerrar
+          </button>
+        </div>
       </div>
     </div>
   </div>
