@@ -76,7 +76,7 @@
               </p>
 
               <h6 class="text-white d-flex align-items-center gap-2">
-                <del>$ {{ vehicle?.price * 1.01 | number : "1.2-2" }}</del>
+                <del>$ {{ (vehicle?.price ?? 0) * 1.01 | number : '1.2-2' }}</del>
                 <span
                   class="badge bg-danger"
                   style="font-size: 0.7rem; padding: 2px 6px"
@@ -206,9 +206,7 @@
           <!-- Info del Vehículo -->
           <div class="col-md-6 p-4">
             <h6 class="text-white d-flex align-items-center gap-2">
-              <del
-                >$ {{ selectedVehicle?.price * 1.02 | number : "1.2-2" }}</del
-              >
+              <del>$ {{ (selectedVehicle?.price ?? 0) * 1.02 | number : "1.2-2" }}</del>
               <span
                 class="badge bg-danger"
                 style="font-size: 0.7rem; padding: 2px 6px"
@@ -239,11 +237,7 @@
               <strong>Revisión Técnica:</strong>
               {{ selectedVehicle?.technicalInspection ? "Sí" : "No" }}<br />
               <strong>Mantenimiento:</strong>
-              {{
-                selectedVehicle?.lastMaintenance
-                  ? (selectedVehicle.lastMaintenance | date : "yyyy-MM-dd")
-                  : "N/A"
-              }}<br />
+              {{ (selectedVehicle?.lastMaintenance ?? null) | date : "yyyy-MM-dd" || 'N/A' }}<br />
               <strong>N° Dueños:</strong> {{ selectedVehicle?.ownerCount
               }}<br />
               <strong>Condicion:</strong> Usada<br />

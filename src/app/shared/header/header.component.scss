@@ -54,14 +54,14 @@ transition: background-color 0.2s ease;
   content: none !important;
 }
 
-/* 🎯 Desktop: fondo negro */
+/* Desktop: fondo negro */
 @media (min-width: 992px) {
   .navbar-nav .dropdown-menu {
     background-color: #000000 !important;
   }
 }
 
-/* 📱 Responsive: fondo gris */
+/* Responsive: fondo gris */
 @media (max-width: 991.98px) {
   #navbar-toggler .dropdown-menu {
     background-color: #444343 !important;

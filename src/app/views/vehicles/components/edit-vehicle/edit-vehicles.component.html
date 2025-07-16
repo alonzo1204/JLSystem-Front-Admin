@@ -198,7 +198,7 @@
         accept="image/*"
         multiple
         (change)="onFileSelected($event)"
-        [disabled]="editableVehicle.imgUrls?.length >= 4"
+        [disabled]="(editableVehicle?.imgUrls?.length ?? 0) >= 4"
       />
     </div>
 
