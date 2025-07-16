@@ -70,17 +70,16 @@
           <a class="nav-link" [routerLink]="['/verifycode']">Tu Ticket</a>
         </li> -->
 
-        <li class="nav-item dropdown">
+        <li class="nav-item dropdown" [class.show]="dropdownOpen">
           <a
             class="nav-link dropdown-toggle"
-            id="servicesDropdown"
             role="button"
-            aria-haspopup="true"
-            aria-expanded="false"
+            (click)="toggleDropdown()"
+            aria-expanded="{{ dropdownOpen }}"
           >
             Servicios
           </a>
-          <div class="dropdown-menu" aria-labelledby="servicesDropdown">
+          <div class="dropdown-menu" [class.show]="dropdownOpen">
             <a class="dropdown-item" [routerLink]="['/product']">
               Productos Tecnológicos
             </a>
@@ -89,6 +88,7 @@
             </a>
           </div>
         </li>
+
 
         <li class="nav-item">
           <a class="nav-link" [routerLink]="['/soat']">SOAT</a>

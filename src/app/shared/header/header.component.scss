@@ -14,9 +14,9 @@
 /* Estilo de cada ítem */
 .navbar-nav .dropdown-menu .dropdown-item {
   color: #fff;
-  padding: 0.5rem 1rem;
-  font-weight: 400;
-  transition: background-color 0.2s ease;
+padding: 0.5rem 1rem;
+font-weight: 400;
+transition: background-color 0.2s ease;
 }
 
 /* Hover de los ítems */
@@ -26,22 +26,55 @@
 }
 
 /* Mostrar dropdown al pasar el mouse */
-.navbar-nav .dropdown:hover > .dropdown-menu {
-  display: block;
-  opacity: 1;
-  visibility: visible;
+@media (min-width: 992px) {
+  .navbar-nav .dropdown:hover > .dropdown-menu {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+  }
 }
+
 
 /* Oculto por defecto */
 .navbar-nav .dropdown-menu {
-  display: none;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.navbar-nav .dropdown.show .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  display: block;
 }
 
 .navbar-nav .dropdown-menu::before,
 .navbar-nav .dropdown-menu::after {
   display: none !important;
   content: none !important;
+}
+
+/* 🎯 Desktop: fondo negro */
+@media (min-width: 992px) {
+  .navbar-nav .dropdown-menu {
+    background-color: #000000 !important;
+  }
+}
+
+/* 📱 Responsive: fondo gris */
+@media (max-width: 991.98px) {
+  #navbar-toggler .dropdown-menu {
+    background-color: #444343 !important;
+    box-shadow: none !important;
+  }
+}
+
+.navbar-nav .dropdown-menu .dropdown-item {
+  font-size: 15px !important;
+}
+
+@media (max-width: 991.98px) {
+  #navbar-toggler .dropdown-menu {
+    box-shadow: none !important;
+  }
 }

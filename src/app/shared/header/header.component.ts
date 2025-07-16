@@ -16,6 +16,7 @@ import {
 export class HeaderComponent {
   isScrolled = false;
   isCollapsed = true;
+  dropdownOpen = false;
   @HostListener("window:scroll", [])
   onWindowScroll() {
     const nav = document.getElementById("navbar-top");
@@ -40,5 +41,9 @@ export class HeaderComponent {
       return;
     }
     this.isCollapsed = false;
+  }
+
+  toggleDropdown() {
+    this.dropdownOpen = !this.dropdownOpen;
   }
 }
