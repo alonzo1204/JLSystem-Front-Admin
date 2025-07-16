@@ -58,7 +58,8 @@
 
       <!-- Lista de Productos -->
       <div class="row">
-        <div class="col-md-4 mb-4" *ngFor="let product of paginatedProducts">
+        <div class="col-6 col-md-4 mb-4" *ngFor="let product of paginatedProducts">
+
           <div
             class="card h-100 shadow-sm"
             (click)="openProductModal(product)"
@@ -68,7 +69,6 @@
               [src]="product.imgUrls?.[0] || 'assets/img/placeholder.jpg'"
               class="card-img-top"
               alt="Imagen del producto"
-              style="height: 350px; object-fit: cover"
             />
             <div class="card-body" style="margin-bottom: -2.5rem">
               <h5 class="card-title">{{ product.name }}</h5>
