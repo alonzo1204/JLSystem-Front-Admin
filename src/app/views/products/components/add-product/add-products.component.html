@@ -96,9 +96,8 @@
             required
             min="1"
             placeholder="0"
-            (input)="newProduct.price = +$event.target.value"
             [ngClass]="{
-              'is-invalid': showValidation && newProduct.price <= 0
+              'is-invalid': showValidation && (newProduct.price ?? 0) <= 0
             }"
           />
         </div>

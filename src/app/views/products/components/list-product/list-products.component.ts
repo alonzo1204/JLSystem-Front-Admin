@@ -23,12 +23,12 @@ export class ListProductsComponent implements OnInit {
   @Input() displayedProducts: Product[] = [];
   @Input() remove!: (id: number) => void;
 
-  @Output() openPhoto = new EventEmitter<string>();
+  @Output() openPhoto = new EventEmitter<string[]>();
   @Output() edit = new EventEmitter<Product>();
   @Output() toggleStatus = new EventEmitter<{ id: number; status: boolean }>();
 
   @ViewChild("deleteConfirmModal") deleteConfirmModal!: TemplateRef<any>;
-
+  errorMessage: string | null = null;
   selectedDescription: string = "";
   productToDelete: Product | null = null;
   productTypes: { [key: number]: string } = {
@@ -69,6 +69,7 @@ export class ListProductsComponent implements OnInit {
 
   confirmDelete(product: Product): void {
     this.productToDelete = product;
+    this.errorMessage = null;
     this.modalService.open(this.deleteConfirmModal, { centered: true });
   }
 
@@ -80,10 +81,12 @@ export class ListProductsComponent implements OnInit {
         this.productToDelete = null;
         this.modalService.dismissAll();
         this.loadProducts(); // 🔄 Refresca lista
+        this.errorMessage = null;
+
       },
       error: () => {
-        alert("Error al eliminar el producto");
-        this.modalService.dismissAll();
+        this.errorMessage = "Error al eliminar el producto";
+        //this.modalService.dismissAll();
       },
     });
   }
