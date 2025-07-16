@@ -75,7 +75,7 @@
             class="nav-link dropdown-toggle"
             role="button"
             (click)="toggleDropdown()"
-            aria-expanded="{{ dropdownOpen }}"
+            [attr.aria-expanded]="dropdownOpen"
           >
             Servicios
           </a>
