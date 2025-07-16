@@ -70,18 +70,14 @@
               alt="Imagen del producto"
               style="height: 350px; object-fit: cover"
             />
-            <div class="card-body" style="margin-bottom: -2.5rem;">
+            <div class="card-body" style="margin-bottom: -2.5rem">
               <h5 class="card-title">{{ product.name }}</h5>
               <p class="card-text text-muted">
                 {{ product.brand }} • {{ product.model }}
               </p>
 
-
               <h6 class="text-white d-flex align-items-center gap-2">
-                <del
-                  >S/
-                  {{ product?.price * 1.15 | number : "1.2-2" }}</del
-                >
+                <del>S/ {{ product?.price * 1.15 | number : "1.2-2" }}</del>
                 <span
                   class="badge bg-danger"
                   style="font-size: 0.7rem; padding: 2px 6px"
@@ -89,9 +85,7 @@
                 >
               </h6>
 
-              <h4 class="text-white fw-bold">
-                Ahora S/ {{ product?.price }}
-              </h4>
+              <h4 class="text-white fw-bold">Ahora S/ {{ product?.price }}</h4>
             </div>
           </div>
         </div>
@@ -168,7 +162,7 @@
               <img
                 [src]="selectedProduct?.imgUrls?.[activeImageIndex]"
                 class="img-fluid rounded shadow"
-                style="max-height: 400px; max-width: 100%; object-fit: contain"
+                class="img-fluid rounded shadow product-img"
                 alt="Imagen del producto"
               />
               <!-- Flechas -->
@@ -200,6 +194,12 @@
                 [class.active]="i === activeImageIndex"
                 (click)="activeImageIndex = i"
                 alt="Miniatura"
+                style="
+                  height: 60px;
+                  width: 80px;
+                  object-fit: cover;
+                  border-radius: 4px;
+                "
               />
             </div>
           </div>

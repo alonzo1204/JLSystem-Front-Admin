@@ -1713,3 +1713,18 @@ input[type="checkbox"] {
   backdrop-filter: blur(2px); // efecto blur
   z-index: 1049;
 }
+
+
+.vehicle-img {
+  height: 500px;
+  width: 450px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.product-img {
+  height: 500px;
+  width: 450px;
+  max-width: 100%;
+  object-fit: contain;
+}

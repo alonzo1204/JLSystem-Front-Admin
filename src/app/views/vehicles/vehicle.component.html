@@ -70,17 +70,14 @@
               alt="Imagen del vehículo"
               style="height: 350px; object-fit: cover"
             />
-            <div class="card-body" style="margin-bottom: -2.5rem;">
+            <div class="card-body" style="margin-bottom: -2.5rem">
               <h5 class="card-title">{{ vehicle.name }}</h5>
               <p class="card-text text-muted">
                 {{ vehicle.brand }} • {{ vehicle.model }}
               </p>
 
               <h6 class="text-white d-flex align-items-center gap-2">
-                <del
-                  >S/
-                  {{ vehicle?.price * 1.01 | number : "1.2-2" }}</del
-                >
+                <del>$ {{ vehicle?.price * 1.01 | number : "1.2-2" }}</del>
                 <span
                   class="badge bg-danger"
                   style="font-size: 0.7rem; padding: 2px 6px"
@@ -88,9 +85,7 @@
                 >
               </h6>
 
-              <h4 class="text-white fw-bold">
-                Ahora S/ {{ vehicle?.price }}
-              </h4>
+              <h4 class="text-white fw-bold">Ahora $ {{ vehicle?.price }}</h4>
             </div>
           </div>
         </div>
@@ -167,7 +162,7 @@
               <img
                 [src]="selectedVehicle?.imgUrls?.[activeImageIndex]"
                 class="img-fluid rounded shadow"
-                style="max-height: 400px; max-width: 100%; object-fit: contain"
+                class="img-fluid rounded shadow vehicle-img"
                 alt="Imagen del vehículo"
               />
               <!-- Flechas -->
@@ -199,6 +194,12 @@
                 [class.active]="i === activeImageIndex"
                 (click)="activeImageIndex = i"
                 alt="Miniatura"
+                style="
+                  height: 60px;
+                  width: 80px;
+                  object-fit: cover;
+                  border-radius: 4px;
+                "
               />
             </div>
           </div>
@@ -207,17 +208,17 @@
           <div class="col-md-6 p-4">
             <h6 class="text-white d-flex align-items-center gap-2">
               <del
-                >S/ {{ selectedVehicle?.price * 1.01 | number : "1.2-2" }}</del
+                >$ {{ selectedVehicle?.price * 1.02 | number : "1.2-2" }}</del
               >
               <span
                 class="badge bg-danger"
                 style="font-size: 0.7rem; padding: 2px 6px"
-                >-15%</span
+                >-2%</span
               >
             </h6>
 
             <h4 class="text-white fw-bold">
-              Ahora S/ {{ selectedVehicle?.price }}
+              Ahora $ {{ selectedVehicle?.price }}
             </h4>
 
             <div class="mb-2">
@@ -232,26 +233,29 @@
               <strong>Marca:</strong> {{ selectedVehicle?.brand }}<br />
               <strong>Modelo:</strong> {{ selectedVehicle?.model }}<br />
               <strong>Año:</strong> {{ selectedVehicle?.year }}<br />
-              <strong>Kilometraje:</strong> {{
-                selectedVehicle?.mileage
-              }} km<br />
+              <strong>Kilometraje:</strong>
+              {{ selectedVehicle?.mileage }} km<br />
               <strong>SOAT:</strong>
-              {{ selectedVehicle?.soat ? 'Sí' : 'No' }}<br />
+              {{ selectedVehicle?.soat ? "Sí" : "No" }}<br />
               <strong>Revisión Técnica:</strong>
-              {{ selectedVehicle?.technicalInspection ? 'Sí' : 'No' }}<br />
+              {{ selectedVehicle?.technicalInspection ? "Sí" : "No" }}<br />
               <strong>Mantenimiento:</strong>
               {{
                 selectedVehicle?.lastMaintenance
-                  ? (selectedVehicle.lastMaintenance | date: 'yyyy-MM-dd')
-                  : 'N/A'
+                  ? (selectedVehicle.lastMaintenance | date : "yyyy-MM-dd")
+                  : "N/A"
               }}<br />
-              <strong>N° Dueños:</strong> {{ selectedVehicle?.ownerCount }}<br />
-              <strong>Tipo:</strong> {{ selectedVehicle?.type }}<br />
+              <strong>N° Dueños:</strong> {{ selectedVehicle?.ownerCount
+              }}<br />
+              <strong>Condicion:</strong> Usada<br />
               <strong>Distrito:</strong> {{ selectedVehicle?.district }}<br />
               <strong>Método de pago:</strong>
               {{ selectedVehicle?.paymentMethod }}<br />
             </p>
-
+            <p class="mt-3" style="font-weight: 500">
+              <strong>Descripción:</strong><br />
+              {{ selectedVehicle?.description }}
+            </p>
             <span class="badge bg-danger me-1" style="font-size: small"
               >STOCK: 1 UNI</span
             >
