@@ -1743,3 +1743,57 @@ input[type="checkbox"] {
   }
 }
 
+/* 1. HERO VEHICLE ---------------------------------------------------------------*/
+.vehicle-sell-hero {
+  position: relative;
+  min-height: 60vh;
+  padding: 4rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #fff;
+  z-index: 1;
+  overflow: hidden;
+
+  h1 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    z-index: 2;
+  }
+
+  p.lead {
+    font-size: 1.2rem;
+    color: #ddd;
+    margin-bottom: 2rem;
+    z-index: 2;
+  }
+
+  .btn-danger {
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    z-index: 2;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+      background-color: #b00000;
+    }
+  }
+
+  // Fondo semitransparente con imagen INVERTIDA
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("/assets/img/FLYER_BN.png") center/cover no-repeat;
+
+    z-index: 0;
+  }
+
+  // Fondo base por si no carga imagen
+}

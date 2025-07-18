@@ -20,7 +20,11 @@
   <!-- Sección de Vehículos con fondo degradado -->
   <section class="product-section py-5">
     <div class="container">
-      <div class="row mb-3">
+      <!-- Nombre del evento -->
+      <h1 class="fw-bold mb-5 fs-4 mt-2 fs-5 fw-bold available-text">
+        Motos en Venta
+      </h1>
+      <div class="row mb-3 mt-3">
         <!-- Filtros -->
         <div class="col-md-4 mb-2">
           <label class="text-white">Filtrar por marca:</label>
@@ -58,7 +62,10 @@
 
       <!-- Lista de Vehículos -->
       <div class="row">
-        <div class="col-6 col-md-4 mb-4" *ngFor="let vehicle of paginatedVehicles">
+        <div
+          class="col-6 col-md-4 mb-4"
+          *ngFor="let vehicle of paginatedVehicles"
+        >
           <div
             class="card h-100 shadow-sm"
             (click)="openVehicleModal(vehicle)"
@@ -76,11 +83,13 @@
               </p>
 
               <h6 class="text-white d-flex align-items-center gap-2">
-                <del>$ {{ (vehicle?.price ?? 0) * 1.01 | number : '1.2-2' }}</del>
+                <del
+                  >$ {{ (vehicle?.price ?? 0) * 1.02 | number : "1.2-2" }}</del
+                >
                 <span
                   class="badge bg-danger"
                   style="font-size: 0.7rem; padding: 2px 6px"
-                  >-15%</span
+                  >-2%</span
                 >
               </h6>
 
@@ -102,6 +111,29 @@
         ></ngb-pagination>
       </div>
     </div>
+  </section>
+  <!--  ENCABEZADO --------------------------------------------------->
+  <section
+    class="vehicle-sell-hero d-flex flex-column justify-content-center align-items-center text-center"
+    style="background: linear-gradient(150deg, #777777, #000000)"
+  >
+    <h1 class="display-4 font-weight-bold animate-fade">
+      ¡Vende tu moto fácil, rápido y sin complicaciones!
+    </h1>
+    <p class="lead mb-4 animate-fade delay-1">
+      Miles de personas buscan una moto como la tuya. ¡Hazla visible y Súbela
+      ya!
+    </p>
+
+    <!-- ✅ Botón WhatsApp personalizado -->
+    <a
+      class="btn btn-lg btn-danger animate-fade delay-2"
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://wa.me/51920582911?text=Hola%20JL%2C%20quiero%20publicar%20mi%20moto%20en%20tu%20p%C3%A1gina%2C%20%C2%BFcu%C3%A1les%20son%20los%20requisitos%20%3F"
+    >
+      ¡Quiero Vender mi Moto!
+    </a>
   </section>
 </div>
 
@@ -206,7 +238,12 @@
           <!-- Info del Vehículo -->
           <div class="col-md-6 p-4">
             <h6 class="text-white d-flex align-items-center gap-2">
-              <del>$ {{ (selectedVehicle?.price ?? 0) * 1.02 | number : "1.2-2" }}</del>
+              <del
+                >$
+                {{
+                  (selectedVehicle?.price ?? 0) * 1.02 | number : "1.2-2"
+                }}</del
+              >
               <span
                 class="badge bg-danger"
                 style="font-size: 0.7rem; padding: 2px 6px"
@@ -237,7 +274,10 @@
               <strong>Revisión Técnica:</strong>
               {{ selectedVehicle?.technicalInspection ? "Sí" : "No" }}<br />
               <strong>Mantenimiento:</strong>
-              {{ (selectedVehicle?.lastMaintenance ?? null) | date : "yyyy-MM-dd" || 'N/A' }}<br />
+              {{
+                selectedVehicle?.lastMaintenance ?? null
+                  | date : "yyyy-MM-dd" || "N/A"
+              }}<br />
               <strong>N° Dueños:</strong> {{ selectedVehicle?.ownerCount
               }}<br />
               <strong>Condicion:</strong> Usada<br />

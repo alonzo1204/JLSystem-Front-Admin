@@ -20,6 +20,10 @@
   <!-- Sección de Productos con fondo degradado -->
   <section class="product-section py-5">
     <div class="container">
+      <!-- Nombre del evento -->
+      <h1 class="fw-bold mb-5 fs-4 mt-2 fs-5 fw-bold available-text">
+        Equipos en Venta
+      </h1>
       <div class="row mb-3">
         <!-- Filtros -->
         <div class="col-md-4 mb-2">
@@ -58,8 +62,10 @@
 
       <!-- Lista de Productos -->
       <div class="row">
-        <div class="col-6 col-md-4 mb-4" *ngFor="let product of paginatedProducts">
-
+        <div
+          class="col-6 col-md-4 mb-4"
+          *ngFor="let product of paginatedProducts"
+        >
           <div
             class="card h-100 shadow-sm"
             (click)="openProductModal(product)"
@@ -77,7 +83,9 @@
               </p>
 
               <h6 class="text-white d-flex align-items-center gap-2">
-                <del>S/ {{ (product?.price || 0) * 1.15 | number : '1.2-2' }}</del>
+                <del
+                  >S/ {{ (product?.price || 0) * 1.15 | number : "1.2-2" }}</del
+                >
                 <span
                   class="badge bg-danger"
                   style="font-size: 0.7rem; padding: 2px 6px"
@@ -207,7 +215,12 @@
           <!-- Info del Producto -->
           <div class="col-md-6 p-4">
             <h6 class="text-white d-flex align-items-center gap-2">
-              <del>S/ {{ (selectedProduct?.price || 0) * 1.15 | number : '1.2-2' }}</del>
+              <del
+                >S/
+                {{
+                  (selectedProduct?.price || 0) * 1.15 | number : "1.2-2"
+                }}</del
+              >
               <span
                 class="badge bg-danger"
                 style="font-size: 0.7rem; padding: 2px 6px"
