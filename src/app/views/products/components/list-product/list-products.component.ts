@@ -36,7 +36,8 @@ export class ListProductsComponent implements OnInit {
     2: "Tablet",
     3: "Smartphone",
     4: "Accesorio",
-    5: "Otros",
+    5: "Auriculares",
+    6: "Otros",
     // Agrega más si usas más tipos
   };
   constructor(
@@ -82,7 +83,6 @@ export class ListProductsComponent implements OnInit {
         this.modalService.dismissAll();
         this.loadProducts(); // 🔄 Refresca lista
         this.errorMessage = null;
-
       },
       error: () => {
         this.errorMessage = "Error al eliminar el producto";
