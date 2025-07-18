@@ -35,6 +35,7 @@ export class ProductComponent implements OnInit {
   products: Product[] = [];
   filteredProducts: Product[] = [];
   selectedProduct: Product | null = null;
+  selectedType: number | null = null;
 
   brands: string[] = [];
   selectedBrand: string = "";
@@ -43,6 +44,7 @@ export class ProductComponent implements OnInit {
   currentPage: number = 1;
   pageSize: number = 6;
   activeImageIndex: number = 0;
+  searchText: string = '';
 
   constructor(private productService: ProductService) {}
 
@@ -73,6 +75,20 @@ export class ProductComponent implements OnInit {
       result = result.filter((p) => p.brand === this.selectedBrand);
     }
 
+    if (this.selectedType !== null) {
+      result = result.filter((p) => p.type === this.selectedType);
+    }
+
+    const term = this.searchText.toLowerCase().trim();
+    if (term) {
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(term) ||
+          p.brand.toLowerCase().includes(term) ||
+          p.model.toLowerCase().includes(term)
+      );
+    }
+
     if (this.selectedOrder === "price-asc") {
       result.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
     } else if (this.selectedOrder === "price-desc") {
@@ -85,7 +101,9 @@ export class ProductComponent implements OnInit {
 
   resetFilters(): void {
     this.selectedBrand = "";
+    this.selectedType = null;
     this.selectedOrder = "recommended";
+    this.searchText = '';
     this.applyFilters();
   }
 

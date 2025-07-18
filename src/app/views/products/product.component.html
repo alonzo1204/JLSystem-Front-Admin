@@ -24,6 +24,20 @@
       <h1 class="fw-bold mb-5 fs-4 mt-2 fs-5 fw-bold available-text">
         Equipos en Venta
       </h1>
+
+      <!-- Filtro por texto -->
+      <div class="row mb-3">
+        <label class="col-form-label col-auto text-white">Filtrar:</label>
+        <div class="col-12 col-md-6">
+          <input
+            class="form-control"
+            [(ngModel)]="searchText"
+            (ngModelChange)="applyFilters()"
+            placeholder="Nombre o marca"
+          />
+        </div>
+      </div>
+
       <div class="row mb-3">
         <!-- Filtros -->
         <div class="col-md-4 mb-2">
@@ -53,7 +67,29 @@
           </select>
         </div>
 
-        <div class="col-md-4 d-flex align-items-end mb-2">
+        <!-- Filtro por tipo -->
+        <div class="col-md-4 mb-2">
+          <label class="text-white">Tipo de producto:</label>
+          <select
+            class="dni-select"
+            [(ngModel)]="selectedType"
+            (change)="applyFilters()"
+          >
+            <option [ngValue]="null">Todos</option>
+            <option [ngValue]="1">Laptop</option>
+            <option [ngValue]="2">Tablet</option>
+            <option [ngValue]="3">Smartphone</option>
+            <option [ngValue]="4">Accesorio</option>
+            <option [ngValue]="5">Auriculares</option>
+            <option [ngValue]="6">Otros</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Nueva fila para botón de reiniciar -->
+      <div class="row mb-4">
+        <div class="col-md-4 offset-md-4">
           <button class="btn btn-secondary w-100" (click)="resetFilters()">
             Reiniciar filtros
           </button>
