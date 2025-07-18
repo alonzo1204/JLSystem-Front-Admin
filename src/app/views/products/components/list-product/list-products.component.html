@@ -6,12 +6,60 @@
   <table class="table table-hover align-middle mb-0">
     <thead class="table-light">
       <tr>
-        <th>Nombre</th>
-        <th>Marca</th>
+        <th>
+          Nombre
+          <i
+            class="bi"
+            [ngClass]="{
+              'bi-arrow-down-up': sortField !== 'name',
+              'bi-arrow-up': sortField === 'name' && sortDirection === 'asc',
+              'bi-arrow-down': sortField === 'name' && sortDirection === 'desc'
+            }"
+            (click)="sortBy('name')"
+            style="cursor: pointer; margin-left: 6px;"
+          ></i>
+        </th>
+        <th>
+          Marca
+          <i
+            class="bi"
+            [ngClass]="{
+              'bi-arrow-down-up': sortField !== 'brand',
+              'bi-arrow-up': sortField === 'brand' && sortDirection === 'asc',
+              'bi-arrow-down': sortField === 'brand' && sortDirection === 'desc'
+            }"
+            (click)="sortBy('brand')"
+            style="cursor: pointer; margin-left: 6px;"
+          ></i>
+        </th>
         <th>Modelo</th>
-        <th>Precio</th>
+        <th>
+          Precio
+          <i
+            class="bi"
+            [ngClass]="{
+      'bi-arrow-down-up': sortField !== 'price',
+      'bi-arrow-up': sortField === 'price' && sortDirection === 'asc',
+      'bi-arrow-down': sortField === 'price' && sortDirection === 'desc'
+    }"
+            (click)="sortBy('price')"
+            style="cursor: pointer; margin-left: 6px;"
+          ></i>
+        </th>
         <th>Descuento</th>
-        <th>Stock</th>
+        <th>
+          Stock
+          <i
+            class="bi"
+            [ngClass]="{
+      'bi-arrow-down-up': sortField !== 'stock',
+      'bi-arrow-up': sortField === 'stock' && sortDirection === 'asc',
+      'bi-arrow-down': sortField === 'stock' && sortDirection === 'desc'
+    }"
+            (click)="sortBy('stock')"
+            style="cursor: pointer; margin-left: 6px;"
+          ></i>
+        </th>
         <th>Garantía</th>
         <th>Tipo</th>
         <th>SKU</th>
