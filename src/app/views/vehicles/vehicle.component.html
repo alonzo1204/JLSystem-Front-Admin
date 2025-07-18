@@ -185,14 +185,11 @@
         <!-- Body -->
         <div class="modal-body row g-0">
           <!-- Contenedor de imagen principal y miniaturas -->
-          <div
-            class="col-md-6 p-3 d-flex justify-content-center align-items-start"
-          >
+          <div class="col-md-6 p-3 d-flex flex-column align-items-center justify-content-start">
             <!-- Imagen Principal -->
             <div class="position-relative me-3">
               <img
                 [src]="selectedVehicle?.imgUrls?.[activeImageIndex]"
-                class="img-fluid rounded shadow"
                 class="img-fluid rounded shadow vehicle-img"
                 alt="Imagen del vehículo"
               />
@@ -217,7 +214,7 @@
             </div>
 
             <!-- Miniaturas verticales -->
-            <div class="d-flex flex-column align-items-center gap-2">
+            <div class="thumbnails-container">
               <img
                 *ngFor="let img of selectedVehicle?.imgUrls; let i = index"
                 [src]="img"
@@ -225,12 +222,6 @@
                 [class.active]="i === activeImageIndex"
                 (click)="activeImageIndex = i"
                 alt="Miniatura"
-                style="
-                  height: 60px;
-                  width: 80px;
-                  object-fit: cover;
-                  border-radius: 4px;
-                "
               />
             </div>
           </div>

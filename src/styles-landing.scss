@@ -1714,7 +1714,6 @@ input[type="checkbox"] {
   z-index: 1049;
 }
 
-
 .vehicle-img {
   height: 500px;
   width: 450px;
@@ -1743,7 +1742,6 @@ input[type="checkbox"] {
   }
 }
 
-/* 1. HERO VEHICLE ---------------------------------------------------------------*/
 .vehicle-sell-hero {
   position: relative;
   min-height: 60vh;
@@ -1796,4 +1794,48 @@ input[type="checkbox"] {
   }
 
   // Fondo base por si no carga imagen
+
+  .thumbnail-vertical {
+    height: 60px;
+    width: 80px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border 0.2s ease-in-out;
+  }
+
+  .thumbnail-vertical.active {
+    border: 2px solid #fff;
+  }
+
+  .thumbnail-vertical:hover {
+    border: 2px solid #ccc;
+  }
+
+  .thumbnails-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .thumbnails-container {
+      flex-direction: row !important;
+      justify-content: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      width: 100%;
+      padding-top: 0.5rem;
+    }
+    .thumbnails-container::-webkit-scrollbar {
+      display: none;
+    }
+    .thumbnail-vertical {
+      flex-shrink: 0;
+      height: 60px;
+      width: 80px;
+    }
+  }
 }
