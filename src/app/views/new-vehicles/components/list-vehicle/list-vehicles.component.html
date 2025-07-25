@@ -1,0 +1,156 @@
+<div *ngIf="displayedVehicles.length === 0" class="text-muted">
+  No hay vehículos registrados.
+</div>
+
+<div *ngIf="displayedVehicles.length > 0" class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Nombre Agencia</th>
+        <th>Marca</th>
+        <th>Modelo</th>
+        <th>Año Fab.</th>
+        <th>Precio (Dolares)</th>
+        <th>Método Pago</th>
+        <th>Kilometraje</th>
+        <th>Ubicacion</th>
+        <th>Soat Regalo</th>
+        <th>Visible</th>
+        <th>Descripcion</th>
+        <th>Foto</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let vehicle of displayedVehicles">
+        <td>{{ vehicle.name }}</td>
+        <td>{{ vehicle.brand }}</td>
+        <td>{{ vehicle.model || "—" }}</td>
+        <td>{{ vehicle.year || "—" }}</td>
+        <td>$ {{ vehicle.price }}</td>
+
+        <!--         <td>{{ vehicle.technicalInspection ? "Sí" : "No" }}</td> -->
+        <!--         <td>{{ vehicle.ownerCount || "—" }}</td> -->
+        <td>{{ vehicle.paymentMethod || "—" }}</td>
+        <td>{{ vehicle.mileage ?? "—" }} km</td>
+        <td>{{ vehicle.district || "—" }}</td>
+        <td>
+          <input
+            type="checkbox"
+            [checked]="vehicle.soat"
+            (change)="onToggleSoat(vehicle)"
+            [id]="'switch-soat-' + vehicle.id"
+            data-switch="danger"
+          />
+          <label
+            [for]="'switch-soat-' + vehicle.id"
+            [attr.data-on-label]="'Sí'"
+            [attr.data-off-label]="'No'"
+            class="mb-0 d-block"
+          ></label>
+        </td>
+        <td>
+          <input
+            type="checkbox"
+            [checked]="vehicle.status"
+            (change)="onToggleStatus(vehicle)"
+            [id]="'switch-' + vehicle.id"
+            data-switch="success"
+          />
+          <label
+            [for]="'switch-' + vehicle.id"
+            [attr.data-on-label]="'Sí'"
+            [attr.data-off-label]="'No'"
+            class="mb-0 d-block"
+          ></label>
+        </td>
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="showDescription(vehicle.description || 'Sin descripción')"
+          >
+            Ver
+          </a>
+        </td>
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="openPhoto.emit(vehicle.imgUrls || [])"
+          >
+            Ver Fotos
+          </a>
+        </td>
+
+        <td class="text-center">
+          <button
+            class="btn btn-sm btn-soft-primary"
+            (click)="edit.emit(vehicle)"
+          >
+            Editar
+          </button>
+          <button
+            class="btn btn-sm btn-soft-danger"
+            (click)="confirmDelete(vehicle)"
+          >
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- Modal Descripción -->
+<div
+  class="modal fade"
+  id="descriptionModal"
+  tabindex="-1"
+  aria-labelledby="descriptionModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0">
+      <div class="modal-header">
+        <h4 class="modal-title" id="descriptionModalLabel">
+          Descripción del Vehiculo
+        </h4>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <p class="modal-body text-start">{{ selectedDescription }}</p>
+    </div>
+  </div>
+</div>
+
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-filled bg-danger text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+        aria-label="Close"
+      ></button>
+    </div>
+    <div class="modal-body">
+      ¿Estás seguro de que deseas eliminar el vehículo
+      <strong>{{ vehicleToDelete?.name }}</strong
+      >?
+
+      <div *ngIf="errorMessage" class="alert alert-light text-danger">
+        {{ errorMessage }}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
+      <button class="btn btn-danger" (click)="deleteVehicle()">Eliminar</button>
+    </div>
+  </div>
+</ng-template>

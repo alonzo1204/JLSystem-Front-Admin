@@ -20,19 +20,37 @@
             "outputPath": "dist/Highdmin",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": [
-              "zone.js",
-              "@angular/localize/init"
-            ],
+            "polyfills": ["zone.js", "@angular/localize/init"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
+              {
+                "glob": "**/*",
+                "input": "public/assets/img-webp",
+                "output": "/assets/img"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/images-webp",
+                "output": "/assets/images"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/audio",
+                "output": "/assets/audio"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/fonts",
+                "output": "/assets/fonts"
+              },
               {
                 "glob": "**/*",
                 "input": "public",
                 "output": "/"
               }
             ],
+
             "styles": [
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "src/styles.scss"
@@ -117,9 +135,7 @@
                 "output": "/"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
+            "styles": ["src/styles.scss"],
             "scripts": []
           }
         }

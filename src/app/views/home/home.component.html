@@ -7,19 +7,18 @@
     <div class="banner-container">
       <!-- Imagen para pantallas grandes -->
       <img
-        src="assets/img/FLYER_1.png"
+        src="assets/img-webp/FLYER_1.webp"
         alt="Banner JL"
         class="banner-image d-none d-md-block"
       />
 
       <!-- Imagen para pantallas pequeñas (celulares) -->
       <img
-        src="assets/img/Flyer_1_cuadrado.png"
+        src="assets/img-webp/Flyer_1_cuadrado.webp"
         alt="Banner JL móvil"
         class="banner-image d-block d-md-none"
       />
     </div>
-
   </div>
   <!-- Contador -->
   <div class="countdown-container">
@@ -58,7 +57,8 @@
       *ngIf="eventInfo"
       [routerLink]="['/register']"
       [queryParams]="{ eventId: eventInfo?.id }"
-      class="btn btn-lg btn-danger animate-fade delay-2" style="font-size: 1.1rem;"
+      class="btn btn-lg btn-danger animate-fade delay-2"
+      style="font-size: 1.1rem"
     >
       Adquiere tu Ticket desde aquí
     </a>
@@ -93,6 +93,11 @@
           href="https://www.facebook.com/profile.php?id=100067511791778"
           target="_blank"
           ><i class="fab fa-facebook"></i
+        ></a>
+                <a
+          href="https://www.youtube.com/@jl_vz28"
+          target="_blank"
+          ><i class="fab fa-youtube"></i
         ></a>
       </div>
     </div>

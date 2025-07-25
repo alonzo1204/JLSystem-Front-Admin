@@ -16,20 +16,45 @@ export class VehicleService {
     private authService: SecurityAuthService
   ) {}
 
-  getVehicleList(): Observable<Vehicle[]> {
+  getUsedVehicleList(): Observable<Vehicle[]> {
     const token = this.authService.getToken();
     const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
 
-    return this.http.get<Vehicle[]>(this.apiUrl, { headers }).pipe(
+    return this.http
+      .get<Vehicle[]>(`${this.apiUrl}/used-vehicles`, { headers })
+      .pipe(
+        catchError((error) => {
+          console.error("Error al obtener lista de vehículos:", error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  getNewVehicleList(): Observable<Vehicle[]> {
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
+
+    return this.http
+      .get<Vehicle[]>(`${this.apiUrl}/new-vehicles`, { headers })
+      .pipe(
+        catchError((error) => {
+          console.error("Error al obtener lista de vehículos:", error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  getUsedPublicVehicleList(): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/used-public-vehicles`).pipe(
       catchError((error) => {
-        console.error("Error al obtener lista de vehículos:", error);
+        console.error("Error al obtener lista pública de vehículos:", error);
         return throwError(() => error);
       })
     );
   }
 
-  getPublicVehicleList(): Observable<Vehicle[]> {
-    return this.http.get<Vehicle[]>(`${this.apiUrl}/public-vehicles`).pipe(
+  getNewPublicVehicleList(): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/new-public-vehicles`).pipe(
       catchError((error) => {
         console.error("Error al obtener lista pública de vehículos:", error);
         return throwError(() => error);
@@ -55,12 +80,14 @@ export class VehicleService {
     const token = this.authService.getToken();
     const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
 
-    return this.http.put<Vehicle>(`${this.apiUrl}/${id}`, data, { headers }).pipe(
-      catchError((error) => {
-        console.error("Error al actualizar vehículo:", error);
-        return throwError(() => error);
-      })
-    );
+    return this.http
+      .put<Vehicle>(`${this.apiUrl}/${id}`, data, { headers })
+      .pipe(
+        catchError((error) => {
+          console.error("Error al actualizar vehículo:", error);
+          return throwError(() => error);
+        })
+      );
   }
 
   deleteVehicle(id: number): Observable<any> {

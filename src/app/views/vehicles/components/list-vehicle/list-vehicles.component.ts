@@ -43,7 +43,7 @@ export class ListVehiclesComponent implements OnInit {
   }
 
   loadVehicles(): void {
-    this.vehicleService.getVehicleList().subscribe((data) => {
+    this.vehicleService.getUsedVehicleList().subscribe((data) => {
       this.displayedVehicles = data;
     });
   }

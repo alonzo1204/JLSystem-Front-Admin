@@ -6,7 +6,7 @@ import { Event } from "@/app/models/event.model";
 import { FormsModule } from "@angular/forms";
 import { NgForOf, NgIf } from "@angular/common";
 import { ListUsersComponent } from "@views/users/components/list-users/list-users.component";
-import {NgbModal, NgbPagination} from "@ng-bootstrap/ng-bootstrap";
+import { NgbModal, NgbPagination } from "@ng-bootstrap/ng-bootstrap";
 import { EditUserComponent } from "@views/users/components/edit-users/edit-users.component";
 import { AddUserComponent } from "@views/users/components/add-users/add-users.component";
 
@@ -28,7 +28,7 @@ export class UsersComponent implements OnInit {
   filter: string = "";
 
   currentPage: number = 1;
-  itemsPerPage: number = 12;
+  itemsPerPage: number = 25;
   paginatedUsers: User[] = [];
   collectionSize: number = 0;
 
@@ -72,7 +72,7 @@ export class UsersComponent implements OnInit {
     this.applyFilter();
   }
 
-  applyFilter(): void {
+  applyFilter(resetPage: boolean = true): void {
     const term = this.filter.toLowerCase().trim();
 
     if (!term) {
@@ -91,7 +91,9 @@ export class UsersComponent implements OnInit {
     }
 
     this.collectionSize = this.filteredUsers.length;
-    this.currentPage = 1;
+    if (resetPage) {
+      this.currentPage = 1;
+    }
     this.updatePaginatedUsers();
   }
 
@@ -115,12 +117,17 @@ export class UsersComponent implements OnInit {
     this.modalService.open(this.photoModal, { centered: true });
   }
 
-
   onToggleUserStatus(user: User): void {
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
       next: () => {
-        // Opcional:
-        // this.loadUsersByEvent();
+        // 🔁 Actualiza el usuario directamente en la lista original
+        const index = this.users.findIndex((u) => u.id === user.id);
+        if (index !== -1) {
+          this.users[index].status = user.status;
+        }
+
+        // ✅ Vuelve a aplicar el filtro SIN reiniciar de página
+        this.applyFilter(false);
       },
       error: (err) => {
         alert("Error al actualizar el estado del usuario.");

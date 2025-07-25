@@ -35,18 +35,18 @@ import { HeaderComponent } from "@/app/shared/header/header.component";
 })
 export class AllEventsComponent implements OnInit {
   images = [
-    "assets/img/ganador1.jpeg",
-    "assets/img/ganador2.jpeg",
-    "assets/img/ganador3.jpeg",
-    "assets/img/ganador4.jpeg",
-    "assets/img/ganador5.jpeg",
-    "assets/img/ganador6.jpeg",
-    "assets/img/ganador7.jpeg",
-    "assets/img/ganador8.jpeg",
-    "assets/img/ganador9.jpeg",
-    "assets/img/ganador10.jpeg",
-    "assets/img/ganador11.jpeg",
-    "assets/img/ganador12.jpeg",
+    "assets/img-webp/ganador1.jpeg",
+    "assets/img-webp/ganador2.jpeg",
+    "assets/img-webp/ganador3.jpeg",
+    "assets/img-webp/ganador4.jpeg",
+    "assets/img-webp/ganador5.jpeg",
+    "assets/img-webp/ganador6.jpeg",
+    "assets/img-webp/ganador7.jpeg",
+    "assets/img-webp/ganador8.jpeg",
+    "assets/img-webp/ganador9.jpeg",
+    "assets/img-webp/ganador10.jpeg",
+    "assets/img-webp/ganador11.jpeg",
+    "assets/img-webp/ganador12.jpeg",
   ];
   publicEvents: any[] = [];
   public dniForm: FormGroup;

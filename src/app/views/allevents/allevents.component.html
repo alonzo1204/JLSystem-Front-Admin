@@ -5,13 +5,13 @@
     <div class="banner-container">
       <!-- Imagen para pantallas grandes -->
       <img
-        src="assets/img/FLYER_2.png"
+        src="assets/img-webp/FLYER_2.webp"
         alt="Banner JL"
         class="banner-image d-none d-md-block"
       />
       <!-- Imagen para pantallas pequeñas -->
       <img
-        src="assets/img/Flyer_2_Proximos_eventos_calendario_cuadrado.png"
+        src="assets/img-webp/Flyer_2_Proximos_eventos_calendario_cuadrado.webp"
         alt="Banner JL móvil"
         class="banner-image d-block d-md-none"
       />
@@ -46,7 +46,7 @@
         [queryParams]="{ eventId: event.id }"
       >
         <img
-          [src]="event.imageUrl || 'assets/img/placeholder.png'"
+          [src]="event.imageUrl || 'assets/img-webp/placeholder.webp'"
           alt="Evento"
         />
       </a>

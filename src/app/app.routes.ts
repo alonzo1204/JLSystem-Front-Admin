@@ -14,6 +14,7 @@ import { SoatComponent } from "@views/soat/soat.component";
 import { QuestionsComponent } from "@views/questions/questions.component";
 import { ProductComponent } from "@views/products/product.component";
 import { VehicleComponent } from "@views/vehicles/vehicle.component";
+import { NewVehicleComponent } from "@views/new-vehicles/new-vehicle.component";
 import { RouletteComponent } from "@views/roulette/roulette.component";
 
 export const routes: Routes = [
@@ -43,8 +44,12 @@ export const routes: Routes = [
     component: ProductComponent,
   },
   {
-    path: "vehicle",
+    path: "used-motorcycles",
     component: VehicleComponent,
+  },
+    {
+    path: "new-motorcycles",
+    component: NewVehicleComponent,
   },
   {
     path: "register",

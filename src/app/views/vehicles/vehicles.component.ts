@@ -54,7 +54,7 @@ export class VehiclesComponent implements OnInit {
   }
 
   load(): void {
-    this.vehicleService.getVehicleList().subscribe({
+    this.vehicleService.getUsedVehicleList().subscribe({
       next: (data) => {
         this.vehicles = data;
         this.applyFilter();

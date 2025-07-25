@@ -92,6 +92,7 @@ export class AddVehiclesComponent {
     "Lifan",
     "Loncin",
     "Motokar",
+    "Nexus",
     "Pulsar",
     "RTM",
     "Skygo",
@@ -102,6 +103,7 @@ export class AddVehiclesComponent {
     "Wanxin",
     "Yamaha",
     "Zongshen",
+    "Otros"
   ];
 
   constructor(
@@ -157,7 +159,7 @@ export class AddVehiclesComponent {
     this.uploading = true;
     try {
       for (const file of files) {
-        const url = await this.firebaseService.uploadImage(file, "vehicles");
+        const url = await this.firebaseService.uploadImage(file, "used-vehicles");
         this.newVehicle.imgUrls.push(url);
       }
     } catch (error) {

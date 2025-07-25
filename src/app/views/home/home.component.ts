@@ -27,20 +27,20 @@ import { EventService } from "@core/services/event.service";
 export class HomeComponent implements OnInit, OnDestroy {
   /* ---------- Carrusel de imágenes ---------- */
   images = [
-    "assets/img/1.png",
-    "assets/img/2.png",
-    "assets/img/3.png",
-    "assets/img/4.png",
-    "assets/img/5.png",
-    "assets/img/6.png",
-    "assets/img/7.png",
-    "assets/img/8.png",
-    "assets/img/9.png",
-    "assets/img/10.png",
-    "assets/img/11.png",
-    "assets/img/12.png",
-    "assets/img/13.png",
-    "assets/img/14.png",
+    "assets/img-webp/1.webp",
+    "assets/img-webp/2.webp",
+    "assets/img-webp/3.webp",
+    "assets/img-webp/4.webp",
+    "assets/img-webp/5.webp",
+    "assets/img-webp/6.webp",
+    "assets/img-webp/7.webp",
+    "assets/img-webp/8.webp",
+    "assets/img-webp/9.webp",
+    "assets/img-webp/10.webp",
+    "assets/img-webp/11.webp",
+    "assets/img-webp/12.webp",
+    "assets/img-webp/13.webp",
+    "assets/img-webp/14.webp",
   ];
   currentIndex = 0;
 

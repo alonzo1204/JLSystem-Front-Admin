@@ -42,13 +42,13 @@ export class VehicleComponent implements OnInit {
   selectedOrder: string = "recommended";
   showStaticModal: boolean = false;
   currentPage: number = 1;
-  pageSize: number = 6;
+  pageSize: number = 18;
   activeImageIndex: number = 0;
 
   constructor(private vehicleService: VehicleService) {}
 
   ngOnInit(): void {
-    this.vehicleService.getPublicVehicleList().subscribe({
+    this.vehicleService.getUsedPublicVehicleList().subscribe({
       next: (res: Vehicle[]) => {
         this.vehicles = res;
         this.brands = Array.from(
@@ -121,5 +121,10 @@ export class VehicleComponent implements OnInit {
   get paginatedVehicles(): Vehicle[] {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.filteredVehicles.slice(start, start + this.pageSize);
+  }
+  getPriceInDollarsRounded(priceInSoles?: number | null): number {
+    if (priceInSoles == null) return 0;
+    const tipoCambio = 3.6;
+    return Math.ceil(priceInSoles / tipoCambio);
   }
 }

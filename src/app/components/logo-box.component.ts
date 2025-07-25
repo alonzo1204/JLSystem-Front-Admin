@@ -10,10 +10,10 @@ import { RouterLink } from '@angular/router'
   template: ` <a routerLink="/events" class="logo">
     <span class="logo-light">
       <span class="logo-lg"
-      ><img ngSrc="assets/img/logoJL.png" alt="logo" height="150" width="150" priority
+      ><img ngSrc="assets/img/logoJL.webp" alt="logo" height="150" width="150" priority
       /></span>
       <span class="logo-sm"
-      ><img ngSrc="assets/img/logoJL.png" alt="small logo" height="100" width="100" priority
+      ><img ngSrc="assets/img/logoJL.webp" alt="small logo" height="100" width="100" priority
       /></span>
     </span>
 

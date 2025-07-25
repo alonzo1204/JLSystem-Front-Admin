@@ -5,12 +5,12 @@
   <div class="page-header">
     <div class="banner-container">
       <img
-        src="assets/img/Flyer_7_Venta_motos_usadas_horizontal.png"
+        src="assets/img-webp/Flyer_7_Venta_motos_usadas_horizontal.webp"
         alt="Banner JL"
         class="banner-image d-none d-md-block"
       />
       <img
-        src="assets/img/Flyer_7_Venta_motos_usadas_cuadrado.png"
+        src="assets/img-webp/Flyer_7_Venta_motos_usadas_cuadrado.webp"
         alt="Banner JL móvil"
         class="banner-image d-block d-md-none"
       />
@@ -72,19 +72,21 @@
             style="cursor: pointer; background-color: #00000094; opacity: 100"
           >
             <img
-              [src]="vehicle.imgUrls?.[0] || 'assets/img/placeholder.jpg'"
+              [src]="vehicle.imgUrls?.[0] || 'assets/img-webp/placeholder.jpg'"
               class="card-img-top"
               alt="Imagen del vehículo"
             />
             <div class="card-body" style="margin-bottom: -2.5rem">
-              <h5 class="card-title">{{ vehicle.name }}</h5>
+              <h5 class="card-title">
+                {{ vehicle.brand }}  {{ vehicle.model }} {{ vehicle.year }} 
+              </h5>
               <p class="card-text text-muted">
-                {{ vehicle.brand }} • {{ vehicle.model }}
+                {{ vehicle.district }} • {{ vehicle.mileage }} KM
               </p>
 
               <h6 class="text-white d-flex align-items-center gap-2">
                 <del
-                  >$ {{ (vehicle?.price ?? 0) * 1.02 | number : "1.2-2" }}</del
+                  >S/ {{ (vehicle?.price ?? 0) * 1.02 | number : "1.2-2" }}</del
                 >
                 <span
                   class="badge bg-danger"
@@ -93,7 +95,12 @@
                 >
               </h6>
 
-              <h4 class="text-white fw-bold">Ahora $ {{ vehicle?.price }}</h4>
+              <h4 class="text-white fw-bold mb-0">
+                Ahora S/ {{ vehicle?.price }}
+              </h4>
+              <small class="text-muted" style="font-size: 0.85rem">
+                ($ {{ getPriceInDollarsRounded(vehicle?.price) }})
+              </small>
             </div>
           </div>
         </div>
@@ -172,7 +179,7 @@
             "
             id="vehicleModalLabel"
           >
-            {{ selectedVehicle?.name }}
+                {{ selectedVehicle?.brand }}  {{ selectedVehicle?.model }} {{ selectedVehicle?.year }} 
           </h5>
           <button
             type="button"
@@ -185,7 +192,9 @@
         <!-- Body -->
         <div class="modal-body row g-0">
           <!-- Contenedor de imagen principal y miniaturas -->
-          <div class="col-md-6 p-3 d-flex flex-column align-items-center justify-content-start">
+          <div
+            class="col-md-6 p-3 d-flex flex-column align-items-center justify-content-start"
+          >
             <!-- Imagen Principal -->
             <div class="position-relative me-3">
               <img
@@ -230,7 +239,7 @@
           <div class="col-md-6 p-4">
             <h6 class="text-white d-flex align-items-center gap-2">
               <del
-                >$
+                >S/
                 {{
                   (selectedVehicle?.price ?? 0) * 1.02 | number : "1.2-2"
                 }}</del
@@ -242,9 +251,12 @@
               >
             </h6>
 
-            <h4 class="text-white fw-bold">
-              Ahora $ {{ selectedVehicle?.price }}
+            <h4 class="text-white fw-bold mb-0">
+              Ahora S/ {{ selectedVehicle?.price }}
             </h4>
+            <small class="text-muted" style="font-size: 0.85rem">
+              ($ {{ getPriceInDollarsRounded(selectedVehicle?.price) }})
+            </small>
 
             <div class="mb-2">
               <span
@@ -291,7 +303,7 @@
               [href]="
                 'https://wa.me/51987654321?text=' +
                 encodeURIComponent(
-                  'Hola, estoy interesado en el vehículo: ' +
+                  'Hola, estoy interesado en esta moto usada: ' +
                     selectedVehicle?.name
                 )
               "

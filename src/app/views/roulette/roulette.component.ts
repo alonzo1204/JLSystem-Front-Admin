@@ -68,7 +68,7 @@ export class RouletteComponent implements OnInit {
     const canvas = this.canvasRef.nativeElement;
     this.ctx = canvas.getContext("2d")!;
     this.arcSize = (2 * Math.PI) / this.letters.length;
-    this.logoImg.src = "assets/img/logoJL.png";
+    this.logoImg.src = "assets/img-webp/logoJL.webp";
     this.logoImg.onload = () => {
       this.drawRoulette();
     };

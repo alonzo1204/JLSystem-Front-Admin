@@ -93,7 +93,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     "Moquegua",
     "Huancavelica",
   ].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
-  events: { id: number; name: string, imageUrl: string }[] = [];
+  events: { id: number; name: string; imageUrl: string }[] = [];
   showValidation = false;
   paymentType: "total" | "parcial" = "total";
   paymentAmount: number = 0;
@@ -149,42 +149,45 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.seconds = Math.floor((distance % (1000 * 60)) / 1000);
   }
 
-onSubmitDni(): void {
-  if (this.dniForm.invalid) return;
+  onSubmitDni(): void {
+    if (this.dniForm.invalid) return;
 
-  this.resultMessage = "";
-  this.codeFound = null;
-  this.loadingDni = true;
+    this.resultMessage = "";
+    this.codeFound = null;
+    this.loadingDni = true;
 
-  const dni = this.dniForm.value.dni;
-  const eventId = this.user.eventId;
+    const dni = this.dniForm.value.dni;
+    const eventId = this.user.eventId;
 
-  this.raffleService
-    .getTicketsByDni(dni, eventId)
-    .pipe(
-      catchError((err) => {
+    this.raffleService
+      .getTicketsByDni(dni, eventId)
+      .pipe(
+        catchError((err) => {
+          this.loadingDni = false;
+          if (err.status === 404) {
+            this.resultMessage = "Usuario no registrado en este evento.";
+          } else {
+            this.resultMessage = "Ocurrió un error al consultar el código.";
+          }
+          return throwError(() => err);
+        })
+      )
+      .subscribe((res) => {
         this.loadingDni = false;
-        if (err.status === 404) {
-          this.resultMessage = "Usuario no registrado en este evento.";
+
+        if (res.total === 0) {
+          this.resultMessage =
+            res.message ||
+            "Gracias por registrarte, tu pago está siendo validado.";
+          this.codeFound = null;
         } else {
-          this.resultMessage = "Ocurrió un error al consultar el código.";
+          this.resultMessage = `Tienes ${
+            res.total
+          } ticket(s): ${res.tickets.join(", ")}`;
+          this.codeFound = res.tickets.join(", ");
         }
-        return throwError(() => err);
-      })
-    )
-    .subscribe((res) => {
-      this.loadingDni = false;
-
-      if (res.total === 0) {
-        this.resultMessage = res.message || "Gracias por registrarte, tu pago está siendo validado.";
-        this.codeFound = null;
-      } else {
-        this.resultMessage = `Tienes ${res.total} ticket(s): ${res.tickets.join(", ")}`;
-        this.codeFound = res.tickets.join(", ");
-      }
-    });
-}
-
+      });
+  }
 
   ngOnInit(): void {
     /* a. Formulario DNI */
@@ -276,12 +279,13 @@ onSubmitDni(): void {
       next: () => {
         this.resetForm();
         this.router.navigate(["/allevents"]);
-        const modalElement = document.getElementById('successModal');
+        const modalElement = document.getElementById("successModal");
         if (modalElement) {
-          const bootstrapModal = new (window as any).bootstrap.Modal(modalElement);
+          const bootstrapModal = new (window as any).bootstrap.Modal(
+            modalElement
+          );
           bootstrapModal.show();
         }
-
       },
       error: (err) => {
         console.error("Error al crear usuario:", err);
@@ -314,7 +318,14 @@ onSubmitDni(): void {
     if (!file) return;
     this.isLoadingImage = true;
     try {
-      const url = await this.firebaseStorage.uploadImage(file, 'users');
+      const dni = this.user.dni?.trim();
+      if (!dni) {
+        alert("DNI no ingresado. No se puede subir el comprobante.");
+        return;
+      }
+      const folderPath = `users/${dni}`;
+      const url = await this.firebaseStorage.uploadImage(file, folderPath);
+
       this.uploadedFile = {
         name: file.name,
         size: file.size,
