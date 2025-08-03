@@ -188,4 +188,12 @@ export class UsersComponent implements OnInit {
       this.loadUsersByEventCode(this.selectedEventCode);
     });
   }
+  downloadUserReport(): void {
+    const selectedEvent = this.events.find(
+      (e) => e.eventCode === this.selectedEventCode
+    );
+    if (!selectedEvent) return;
+
+    this.eventService.downloadUserTicketSummaryExcel(selectedEvent.id!);
+  }
 }

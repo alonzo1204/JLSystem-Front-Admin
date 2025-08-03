@@ -82,4 +82,20 @@ export class EventService {
       })
     );
   }
+
+  downloadUserTicketSummaryExcel(eventId: number): void {
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
+    const url = `${this.apiUrl}/${eventId}/user-ticket-summary/export`;
+
+    this.http.get(url, { headers, responseType: "blob" }).subscribe((blob) => {
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `reporte_evento_${eventId}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  }
 }

@@ -4,7 +4,12 @@
   <!-- Seleccionar evento -->
   <div class="mb-3">
     <label for="eventSelect" class="form-label">Selecciona un evento</label>
-    <select id="eventSelect" class="form-select" [(ngModel)]="selectedEventId" (ngModelChange)="onEventChange()">
+    <select
+      id="eventSelect"
+      class="form-select"
+      [(ngModel)]="selectedEventId"
+      (ngModelChange)="onEventChange()"
+    >
       <option [ngValue]="null" disabled>-- Selecciona --</option>
       <option *ngFor="let e of events" [value]="e.id">
         {{ e.name }}
@@ -25,21 +30,46 @@
   </div>
 
   <!-- Botón generar -->
-  <button class="btn btn-primary w-100" (click)="generate()" [disabled]="!selectedEventId || isLoading">
-    {{ isLoading ? 'Generando...' : 'Generar Números Aleatorios' }}
+  <button
+    class="btn btn-primary w-100"
+    (click)="generate()"
+    [disabled]="!selectedEventId || isLoading"
+  >
+    {{ isLoading ? "Generando..." : "Generar Tickets Aleatorios" }}
   </button>
+
+  <button
+    class="btn btn-success w-100 mt-2"
+    (click)="downloadRaffleExcel()"
+    [disabled]="!selectedEventId"
+  >
+    📥 Descargar Excel de Ticketsoki
+  </button>
+
+  <div
+    *ngIf="!hasMinimumForRaffle && selectedEventId"
+    class="alert alert-warning mt-2"
+  >
+    ⚠️ Este evento aún no tiene suficientes tickets vendidos para generar la
+    ruleta. Se requieren al menos <strong>260 códigos</strong>. Si desea
+    continuar, se generarán solo <strong>números aleatorios</strong>.
+  </div>
 
   <!-- Resultados -->
   <div class="mt-4" *ngIf="result">
     <h5 class="text-success">✅ {{ result.message }}</h5>
     <p><strong>Usuarios afectados:</strong> {{ result.totalUsers }}</p>
-    <p><strong>Total de números generados:</strong> {{ result.totalNumbers }}</p>
-
+    <p>
+      <strong>Total de números generados:</strong> {{ result.totalNumbers }}
+    </p>
   </div>
 </div>
 
 <div class="accordion mt-4" id="raffleAccordion" *ngIf="groupedTickets.length">
-  <div class="accordion-item" *ngFor="let group of groupedTickets; let i = index">
+  <div
+    class="accordion-item"
+    *ngFor="let group of groupedTickets; let i = index"
+  >
     <h2 class="accordion-header" [id]="'heading' + i">
       <button
         class="accordion-button collapsed"
@@ -59,10 +89,7 @@
     >
       <div class="accordion-body">
         <div class="d-flex flex-wrap gap-2">
-          <span
-            class="badge bg-primary"
-            *ngFor="let number of group.numbers"
-          >
+          <span class="badge bg-primary" *ngFor="let number of group.numbers">
             {{ number }}
           </span>
         </div>

@@ -114,7 +114,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   /* ===== Tickets ===== */
   private loadAvailableTickets(): void {
-    this.eventService.getAvailableTickets(1).subscribe({
+    this.eventService.getAvailableTickets(7).subscribe({
       next: (info) => {
         this.eventInfo = info;
         this.targetDate = new Date(`${info.endDate}T00:00:00`);
