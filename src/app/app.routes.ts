@@ -16,6 +16,7 @@ import { ProductComponent } from "@views/products/product.component";
 import { VehicleComponent } from "@views/vehicles/vehicle.component";
 import { NewVehicleComponent } from "@views/new-vehicles/new-vehicle.component";
 import { RouletteComponent } from "@views/roulette/roulette.component";
+import { VerifyEmailComponent } from "@components/verify-email/verify-email.component";
 
 export const routes: Routes = [
   //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
@@ -106,6 +107,13 @@ export const routes: Routes = [
         (mod) => mod.HORIZONTAL_ROUTE
       ),
   },
+
+  {
+  path: "verify-email",
+  component: VerifyEmailComponent,
+},
+
+
 
   // Ruta por defecto (no encontrada)
   {
