@@ -101,23 +101,83 @@
           >
         </li>
         <li class="nav-item d-flex align-items-center mt-3">
+          <!-- Bloque de redes sociales + botón -->
+          <div class="d-flex flex-column align-items-center me-3">
+            <div class="d-flex mb-2">
+              <a
+                class="nav-link p-0 me-2"
+                href="https://www.tiktok.com/@jloficial1.0"
+                target="_blank"
+              >
+                <i class="fab fa-tiktok"></i>
+              </a>
+              <a
+                class="nav-link p-0 me-2"
+                href="https://www.facebook.com/profile.php?id=100067511791778"
+                target="_blank"
+              >
+                <i class="fab fa-facebook-square"></i>
+              </a>
+              <a
+                class="nav-link p-0 me-2"
+                href="https://www.instagram.com/jl_vz28/"
+                target="_blank"
+              >
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a
+                class="nav-link p-0"
+                href="https://www.youtube.com/@jl_vz28"
+                target="_blank"
+              >
+                <i class="fab fa-youtube"></i>
+              </a>
+            </div>
+            <a
+              class="btn btn-danger btn-sm d-none"
+              [routerLink]="['/signup']"
+              style="border-radius: 20px; font-weight: bold"
+            >
+              Suscríbete
+            </a>
+          </div>
+
           <!-- Si está logueado -->
           <div *ngIf="isLoggedIn; else loginLink" class="dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              role="button"
+              data-bs-toggle="dropdown"
+            >
               <i class="fas fa-user-circle"></i>
               {{ clientData.firstName }} {{ clientData.lastName }}
             </a>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" (click)="logout()">Cerrar sesión</a></li>
+              <li>
+                <a class="dropdown-item" [routerLink]="['/profile']"
+                  >Mi perfil</a
+                >
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" (click)="logout()">Cerrar sesión</a>
+              </li>
             </ul>
           </div>
 
           <!-- Si NO está logueado -->
           <ng-template #loginLink>
-            <a class="nav-link p-0" [routerLink]="['/login']"
-               style="font-size: 0.95rem; font-weight: 500; color: #fff; white-space: nowrap;">
+            <a
+              class="nav-link p-0 d-none"
+              [routerLink]="['/login']"
+              style="
+                font-size: 0.95rem;
+                font-weight: 500;
+                color: #fff;
+                white-space: nowrap;
+              "
+            >
               Iniciar Sesión
             </a>
           </ng-template>

@@ -17,8 +17,9 @@ import { VehicleComponent } from "@views/vehicles/vehicle.component";
 import { NewVehicleComponent } from "@views/new-vehicles/new-vehicle.component";
 import { RouletteComponent } from "@views/roulette/roulette.component";
 import { VerifyEmailComponent } from "@components/verify-email/verify-email.component";
-import {LoginClientComponent} from '@views/auth/loginClient/loginClient.component';
-import {RegisterClientComponent} from '@views/auth/registerClient/registerClient.component';
+import { LoginClientComponent } from "@views/auth/loginClient/loginClient.component";
+import { RegisterClientComponent } from "@views/auth/registerClient/registerClient.component";
+import { ProfileComponent } from "@views/profile/profile.component";
 
 export const routes: Routes = [
   {
@@ -49,7 +50,7 @@ export const routes: Routes = [
     path: "used-motorcycles",
     component: VehicleComponent,
   },
-    {
+  {
     path: "new-motorcycles",
     component: NewVehicleComponent,
   },
@@ -59,6 +60,8 @@ export const routes: Routes = [
   },
   { path: "roulette", component: RouletteComponent },
   // Redirección inicial
+
+    { path: "profile", component: ProfileComponent },
   {
     path: "",
     redirectTo: "home",
@@ -71,7 +74,7 @@ export const routes: Routes = [
     children: [
       { path: "admin", component: LoginComponent },
       { path: "login", component: LoginClientComponent },
-      { path: "signup", component: RegisterClientComponent }
+      { path: "signup", component: RegisterClientComponent },
     ],
   },
 
@@ -114,11 +117,9 @@ export const routes: Routes = [
   },
 
   {
-  path: "verify-email",
-  component: VerifyEmailComponent,
-},
-
-
+    path: "verify-email",
+    component: VerifyEmailComponent,
+  },
 
   // Ruta por defecto (no encontrada)
   {

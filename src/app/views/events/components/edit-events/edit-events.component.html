@@ -48,7 +48,7 @@
         </div>
       </div>
       <div class="col-md-4">
-        <label class="form-label">Cupos Totales *</label>
+        <label class="form-label">Tickets *</label>
         <input type="number" class="form-control" [(ngModel)]="selectedEvent.ticketCount" name="ticketCount"
                required [class.is-invalid]="showValidation && selectedEvent.ticketCount == null" />
         <div *ngIf="showValidation && selectedEvent.ticketCount == null" class="invalid-feedback">

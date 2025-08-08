@@ -79,6 +79,7 @@ export class AddVehiclesComponent {
   motorcycleBrandsInPeru: string[] = [
     "Bajaj",
     "Benelli",
+    "B52",
     "CFMOTO",
     "Dayun",
     "Hero",
@@ -91,6 +92,7 @@ export class AddVehiclesComponent {
     "KTM",
     "Lifan",
     "Loncin",
+    "Mavila",
     "Motokar",
     "Nexus",
     "Pulsar",
@@ -103,8 +105,7 @@ export class AddVehiclesComponent {
     "Wanxin",
     "Yamaha",
     "Zongshen",
-    "Otros"
-
+    "Otros",
   ];
 
   constructor(
@@ -139,7 +140,7 @@ export class AddVehiclesComponent {
       model: "",
       description: "",
       year: null,
-      technicalInspection: true,//valors nuevo
+      technicalInspection: true, //valors nuevo
       soat: false,
       mileage: 0,
       lastMaintenance: "2025-01-01", //
@@ -160,7 +161,10 @@ export class AddVehiclesComponent {
     this.uploading = true;
     try {
       for (const file of files) {
-        const url = await this.firebaseService.uploadImage(file, "new-vehicles");
+        const url = await this.firebaseService.uploadImage(
+          file,
+          "new-vehicles"
+        );
         this.newVehicle.imgUrls.push(url);
       }
     } catch (error) {

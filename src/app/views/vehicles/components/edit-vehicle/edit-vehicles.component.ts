@@ -79,6 +79,7 @@ export class EditVehiclesComponent implements OnInit {
   motorcycleBrandsInPeru: string[] = [
     "Bajaj",
     "Benelli",
+    "B52",
     "CFMOTO",
     "Dayun",
     "Hero",
@@ -91,6 +92,7 @@ export class EditVehiclesComponent implements OnInit {
     "KTM",
     "Lifan",
     "Loncin",
+    "Mavila",
     "Motokar",
     "Pulsar",
     "RTM",
