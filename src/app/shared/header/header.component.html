@@ -100,49 +100,39 @@
             >Preguntas Frecuentes?</a
           >
         </li>
+        <li class="nav-item d-flex align-items-center mt-3">
+          <!-- Bloque de redes sociales + botón -->
+          <div class="d-flex flex-column align-items-center me-3">
+            <div class="d-flex mb-2">
+              <a class="nav-link p-0 me-2" href="https://www.tiktok.com/@jloficial1.0" target="_blank">
+                <i class="fab fa-tiktok"></i>
+              </a>
+              <a class="nav-link p-0 me-2" href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank">
+                <i class="fab fa-facebook-square"></i>
+              </a>
+              <a class="nav-link p-0 me-2" href="https://www.instagram.com/jl_vz28/" target="_blank">
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a class="nav-link p-0" href="https://www.youtube.com/@jl_vz28" target="_blank">
+                <i class="fab fa-youtube"></i>
+              </a>
+            </div>
+            <a
+              class="btn btn-danger btn-sm"
+              [routerLink]="['/signup']"
+              style="border-radius: 20px; font-weight: bold;"
+            >
+              Suscríbete
+            </a>
+          </div>
 
-        <li class="nav-item p-0">
+          <!-- Texto Iniciar Sesión -->
           <a
-            class="nav-link"
-            href="https://www.tiktok.com/@jloficial1.0"
-            target="_blank"
-            tooltip="Tiktok"
+            class="nav-link p-0"
+            [routerLink]="['/login']"
+            style="font-size: 0.95rem; font-weight: 500; color: #fff; white-space: nowrap;"
           >
-            <i class="fab fa-tiktok"></i>
-            <p class="d-lg-none d-xl-none">TikTok</p>
-          </a>
-        </li>
-        <li class="nav-item p-0">
-          <a
-            class="nav-link"
-            href="https://www.facebook.com/profile.php?id=100067511791778"
-            target="_blank"
-            tooltip="Facebook"
-          >
-            <i class="fab fa-facebook-square"></i>
-            <p class="d-lg-none d-xl-none">Facebook</p>
-          </a>
-        </li>
-        <li class="nav-item p-0">
-          <a
-            class="nav-link"
-            href="https://www.instagram.com/jl_vz28/"
-            target="_blank"
-            tooltip="Instagram"
-          >
-            <i class="fab fa-instagram"></i>
-            <p class="d-lg-none d-xl-none">Instagram</p>
-          </a>
-        </li>
-                <li class="nav-item p-0">
-          <a
-            class="nav-link"
-            href="https://www.youtube.com/@jl_vz28"
-            target="_blank"
-            tooltip="Instagram"
-          >
-            <i class="fab fa-youtube"></i>
-            <p class="d-lg-none d-xl-none">Youtube</p>
+            Iniciar Sesión
           </a>
         </li>
       </ul>
