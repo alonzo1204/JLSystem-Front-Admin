@@ -20,18 +20,19 @@ import { AuthLogoComponent } from '@components/auth-logo.component'
     >
       <div class="row g-0 justify-content-center w-100 m-xxl-5 px-xxl-4 m-3">
         <div class="col-xl-4 col-lg-5 col-md-6 d-flex justify-content-center">
-          <div class="card overflow-hidden text-center h-100 p-xxl-4 p-3 mb-0" style="max-width: 80%;">
+          <div class="card overflow-hidden text-center h-100 p-xxl-4 p-3 mb-0" style="width: 100%; max-width: 420px;">
             <app-auth-logo class="mb-3" />
             <router-outlet></router-outlet>
             <p class="mt-auto mb-0">
               {{ currentYear }} - By
               <span
                 class="fw-bold text-decoration-underline text-uppercase text-reset fs-12"
-                >UMBRELLA HUB</span
+              >UMBRELLA HUB</span
               >
             </p>
           </div>
         </div>
+
       </div>
     </div>
   `,

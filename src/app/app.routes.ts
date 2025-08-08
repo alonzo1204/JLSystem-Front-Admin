@@ -17,9 +17,10 @@ import { VehicleComponent } from "@views/vehicles/vehicle.component";
 import { NewVehicleComponent } from "@views/new-vehicles/new-vehicle.component";
 import { RouletteComponent } from "@views/roulette/roulette.component";
 import { VerifyEmailComponent } from "@components/verify-email/verify-email.component";
+import {LoginClientComponent} from '@views/auth/loginClient/loginClient.component';
+import {RegisterClientComponent} from '@views/auth/registerClient/registerClient.component';
 
 export const routes: Routes = [
-  //AQUI CREAS ENRUTAMIENTO Y EN COMPONENT LLAMAS LA VISTA
   {
     path: "home",
     component: HomeComponent,
@@ -67,7 +68,11 @@ export const routes: Routes = [
   {
     path: "",
     component: AuthLayoutComponent,
-    children: [{ path: "login", component: LoginComponent }],
+    children: [
+      { path: "admin", component: LoginComponent },
+      { path: "login", component: LoginClientComponent },
+      { path: "register-client", component: RegisterClientComponent }
+    ],
   },
 
   // Layout principal con guardia (permite tanto admin como client)
