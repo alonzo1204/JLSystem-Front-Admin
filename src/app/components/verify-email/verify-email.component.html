@@ -1,13 +1,13 @@
-<div class="text-center mt-5">
-  <h2 *ngIf="status === 'pending'">Verificando correo...</h2>
-  
-  <div *ngIf="status === 'success'" class="alert alert-success">
-    <h2>✅ ¡Correo verificado exitosamente!</h2>
-    <a routerLink="/login" class="btn btn-success mt-3">Iniciar sesión</a>
-  </div>
+<div *ngIf="status === 'pending'" class="alert alert-info text-center">
+  Verificando tu correo electrónico...
+</div>
 
-  <div *ngIf="status === 'error'" class="alert alert-danger">
-    <h2>❌ El enlace de verificación es inválido o ha expirado.</h2>
-    <a routerLink="/register" class="btn btn-danger mt-3">Registrarse nuevamente</a>
-  </div>
+<div *ngIf="status === 'success'" class="alert alert-success text-center">
+  ✅ {{ message }}<br />
+  Redirigiendo al Home...
+</div>
+
+<div *ngIf="status === 'error'" class="alert alert-danger text-center">
+  ❌ {{ message }}<br />
+  <a routerLink="/register" class="btn btn-danger mt-3">Registrarse nuevamente</a>
 </div>
