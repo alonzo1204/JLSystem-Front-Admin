@@ -1,5 +1,5 @@
 import { Component, HostListener } from "@angular/core";
-import { RouterModule } from "@angular/router";
+import {Router, RouterModule} from "@angular/router";
 import { CommonModule } from "@angular/common";
 import {
   NgbCollapseModule,
@@ -17,6 +17,18 @@ export class HeaderComponent {
   isScrolled = false;
   isCollapsed = true;
   dropdownOpen = false;
+  isLoggedIn = false;
+  clientData: any;
+  constructor(private router: Router) {}
+
+  ngOnInit() {
+    const token = localStorage.getItem('clientToken');
+    if (token) {
+      this.isLoggedIn = true;
+      this.clientData = JSON.parse(localStorage.getItem('clientData') || '{}');
+    }
+  }
+
   @HostListener("window:scroll", [])
   onWindowScroll() {
     const nav = document.getElementById("navbar-top");
@@ -45,5 +57,12 @@ export class HeaderComponent {
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  logout() {
+    localStorage.removeItem('clientToken');
+    localStorage.removeItem('clientData');
+    this.isLoggedIn = false;
+    this.router.navigate(['/home']);
   }
 }
