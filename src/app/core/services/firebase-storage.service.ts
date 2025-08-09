@@ -12,49 +12,173 @@ export class FirebaseStorageService {
   constructor(private storage: Storage) {}
 
   async uploadImage(file: File, folder: string = "JL"): Promise<string> {
-    const maxSize = 2 * 1024 * 1024; // 2MB antes de comprimir
+    const maxSize = 5 * 1024 * 1024; // ✅ 5MB por imagen
 
-    // ✅ Validar tipo de archivo
-    if (!file.type.startsWith("image/")) {
+    // Validar tipo (pero tolerar MIME vacío o raro)
+    if (
+      file.type &&
+      !file.type.startsWith("image/") &&
+      !/heic|heif/i.test(file.name)
+    ) {
       throw new Error("Solo se permiten archivos de imagen.");
     }
 
-    // ✅ Convertir imagen a WebP
-    const webpFile = await this.convertToWebP(file);
+    // Convertir a WebP con fallback para iOS/HEIC
+    const webpFile = await this.convertToWebP(file, maxSize);
 
     if (webpFile.size > maxSize) {
-      throw new Error("La imagen comprimida aún supera los 2MB.");
+      throw new Error("La imagen comprimida supera los 5MB.");
     }
 
-    const uniqueName = `public/${folder}/${uuidv4()}_${
-      file.name.split(".")[0]
-    }.webp`;
-    const storageRef = ref(this.storage, uniqueName);
+    // Sanitizar carpeta y nombre
+    const safeFolder = this.slugifyFolder(folder).slice(0, 40) || "JL";
+    const baseName = this.slugifyBaseName(file.name).slice(0, 24) || "img";
+    const shortId = this.shortId();
+    const fileName = `${baseName}-${shortId}.webp`;
+    const objectPath = `public/${safeFolder}/${fileName}`;
 
-    await uploadBytes(storageRef, webpFile);
+    const storageRef = ref(this.storage, objectPath);
+    await uploadBytes(storageRef, webpFile, {
+      contentType: "image/webp",
+      cacheControl: "public, max-age=2592000, immutable",
+    });
+
     return await getDownloadURL(storageRef);
   }
 
-  private async convertToWebP(file: File): Promise<Blob> {
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+  // ======================
+  // Conversión robusta
+  // ======================
+  private async convertToWebP(file: File, maxSize: number): Promise<Blob> {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isHeic =
+      /image\/heic|image\/heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+    const useBitmap =
+      typeof createImageBitmap === "function" && !isIOS && !isHeic;
 
+    let width: number,
+      height: number,
+      draw: (c: CanvasRenderingContext2D, w: number, h: number) => void;
+
+    try {
+      if (useBitmap) {
+        const bmp = await createImageBitmap(file);
+        width = bmp.width;
+        height = bmp.height;
+        draw = (c, w, h) => c.drawImage(bmp, 0, 0, w, h);
+      } else {
+        throw new Error("force fallback");
+      }
+    } catch {
+      const img = await this.loadImage(file);
+      width = img.naturalWidth;
+      height = img.naturalHeight;
+      draw = (c, w, h) => c.drawImage(img, 0, 0, w, h);
+    }
+
+    // Redimensionar si es gigante (para evitar OOM)
+    const { w, h } = this.fitWithin(width, height, 2048);
+    const { canvas, ctx } = this.makeCanvas(w, h);
+    draw(ctx, w, h);
+
+    // Compresión dinámica hasta ≤ maxSize
+    let quality = 0.85;
+    let blob = await this.toBlobAsync(canvas, "image/webp", quality);
+    while (blob.size > maxSize && quality > 0.5) {
+      quality -= 0.05;
+      blob = await this.toBlobAsync(canvas, "image/webp", quality);
+    }
+
+    if (blob.size > maxSize) {
+      throw new Error("No se pudo reducir la imagen por debajo de 5MB.");
+    }
+
+    return blob;
+  }
+
+  // ======================
+  // Helpers de imagen
+  // ======================
+  private loadImage(file: File): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("No se pudo leer el archivo"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("No se pudo decodificar la imagen"));
+        img.src = typeof reader.result === "string" ? reader.result : "";
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  private makeCanvas(w: number, h: number) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("No se pudo crear contexto canvas");
+    return { canvas, ctx };
+  }
 
-    ctx.drawImage(bitmap, 0, 0);
+  private fitWithin(w: number, h: number, maxSide = 2048) {
+    if (Math.max(w, h) <= maxSide) return { w, h };
+    const s = maxSide / Math.max(w, h);
+    return { w: Math.round(w * s), h: Math.round(h * s) };
+  }
 
-    return new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error("No se pudo convertir a WebP"));
-        },
-        "image/webp",
-        0.8 // calidad (0.0 a 1.0)
-      );
+  private toBlobAsync(
+    canvas: HTMLCanvasElement,
+    type = "image/webp",
+    quality = 0.8
+  ): Promise<Blob> {
+    return new Promise((resolve) => {
+      if (canvas.toBlob) {
+        canvas.toBlob((b) => resolve(b as Blob), type, quality);
+      } else {
+        // Polyfill para Safari viejos
+        const dataURL = canvas.toDataURL(type, quality);
+        const byteString = atob(dataURL.split(",")[1]);
+        const mimeString = dataURL.split(",")[0].split(":")[1].split(";")[0];
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+        resolve(new Blob([ab], { type: mimeString }));
+      }
     });
+  }
+
+  // ======================
+  // Helpers de nombre seguro
+  // ======================
+  private slugifyBaseName(name: string): string {
+    const base = (name || "").trim().replace(/\.[^/.]+$/, "");
+    return base
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .replace(/--+/g, "-");
+  }
+
+  private slugifyFolder(path: string): string {
+    const clean = (path || "").trim();
+    return clean
+      .split("/")
+      .map((p) =>
+        p
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9-_]/g, "")
+      )
+      .filter(Boolean)
+      .join("/");
+  }
+
+  private shortId(): string {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
 }
