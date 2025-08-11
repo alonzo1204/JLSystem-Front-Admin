@@ -1,0 +1,110 @@
+<div class="modal-header">
+  <h5 class="modal-title">Agregar Plan</h5>
+  <button class="btn-close" (click)="close.emit()"></button>
+</div>
+
+<div class="modal-body">
+  <form (ngSubmit)="createPlan()" novalidate>
+    <!-- Código y Nombre -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <label class="form-label">Código</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="newPlan.code"
+          name="code"
+        />
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Nombre</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="newPlan.name"
+          name="name"
+        />
+      </div>
+    </div>
+
+    <!-- Precio -->
+    <div class="mb-3">
+      <label class="form-label">Precio</label>
+      <input
+        type="number"
+        class="form-control"
+        [(ngModel)]="newPlan.price"
+        name="price"
+        required
+        min="1"
+        [ngClass]="{ 'is-invalid': showValidation && newPlan.price <= 0 }"
+      />
+    </div>
+
+    <!-- Intervalo e Interval Count -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Intervalo</label>
+        <select
+          class="form-select"
+          [(ngModel)]="newPlan.interval"
+          name="interval"
+          (change)="onIntervalChange()"
+        >
+          <option value="month">Mensual</option>
+          <option value="quarter">Trimestral</option>
+          <option value="semester">Semestral</option>
+          <option value="year">Anual</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Intervalo en meses</label>
+        <input
+          type="number"
+          class="form-control bg-light"
+          [(ngModel)]="newPlan.intervalCount"
+          name="intervalCount"
+          readonly
+        />
+      </div>
+    </div>
+
+    <!-- Activo -->
+    <div class="form-check form-switch mb-3">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        [(ngModel)]="newPlan.isActive"
+        name="isActive"
+        id="isActiveSwitch"
+      />
+      <label class="form-check-label" for="isActiveSwitch">
+        Activo
+      </label>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button class="btn btn-secondary" (click)="close.emit()">Cancelar</button>
+  <button class="btn btn-primary" (click)="createPlan()" [disabled]="isLoading">
+    Guardar
+  </button>
+</div>
+
+
+<!-- Modal de éxito -->
+<ng-template #createSuccessModal let-modal>
+  <div class="modal-filled bg-success text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">✔ Plan creado</h4>
+      <button class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <p>El plan fue creado exitosamente.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,53 @@
+<table class="table table-bordered table-hover">
+  <thead>
+  <tr>
+    <th>Código</th>
+    <th>Nombre</th>
+    <th>Intervalo</th>
+    <th>Precio</th>
+    <th>Moneda</th>
+    <th>Acciones</th>
+    <th>Activo</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let plan of plans">
+    <td>{{ plan.code }}</td>
+    <td>{{ plan.name }}</td>
+    <td>{{ intervalLabels[plan.interval] }} ({{ plan.intervalCount }})</td>
+    <td>{{ plan.price | currency: plan.currency }}</td>
+    <td>{{ plan.currency }}</td>
+    <td>
+      <div>
+        <input
+          type="checkbox"
+          [id]="'switch-' + plan.id"
+          [checked]="plan.isActive"
+          (change)="onToggleActive(plan)"
+          data-switch="success"
+        />
+        <label
+          [for]="'switch-' + plan.id"
+          [attr.data-on-label]="'Sí'"
+          [attr.data-off-label]="'No'"
+          class="mb-0 d-block"
+        ></label>
+      </div>
+    </td>
+
+    <td>
+      <button class="btn btn-sm btn-primary me-1" (click)="edit.emit(plan)">
+        Editar
+      </button>
+      <button class="btn btn-sm btn-danger" (click)="delete.emit(plan)">
+        Eliminar
+      </button>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<div *ngIf="!plans || plans.length === 0" class="text-center p-3">
+  No hay planes registrados.
+</div>
+

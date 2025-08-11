@@ -1,2 +1,41 @@
-<h1>Plans</h1>
-<p>Aquí irá la vista de planes.</p>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title mb-0">Gestión de Planes</h4>
+    <button class="btn btn-soft-secondary" (click)="openAdd()">Agregar</button>
+  </div>
+  <div class="card-body">
+    <app-list-plans
+      [plans]="plans"
+
+      (edit)="openEdit($event)"
+      (delete)="openDeleteConfirm($event)"
+      (toggleActive)="onTogglePlan($event)"
+    ></app-list-plans>
+  </div>
+</div>
+
+
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-filled bg-danger text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+        aria-label="Close"
+      ></button>
+    </div>
+    <div class="modal-body">
+      ¿Estás seguro de que deseas eliminar el plan
+      <strong>{{ planToDelete?.name }}</strong>?
+      <div *ngIf="errorMessage" class="alert alert-light text-danger mt-2">
+        {{ errorMessage }}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</ng-template>

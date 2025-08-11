@@ -8,7 +8,7 @@ export interface Client {
   dni: string;
   email: string;
   phone?: string;
-  password?: string; // opcional si no se devuelve al cliente
+  password?: string;
   imageUrl?: string;
   isVerified?: boolean;
   gender?: 'M' | 'F' | 'Otro';
