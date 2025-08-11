@@ -53,6 +53,24 @@ export const MENU_ITEMS: MenuItemType[] = [
     url: "/new-vehicles",
     icon: "ri-motorbike-line",
   },
+  {
+    key: "plans",
+    label: "Planes",
+    url: "/plans",
+    icon: "ri-file-list-3-line",
+  },
+  {
+    key: "registered-users",
+    label: "Usuarios Registrados",
+    url: "/registered-users",
+    icon: "ri-user-add-line",
+  },
+  {
+    key: "subscribed-users",
+    label: "Usuarios Suscritos",
+    url: "/subscribed-users",
+    icon: "ri-user-star-line",
+  },
 ];
 
 export const HORIZONTAL_MENU_ITEM: MenuItemType[] = [...MENU_ITEMS];

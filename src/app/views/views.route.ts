@@ -5,6 +5,9 @@ import { TICKET_GENERATOR_ROUTE } from "@views/ticketGenerator/ticketGenerator.r
 import { PRODUCTS_ROUTES } from "@views/products/product.route";
 import { USED_VEHICLES_ROUTES } from "@views/vehicles/vehicles.route";
 import { NEW_VEHICLES_ROUTES } from "./new-vehicles/new-vehicles.route";
+import { PLANS_ROUTES } from "@views/plans/plans.route";
+import { REGISTERED_USERS_ROUTES } from "@views/registered-users/registered-users.route";
+import { SUBSCRIBED_USERS_ROUTES } from "@views/subscribed-users/subscribed-users.route";
 
 export const VIEWS_ROUTES: Route[] = [
   {
@@ -31,4 +34,17 @@ export const VIEWS_ROUTES: Route[] = [
     path: "new-vehicles",
     children: NEW_VEHICLES_ROUTES,
   },
+  {
+    path: "plans",
+    children: PLANS_ROUTES,
+  },
+  {
+    path: "registered-users",
+    children: REGISTERED_USERS_ROUTES,
+  },
+  {
+    path: "subscribed-users",
+    children: SUBSCRIBED_USERS_ROUTES,
+  },
+
 ];
