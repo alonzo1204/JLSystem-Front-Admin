@@ -1,0 +1,363 @@
+<app-header></app-header>
+
+<!-- PAGE WRAPPER (opcional para fondo suave) -->
+<div class="profile-page" style="margin-top: 150px">
+  <!-- CARD CONTENEDORA -->
+  <div class="profile-card">
+    <!-- Tabs (si los usas) -->
+    <nav class="tabs">
+      <a class="tab active">Mi perfil</a>
+      <a class="tab">Mi suscripción</a>
+      <a class="tab">Mis Tickets</a>
+      <a class="tab">Mis recibos</a>
+    </nav>
+
+    <!-- HERO -->
+    <!--   [src]="avatarUrl" -->
+    <section class="hero-card" *ngIf="profile">
+      <div class="avatar">
+        <img
+          class="img"
+          [src]="assets / img - webp / profile.webp"
+          alt="avatar"
+          loading="lazy"
+          decoding="async"
+          (error)="onAvatarError($event)"
+          (load)="onAvatarLoad($event)"
+        />
+
+        <span class="badge">Cód: {{ profile.id }}</span>
+      </div>
+
+      <div class="hero-info">
+        <h3 class="title mb-4">Suscriptor</h3>
+        <div class="info-grid">
+          <div>
+            <span class="label">Tipo de documento</span>
+            <div class="value">DNI</div>
+          </div>
+          <div>
+            <span class="label">Número de documento</span>
+            <div class="value">{{ profile.dni }}</div>
+          </div>
+          <div>
+            <span class="label">Correo electrónico</span>
+            <div class="value">{{ profile.email }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKELETON mientras carga -->
+    <ng-template #heroSkeleton>
+      <section class="profile-hero hero-card hero-skeleton">
+        <div class="avatar"><div class="img placeholder"></div></div>
+        <div class="hero-info">
+          <div class="s-bar" style="width: 140px"></div>
+          <div class="s-row"></div>
+          <div class="s-row"></div>
+        </div>
+      </section>
+    </ng-template>
+
+    <hr class="divider" />
+
+    <!-- EDITAR MIS DATOS -->
+    <section class="section">
+      <h2 class="section-title" style="text-align: center; margin-bottom: 3rem">
+        Editar mis datos
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmitProfile()" class="form-grid">
+        <!-- fila 1: nombres / ap paterno / ap materno -->
+        <div class="form-field">
+          <label>Nombres</label>
+          <input formControlName="firstName" type="text" placeholder="" />
+          <small
+            *ngIf="f.firstName.touched && f.firstName.invalid"
+            class="error"
+            >Requerido</small
+          >
+        </div>
+
+        <div class="form-field">
+          <label>Apellido paterno</label>
+          <input formControlName="lastNameFather" type="text" placeholder="" />
+        </div>
+
+        <div class="form-field">
+          <label>Apellido materno</label>
+          <input formControlName="lastNameMother" type="text" placeholder="" />
+        </div>
+
+        <!-- fila 2: teléfono / fecha / género -->
+        <div class="form-field">
+          <label>Número de teléfono *</label>
+          <div class="phone-input">
+            <span class="flag">🇵🇪 +51</span>
+            <input
+              formControlName="phone"
+              type="text"
+              placeholder="987 654 321"
+            />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Fecha de nacimiento</label>
+          <input formControlName="birthday" type="date" />
+        </div>
+
+        <div class="form-field">
+          <label>Género</label>
+          <select formControlName="gender">
+            <option value="" disabled>Selecciona</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+
+        <!-- Dirección (último input) -->
+        <div class="form-field">
+          <label>Dirección</label>
+          <input formControlName="address" type="text" placeholder="" />
+        </div>
+        <div class="form-cta col-3">
+          <button
+            class="btn btn-light btn-pill-shadow"
+            type="submit"
+            [disabled]="saving()"
+          >
+            <ng-container *ngIf="!saving(); else savingTpl"
+              >Actualizar Datos</ng-container
+            >
+          </button>
+          <ng-template #savingTpl>
+            <span class="spinner btn-spinner"></span> Guardando…
+          </ng-template>
+        </div>
+
+        <div class="form-cta col-3">
+          <ng-template #savingTpl>
+            <span class="spinner btn-spinner"></span> Guardando…
+          </ng-template>
+          <div class="status-stack" *ngIf="saving() || saved() || saveError()">
+            <div *ngIf="saving()" class="status saving">
+              <span class="dot"></span> Guardando cambios…
+            </div>
+            <div *ngIf="!saving() && saved()" class="status success">
+              ✅ Datos actualizados correctamente.
+            </div>
+            <div *ngIf="!saving() && saveError()" class="status error">
+              ⚠️ {{ saveError() }}
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Mi contraseña -->
+    <section class="section password-section">
+      <!-- Encabezado arriba -->
+      <div
+        class="password-header"
+        style="text-align: center; margin-bottom: 3rem"
+      >
+        <h3 class="sub-title">Mi contraseña</h3>
+        <p class="muted">
+          Aquí podrás actualizar tu contraseña. Te llegará un correo con un
+          código de validación.
+        </p>
+      </div>
+
+      <!-- Form centrado debajo -->
+      <form
+        [formGroup]="pwdForm"
+        (ngSubmit)="onChangePassword()"
+        class="password-form"
+      >
+        <!-- Actual -->
+        <div class="form-field">
+          <label>Contraseña actual</label>
+          <input
+            type="password"
+            formControlName="currentPassword"
+            placeholder="••••••"
+            autocomplete="current-password"
+          />
+          <!-- Helper con altura fija para evitar saltos -->
+          <div
+            class="helper"
+            [class.error]="
+              p.currentPassword.touched &&
+              (p.currentPassword.hasError('minlength') ||
+                p.currentPassword.hasError('invalidCurrent'))
+            "
+          >
+            <ng-container
+              *ngIf="
+                p.currentPassword.touched &&
+                p.currentPassword.hasError('invalidCurrent')
+              "
+            >
+              La contraseña actual es incorrecta.
+            </ng-container>
+            <ng-container
+              *ngIf="
+                p.currentPassword.touched &&
+                !p.currentPassword.hasError('invalidCurrent') &&
+                p.currentPassword.hasError('minlength')
+              "
+            >
+              Mínimo 6 caracteres
+            </ng-container>
+            <span
+              *ngIf="!(p.currentPassword.touched && p.currentPassword.errors)"
+              >&nbsp;</span
+            >
+          </div>
+        </div>
+
+        <!-- Nueva -->
+        <div class="form-field">
+          <label>Nueva contraseña</label>
+          <input
+            type="password"
+            formControlName="newPassword"
+            placeholder="••••••"
+            autocomplete="new-password"
+          />
+          <div
+            class="helper"
+            [class.error]="
+              p.newPassword.touched &&
+              (p.newPassword.hasError('pattern') ||
+                p.newPassword.hasError('minlength'))
+            "
+          >
+            <ng-container
+              *ngIf="
+                p.newPassword.touched &&
+                (p.newPassword.hasError('pattern') ||
+                  p.newPassword.hasError('minlength'))
+              "
+            >
+              Debe tener al menos 6 caracteres, con letras y números.
+            </ng-container>
+            <span *ngIf="!(p.newPassword.touched && p.newPassword.errors)"
+              >&nbsp;</span
+            >
+          </div>
+        </div>
+
+        <!-- Confirmar -->
+        <div class="form-field">
+          <label>Confirmar nueva contraseña</label>
+          <input
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="••••••"
+            autocomplete="new-password"
+          />
+          <div
+            class="helper"
+            [class.error]="
+              (p.confirmPassword.dirty || p.confirmPassword.touched) &&
+              pwdForm.hasError('mismatch')
+            "
+          >
+            <ng-container
+              *ngIf="
+                (p.confirmPassword.dirty || p.confirmPassword.touched) &&
+                pwdForm.hasError('mismatch')
+              "
+            >
+              Las contraseñas no coinciden.
+            </ng-container>
+            <span
+              *ngIf="
+                !(
+                  (p.confirmPassword.dirty || p.confirmPassword.touched) &&
+                  pwdForm.hasError('mismatch')
+                )
+              "
+              >&nbsp;</span
+            >
+          </div>
+        </div>
+
+        <!-- CTA centrada -->
+        <div class="password-cta">
+          <button
+            class="btn btn-light btn-pill-shadow"
+            type="submit"
+            [disabled]="changing()"
+          >
+            <ng-container *ngIf="!changing(); else pwdSavingTpl"
+              >Actualizar contraseña</ng-container
+            >
+          </button>
+          <ng-template #pwdSavingTpl>
+            <span class="spinner btn-spinner"></span> Actualizando…
+          </ng-template>
+
+          <!-- SOLO éxito o error, nada de "Actualizando..." abajo -->
+          <div
+            class="status-stack"
+            *ngIf="pwdSaved() || pwdError()"
+            aria-live="polite"
+          >
+            <div *ngIf="pwdSaved()" class="status success">
+              ✅ Contraseña actualizada correctamente.
+            </div>
+            <div *ngIf="pwdError()" class="status error">
+              ⚠️ {{ pwdError() }}
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Gestión de mi cuenta -->
+    <section class="section account-section">
+      <div class="section-row">
+        <div class="section-text">
+          <h3 class="sub-title">Gestión de mi cuenta</h3>
+          <p class="muted">
+            Puedes desactivar tu cuenta. No se eliminarán tus datos y podrás
+            reactivarla más adelante contactando soporte o desde el login (si
+            implementas la reactivación).
+          </p>
+        </div>
+
+        <div class="password-cta">
+          <button
+            class="btn btn-danger btn-pill-shadow"
+            type="button"
+            (click)="onDeactivateAccount()"
+            [disabled]="deactivating()"
+          >
+            {{ deactivating() ? "Desactivando…" : "Desactivar cuenta" }}
+          </button>
+          <div
+            class="status-stack"
+            *ngIf="deactivateError() || deactivateDone()"
+          >
+            <div *ngIf="deactivateError()" class="status error">
+              ⚠️ {{ deactivateError() }}
+            </div>
+            <div *ngIf="deactivateDone()" class="status success">
+              ✅ Cuenta desactivada
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<app-footer></app-footer>

@@ -1,89 +1,119 @@
-import { changetheme } from '@/store/layout/layout-action'
-import type { LayoutState } from '@/store/layout/layout-reducers'
-import { getLayoutColor } from '@/store/layout/layout-selector'
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
-  inject,
   Input,
   Output,
-  type OnInit,
-  type TemplateRef,
-} from '@angular/core'
-import { Router } from '@angular/router'
+  TemplateRef,
+  OnInit,
+  inject,
+  DestroyRef,
+} from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Router } from "@angular/router";
 import {
   NgbDropdownModule,
   NgbModal,
   NgbModalModule,
   NgbOffcanvasModule,
-} from '@ng-bootstrap/ng-bootstrap'
-import { Store } from '@ngrx/store'
-import { SimplebarAngularModule } from 'simplebar-angular'
-import { LogoBoxComponent } from '@components/logo-box.component'
-import { logout } from '@/store/authentication/authentication.actions'
+} from "@ng-bootstrap/ng-bootstrap";
+import { Store } from "@ngrx/store";
+import { SimplebarAngularModule } from "simplebar-angular";
+import { LogoBoxComponent } from "@components/logo-box.component";
+import { changetheme } from "@/store/layout/layout-action";
+import type { LayoutState } from "@/store/layout/layout-reducers";
+import { getLayoutColor } from "@/store/layout/layout-selector";
+import { logout } from "@/store/authentication/authentication.actions";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { firstValueFrom } from "rxjs";
 
 @Component({
-  selector: 'app-topbar',
+  selector: "app-topbar",
   standalone: true,
   imports: [
+    CommonModule,
     NgbOffcanvasModule,
     NgbDropdownModule,
     SimplebarAngularModule,
     NgbModalModule,
     LogoBoxComponent,
   ],
-  templateUrl: './topbar.component.html',
+  templateUrl: "./topbar.component.html",
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: ``,
 })
 export class TopbarComponent implements OnInit {
-  username: string = '';
-  @Input() title!: string
-  @Input() subTitle!: string
-  @Output() settingsButtonClicked = new EventEmitter()
-  @Output() mobileMenuButtonClicked = new EventEmitter()
+  @Input() title!: string;
+  @Input() subTitle!: string;
+  @Output() settingsButtonClicked = new EventEmitter<void>();
+  @Output() mobileMenuButtonClicked = new EventEmitter<void>();
 
-  private modalService = inject(NgbModal)
+  username = "Usuario";
+  color!: string;
 
-  router = inject(Router)
-  store = inject(Store)
-
-  color!: string
-
-  open(content: TemplateRef<any>) {
-    this.modalService.open(content, { size: 'lg' })
-  }
+  private modalService = inject(NgbModal);
+  private router = inject(Router);
+  private store = inject(Store);
+  private destroyRef = inject(DestroyRef); // ✅ necesario para takeUntilDestroyed
 
   ngOnInit(): void {
-    this.username = localStorage.getItem('username') ?? 'Usuario';
+    // username desde localStorage (admin o client)
+    const storedUser = localStorage.getItem("username");
+    if (storedUser) {
+      this.username = storedUser;
+    } else {
+      try {
+        const client = JSON.parse(localStorage.getItem("clientData") || "{}");
+        if (client?.firstName || client?.lastName) {
+          this.username = [client.firstName, client.lastName]
+            .filter(Boolean)
+            .join(" ");
+        }
+      } catch {}
+    }
 
-    this.store.select('layout').subscribe((data: LayoutState) => {
-      this.color = data.LAYOUT_THEME;
-    });
+    // escucha cambios de theme sin fugas (✅ pasamos DestroyRef)
+    this.store
+      .select("layout")
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data: LayoutState) => (this.color = data.LAYOUT_THEME));
+  }
+
+  open(content: TemplateRef<any>) {
+    this.modalService.open(content, { size: "lg" });
   }
 
   settingMenu() {
-    this.settingsButtonClicked.emit()
+    this.settingsButtonClicked.emit();
   }
 
   toggleMobileMenu() {
-    this.mobileMenuButtonClicked.emit()
+    this.mobileMenuButtonClicked.emit();
   }
 
-  changeTheme() {
-    const color = document.documentElement.getAttribute('data-bs-theme')
-    if (color == 'light') {
-      this.store.dispatch(changetheme({ color: 'dark' }))
-    } else {
-      this.store.dispatch(changetheme({ color: 'light' }))
-    }
-    this.store.select(getLayoutColor).subscribe((color) => {
-      document.documentElement.setAttribute('data-bs-theme', color)
-    })
+  async changeTheme() {
+    const current =
+      document.documentElement.getAttribute("data-bs-theme") ?? "light";
+    const next = current === "light" ? "dark" : "light";
+    this.store.dispatch(changetheme({ color: next }));
+    // toma el valor confirmado desde el store (por si hay side effects)
+    const color = await firstValueFrom(this.store.select(getLayoutColor));
+    document.documentElement.setAttribute("data-bs-theme", color);
   }
 
   logout() {
-    this.store.dispatch(logout())
+    // dispara acción global (si tienes efectos)
+    this.store.dispatch(logout());
+
+    // cleanup defensivo
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("email");
+    localStorage.removeItem("username");
+    localStorage.removeItem("clientData");
+    localStorage.removeItem("clientToken"); // compat viejo
+
+    // redirige al login admin
+    this.router.navigate(["/admin"]);
   }
 }

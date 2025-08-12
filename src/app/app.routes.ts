@@ -23,20 +23,21 @@ import { VehicleComponent } from '@views/vehicles/vehicle.component';
 import { NewVehicleComponent } from '@views/new-vehicles/new-vehicle.component';
 import { RouletteComponent } from '@views/roulette/roulette.component';
 
-// Auth
-import { LoginComponent } from '@views/auth/login/login.component';
+// Auth views (componentes de formularios)
+import { LoginComponent } from '@views/auth/login/login.component'; // admin login
 import { LoginClientComponent } from '@views/auth/loginClient/loginClient.component';
 import { RegisterClientComponent } from '@views/auth/registerClient/registerClient.component';
+
 import { VerifyEmailComponent } from '@components/verify-email/verify-email.component';
 
 // Cliente
 import { ProfileComponent } from '@views/profile/profile.component';
 
 export const routes: Routes = [
-  // ⬅️ Asegura que / redirija a /home inmediatamente
+  /** Redirect raíz */
   { path: '', pathMatch: 'full', redirectTo: 'home' },
 
-  // Públicas
+  /** Públicas */
   { path: 'home', component: HomeComponent },
   { path: 'allevents', component: AllEventsComponent },
   { path: 'verifycode', component: CodeByDniComponent },
@@ -48,21 +49,27 @@ export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'roulette', component: RouletteComponent },
 
-  // Cliente (solo logueado como client)
-  { path: 'profile', component: ProfileComponent, canActivate: [ClientGuard] },
-
-  // Auth layout (público)
+  /** Auth (libre) con shell de AuthLayout */
   {
-    path: '',
+    path: 'login',
     component: AuthLayoutComponent,
-    children: [
-      { path: 'admin', component: LoginComponent },          // login admin
-      { path: 'login', component: LoginClientComponent },    // login cliente
-      { path: 'signup', component: RegisterClientComponent } // registro cliente
-    ],
+    children: [{ path: '', component: LoginClientComponent }],
+  },
+  {
+    path: 'signup',
+    component: AuthLayoutComponent,
+    children: [{ path: '', component: RegisterClientComponent }],
+  },
+  {
+    path: 'admin',
+    component: AuthLayoutComponent,
+    children: [{ path: '', component: LoginComponent }],
   },
 
-  // Layout autenticado (cualquier rol) - lazy children
+  /** Cliente (solo logueado como client) */
+  { path: 'profile', component: ProfileComponent, canActivate: [ClientGuard] },
+
+  /** Layout autenticado (cualquier rol) con lazy children */
   {
     path: '',
     component: LayoutComponent,
@@ -71,39 +78,42 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadChildren: () => import('./views/views.route').then(m => m.VIEWS_ROUTES),
-        canLoad: [AuthGuard], // evita precarga si no está autenticado
+        loadChildren: () =>
+          import('./views/views.route').then(m => m.VIEWS_ROUTES),
+        canLoad: [AuthGuard], // evita cargar si no hay sesión
       },
     ],
   },
 
-  // Admin (control total)
+  /** Admin (control total) */
   {
     path: '',
     component: MainLayoutComponent,
     canActivate: [AuthGuard, RoleGuard],
     canActivateChild: [AuthGuard, RoleGuard],
-    data: { expectedRole: 'admin' },
+    data: { roles: ['admin'] }, // o expectedRole: 'admin'
     loadChildren: () =>
       import('./views/layout-pages/layout.route').then(m => m.LAYOUT_ROUTES),
-    canLoad: [AuthGuard, RoleGuard], // ⬅️ no carga el bundle si no es admin
+    canLoad: [AuthGuard, RoleGuard], // no descarga el bundle si no es admin
   },
 
-  // Admin horizontal
+  /** Admin horizontal (exclusivo) */
   {
     path: '',
     component: HorizontalLayoutComponent,
     canActivate: [AuthGuard, RoleGuard],
     canActivateChild: [AuthGuard, RoleGuard],
-    data: { expectedRole: 'admin' },
+    data: { roles: ['admin'] },
     loadChildren: () =>
-      import('./views/layout-pages/horizontal/detached.route').then(m => m.HORIZONTAL_ROUTE),
-    canLoad: [AuthGuard, RoleGuard], // ⬅️ idem
+      import('./views/layout-pages/horizontal/detached.route').then(
+        m => m.HORIZONTAL_ROUTE
+      ),
+    canLoad: [AuthGuard, RoleGuard],
   },
 
-  // Verify email
+  /** Verificación de email */
   { path: 'verify-email', component: VerifyEmailComponent },
 
-  // 404 → home
+  /** 404 → home */
   { path: '**', redirectTo: '/home' },
 ];

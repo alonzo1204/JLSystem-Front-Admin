@@ -12,27 +12,25 @@ export class AuthGuard implements CanActivate, CanActivateChild, CanLoad {
   constructor(private auth: SecurityAuthService, private router: Router) {}
 
   private redirectByRole(role: string | null): UrlTree {
-    // Ajusta a tus rutas “home” por rol
-    if (role === 'admin') return this.router.createUrlTree(['/admin']);
-    return this.router.createUrlTree(['/home']);
+    return role === 'admin' ? this.router.createUrlTree(['/admin']) : this.router.createUrlTree(['/home']);
   }
 
-  private check(requiredRoles?: string[] | string, returnUrl?: string): GuardResult {
-    // 1) Sin token o expirado → login
+  private check(required?: string[] | string, returnUrl?: string): GuardResult {
+    // 1) sin token o expirado → login
     if (!this.auth.isAuthenticated()) {
       return this.auth.buildLoginUrlTree(this.router, returnUrl);
     }
 
-    // 2) Validar rol cuando la ruta lo pida
-    if (requiredRoles && (Array.isArray(requiredRoles) ? requiredRoles.length : true)) {
-      const roles = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles];
+    // 2) roles (opcional)
+    const requiredRoles = Array.isArray(required) ? required : required ? [required] : [];
+    if (requiredRoles.length) {
       const role = this.auth.getRole();
-      if (!role || !roles.includes(role)) {
+      if (!role || !requiredRoles.includes(role)) {
         return this.redirectByRole(role);
       }
     }
 
-    // 3) OK
+    // 3) ok
     return true;
   }
 
@@ -41,8 +39,8 @@ export class AuthGuard implements CanActivate, CanActivateChild, CanLoad {
     return this.check(roles, state.url);
   }
 
-  canActivateChild(child: ActivatedRouteSnapshot, state: RouterStateSnapshot): GuardResult {
-    const roles = (child.data?.['roles'] as string[] | undefined) ?? child.data?.['expectedRole'];
+  canActivateChild(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): GuardResult {
+    const roles = (route.data?.['roles'] as string[] | undefined) ?? route.data?.['expectedRole'];
     return this.check(roles, state.url);
   }
 
