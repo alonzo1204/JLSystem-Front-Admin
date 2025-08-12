@@ -1,0 +1,97 @@
+<div class="modal-header">
+  <h5 class="modal-title">Editar Usuario Registrado</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+</div>
+
+<div class="modal-body">
+  <form (ngSubmit)="updateClient()" novalidate>
+    <div class="mb-3">
+      <label for="firstName" class="form-label">Nombre</label>
+      <input
+        type="text"
+        id="firstName"
+        class="form-control"
+        [(ngModel)]="editClient.firstName"
+        name="firstName"
+        [class.is-invalid]="showValidation && !editClient.firstName"
+      />
+      <div class="invalid-feedback">El nombre es obligatorio.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="lastName" class="form-label">Apellido</label>
+      <input
+        type="text"
+        id="lastName"
+        class="form-control"
+        [(ngModel)]="editClient.lastName"
+        name="lastName"
+        [class.is-invalid]="showValidation && !editClient.lastName"
+      />
+      <div class="invalid-feedback">El apellido es obligatorio.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="dni" class="form-label">DNI</label>
+      <input
+        type="text"
+        id="dni"
+        class="form-control"
+        [(ngModel)]="editClient.dni"
+        name="dni"
+        [class.is-invalid]="showValidation && !editClient.dni"
+      />
+      <div class="invalid-feedback">El DNI es obligatorio.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="email" class="form-label">Correo Electrónico</label>
+      <input
+        type="email"
+        id="email"
+        class="form-control"
+        [(ngModel)]="editClient.email"
+        name="email"
+        [class.is-invalid]="showValidation && !editClient.email"
+      />
+      <div class="invalid-feedback">El correo es obligatorio y debe ser válido.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="phone" class="form-label">Teléfono</label>
+      <input
+        type="tel"
+        id="phone"
+        class="form-control"
+        [(ngModel)]="editClient.phone"
+        name="phone"
+      />
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button class="btn btn-secondary" (click)="cancel()" [disabled]="isLoading">Cancelar</button>
+  <button class="btn btn-primary" (click)="updateClient()" [disabled]="isLoading">Guardar</button>
+</div>
+
+<!-- Modal de éxito -->
+<ng-template #updateSuccessModal let-modal>
+  <div class="modal-filled bg-success text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">✔ Cliente actualizado</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <p>Los datos del cliente fueron actualizados correctamente.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
+    </div>
+  </div>
+</ng-template>
+
