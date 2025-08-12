@@ -1,8 +1,10 @@
-import { Client } from './client.model';
 import { Plan } from './plan.model';
+import { Client } from './client.model';
 
 export interface Subscription {
-  id?: number;
+  id: number;
+  clientId: number;
+  planId: number;
   status: 'active' | 'past_due' | 'canceled' | 'expired' | 'trial';
   startAt: string;
   endAt: string;
@@ -12,7 +14,7 @@ export interface Subscription {
   createdAt?: string;
   updatedAt?: string;
 
-  // Relaciones
-  client?: Client;
-  plan?: Plan;
+  // Relaciones opcionales
+  Plan?: Plan;
+  Client?: Client;
 }
