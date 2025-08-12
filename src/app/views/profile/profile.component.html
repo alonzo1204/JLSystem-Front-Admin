@@ -339,11 +339,12 @@
           <button
             class="btn btn-danger btn-pill-shadow"
             type="button"
-            (click)="onDeactivateAccount()"
+            (click)="openDeactivateModal()"
             [disabled]="deactivating()"
           >
-            {{ deactivating() ? "Desactivando…" : "Desactivar cuenta" }}
+            {{ deactivating() ? "Procesando…" : "Desactivar cuenta" }}
           </button>
+
           <div
             class="status-stack"
             *ngIf="deactivateError() || deactivateDone()"
@@ -360,4 +361,106 @@
     </section>
   </div>
 </div>
+
+<!-- Danger Modal: Desactivar cuenta -->
+<div
+  class="jl-modal-backdrop"
+  *ngIf="showDeactivateModal()"
+  (click)="closeDeactivateModal()"
+  tabindex="-1"
+  (keydown.escape)="closeDeactivateModal()"
+>
+  <div
+    class="jl-modal jl-modal--small jl-modal--danger"
+    (click)="$event.stopPropagation()"
+  >
+    <h4 class="jl-modal__title">Desactivar cuenta</h4>
+    <p class="muted">
+      Tu cuenta quedará inactiva hasta que la reactives. Para confirmar, ingresa
+      tu contraseña actual.
+    </p>
+
+    <form [formGroup]="deactivateForm" (ngSubmit)="confirmDeactivate()">
+      <label for="deactPwd">Contraseña actual <span class="req">*</span></label>
+      <input
+        id="deactPwd"
+        type="password"
+        formControlName="currentPassword"
+        placeholder="••••••"
+      />
+      <small
+        class="error"
+        *ngIf="deactivateForm.get('currentPassword')?.touched && deactivateForm.get('currentPassword')?.errors?.['required']"
+      >
+        Requerido
+      </small>
+      <small
+        class="error"
+        *ngIf="deactivateForm.get('currentPassword')?.errors?.['minlength']"
+      >
+        Mínimo 6 caracteres
+      </small>
+      <small
+        class="error"
+        *ngIf="deactivateForm.get('currentPassword')?.errors?.['invalidCurrent']"
+      >
+        Contraseña incorrecta
+      </small>
+
+      <label for="deactReason">Motivo (opcional)</label>
+      <input
+        id="deactReason"
+        type="text"
+        formControlName="reason"
+        maxlength="200"
+        placeholder="Escribe un motivo…"
+      />
+
+      <div class="status-stack" *ngIf="deactivating() || deactivateError()">
+        <div *ngIf="deactivating()" class="status saving">
+          <span class="dot"></span> Desactivando…
+        </div>
+        <div *ngIf="!deactivating() && deactivateError()" class="status error">
+          ⚠️ {{ deactivateError() }}
+        </div>
+      </div>
+
+      <!-- Estado de éxito + redirección con contador -->
+      <div class="status-stack">
+        <div *ngIf="deactivateDone()" class="status danger">
+          ✅ Cuenta desactivada.
+        </div>
+
+        <div *ngIf="redirecting()" class="status info">
+          <span class="dot"></span> Redirigiendo al inicio en {{ countdown }}…
+        </div>
+      </div>
+
+      <!-- Acciones (ocultas cuando redirige) -->
+      <div class="jl-modal__actions" *ngIf="!redirecting()">
+        <button
+          type="button"
+          class="btn btn-light"
+          (click)="closeDeactivateModal()"
+          [disabled]="deactivating()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-danger"
+          [disabled]="deactivating()"
+        >
+          <ng-container *ngIf="!deactivating(); else dvtLoad"
+            >Confirmar desactivación</ng-container
+          >
+        </button>
+        <ng-template #dvtLoad>
+          <span class="spinner btn-spinner"></span> Desactivando…
+        </ng-template>
+      </div>
+    </form>
+  </div>
+</div>
+
 <app-footer></app-footer>

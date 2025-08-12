@@ -3,24 +3,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, map } from "rxjs";
 import { environment } from "../../../environments/environments";
-
-export interface ClientDto {
-  id: number;
-  firstName: string;
-  lastName: string;
-  dni: string;
-  email: string;
-  phone?: string;
-  imageUrl?: string;
-  isVerified: boolean;
-  gender?: "M" | "F" | "Otro" | null;
-  address?: string | null;
-  birthday?: string | null;
-  notes?: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
+import type { Client } from '@/app/models/client.model'; // ajusta el path si no usas alias
 type AuthMode = 'client' | 'admin' | 'any' | 'none';
 
 @Injectable({ providedIn: "root" })
@@ -85,13 +68,13 @@ export class ClientService {
 
   // ---------- Perfil (servicios cliente) ----------
   // Usa 'any' si quieres que también funcione con token admin (admin o cliente)
-  getProfileById(id: number): Observable<ClientDto> {
+  getProfileById(id: number): Observable<Client> {
     return this.http
       .get(`${this.apiUrl}/profile/${id}`, { headers: this.buildHeaders('any') })
-      .pipe(map((res: any) => (res?.client ?? res) as ClientDto));
+      .pipe(map((res: any) => (res?.client ?? res) as Client));
   }
 
-  updateProfile(id: number, data: Partial<ClientDto>): Observable<any> {
+  updateProfile(id: number, data: Partial<Client>): Observable<any> {
     return this.http.put(`${this.apiUrl}/profile/${id}`, data, {
       headers: this.buildHeaders('any'),
     });
@@ -116,13 +99,13 @@ export class ClientService {
   }
 
   // ---------- Admin ----------
-  getAllClients(): Observable<ClientDto[]> {
+  getAllClients(): Observable<Client[]> {
     return this.http
       .get(`${this.apiUrl}`, { headers: this.buildHeaders('admin') })
       .pipe(
         map(
           (res: any) =>
-            (Array.isArray(res) ? res : res?.rows ?? []) as ClientDto[]
+            (Array.isArray(res) ? res : res?.rows ?? []) as Client[]
         )
       );
   }

@@ -15,31 +15,22 @@ import {
   ValidationErrors,
 } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { OnDestroy } from "@angular/core";
+import { Router } from "@angular/router";
+
 import { of } from "rxjs";
 import { catchError, finalize } from "rxjs/operators";
-import { ClientService } from "../../core/services/client.service";
+
+import { ClientService } from "@/app/core/services/client.service";
 import { HeaderComponent } from "@/app/shared/header/header.component";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 
+// ⬇️ Usa tu modelo (sin duplicarlo)
+import type { Client } from "@/app/models/client.model";
+
 type Gender = "M" | "F" | "Otro";
 
-interface ClientDto {
-  id: number;
-  firstName: string;
-  lastName: string;
-  dni: string;
-  email: string;
-  phone?: string;
-  imageUrl?: string;
-  isVerified: boolean;
-  gender?: Gender | null;
-  address?: string | null;
-  birthday?: string | null; // YYYY-MM-DD o ISO
-  notes?: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
+// Si quieres, luego lo mueves a su propio archivo.
 interface Participation {
   id: number;
   dni: string;
@@ -75,29 +66,37 @@ export class ProfileComponent implements OnInit {
   changing = signal<boolean>(false);
   deleting = signal<boolean>(false);
   loadingParts = signal<boolean>(false);
+
   profileError = signal<string | null>(null);
-  deactivating = signal<boolean>(false);
-  deactivateError = signal<string | null>(null);
-  deactivateDone = signal<boolean>(false);
-  // Save feedback
   saved = signal<boolean>(false);
   saveError = signal<string | null>(null);
 
-  // Feedback para cambiar contraseña
+  // Password feedback
   pwdSaved = signal<boolean>(false);
   pwdError = signal<string | null>(null);
 
+  // Desactivación
+  deactivating = signal<boolean>(false);
+  deactivateError = signal<string | null>(null);
+  deactivateDone = signal<boolean>(false);
+  showDeactivateModal = signal<boolean>(false);
+  deactivateForm!: FormGroup;
+  redirecting = signal<boolean>(false);
+  countdown = signal<number>(6);
+  private redirectTimer: any = null;
   clientId!: number;
-  profile!: ClientDto;
+  profile!: Client;
 
   form!: FormGroup;
   pwdForm!: FormGroup;
 
   parts: Participation[] = [];
   partsError: string | null = null;
+  private router = inject(Router);
 
   private readonly PW_POLICY = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
 
+  // ---------- Validators ----------
   private passwordsMatchValidator() {
     return (group: AbstractControl): ValidationErrors | null => {
       const np = group.get("newPassword")?.value ?? "";
@@ -105,12 +104,13 @@ export class ProfileComponent implements OnInit {
       return np && cp && np !== cp ? { mismatch: true } : null;
     };
   }
+
   ngOnInit(): void {
     // 1) ID desde cache o ruta
     const cached = this.readClientData();
     if (cached) {
       this.clientId = cached.id;
-      // Pre-hidratamos hero / form para que no se vea vacío
+      // Hidratamos para evitar parpadeo en UI
       this.profile = {
         id: cached.id,
         firstName: cached.firstName ?? "",
@@ -126,7 +126,7 @@ export class ProfileComponent implements OnInit {
         notes: (cached as any).notes ?? null,
         createdAt: (cached as any).createdAt ?? new Date().toISOString(),
         updatedAt: (cached as any).updatedAt ?? new Date().toISOString(),
-      } as ClientDto;
+      } as Client;
     } else {
       this.clientId = this.resolveClientId() ?? NaN;
     }
@@ -139,6 +139,10 @@ export class ProfileComponent implements OnInit {
     this.loadProfile();
   }
 
+  ngOnDestroy() {
+    if (this.redirectTimer) clearInterval(this.redirectTimer);
+  }
+
   // ---------- Forms ----------
   private buildForms() {
     this.form = this.fb.group({
@@ -149,7 +153,6 @@ export class ProfileComponent implements OnInit {
       birthday: [""],
       gender: [null as Gender | null],
       address: [""],
-      // imageUrl no se edita pero no molesta si lo dejas
       imageUrl: [""],
     });
 
@@ -164,9 +167,15 @@ export class ProfileComponent implements OnInit {
       },
       { validators: [this.passwordsMatchValidator()] }
     );
+
+    // ✅ formulario del modal de desactivación
+    this.deactivateForm = this.fb.group({
+      currentPassword: ["", [Validators.required, Validators.minLength(6)]],
+      reason: ["", [Validators.maxLength(200)]],
+    });
   }
 
-  private patchFormFromProfile(p: ClientDto) {
+  private patchFormFromProfile(p: Client) {
     const { father, mother } = this.splitLastNames(p.lastName);
     this.form.patchValue({
       firstName: p.firstName ?? "",
@@ -174,7 +183,7 @@ export class ProfileComponent implements OnInit {
       lastNameMother: mother,
       phone: p.phone ?? "",
       birthday: this.dateOnly(p.birthday),
-      gender: p.gender ?? null,
+      gender: (p.gender as Gender | null) ?? null,
       address: p.address ?? "",
       imageUrl: p.imageUrl ?? "",
     });
@@ -196,8 +205,6 @@ export class ProfileComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (dto) => {
-          // debug rápido
-          console.log("Perfil recibido:", dto);
           this.profile = dto;
           this.patchFormFromProfile(this.profile);
           if (this.profile?.dni) this.loadParticipations(this.profile.dni);
@@ -250,7 +257,7 @@ export class ProfileComponent implements OnInit {
     return this.profile?.isVerified ? "Verificado" : "No verificado";
   }
 
-  // (Si lo usas en algún link)
+  // (si usas un link de referencia)
   get profileHtmlUrl(): string {
     return `/api/clients/profile/${this.clientId}`;
   }
@@ -281,11 +288,11 @@ export class ProfileComponent implements OnInit {
       this.f["lastNameMother"].value
     );
 
-    const payload = {
+    const payload: Partial<Client> = {
       firstName: this.f["firstName"].value,
       lastName,
       phone: this.f["phone"].value || null,
-      gender: this.f["gender"].value || null,
+      gender: (this.f["gender"].value as Gender | null) || null,
       address: this.f["address"].value || null,
       birthday: this.f["birthday"].value || null,
     };
@@ -333,7 +340,7 @@ export class ProfileComponent implements OnInit {
 
     this.clientService
       .changePassword(this.clientId, body)
-      .pipe(finalize(() => this.changing.set(false))) // <- se apaga SIEMPRE
+      .pipe(finalize(() => this.changing.set(false)))
       .subscribe({
         next: () => {
           this.pwdSaved.set(true);
@@ -381,7 +388,6 @@ export class ProfileComponent implements OnInit {
       .pipe(finalize(() => this.deleting.set(false)))
       .subscribe({
         next: () => {
-          // éxito: limpia sesión y redirige
           localStorage.clear();
           window.location.href = "/login";
         },
@@ -422,7 +428,6 @@ export class ProfileComponent implements OnInit {
       .subscribe({
         next: () => {
           this.deactivateDone.set(true);
-          // cierra sesión y redirige
           localStorage.clear();
           window.location.href = "/login";
         },
@@ -434,12 +439,12 @@ export class ProfileComponent implements OnInit {
             "No se pudo desactivar la cuenta";
           this.deactivateError.set(msg);
           if (msg.toLowerCase().includes("contraseña")) {
-            // marca error en el input si usas el form de password
             this.p?.["currentPassword"]?.setErrors({ invalidCurrent: true });
           }
         },
       });
   }
+
   // ---------- Helpers ----------
   private splitLastNames(full?: string): { father: string; mother: string } {
     if (!full) return { father: "", mother: "" };
@@ -476,9 +481,8 @@ export class ProfileComponent implements OnInit {
     return null;
   }
 
-  // Avatar por defecto: tu archivo local
+  // Avatar por defecto (local)
   defaultAvatar = "assets/img-webp/profile.webp";
-
   private readonly imgExt = /\.(png|jpe?g|webp|gif|avif)$/i;
 
   get avatarUrl(): string {
@@ -488,7 +492,6 @@ export class ProfileComponent implements OnInit {
     const url = raw.startsWith("http://")
       ? raw.replace("http://", "https://")
       : raw;
-    // Si no parece una imagen válida, usa el local
     return this.imgExt.test(url) ? url : this.defaultAvatar;
   }
 
@@ -501,13 +504,12 @@ export class ProfileComponent implements OnInit {
 
   onAvatarLoad(ev: Event) {
     const img = ev.target as HTMLImageElement;
-    // Si por alguna razón carga una “imagen de error” diminuta, forzamos el default
     if (img.naturalWidth < 80 || img.naturalHeight < 80) {
       img.src = this.defaultAvatar;
     }
   }
 
-  private readClientData(): (Partial<ClientDto> & { id: number }) | null {
+  private readClientData(): (Partial<Client> & { id: number }) | null {
     const raw = localStorage.getItem("clientData");
     if (!raw) return null;
     try {
@@ -516,5 +518,72 @@ export class ProfileComponent implements OnInit {
     } catch {
       return null;
     }
+  }
+
+  openDeactivateModal() {
+    this.deactivateError.set(null);
+    this.deactivateForm.reset();
+    this.showDeactivateModal.set(true);
+    // foco al input
+    setTimeout(() => document.getElementById("deactPwd")?.focus(), 0);
+  }
+
+  confirmDeactivate() {
+    if (this.deactivateForm.invalid) {
+      this.deactivateForm.markAllAsTouched();
+      return;
+    }
+    const { currentPassword, reason } = this.deactivateForm.value;
+
+    this.deactivateError.set(null);
+    this.deactivating.set(true);
+
+    this.clientService
+      .deactivateAccount(this.clientId, { currentPassword, reason })
+      .subscribe({
+        next: () => {
+          this.deactivating.set(false);
+          this.deactivateDone.set(true);
+
+          // Mostrar bloque de redirección con contador
+          this.redirecting.set(true);
+          this.countdown.set(3);
+
+          this.redirectTimer = setInterval(() => {
+            const n = this.countdown() - 1;
+            this.countdown.set(n);
+            if (n <= 0) {
+              clearInterval(this.redirectTimer);
+              this.redirectTimer = null;
+              localStorage.clear();
+              this.router.navigateByUrl("/"); // o '/home'
+            }
+          }, 1000);
+        },
+        error: (e) => {
+          this.deactivating.set(false);
+          const msg =
+            e?.error?.error ||
+            e?.error?.message ||
+            e?.message ||
+            "No se pudo desactivar la cuenta";
+          this.deactivateError.set(msg);
+          if (msg.toLowerCase().includes("contraseña")) {
+            this.deactivateForm
+              .get("currentPassword")
+              ?.setErrors({ invalidCurrent: true });
+          }
+        },
+      });
+  }
+
+  // Si cierras manualmente el modal antes de redirigir:
+  closeDeactivateModal() {
+    if (this.redirectTimer) {
+      clearInterval(this.redirectTimer);
+      this.redirectTimer = null;
+    }
+    this.redirecting.set(false);
+    // ... tu lógica de cierre
   }
 }
