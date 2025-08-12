@@ -1,24 +1,25 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { ClientWithUsersAndEvents } from '@/app/models/client.model';
-import { ClientService } from '@core/services/client.service';
+import { NgIf } from '@angular/common';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+
+import { ClientService } from '@core/services/client.service';
+import { ClientWithUsersAndEvents } from '@/app/models/client.model';
 
 import { ListRegisteredUsersComponent } from './components/list-registered-users/list-registered-users.component';
 import { AddRegisteredUsersComponent } from './components/add-registered-users/add-registered-users.component';
 import { EditRegisteredUsersComponent } from './components/edit-registered-users/edit-registered-users.component';
-import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-registered-users',
+  standalone: true,
   templateUrl: './registered-users.component.html',
   styleUrls: ['./registered-users.component.scss'],
   imports: [
+    NgIf,
     ListRegisteredUsersComponent,
-    NgIf
-  ]
+  ],
 })
 export class RegisteredUsersComponent implements OnInit {
-
   clients: ClientWithUsersAndEvents[] = [];
   clientToDelete: ClientWithUsersAndEvents | null = null;
   errorMessage: string | null = null;
@@ -37,34 +38,22 @@ export class RegisteredUsersComponent implements OnInit {
 
   loadClients() {
     this.clientService.getAllClients().subscribe({
-      next: (data) => {
-        this.clients = data;
-      },
-      error: (err) => {
-        console.error('Error loading clients:', err);
-      }
+      next: (data) => (this.clients = data),
+      error: (err) => console.error('Error loading clients:', err),
     });
   }
 
   openAdd() {
     const modalRef = this.modalService.open(AddRegisteredUsersComponent, { size: 'lg' });
 
-    modalRef.componentInstance.created.subscribe(() => {
-      this.loadClients();
-    });
-
-    modalRef.componentInstance.close.subscribe(() => {
-      modalRef.close();
-    });
+    modalRef.componentInstance.created.subscribe(() => this.loadClients());
+    modalRef.componentInstance.close.subscribe(() => modalRef.close());
   }
 
   openEdit(client: ClientWithUsersAndEvents) {
     const modalRef = this.modalService.open(EditRegisteredUsersComponent, { size: 'lg' });
     modalRef.componentInstance.client = client;
-
-    modalRef.componentInstance.updated.subscribe(() => {
-      this.loadClients();
-    });
+    modalRef.componentInstance.updated.subscribe(() => this.loadClients());
   }
 
   openDelete(client: ClientWithUsersAndEvents) {
@@ -84,7 +73,7 @@ export class RegisteredUsersComponent implements OnInit {
       error: (err) => {
         this.errorMessage = 'Error al eliminar el usuario.';
         console.error('Delete error:', err);
-      }
+      },
     });
   }
 

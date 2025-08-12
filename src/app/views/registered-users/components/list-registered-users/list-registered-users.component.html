@@ -1,30 +1,68 @@
 <table class="table table-bordered table-hover">
   <thead>
-  <tr>
-    <th>Nombre</th>
-    <th>DNI</th>
-    <th>Email</th>
-    <th>Teléfono</th>
-    <th>Verificado</th>
-    <th>Acciones</th>
-  </tr>
+    <tr>
+      <th>ID</th>
+      <th>Nombre</th>
+      <th>DNI</th>
+      <th>Email</th>
+      <th>Teléfono</th>
+      <th>Observaciones</th>
+      <th>Verificación</th>
+      <th>Activo</th>
+      <th style="width: 160px">Acciones</th>
+    </tr>
   </thead>
+
   <tbody>
-  <tr *ngFor="let client of clients">
-    <td>{{ client.firstName }} {{ client.lastName }}</td>
-    <td>{{ client.dni }}</td>
-    <td>{{ client.email }}</td>
-    <td>{{ client.phone }}</td>
-    <td>
-        <span class="badge" [ngClass]="client.isVerified ? 'bg-success' : 'bg-danger'">
-          {{ client.isVerified ? 'Verificado' : 'No verificado' }}
+    <tr *ngFor="let client of clients">
+      <td>{{ client.id }}</td>
+      <td>{{ client.firstName }} {{ client.lastName }}</td>
+      <td>{{ client.dni }}</td>
+      <td>{{ client.email }}</td>
+      <td>{{ client.phone || "—" }}</td>
+      <td>{{ client.notes || "—" }}</td>
+
+      <td>
+        <span
+          class="badge"
+          [ngClass]="client.isVerified ? 'bg-success' : 'bg-danger'"
+        >
+          {{ client.isVerified ? "Verificado" : "No verificado" }}
         </span>
-    </td>
-    <td>
-      <button class="btn btn-sm btn-primary me-1" (click)="edit.emit(client)">Editar</button>
-      <button class="btn btn-sm btn-danger" (click)="delete.emit(client)">Eliminar</button>
-    </td>
-  </tr>
+      </td>
+
+      <td class="align-middle">
+        <div>
+          <input
+            type="checkbox"
+            #sw
+            [id]="'switch-' + client.id"
+            [checked]="client.isActive"
+            [disabled]="isToggling(client.id)"
+            (change)="onToggle(client, sw.checked)"
+            data-switch="success"
+          />
+          <label
+            class="mb-0 d-block"
+            [for]="'switch-' + client.id"
+            [attr.data-on-label]="'Sí'"
+            [attr.data-off-label]="'No'"
+          ></label>
+        </div>
+      </td>
+
+      <td>
+        <button class="btn btn-sm btn-primary me-1" (click)="edit.emit(client)">
+          Editar
+        </button>
+        <button class="btn btn-sm btn-danger" (click)="delete.emit(client)">
+          Eliminar
+        </button>
+      </td>
+    </tr>
   </tbody>
 </table>
-<div *ngIf="!clients || clients.length === 0" class="text-center p-3">No hay usuarios registrados.</div>
+
+<div *ngIf="!clients || clients.length === 0" class="text-center p-3">
+  No hay usuarios registrados.
+</div>

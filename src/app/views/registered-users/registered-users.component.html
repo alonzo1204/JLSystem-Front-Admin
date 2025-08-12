@@ -1,13 +1,16 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h4 class="card-title mb-0">Usuarios Registrados</h4>
-    <button class="btn btn-soft-secondary" (click)="openAdd()">Agregar Usuario</button>
+    <button class="btn btn-soft-secondary" (click)="openAdd()">
+      Agregar Usuario
+    </button>
   </div>
   <div class="card-body">
     <app-list-registered-users
       [clients]="clients"
       (edit)="openEdit($event)"
-      (delete)="openDelete($event)">
+      (delete)="openDelete($event)"
+    >
     </app-list-registered-users>
   </div>
 </div>
@@ -25,7 +28,9 @@
     </div>
     <div class="modal-body">
       ¿Estás seguro de que deseas eliminar al usuario
-      <strong>{{ clientToDelete?.firstName }} {{ clientToDelete?.lastName }}</strong>?
+      <strong
+        >{{ clientToDelete?.firstName }} {{ clientToDelete?.lastName }}</strong
+      >?
       <div *ngIf="errorMessage" class="alert alert-light text-danger mt-2">
         {{ errorMessage }}
       </div>
