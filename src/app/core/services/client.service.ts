@@ -2,16 +2,10 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, map } from "rxjs";
-<<<<<<< Updated upstream
-import { environment } from "@environment/environments";
-import type { Client } from '@/app/models/client.model'; // ajusta el path si no usas alias
-type AuthMode = 'client' | 'admin' | 'any' | 'none';
-=======
 import { environment } from "../../../environments/environments";
 import type { Client } from "@/app/models/client.model"; // ajusta el path si no usas alias
 type AuthMode = "client" | "admin" | "any" | "none";
 export type DeactivateBody = { currentPassword?: string; reason?: string };
->>>>>>> Stashed changes
 
 @Injectable({ providedIn: "root" })
 export class ClientService {

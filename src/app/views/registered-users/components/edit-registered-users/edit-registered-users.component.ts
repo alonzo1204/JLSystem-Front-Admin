@@ -24,13 +24,6 @@ export class EditRegisteredUsersComponent implements OnInit {
   @ViewChild("updateSuccessModal") updateSuccessModal: any;
 
   editClient = {
-<<<<<<< Updated upstream
-    firstName: '',
-    lastName: '',
-    dni: '',
-    email: '',
-    phone: '',
-=======
     firstName: "",
     lastName: "",
     dni: "",
@@ -38,7 +31,6 @@ export class EditRegisteredUsersComponent implements OnInit {
     phone: "",
     notes: "",
     // no password here for edit (puedes agregar si quieres cambiar)
->>>>>>> Stashed changes
   };
 
   isLoading = false;
