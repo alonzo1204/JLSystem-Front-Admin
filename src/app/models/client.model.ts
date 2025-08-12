@@ -13,25 +13,20 @@ export interface Client {
   lastName: string;
   dni: string;
   email: string;
-
   phone?: Nullable<string>;
   imageUrl?: Nullable<string>;
-
   /** Hash que viene del backend; NO es la contraseña en texto plano */
   passwordHash?: string;
-
   isVerified: boolean;
   gender?: Nullable<Gender>;
   address?: Nullable<string>;
   /** YYYY-MM-DD o ISO (dependiendo del backend) */
   birthday?: Nullable<string>;
   notes?: Nullable<string>;
-
   /** Campos nuevos para desactivación / reactivación */
   isActive: boolean;
   deactivatedAt?: Nullable<ISODateString>;
   deactivationReason?: Nullable<string>;
-
   createdAt: ISODateString;
   updatedAt: ISODateString;
 
@@ -41,5 +36,5 @@ export interface Client {
 
 /** Ejemplo si necesitas la relación con eventos embebida */
 export interface ClientWithUsersAndEvents extends Client {
-  users?: (User & { event?: Event })[];
+  users?: Array<User | (User & { event?: Event | null })>;
 }
