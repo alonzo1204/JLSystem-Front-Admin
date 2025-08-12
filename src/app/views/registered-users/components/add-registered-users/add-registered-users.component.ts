@@ -41,7 +41,6 @@ export class AddRegisteredUsersComponent {
     this.showValidation = true;
     this.errorMessage = null;
 
-    // Validación mínima de campos obligatorios
     if (!this.newClient.firstName || !this.newClient.lastName || !this.newClient.dni || !this.newClient.email || !this.newClient.password) {
       return;
     }

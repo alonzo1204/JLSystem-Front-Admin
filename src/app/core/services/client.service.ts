@@ -2,7 +2,7 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, map } from "rxjs";
-import { environment } from "../../../environments/environments";
+import { environment } from "@environment/environments";
 import type { Client } from '@/app/models/client.model'; // ajusta el path si no usas alias
 type AuthMode = 'client' | 'admin' | 'any' | 'none';
 

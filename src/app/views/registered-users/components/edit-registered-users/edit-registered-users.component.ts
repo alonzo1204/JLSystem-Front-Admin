@@ -14,7 +14,7 @@ import {NgIf} from '@angular/common';
   styleUrls: ['./edit-registered-users.component.scss']
 })
 export class EditRegisteredUsersComponent implements OnInit {
-  @Input() client!: any; // Puedes usar un modelo fuerte si tienes definido
+  @Input() client!: any;
   @Output() updated = new EventEmitter<void>();
   @Output() close = new EventEmitter<void>();
   @ViewChild('updateSuccessModal') updateSuccessModal: any;
@@ -25,7 +25,6 @@ export class EditRegisteredUsersComponent implements OnInit {
     dni: '',
     email: '',
     phone: '',
-    // no password here for edit (puedes agregar si quieres cambiar)
   };
 
   isLoading = false;
