@@ -1,0 +1,24 @@
+<div class="modal-header">
+  <h5 class="modal-title">Agregar Suscripción</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+</div>
+<div class="modal-body">
+  <form>
+    <div class="mb-3">
+      <label class="form-label">Cliente ID</label>
+      <input type="number" class="form-control" [(ngModel)]="formData.clientId" name="clientId" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Plan ID</label>
+      <input type="number" class="form-control" [(ngModel)]="formData.planId" name="planId" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Fecha de Inicio</label>
+      <input type="date" class="form-control" [(ngModel)]="formData.startAt" name="startAt" required>
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-light" (click)="activeModal.dismiss()">Cancelar</button>
+  <button class="btn btn-primary" (click)="save()">Guardar</button>
+</div>

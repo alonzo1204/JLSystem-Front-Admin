@@ -1,3 +1,45 @@
-<h1>Subscribed Users</h1>
-<p>Aquí irá la vista de usuarios suscritos.</p>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title mb-0">Suscripciones</h4>
+    <button class="btn btn-soft-secondary" (click)="openAdd()">
+      Agregar Suscripción
+    </button>
+  </div>
+  <div class="card-body">
+    <app-list-subscribed-users
+      [subscriptions]="subscriptions"
+      (edit)="openEdit($event)"
+      (delete)="openDelete($event)"
+    >
+    </app-list-subscribed-users>
+  </div>
+</div>
 
+
+
+
+
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-filled bg-danger text-white">
+    <div class="modal-header">
+      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+        aria-label="Close"
+      ></button>
+    </div>
+    <div class="modal-body">
+      ¿Estás seguro de que deseas eliminar la suscripción de
+      <strong>{{ subscriptionToDelete?.Client?.firstName }} {{ subscriptionToDelete?.Client?.lastName }}</strong>?
+      <div *ngIf="errorMessage" class="alert alert-light text-danger mt-2">
+        {{ errorMessage }}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" (click)="cancelDelete()">Cancelar</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</ng-template>

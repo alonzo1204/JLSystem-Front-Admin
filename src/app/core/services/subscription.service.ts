@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from "@environment/environments";
-import { Subscription } from '@/app/models/subscription.model';
+import {Subscription, SubscriptionListResponse} from '@/app/models/subscription.model';
 
 @Injectable({
   providedIn: 'root'
 })
+
 export class SubscriptionService {
   private apiUrl = `${environment.apiUrl}/subscriptions`;
 
@@ -37,5 +38,42 @@ export class SubscriptionService {
 
   renew(subscriptionId: number): Observable<any> {
     return this.http.patch(`${this.apiUrl}/${subscriptionId}/renew`, {}, { headers: this.getAuthHeaders() });
+  }
+
+  // --- NUEVOS (ADMIN) ---
+
+  /** Lista todas las suscripciones con filtros opcionales: ?status=active|canceled|expired&q=texto&limit=50&offset=0 */
+  listAll(params?: any): Observable<{ count: number; rows: Subscription[] }> {
+    return this.http.get<{ count: number; rows: Subscription[] }>(
+      `${this.apiUrl}`,
+      { headers: this.getAuthHeaders(), params }
+    );
+  }
+
+
+  /** Lista clientes con suscripciones (con filtros opcionales) */
+  listClientsWithSubscriptions(params?: any): Observable<Subscription[]> {
+    return this.http.get<Subscription[]>(
+      `${this.apiUrl}/clients`,
+      { headers: this.getAuthHeaders(), params }
+    );
+  }
+
+  /** Lista solo las suscripciones canceladas */
+  listCanceled(): Observable<Subscription[]> {
+    return this.http.get<Subscription[]>(
+      `${this.apiUrl}/canceled`,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  /** Actualiza suscripción */
+  update(subscriptionId: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${subscriptionId}`, data, { headers: this.getAuthHeaders() });
+  }
+
+  /** Elimina suscripción (hard delete) */
+  delete(subscriptionId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${subscriptionId}`, { headers: this.getAuthHeaders() });
   }
 }

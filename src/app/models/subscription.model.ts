@@ -18,3 +18,8 @@ export interface Subscription {
   Plan?: Plan;
   Client?: Client;
 }
+
+export interface SubscriptionListResponse {
+  count: number;
+  rows: Subscription[];
+}
