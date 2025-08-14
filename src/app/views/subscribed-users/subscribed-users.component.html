@@ -1,6 +1,6 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Suscripciones</h4>
+    <h4 class="card-title mb-0">Suscripciones Activas</h4>
     <button class="btn btn-soft-secondary" (click)="openAdd()">
       Agregar Suscripción
     </button>
@@ -11,6 +11,19 @@
       (edit)="openEdit($event)"
       (delete)="openDelete($event)"
     >
+    </app-list-subscribed-users>
+  </div>
+</div>
+
+<hr class="my-4">
+
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">Suscripciones Canceladas</h5>
+  </div>
+  <div class="card-body">
+    <app-list-subscribed-users
+      [subscriptions]="canceledSubscriptions">
     </app-list-subscribed-users>
   </div>
 </div>

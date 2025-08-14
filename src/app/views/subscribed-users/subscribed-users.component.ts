@@ -21,6 +21,7 @@ import { EditSubscribedUsersComponent } from './components/edit-subscribed-users
 })
 export class SubscribedUsersComponent implements OnInit {
   subscriptions: Subscription[] = [];
+  canceledSubscriptions: Subscription[] = [];
   subscriptionToDelete: Subscription | null = null;
   errorMessage: string | null = null;
   totalCount: number = 0;
@@ -35,6 +36,7 @@ export class SubscribedUsersComponent implements OnInit {
 
   ngOnInit() {
     this.loadSubscriptions();
+    this.loadCanceledSubscriptions();
   }
 
   loadSubscriptions() {
@@ -49,18 +51,33 @@ export class SubscribedUsersComponent implements OnInit {
     });
   }
 
-
+  loadCanceledSubscriptions() {
+    this.subscriptionService.listCanceled().subscribe({
+      next: (res) => {
+        this.canceledSubscriptions = res;
+      },
+      error: (err) => {
+        console.error('Error al listar suscripciones canceladas:', err);
+      },
+    });
+  }
 
   openAdd() {
     const modalRef = this.modalService.open(AddSubscribedUsersComponent, { size: 'lg' });
-    modalRef.componentInstance.created.subscribe(() => this.loadSubscriptions());
+    modalRef.componentInstance.created.subscribe(() => {
+      this.loadSubscriptions();
+      this.loadCanceledSubscriptions();
+    });
     modalRef.componentInstance.close.subscribe(() => modalRef.close());
   }
 
   openEdit(subscription: Subscription) {
     const modalRef = this.modalService.open(EditSubscribedUsersComponent, { size: 'lg' });
     modalRef.componentInstance.subscription = subscription;
-    modalRef.componentInstance.updated.subscribe(() => this.loadSubscriptions());
+    modalRef.componentInstance.updated.subscribe(() => {
+      this.loadSubscriptions();
+      this.loadCanceledSubscriptions();
+    });
   }
 
   openDelete(subscription: Subscription) {
@@ -76,6 +93,7 @@ export class SubscribedUsersComponent implements OnInit {
       next: () => {
         this.modalRef.close();
         this.loadSubscriptions();
+        this.loadCanceledSubscriptions();
       },
       error: (err) => {
         this.errorMessage = 'Error al eliminar la suscripción.';
