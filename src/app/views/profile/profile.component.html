@@ -103,7 +103,7 @@
             <label>Nombres</label>
             <input formControlName="firstName" type="text" placeholder="" />
             <small
-              *ngIf="f.firstName.touched && f.firstName.invalid"
+              *ngIf="f['firstName'].touched && f['firstName'].invalid"
               class="error"
               >Requerido</small
             >
@@ -227,31 +227,31 @@
             <div
               class="helper"
               [class.error]="
-                p.currentPassword.touched &&
-                (p.currentPassword.hasError('minlength') ||
-                  p.currentPassword.hasError('invalidCurrent'))
+                  p['currentPassword'].touched &&
+                  (p['currentPassword'].hasError('minlength') ||
+                  p['currentPassword'].hasError('invalidCurrent'))
               "
             >
               <ng-container
                 *ngIf="
-                  p.currentPassword.touched &&
-                  p.currentPassword.hasError('invalidCurrent')
+                  p['currentPassword'].touched &&
+                  p['currentPassword'].hasError('invalidCurrent')
                 "
               >
                 La contraseña actual es incorrecta.
               </ng-container>
               <ng-container
                 *ngIf="
-                  p.currentPassword.touched &&
-                  !p.currentPassword.hasError('invalidCurrent') &&
-                  p.currentPassword.hasError('minlength')
+                  p['currentPassword'].touched &&
+                  !p['currentPassword'].hasError('invalidCurrent') &&
+                  p['currentPassword'].hasError('minlength')
                 "
               >
                 Mínimo 6 caracteres
               </ng-container>
               <span
-                *ngIf="!(p.currentPassword.touched && p.currentPassword.errors)"
-                >&nbsp;</span
+                *ngIf="!(p['currentPassword'].touched && p['currentPassword'].errors)"
+              >&nbsp;</span
               >
             </div>
           </div>
@@ -268,23 +268,23 @@
             <div
               class="helper"
               [class.error]="
-                p.newPassword.touched &&
-                (p.newPassword.hasError('pattern') ||
-                  p.newPassword.hasError('minlength'))
-              "
+                  p['newPassword'].touched &&
+                  (p['newPassword'].hasError('pattern') ||
+                    p['newPassword'].hasError('minlength'))
+                "
             >
               <ng-container
                 *ngIf="
-                  p.newPassword.touched &&
-                  (p.newPassword.hasError('pattern') ||
-                    p.newPassword.hasError('minlength'))
+                  p['newPassword'].touched &&
+                  (p['newPassword'].hasError('pattern') ||
+                    p['newPassword'].hasError('minlength'))
                 "
               >
                 Debe tener al menos 6 caracteres, con letras y números.
               </ng-container>
-              <span *ngIf="!(p.newPassword.touched && p.newPassword.errors)"
-                >&nbsp;</span
-              >
+              <span *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)">
+                &nbsp;
+              </span>
             </div>
           </div>
 
@@ -300,13 +300,13 @@
             <div
               class="helper"
               [class.error]="
-                (p.confirmPassword.dirty || p.confirmPassword.touched) &&
+                (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
                 pwdForm.hasError('mismatch')
               "
             >
               <ng-container
                 *ngIf="
-                  (p.confirmPassword.dirty || p.confirmPassword.touched) &&
+                  (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
                   pwdForm.hasError('mismatch')
                 "
               >
@@ -315,7 +315,7 @@
               <span
                 *ngIf="
                   !(
-                    (p.confirmPassword.dirty || p.confirmPassword.touched) &&
+                    (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
                     pwdForm.hasError('mismatch')
                   )
                 "
@@ -422,11 +422,11 @@
               <div class="sub-plan">
                 <div class="label"></div>
                 <!-- NOMBRE DEL PLAN -->
-                <h3 class="sub-name">{{ sub.Plan.name }}</h3>
+                <h3 class="sub-name">{{ sub.Plan?.name }}</h3>
 
                 <!-- Periodicidad legible: mensual/trimestral/semestral/anual -->
                 <div class="muted">
-                  {{ sub.Plan.code }}
+                  {{ sub.Plan?.code }}
                   <!--                   {{
                     sub.Plan.interval === "year"
                       ? "anual"
@@ -460,26 +460,26 @@
                 <!-- Precio + sufijo correcto -->
                 <div class="sub-price">
                   {{
-                    sub.Plan.price
+                    sub.Plan?.price
                       | currency
-                        : sub.Plan.currency || "S/"
+                        : sub.Plan?.currency || "S/"
                         : "symbol"
                         : "1.2-2"
                   }}
                   <small class="muted"
                     >/
                     {{
-                      sub.Plan.interval === "year"
+                      sub.Plan?.interval === "year"
                         ? "anual"
-                        : sub.Plan.interval === "month"
-                        ? sub.Plan.intervalCount === 1
+                        : sub.Plan?.interval === "month"
+                        ? sub.Plan?.intervalCount === 1
                           ? "mensual"
-                          : sub.Plan.intervalCount === 3
+                          : sub.Plan?.intervalCount === 3
                           ? "trimestral"
-                          : sub.Plan.intervalCount === 6
+                          : sub.Plan?.intervalCount === 6
                           ? "semestral"
                           : "mensual"
-                        : sub.Plan.interval
+                        : sub.Plan?.interval
                     }}
                   </small>
                 </div>

@@ -17,9 +17,9 @@
         type="text"
         class="form-control"
         placeholder="Ingresa tu nombre"
-        [ngClass]="{ 'is-invalid': submitted && formValues.firstName.errors }"
+        [ngClass]="{ 'is-invalid': submitted && formValues['firstName'].errors }"
       />
-      <div *ngIf="submitted && formValues.firstName.errors" class="invalid-feedback">
+      <div *ngIf="submitted && formValues['firstName'].errors" class="invalid-feedback">
         Nombre requerido.
       </div>
     </div>
@@ -31,9 +31,9 @@
         type="text"
         class="form-control"
         placeholder="Ingresa tu apellido"
-        [ngClass]="{ 'is-invalid': submitted && formValues.lastName.errors }"
+        [ngClass]="{ 'is-invalid': submitted && formValues['lastName'].errors }"
       />
-      <div *ngIf="submitted && formValues.lastName.errors" class="invalid-feedback">
+      <div *ngIf="submitted && formValues['lastName'].errors" class="invalid-feedback">
         Apellido requerido.
       </div>
     </div>
@@ -45,11 +45,11 @@
         type="email"
         class="form-control"
         placeholder="Ingresa tu correo"
-        [ngClass]="{ 'is-invalid': submitted && formValues.email.errors }"
+        [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
       />
-      <div *ngIf="submitted && formValues.email.errors" class="invalid-feedback">
-        <div *ngIf="formValues.email.errors.required">Correo requerido.</div>
-        <div *ngIf="formValues.email.errors.email">Formato de correo inválido.</div>
+      <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback">
+        <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
+        <div *ngIf="formValues['email'].errors?.['email']">Formato de correo inválido.</div>
       </div>
     </div>
 
@@ -60,9 +60,9 @@
         type="text"
         class="form-control"
         placeholder="Ingresa tu teléfono"
-        [ngClass]="{ 'is-invalid': submitted && formValues.phone.errors }"
+        [ngClass]="{ 'is-invalid': submitted && formValues['phone'].errors }"
       />
-      <div *ngIf="submitted && formValues.phone.errors" class="invalid-feedback">
+      <div *ngIf="submitted && formValues['phone'].errors" class="invalid-feedback">
         Teléfono requerido.
       </div>
     </div>
@@ -74,9 +74,9 @@
         type="text"
         class="form-control"
         placeholder="Ingresa tu DNI"
-        [ngClass]="{ 'is-invalid': submitted && formValues.dni.errors }"
+        [ngClass]="{ 'is-invalid': submitted && formValues['dni'].errors }"
       />
-      <div *ngIf="submitted && formValues.dni.errors" class="invalid-feedback">
+      <div *ngIf="submitted && formValues['dni'].errors" class="invalid-feedback">
         DNI requerido.
       </div>
     </div>
@@ -89,11 +89,13 @@
         type="password"
         class="form-control"
         placeholder="Ingresa tu contraseña"
-        [ngClass]="{ 'is-invalid': submitted && formValues.password.errors }"
+        [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
       />
-      <div *ngIf="submitted && formValues.password.errors" class="invalid-feedback">
-        <div *ngIf="formValues.password.errors.required">Contraseña requerida.</div>
-        <div *ngIf="formValues.password.errors.minlength">La contraseña debe tener al menos 6 caracteres.</div>
+      <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback">
+        <div *ngIf="formValues['password'].errors?.['required']">Contraseña requerida.</div>
+        <div *ngIf="formValues['password'].errors?.['minlength']">
+          La contraseña debe tener al menos 6 caracteres.
+        </div>
       </div>
     </div>
 
@@ -105,12 +107,12 @@
         type="password"
         class="form-control"
         placeholder="Repite tu contraseña"
-        [ngClass]="{ 'is-invalid': submitted && (formValues.confirmPassword.errors || registerForm.errors?.passwordMismatch) }"
+        [ngClass]="{ 'is-invalid': submitted && (formValues['confirmPassword'].errors || registerForm.errors?.['passwordMismatch']) }"
       />
-      <div *ngIf="submitted && formValues.confirmPassword.errors" class="invalid-feedback">
+      <div *ngIf="submitted && formValues['confirmPassword'].errors" class="invalid-feedback">
         Confirmación requerida.
       </div>
-      <div *ngIf="submitted && registerForm.errors?.passwordMismatch" class="invalid-feedback d-block">
+      <div *ngIf="submitted && registerForm.errors?.['passwordMismatch']" class="invalid-feedback d-block">
         Las contraseñas no coinciden.
       </div>
     </div>
