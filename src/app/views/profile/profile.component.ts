@@ -1,9 +1,11 @@
 import {
   Component,
   OnInit,
+  OnDestroy,
   ViewEncapsulation,
   inject,
   signal,
+  HostListener,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
@@ -14,31 +16,52 @@ import {
   AbstractControl,
   ValidationErrors,
 } from "@angular/forms";
-import { ActivatedRoute } from "@angular/router";
-import { OnDestroy } from "@angular/core";
-import { Router } from "@angular/router";
-
+import { ActivatedRoute, Router } from "@angular/router";
 import { of } from "rxjs";
-import { catchError, finalize } from "rxjs/operators";
+import { map, catchError, finalize } from "rxjs/operators";
 
 import { ClientService } from "@/app/core/services/client.service";
 import { HeaderComponent } from "@/app/shared/header/header.component";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
-
-// ⬇️ Usa tu modelo (sin duplicarlo)
 import type { Client } from "@/app/models/client.model";
+import { SubscriptionService } from "@/app/core/services/subscription.service";
+import type { Subscription } from "@/app/models/subscription.model";
+import type { Plan } from "@/app/models/plan.model";
+
 
 type Gender = "M" | "F" | "Otro";
 
-// Si quieres, luego lo mueves a su propio archivo.
-interface Participation {
+interface PurchaseEvent {
+  id?: number;
+  name?: string | null;
+  eventCode?: string | null;
+  imageUrl?: string | null;
+  price?: number;
+  ticketsPerSlot?: number | null;
+  status?: boolean;
+  startDate?: string | null; // 'YYYY-MM-DD' ok para date pipe
+  endDate?: string | null;
+}
+
+interface PurchaseRow {
   id: number;
-  dni: string;
-  amountPaid?: number | null;
-  status?: string | null;
+  code?: string;
+  firstName?: string;
+  lastName?: string;
+  dni?: string;
+  phone?: string | null;
+  location?: string | null;
+
+  ticketsBought: number;
+  amountPaid: number;
+  partialAmountPaid: number | null;
+  hasPaid: boolean;
+  status: boolean;
+  paymentImage?: string | null;
   createdAt?: string | null;
-  event?: { id: number; name: string; eventCode?: string; date?: string };
-  Event?: { id: number; name: string; eventCode?: string; date?: string };
+
+  event: PurchaseEvent;
+  _open: boolean; // para expandir detalles
 }
 
 @Component({
@@ -54,19 +77,22 @@ interface Participation {
   styleUrls: ["../../../styles-landing.scss"],
   encapsulation: ViewEncapsulation.None,
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   // DI
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private clientService = inject(ClientService);
-
-  // State
+  private router = inject(Router);
+  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "recibos">(
+    "perfil"
+  );
+  private subscriptionService = inject(SubscriptionService);
+  // State base
   loading = signal<boolean>(true);
   saving = signal<boolean>(false);
   changing = signal<boolean>(false);
   deleting = signal<boolean>(false);
   loadingParts = signal<boolean>(false);
-
   profileError = signal<string | null>(null);
   saved = signal<boolean>(false);
   saveError = signal<string | null>(null);
@@ -75,25 +101,28 @@ export class ProfileComponent implements OnInit {
   pwdSaved = signal<boolean>(false);
   pwdError = signal<string | null>(null);
 
-  // Desactivación
+  // Desactivación (modal)
+  showDeactivateModal = signal<boolean>(false);
   deactivating = signal<boolean>(false);
   deactivateError = signal<string | null>(null);
   deactivateDone = signal<boolean>(false);
-  showDeactivateModal = signal<boolean>(false);
-  deactivateForm!: FormGroup;
   redirecting = signal<boolean>(false);
-  countdown = signal<number>(6);
-  private redirectTimer: any = null;
+  countdown = signal<number>(3);
+  private redirectTimer: ReturnType<typeof setInterval> | null = null;
+  deactivateForm!: FormGroup;
+  partsLoaded = false;
   clientId!: number;
   profile!: Client;
 
   form!: FormGroup;
   pwdForm!: FormGroup;
 
-  parts: Participation[] = [];
+  parts: PurchaseRow[] = [];
   partsError: string | null = null;
-  private router = inject(Router);
 
+  subLoading = signal<boolean>(false);
+  subError = signal<string | null>(null);
+  activeSub = signal<Subscription | null>(null);
   private readonly PW_POLICY = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
 
   // ---------- Validators ----------
@@ -106,11 +135,10 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // 1) ID desde cache o ruta
+    // ID desde cache o ruta
     const cached = this.readClientData();
     if (cached) {
       this.clientId = cached.id;
-      // Hidratamos para evitar parpadeo en UI
       this.profile = {
         id: cached.id,
         firstName: cached.firstName ?? "",
@@ -131,11 +159,8 @@ export class ProfileComponent implements OnInit {
       this.clientId = this.resolveClientId() ?? NaN;
     }
 
-    // Forms
     this.buildForms();
     if (this.profile) this.patchFormFromProfile(this.profile);
-
-    // 2) Fetch real
     this.loadProfile();
   }
 
@@ -168,7 +193,7 @@ export class ProfileComponent implements OnInit {
       { validators: [this.passwordsMatchValidator()] }
     );
 
-    // ✅ formulario del modal de desactivación
+    // Modal de desactivación
     this.deactivateForm = this.fb.group({
       currentPassword: ["", [Validators.required, Validators.minLength(6)]],
       reason: ["", [Validators.maxLength(200)]],
@@ -216,27 +241,68 @@ export class ProfileComponent implements OnInit {
       });
   }
 
-  private loadParticipations(dni: string) {
-    this.loadingParts.set(true);
-    this.partsError = null;
+private loadParticipations(dni: string): void {
+  this.loadingParts.set(true);
+  this.partsError = null;
 
-    this.clientService
-      .getParticipationByDni(dni)
-      .pipe(
-        catchError((err) => {
-          this.partsError =
-            err?.error?.message || "No se pudieron cargar las participaciones";
-          return of([]);
-        }),
-        finalize(() => this.loadingParts.set(false))
-      )
-      .subscribe((rows: any[]) => {
-        this.parts = (rows || []).map((r) => ({
-          ...r,
-          event: r.event ?? r.Event ?? null,
-        }));
-      });
-  }
+  this.clientService
+    .getParticipationByDni(dni)
+    .pipe(
+      map((rows: any[] = []): PurchaseRow[] =>
+        rows.map((r: any): PurchaseRow => {
+          const ev = r?.event ?? r?.Event ?? {};
+
+          const start = ev.startDate ?? ev.start_at ?? ev.start ?? null;
+          const end   = ev.endDate   ?? ev.end_at   ?? ev.end   ?? null;
+
+          return {
+            id: Number(r.id),
+            code: r.code,
+            firstName: r.firstName,
+            lastName: r.lastName,
+            dni: r.dni,
+            phone: r.phone ?? null,
+            location: r.location ?? null,
+
+            ticketsBought: Number(r.ticketsBought ?? r.tickets ?? 0),
+            amountPaid: Number(r.amountPaid ?? r.monto ?? 0),
+            partialAmountPaid:
+              r.partialAmountPaid != null ? Number(r.partialAmountPaid) : null,
+            hasPaid: !!r.hasPaid,
+            status: !!r.status,
+            paymentImage: r.paymentImage ?? null,
+            createdAt: r.createdAt ?? null,
+
+            event: {
+              id: ev.id,
+              name: ev.name ?? null,
+              eventCode: ev.eventCode ?? ev.code ?? null,
+              imageUrl: ev.imageUrl ?? ev.poster ?? null,
+              price: ev.price != null ? Number(ev.price) : undefined,
+              ticketsPerSlot:
+                ev.ticketsPerSlot != null ? Number(ev.ticketsPerSlot) : null,
+              status: ev.status != null ? !!ev.status : undefined,
+              startDate: start,
+              endDate: end,
+            },
+
+            _open: false,
+          };
+        })
+      ),
+      catchError((err) => {
+        this.partsError =
+          err?.error?.message || err?.message || 'No se pudieron cargar las participaciones';
+        // 👇 devolvemos un observable tipado
+        return of<PurchaseRow[]>([]);
+      }),
+      finalize(() => this.loadingParts.set(false))
+    )
+    .subscribe((rows: PurchaseRow[]) => {
+      this.parts = rows;
+      // console.log(this.parts[0]?.event); // debug si quieres
+    });
+}
 
   // ---------- Getters ----------
   get f() {
@@ -257,7 +323,6 @@ export class ProfileComponent implements OnInit {
     return this.profile?.isVerified ? "Verificado" : "No verificado";
   }
 
-  // (si usas un link de referencia)
   get profileHtmlUrl(): string {
     return `/api/clients/profile/${this.clientId}`;
   }
@@ -389,7 +454,7 @@ export class ProfileComponent implements OnInit {
       .subscribe({
         next: () => {
           localStorage.clear();
-          window.location.href = "/login";
+          this.router.navigateByUrl("/login");
         },
         error: (e) => {
           if (e?.status === 403) {
@@ -409,29 +474,76 @@ export class ProfileComponent implements OnInit {
       });
   }
 
-  onDeactivateAccount() {
-    const ok = confirm(
-      "¿Seguro que deseas desactivar tu cuenta?\n" +
-        "No se eliminarán tus datos y podrás reactivarla más adelante."
-    );
-    if (!ok) return;
+  // ---------- Modal de desactivación ----------
+  openDeactivateModal() {
+    this.deactivateError.set(null);
+    this.deactivateDone.set(false);
+    this.redirecting.set(false);
+    this.deactivateForm.reset();
+    this.showDeactivateModal.set(true);
+    setTimeout(() => document.getElementById("deactPwd")?.focus(), 0);
+  }
 
-    // Puedes pedir la contraseña actual desde el formulario de password
-    const currentPassword = (this.p?.["currentPassword"]?.value || "").trim();
+  closeDeactivateModal() {
+    // corta un posible contador
+    if (this.redirectTimer) {
+      clearInterval(this.redirectTimer);
+      this.redirectTimer = null;
+    }
+    this.redirecting.set(false);
+    this.deactivateDone.set(false);
+    this.deactivating.set(false);
+    this.deactivateError.set(null);
+    this.showDeactivateModal.set(false);
+  }
 
+  // Cerrar con click en el fondo
+  onBackdropClick(ev: MouseEvent) {
+    if (ev.target === ev.currentTarget) this.closeDeactivateModal();
+  }
+
+  // Cerrar con ESC
+  @HostListener("document:keydown.escape")
+  onEsc() {
+    if (this.showDeactivateModal()) this.closeDeactivateModal();
+  }
+
+  confirmDeactivate() {
+    if (this.deactivateForm.invalid) {
+      this.deactivateForm.markAllAsTouched();
+      return;
+    }
+
+    const { currentPassword, reason } = this.deactivateForm.value;
     this.deactivateError.set(null);
     this.deactivating.set(true);
 
     this.clientService
-      .deactivateAccount(this.clientId, { currentPassword })
-      .pipe(finalize(() => this.deactivating.set(false)))
+      .deactivateAccount(this.clientId, { currentPassword, reason })
       .subscribe({
         next: () => {
+          this.deactivating.set(false);
           this.deactivateDone.set(true);
-          localStorage.clear();
-          window.location.href = "/login";
+
+          // Redirigir con contador
+          this.redirecting.set(true);
+          this.countdown.set(3);
+
+          this.redirectTimer = setInterval(() => {
+            const n = this.countdown() - 1;
+            this.countdown.set(n);
+            if (n <= 0) {
+              if (this.redirectTimer) {
+                clearInterval(this.redirectTimer);
+                this.redirectTimer = null;
+              }
+              localStorage.clear();
+              this.router.navigateByUrl("/");
+            }
+          }, 1000);
         },
         error: (e) => {
+          this.deactivating.set(false);
           const msg =
             e?.error?.error ||
             e?.error?.message ||
@@ -439,7 +551,9 @@ export class ProfileComponent implements OnInit {
             "No se pudo desactivar la cuenta";
           this.deactivateError.set(msg);
           if (msg.toLowerCase().includes("contraseña")) {
-            this.p?.["currentPassword"]?.setErrors({ invalidCurrent: true });
+            this.deactivateForm
+              .get("currentPassword")
+              ?.setErrors({ invalidCurrent: true });
           }
         },
       });
@@ -481,14 +595,13 @@ export class ProfileComponent implements OnInit {
     return null;
   }
 
-  // Avatar por defecto (local)
+  // Avatar local por defecto
   defaultAvatar = "assets/img-webp/profile.webp";
   private readonly imgExt = /\.(png|jpe?g|webp|gif|avif)$/i;
 
   get avatarUrl(): string {
     const raw = (this.profile?.imageUrl || "").trim();
     if (!raw) return this.defaultAvatar;
-
     const url = raw.startsWith("http://")
       ? raw.replace("http://", "https://")
       : raw;
@@ -520,70 +633,66 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  openDeactivateModal() {
-    this.deactivateError.set(null);
-    this.deactivateForm.reset();
-    this.showDeactivateModal.set(true);
-    // foco al input
-    setTimeout(() => document.getElementById("deactPwd")?.focus(), 0);
+  setTab(tab: "perfil" | "suscripcion" | "tickets" | "recibos") {
+    (this as any)._activeTab?.set
+      ? (this as any)._activeTab.set(tab)
+      : ((this as any).activeTab = () => tab);
+
+    if (
+      tab === "suscripcion" &&
+      !this.subLoading() &&
+      this.activeSub() === null
+    ) {
+      this.loadActiveSubscription();
+    }
   }
 
-  confirmDeactivate() {
-    if (this.deactivateForm.invalid) {
-      this.deactivateForm.markAllAsTouched();
-      return;
-    }
-    const { currentPassword, reason } = this.deactivateForm.value;
+  private loadActiveSubscription() {
+    if (!Number.isFinite(this.clientId) || this.clientId <= 0) return;
 
-    this.deactivateError.set(null);
-    this.deactivating.set(true);
+    this.subLoading.set(true);
+    this.subError.set(null);
 
-    this.clientService
-      .deactivateAccount(this.clientId, { currentPassword, reason })
+    this.subscriptionService
+      .getActiveByClient(this.clientId)
+      .pipe(finalize(() => this.subLoading.set(false)))
       .subscribe({
-        next: () => {
-          this.deactivating.set(false);
-          this.deactivateDone.set(true);
-
-          // Mostrar bloque de redirección con contador
-          this.redirecting.set(true);
-          this.countdown.set(3);
-
-          this.redirectTimer = setInterval(() => {
-            const n = this.countdown() - 1;
-            this.countdown.set(n);
-            if (n <= 0) {
-              clearInterval(this.redirectTimer);
-              this.redirectTimer = null;
-              localStorage.clear();
-              this.router.navigateByUrl("/"); // o '/home'
-            }
-          }, 1000);
-        },
+        next: (sub: Subscription) => this.activeSub.set(sub),
         error: (e) => {
-          this.deactivating.set(false);
-          const msg =
-            e?.error?.error ||
-            e?.error?.message ||
-            e?.message ||
-            "No se pudo desactivar la cuenta";
-          this.deactivateError.set(msg);
-          if (msg.toLowerCase().includes("contraseña")) {
-            this.deactivateForm
-              .get("currentPassword")
-              ?.setErrors({ invalidCurrent: true });
+          if (e?.status === 404) {
+            this.activeSub.set(null); // sin suscripción activa
+          } else {
+            this.subError.set(
+              e?.error?.message || "No se pudo cargar la suscripción."
+            );
           }
         },
       });
   }
+  // ------- helpers UI (reutilizables con TU modelo) --------
+  private dateDiffInDays(a: Date, b: Date): number {
+    const MS = 24 * 60 * 60 * 1000;
+    return Math.round((b.getTime() - a.getTime()) / MS);
+  }
 
-  // Si cierras manualmente el modal antes de redirigir:
-  closeDeactivateModal() {
-    if (this.redirectTimer) {
-      clearInterval(this.redirectTimer);
-      this.redirectTimer = null;
-    }
-    this.redirecting.set(false);
-    // ... tu lógica de cierre
+  daysLeft(): number | null {
+    const s = this.activeSub();
+    if (!s) return null;
+    return this.dateDiffInDays(new Date(), new Date(s.endAt));
+  }
+
+  totalDays(): number | null {
+    const s = this.activeSub();
+    if (!s) return null;
+    return this.dateDiffInDays(new Date(s.startAt), new Date(s.endAt));
+  }
+
+  progressPct(): number {
+    const s = this.activeSub();
+    if (!s) return 0;
+    const total = this.totalDays() || 0;
+    if (total <= 0) return 0;
+    const elapsed = this.dateDiffInDays(new Date(s.startAt), new Date());
+    return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
   }
 }

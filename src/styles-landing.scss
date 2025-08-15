@@ -3023,3 +3023,496 @@ textarea:focus {
 .jl-modal .status::before {
   content: none !important;
 }
+
+/* Helpers */
+.center {
+  text-align: center;
+}
+.mt-12 {
+  margin-top: 12px;
+}
+.m-0 {
+  margin: 0;
+}
+.max-w-720 {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.max-w-900 {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.tiny {
+  font-size: 0.85rem;
+}
+
+/* Tarjetas y tipografía base */
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 20px;
+}
+.card--empty {
+  border-style: dashed;
+  background: #fafaff;
+}
+.section-title {
+  margin-bottom: 1rem;
+}
+.muted {
+  color: #6b7280;
+}
+.label {
+  font-size: 12px;
+  color: #6b7280;
+}
+.value {
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Contenedor de suscripción */
+.sub-card {
+  display: grid;
+  gap: 16px;
+}
+.sub-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sub-name {
+  margin: 0.25rem 0 0;
+}
+.sub-meta {
+  text-align: right;
+  min-width: 240px;
+}
+.sub-chips {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.sub-price {
+  margin-top: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.sub-notes {
+  margin-top: 0.5rem;
+}
+
+/* Grid de info */
+.info-grid {
+  display: grid;
+  gap: 10px;
+}
+.info-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  color: #111827;
+}
+.chip.success {
+  background: #ecfdf5;
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+.chip.warn {
+  background: #fff7ed;
+  color: #f97316;
+  border-color: #fed7aa;
+}
+.chip.info {
+  background: #eef2ff;
+  color: #4f46e5;
+  border-color: #c7d2fe;
+}
+.chip.neutral {
+  background: #f3f4f6;
+  color: #374151;
+  border-color: #e5e7eb;
+}
+
+/* Progreso */
+.progress {
+  margin-top: 12px;
+  height: 10px;
+  border-radius: 999px;
+  background: #f1effe;
+  overflow: hidden;
+}
+.progress__bar {
+  height: 100%;
+  background: #6d5dfc;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Estados (reutilizable) */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.status.error {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .info-grid.cols-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sub-meta {
+    text-align: left;
+  }
+  .sub-chips {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 520px) {
+  .info-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Nombre del plan (sub-name) === */
+.sub-name {
+  /* Forzamos color legible (sobrescribe posibles herencias) */
+  color: #0f172a !important; /* gris muy oscuro, excelente contraste */
+  font-weight: 800; /* bien marcado */
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.2;
+  margin: 0.2rem 0 0.1rem;
+  letter-spacing: 0.2px;
+  text-shadow: none;
+}
+
+/* Etiqueta "Plan" arriba del nombre */
+.sub-plan .label {
+  color: #6b7280; /* gris medio */
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Línea con código + periodicidad */
+.sub-plan .muted {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+/* Si usas tema oscuro en algún momento */
+:root.dark .sub-name {
+  color: #ffffff !important;
+}
+
+/* OPCIONAL: versión con acento/gradiente (si quieres destacar aún más)
+   Añade la clase "accent" al h3: <h3 class="sub-name accent">…</h3> */
+.sub-name.accent {
+  background: linear-gradient(90deg, #6d5dfc, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Grid de detalles (2 columnas + 1 centrada abajo) */
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* La 3ra card ocupa todo y se centra */
+.details-center {
+  grid-column: 1 / -1;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* Afinar las tarjetas */
+.card.soft {
+  padding: 1rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(109, 93, 252, 0.06);
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.label {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+.value {
+  font-weight: 600;
+}
+
+.links {
+  margin-top: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+  .details-center {
+    max-width: 100%;
+  }
+  .mini-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Contenedor de las 3 cards: centrado y con ancho máximo */
+.details-grid {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 1100px; /* centra todo el bloque en la página */
+  margin: 0 auto;
+}
+
+/* Contenedor y scroll seguro */
+.tickets-section .table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tabla sólida y estable */
+.tickets-section .tickets-table {
+  width: 100%;
+  table-layout: fixed; /* respeta colgroup */
+}
+.tickets-section .tickets-table th,
+.tickets-section .tickets-table td {
+  white-space: nowrap;
+  vertical-align: middle;
+  color: #0f172a; /* evita textos “blancos” por herencias */
+}
+
+/* Columnas clave */
+.tickets-section .td-code {
+  text-align: left;
+  min-width: 90px;
+  font-weight: 600;
+}
+.tickets-section .td-num {
+  text-align: center;
+  min-width: 70px;
+  font-weight: 600;
+}
+.tickets-section .td-money {
+  text-align: left;
+  min-width: 120px;
+  font-weight: 600;
+}
+.tickets-section .td-money small {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* Fuerza texto NEGRO en las columnas clave */
+.tickets-section .tickets-table td.td-code,
+.tickets-section .tickets-table td.td-num,
+.tickets-section .tickets-table td.td-money {
+  color: #000 !important;
+}
+
+/* Si también quieres el texto pequeño en negro */
+.tickets-section .tickets-table td.td-money small {
+  color: #000 !important;
+  opacity: 1;
+}
+
+/* Evento: imagen + texto con elipsis para no romper layout */
+.tickets-section .thumb {
+  width: 140px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+.tickets-section .td-event .event-text {
+  max-width: 340px;
+}
+.tickets-section .ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  color: #000;
+}
+
+/* Chips con buen contraste */
+.tickets-section .chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.tickets-section .chip.success {
+  background: #def7ec;
+  color: #03543f;
+}
+.tickets-section .chip.warn {
+  background: #fdf6b2;
+  color: #723b13;
+}
+.tickets-section .chip.danger {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
+
+/* Fila de detalles con fondo gris claro */
+.tickets-section .row-details td {
+  background: #f7f9fc;
+  border-left: 1px solid #eef2f7;
+  border-right: 1px solid #eef2f7;
+}
+
+/* Grid de detalles */
+.tickets-section .details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr; /* buyer | event | pay */
+  gap: 16px;
+  padding: 16px;
+}
+@media (max-width: 1100px) {
+  .tickets-section .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tarjetas internas */
+.tickets-section .ticket-card {
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(17, 12, 46, 0.05);
+  padding: 18px;
+}
+.tickets-section .ticket-card.soft {
+  background: #ffffff;
+}
+
+.tickets-section .label {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+  font-weight: 600;
+  text-transform: none;
+}
+.tickets-section .value {
+  font-size: 14px;
+  color: #0f172a;
+}
+.tickets-section .fw-600 {
+  font-weight: 600;
+}
+.tickets-section .mb-2 {
+  margin-bottom: 0.5rem;
+}
+.tickets-section .mt-2 {
+  margin-top: 0.5rem;
+}
+.tickets-section .muted {
+  color: #64748b;
+}
+
+.tickets-section .mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .tickets-section .mini-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Acciones/links centrados dentro de la tarjeta */
+.tickets-section .actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Botones compactos */
+.tickets-section .btn {
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.tickets-section .btn-xxs {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.tickets-section .btn-xs {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.tickets-section .btn-light {
+  background: #eef2ff;
+  color: #1e293b;
+  border: none;
+}
+.tickets-section .btn-outline {
+  background: transparent;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+/* Helpers varios */
+.tickets-section .flex {
+  display: flex;
+}
+.tickets-section .items-center {
+  align-items: center;
+}
+.tickets-section .gap-2 {
+  gap: 8px;
+}
+.tickets-section .text-center {
+  text-align: center;
+}
+.tickets-section .maxw-800 {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.tickets-section .pv-8 {
+  padding: 8px 0;
+}
