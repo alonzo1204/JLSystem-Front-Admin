@@ -78,3 +78,9 @@ transition: background-color 0.2s ease;
     box-shadow: none !important;
   }
 }
+
+.dropdown-menu-start {
+  left: auto !important;
+  right: 0 !important;
+}
+
