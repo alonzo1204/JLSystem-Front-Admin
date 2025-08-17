@@ -227,8 +227,8 @@
             <div
               class="helper"
               [class.error]="
-                  p['currentPassword'].touched &&
-                  (p['currentPassword'].hasError('minlength') ||
+                p['currentPassword'].touched &&
+                (p['currentPassword'].hasError('minlength') ||
                   p['currentPassword'].hasError('invalidCurrent'))
               "
             >
@@ -250,8 +250,10 @@
                 Mínimo 6 caracteres
               </ng-container>
               <span
-                *ngIf="!(p['currentPassword'].touched && p['currentPassword'].errors)"
-              >&nbsp;</span
+                *ngIf="
+                  !(p['currentPassword'].touched && p['currentPassword'].errors)
+                "
+                >&nbsp;</span
               >
             </div>
           </div>
@@ -268,10 +270,10 @@
             <div
               class="helper"
               [class.error]="
-                  p['newPassword'].touched &&
-                  (p['newPassword'].hasError('pattern') ||
-                    p['newPassword'].hasError('minlength'))
-                "
+                p['newPassword'].touched &&
+                (p['newPassword'].hasError('pattern') ||
+                  p['newPassword'].hasError('minlength'))
+              "
             >
               <ng-container
                 *ngIf="
@@ -282,7 +284,9 @@
               >
                 Debe tener al menos 6 caracteres, con letras y números.
               </ng-container>
-              <span *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)">
+              <span
+                *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)"
+              >
                 &nbsp;
               </span>
             </div>
@@ -306,7 +310,8 @@
             >
               <ng-container
                 *ngIf="
-                  (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
+                  (p['confirmPassword'].dirty ||
+                    p['confirmPassword'].touched) &&
                   pwdForm.hasError('mismatch')
                 "
               >
@@ -315,7 +320,8 @@
               <span
                 *ngIf="
                   !(
-                    (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
+                    (p['confirmPassword'].dirty ||
+                      p['confirmPassword'].touched) &&
                     pwdForm.hasError('mismatch')
                   )
                 "
@@ -638,7 +644,7 @@
 
                 <td class="text-center">
                   <button
-                    class="btn btn-xs btn-light"
+                    class="btn btn-xs btn-toggle"
                     type="button"
                     (click)="r._open = !r._open"
                     [attr.aria-expanded]="r._open ? 'true' : 'false'"
