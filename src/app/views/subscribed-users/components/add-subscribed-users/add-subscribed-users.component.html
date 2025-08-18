@@ -5,12 +5,35 @@
 <div class="modal-body">
   <form>
     <div class="mb-3">
-      <label class="form-label">Cliente ID</label>
-      <input type="number" class="form-control" [(ngModel)]="formData.clientId" name="clientId" required>
+      <label class="form-label">DNI Cliente</label>
+      <div class="input-group">
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="dniInput"
+          name="dni"
+          (blur)="lookupClient()"
+          placeholder="Ingrese DNI"
+          required
+        />
+        <button class="btn btn-outline-secondary" type="button" (click)="lookupClient()">Buscar</button>
+      </div>
+    </div>
+
+    <!-- Datos del cliente encontrados -->
+    <div *ngIf="clientData" class="border rounded p-2 mb-3 bg-light">
+      <p><strong>Nombre:</strong> {{ clientData.firstName }}</p>
+      <p><strong>Apellido:</strong> {{ clientData.lastName }}</p>
+      <p><strong>Email:</strong> {{ clientData.email }}</p>
     </div>
     <div class="mb-3">
-      <label class="form-label">Plan ID</label>
-      <input type="number" class="form-control" [(ngModel)]="formData.planId" name="planId" required>
+      <label class="form-label">Plan</label>
+      <select class="form-select" [(ngModel)]="formData.planId" name="planId" required>
+        <option value="" disabled selected>Seleccione un plan</option>
+        <option *ngFor="let plan of plans" [value]="plan.id">
+          {{ plan.name }}
+        </option>
+      </select>
     </div>
     <div class="mb-3">
       <label class="form-label">Fecha de Inicio</label>

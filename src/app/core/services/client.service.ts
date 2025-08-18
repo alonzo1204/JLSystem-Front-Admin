@@ -147,4 +147,12 @@ export class ClientService {
       { headers: this.buildHeaders(mode) }
     );
   }
+
+  getClientNameByDni(dni: string): Observable<Client> {
+    return this.http
+      .get(`${this.apiUrl}/lookup/${dni}`, {
+        headers: this.buildHeaders("admin"),
+      })
+      .pipe(map((res: any) => res as Client));
+  }
 }
