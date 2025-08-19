@@ -1,32 +1,32 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { NgIf } from '@angular/common';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { Component, OnInit, TemplateRef, ViewChild } from "@angular/core";
+import { NgIf } from "@angular/common";
+import { NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 
-import { SubscriptionService } from '@core/services/subscription.service';
-import { Subscription } from '@/app/models/subscription.model';
+import { SubscriptionService } from "@core/services/subscription.service";
+import { Subscription } from "@/app/models/subscription.model";
 
-import { ListSubscribedUsersComponent } from './components/list-subscribed-users/list-subscribed-users.component';
-import { AddSubscribedUsersComponent } from './components/add-subscribed-users/add-subscribed-users.component';
-import { EditSubscribedUsersComponent } from './components/edit-subscribed-users/edit-subscribed-users.component';
+import { ListSubscribedUsersComponent } from "./components/list-subscribed-users/list-subscribed-users.component";
+import { AddSubscribedUsersComponent } from "./components/add-subscribed-users/add-subscribed-users.component";
+import { EditSubscribedUsersComponent } from "./components/edit-subscribed-users/edit-subscribed-users.component";
 
 @Component({
-  selector: 'app-subscribed-users',
+  selector: "app-subscribed-users",
   standalone: true,
-  templateUrl: './subscribed-users.component.html',
-  styleUrls: ['./subscribed-users.component.scss'],
-  imports: [
-    NgIf,
-    ListSubscribedUsersComponent,
-  ],
+  templateUrl: "./subscribed-users.component.html",
+  styleUrls: ["./subscribed-users.component.scss"],
+  imports: [NgIf, ListSubscribedUsersComponent],
 })
 export class SubscribedUsersComponent implements OnInit {
-  subscriptions: Subscription[] = [];
-  canceledSubscriptions: Subscription[] = [];
+  subscriptions: Subscription[] = []; // activas (y/o canceled_grace si así lo devuelve tu endpoint)
+  pendingSubscriptions: Subscription[] = []; // pending_validation
+  canceledSubscriptions: Subscription[] = []; // canceled_expired (y si quieres también past_due)
   subscriptionToDelete: Subscription | null = null;
   errorMessage: string | null = null;
-  totalCount: number = 0;
-
-  @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;
+  totalCount = 0;
+  processing = new Set<number>();
+  @ViewChild('receiptModal') receiptModal!: TemplateRef<any>;
+  selectedReceiptUrl: string | null = null;
+  @ViewChild("deleteConfirmModal") deleteConfirmModal!: TemplateRef<any>;
   private modalRef!: NgbModalRef;
 
   constructor(
@@ -35,19 +35,33 @@ export class SubscribedUsersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.loadAll();
+  }
+
+  // ------- Loads -------
+  private loadAll() {
     this.loadSubscriptions();
+    this.loadPendingSubscriptions();
     this.loadCanceledSubscriptions();
   }
 
   loadSubscriptions() {
     this.subscriptionService.listClientsWithSubscriptions().subscribe({
       next: (res) => {
-        this.subscriptions = res; // ya es un array plano
-        this.totalCount = res.length; // contamos total de activas
+        this.subscriptions = res;
       },
-      error: (err) => {
-        console.error('Error al listar suscripciones activas:', err);
+      error: (err) =>
+        console.error("Error al listar suscripciones activas:", err),
+    });
+  }
+
+  loadPendingSubscriptions() {
+    this.subscriptionService.listClientsWithPendingSubscriptions().subscribe({
+      next: (res) => {
+        this.pendingSubscriptions = res;
       },
+      error: (err) =>
+        console.error("Error al listar suscripciones pendientes:", err),
     });
   }
 
@@ -56,48 +70,47 @@ export class SubscribedUsersComponent implements OnInit {
       next: (res) => {
         this.canceledSubscriptions = res;
       },
-      error: (err) => {
-        console.error('Error al listar suscripciones canceladas:', err);
-      },
+      error: (err) =>
+        console.error("Error al listar suscripciones canceladas:", err),
     });
   }
 
+  // ------- Modals -------
   openAdd() {
-    const modalRef = this.modalService.open(AddSubscribedUsersComponent, { size: 'lg' });
-    modalRef.componentInstance.created.subscribe(() => {
-      this.loadSubscriptions();
-      this.loadCanceledSubscriptions();
+    const modalRef = this.modalService.open(AddSubscribedUsersComponent, {
+      size: "lg",
     });
+    modalRef.componentInstance.created.subscribe(() => this.loadAll());
     modalRef.componentInstance.close.subscribe(() => modalRef.close());
   }
 
   openEdit(subscription: Subscription) {
-    const modalRef = this.modalService.open(EditSubscribedUsersComponent, { size: 'lg' });
-    modalRef.componentInstance.subscription = subscription;
-    modalRef.componentInstance.updated.subscribe(() => {
-      this.loadSubscriptions();
-      this.loadCanceledSubscriptions();
+    const modalRef = this.modalService.open(EditSubscribedUsersComponent, {
+      size: "lg",
     });
+    modalRef.componentInstance.subscription = subscription;
+    modalRef.componentInstance.updated.subscribe(() => this.loadAll());
   }
 
+  // ------- Delete -------
   openDelete(subscription: Subscription) {
     this.subscriptionToDelete = subscription;
     this.errorMessage = null;
-    this.modalRef = this.modalService.open(this.deleteConfirmModal, { centered: true });
+    this.modalRef = this.modalService.open(this.deleteConfirmModal, {
+      centered: true,
+    });
   }
 
   confirmDelete() {
     if (!this.subscriptionToDelete) return;
-
     this.subscriptionService.delete(this.subscriptionToDelete.id).subscribe({
       next: () => {
         this.modalRef.close();
-        this.loadSubscriptions();
-        this.loadCanceledSubscriptions();
+        this.loadAll();
       },
       error: (err) => {
-        this.errorMessage = 'Error al eliminar la suscripción.';
-        console.error('Delete error:', err);
+        this.errorMessage = "Error al eliminar la suscripción.";
+        console.error("Delete error:", err);
       },
     });
   }
@@ -106,5 +119,43 @@ export class SubscribedUsersComponent implements OnInit {
     this.subscriptionToDelete = null;
     this.errorMessage = null;
     this.modalRef.close();
+  }
+
+  // ------- Toggle payment (desde la tabla 'pending') -------
+  onTogglePayment(sub: Subscription) {
+    if (this.processing.has(sub.id)) return;
+    this.processing.add(sub.id);
+
+    this.subscriptionService.validatePayment(sub.id).subscribe({
+      next: (res) => {
+        const updated = res?.subscription ?? res;
+
+        // mover de pendientes -> activas
+        this.pendingSubscriptions = this.pendingSubscriptions.filter(
+          (s) => s.id !== updated.id
+        );
+        this.subscriptions = [updated, ...this.subscriptions];
+
+        this.processing.delete(sub.id);
+      },
+      error: (err) => {
+        console.error("validatePayment failed", err);
+        // revert UI si fuera necesario
+        const idx = this.pendingSubscriptions.findIndex((s) => s.id === sub.id);
+        if (idx > -1) {
+          this.pendingSubscriptions[idx] = {
+            ...this.pendingSubscriptions[idx],
+            paymentValidated: false,
+          };
+        }
+        this.processing.delete(sub.id);
+      },
+    });
+  }
+
+  openReceipt(sub: Subscription) {
+    // 👈 NUEVO
+    this.selectedReceiptUrl = sub.receiptImageUrl || null;
+    this.modalService.open(this.receiptModal, { size: "lg", centered: true });
   }
 }

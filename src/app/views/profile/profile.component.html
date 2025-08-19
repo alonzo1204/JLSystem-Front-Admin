@@ -32,7 +32,7 @@
         (click)="setTab('tickets')"
         [class.active]="activeTab() === 'tickets'"
         [attr.aria-selected]="activeTab() === 'tickets'"
-        >Mis Tickets</a
+        >Mis Compras</a
       >
 
       <a
@@ -42,7 +42,7 @@
         (click)="setTab('recibos')"
         [class.active]="activeTab() === 'recibos'"
         [attr.aria-selected]="activeTab() === 'recibos'"
-        >Mis recibos</a
+        >Mis Tickets</a
       >
     </nav>
 
@@ -53,7 +53,7 @@
         <div class="avatar">
           <img
             class="img"
-            [src]="avatarUrl"
+            [src]="assets / img - webp / profile.webp"
             alt="Avatar"
             loading="lazy"
             decoding="async"
@@ -414,10 +414,33 @@
 
       <ng-container *ngIf="!subLoading() && !subError()">
         <!-- SIN suscripción -->
-        <div *ngIf="activeSub() === null" class="card card--empty max-w-720">
-          <p class="muted center m-0">
-            No tienes una suscripción activa actualmente.
-          </p>
+        <div *ngIf="activeSub() === null">
+          <div class="no-sub-card">
+            <span class="no-sub-pill">✨ Nuevo</span>
+
+            <h3 class="no-sub-title">
+              ¡Aún no eres parte de la comunidad de suscriptores!
+            </h3>
+
+            <p class="no-sub-lead">
+              Suscríbete y desbloquea beneficios exclusivos: sorteos especiales,
+              prioridad en eventos, descuentos y mucho más. ¡Es súper rápido!
+            </p>
+
+            <ul class="no-sub-perks">
+              <li>Acceso preferente y precios especiales</li>
+              <li>Participación en sorteos de suscriptores</li>
+              <li>Novedades y promociones antes que nadie</li>
+            </ul>
+
+            <button type="button" class="subs-btn" (click)="goToPlans()">
+              Ver planes y suscribirme
+            </button>
+
+            <small class="no-sub-foot"
+              >Desde S/ 2 al mes. Cancela cuando quieras.</small
+            >
+          </div>
         </div>
 
         <!-- CON suscripción -->
@@ -542,13 +565,36 @@
               <div class="value">{{ sub.notes }}</div>
             </div>
           </div>
+
+          <!-- Cancelacion -->
+          <section class="section card manage-sub-card manage-sub-card--center">
+            <div class="manage-sub-row">
+              <div class="manage-sub-text">
+                <h4 class="title no-mark">Administrar suscripción</h4>
+                <p class="hint">
+                  Al cancelar, mantendrás acceso hasta
+                  <strong>{{ activeSub()?.endAt | date : "mediumDate" }}</strong
+                  >. Luego no se renovará automáticamente.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-cancel-sub"
+                (click)="openCancelSubModal()"
+                [disabled]="!activeSub() || activeSub()?.status === 'canceled'"
+              >
+                Cancelar suscripción
+              </button>
+            </div>
+          </section>
         </div>
       </ng-container>
     </section>
 
-    <!-- ====== PESTAÑA: MIS TICKETS (shape real, con detalles) ====== -->
+    <!-- ====== PESTAÑA: MIS COMPRAS (shape real, con detalles) ====== -->
     <section class="section tickets-section" *ngIf="activeTab() === 'tickets'">
-      <h2 class="section-title">Mis tickets / compras</h2>
+      <h2 class="section-title">Mis compras</h2>
 
       <div *ngIf="loadingParts()" class="muted pv-8">Cargando…</div>
       <div *ngIf="partsError" class="status error maxw-800">
@@ -663,7 +709,7 @@
                       <div class="label mt-2" style="text-align: center">
                         Comprador
                       </div>
-                      <div class="value fw-600 mb-2">
+                      <div class="value fw-600 mb-2" style="text-align: center">
                         {{ r.firstName }} {{ r.lastName }}
                       </div>
 
@@ -720,7 +766,7 @@
                         <div>
                           <div class="label">Precio cupo</div>
                           <div class="value">
-                            {{ r.event?.price | number : "1.2-2" }}
+                            S/{{ r.event?.price | number : "1.2-2" }}
                           </div>
                         </div>
                         <div>
@@ -745,10 +791,12 @@
                       <div class="actions">
                         <a
                           *ngIf="r.event?.imageUrl"
-                          [href]="r.event.imageUrl"
-                          target="_blank"
-                          rel="noopener"
-                          class="btn btn-xxs btn-outline"
+                          class="btn btn-xxs btn-outline btn-flyer"
+                          (click)="
+                            openFlyer(r.event.imageUrl, r.event.name);
+                            $event.preventDefault();
+                            $event.stopPropagation()
+                          "
                         >
                           Ver flyer
                         </a>
@@ -757,30 +805,37 @@
 
                     <!-- Pago -->
                     <div class="card soft ticket-card ticket-card--pay">
-                      <div class="label mb-2" style="text-align: center">
+                      <div class="label" style="text-align: center">
                         Información de compra
                       </div>
-
+                      <div class="value fw-600" style="text-align: center">
+                        <span
+                          class="chip"
+                          [ngClass]="r.status ? 'success' : 'warn'"
+                        >
+                          {{ r.status ? "Confirmado" : "En revisión" }}
+                        </span>
+                      </div>
                       <div class="mini-grid">
-                        <div>
-                          <div class="label">Pago</div>
-                          <div class="value">
-                            <span
-                              class="chip"
-                              [ngClass]="r.status ? 'success' : 'warn'"
-                            >
-                              {{ r.status ? "Confirmado" : "En revisión" }}
-                            </span>
-                          </div>
-                        </div>
                         <div>
                           <div class="label">Cupos</div>
                           <div class="value">{{ r.ticketsBought }}</div>
                         </div>
                         <div>
+                          <div class="label">Tickets</div>
+                          <div class="value">
+                            {{
+                              (r.ticketsBought ?? 0) *
+                                (r.event?.ticketsPerSlot ??
+                                  r.ticketsPerSlot ??
+                                  0)
+                            }}
+                          </div>
+                        </div>
+                        <div>
                           <div class="label">Monto total</div>
                           <div class="value">
-                            {{ r.amountPaid | number : "1.2-2" }}
+                            S/{{ r.amountPaid | number : "1.2-2" }}
                           </div>
                         </div>
                         <div *ngIf="r.partialAmountPaid">
@@ -794,10 +849,14 @@
                       <div class="actions">
                         <a
                           *ngIf="r.paymentImage"
-                          [href]="r.paymentImage"
-                          target="_blank"
+                          (click)="
+                            openImageModal(
+                              r.paymentImage,
+                              'Comprobante de pago'
+                            )
+                          "
                           rel="noopener"
-                          class="btn btn-xxs btn-outline"
+                          class="btn btn-xxs btn-outline btn-flyer"
                         >
                           Ver comprobante
                         </a>
@@ -816,20 +875,20 @@
       </ng-template>
     </section>
 
-    <!-- ====== PESTAÑA: MIS RECIBOS ====== -->
+    <!-- ====== PESTAÑA: MIS TICKETS ====== -->
     <section class="section" *ngIf="activeTab() === 'recibos'">
       <h2 class="section-title" style="text-align: center; margin-bottom: 1rem">
         Mis recibos
       </h2>
       <p class="muted" style="text-align: center; margin-bottom: 2rem">
-        Aquí verás tus comprobantes de pago.
+        Aquí verás tus tickes generados en cada evento.
       </p>
 
       <div
         class="card"
         style="padding: 1rem; border: 1px dashed #eae7fd; border-radius: 16px"
       >
-        <div class="muted">Contenido de recibos por integrar.</div>
+        <div class="muted">Contenido por integrar.</div>
       </div>
     </section>
   </div>
@@ -925,6 +984,161 @@
         <ng-template #dvtLoad
           ><span class="spinner btn-spinner"></span> Desactivando…</ng-template
         >
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Image Preview Modal -->
+<div
+  class="img-modal-backdrop"
+  *ngIf="showImgModal()"
+  (click)="closeImageModal()"
+  tabindex="-1"
+  (keydown.escape)="closeImageModal()"
+>
+  <div class="img-modal" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="img-modal__close"
+      aria-label="Cerrar"
+      (click)="closeImageModal()"
+    >
+      ×
+    </button>
+
+    <figure class="img-modal__figure">
+      <img
+        [src]="imgModalUrl()!"
+        [alt]="imgModalAlt() || 'Imagen'"
+        loading="eager"
+        decoding="sync"
+      />
+      <figcaption class="img-modal__caption" *ngIf="imgModalAlt()">
+        {{ imgModalAlt() }}
+      </figcaption>
+    </figure>
+
+    <div class="img-modal__footer">
+      <button
+        type="button"
+        class="btn btn-xxs btn-light"
+        (click)="closeImageModal()"
+      >
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Ver flyer -->
+<div
+  class="flyer-modal"
+  [class.is-open]="viewer.open"
+  (click)="closeFlyer()"
+  (keydown.escape)="closeFlyer()"
+  tabindex="-1"
+  aria-modal="true"
+  role="dialog"
+>
+  <div class="flyer-modal__dialog" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="flyer-modal__close"
+      aria-label="Cerrar"
+      (click)="closeFlyer()"
+    >
+      ×
+    </button>
+
+    <div class="flyer-modal__media">
+      <img
+        class="flyer-modal__img"
+        [src]="viewer.url"
+        [alt]="viewer.title || 'Flyer'"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <div class="flyer-modal__bar">
+      <div class="flyer-modal__title" [title]="viewer.title || ''">
+        {{ viewer.title || "—" }}
+      </div>
+
+      <div class="flyer-modal__actions">
+        <button
+          type="button"
+          class="btn btn-xxs btn-light"
+          (click)="closeFlyer()"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cancelar suscripción (con motivo) -->
+<div
+  class="jl-modal-backdrop"
+  *ngIf="showCancelSubModal()"
+  (click)="closeCancelSubModal()"
+  tabindex="-1"
+  (keydown.escape)="closeCancelSubModal()"
+>
+  <div
+    class="jl-modal jl-modal--small jl-modal--danger"
+    (click)="$event.stopPropagation()"
+  >
+    <h4 class="jl-modal__title">Cancelar suscripción</h4>
+    <p class="muted">
+      ¿Seguro que deseas cancelar tu suscripción? Mantendrás el acceso hasta la
+      fecha de fin del ciclo actual; luego no se renovará automáticamente.
+    </p>
+
+    <form [formGroup]="cancelSubForm" (ngSubmit)="confirmCancelSub()">
+      <label for="cancelReason">Motivo (opcional)</label>
+      <textarea
+        id="cancelReason"
+        rows="3"
+        formControlName="reason"
+        placeholder="Cuéntanos por qué cancelas…"
+      ></textarea>
+      <small class="muted">Máx. 500 caracteres.</small>
+
+      <div class="status-stack" *ngIf="cancelSubLoading() || cancelSubError()">
+        <div *ngIf="cancelSubLoading()" class="status saving">
+          <span class="dot"></span> Cancelando…
+        </div>
+        <div
+          *ngIf="!cancelSubLoading() && cancelSubError()"
+          class="status error"
+        >
+          ⚠️ {{ cancelSubError() }}
+        </div>
+      </div>
+
+      <div class="jl-modal__actions">
+        <button
+          type="button"
+          class="btn btn-light"
+          (click)="closeCancelSubModal()"
+          [disabled]="cancelSubLoading()"
+        >
+          Volver
+        </button>
+        <button
+          type="submit"
+          class="btn btn-danger"
+          [disabled]="cancelSubLoading()"
+        >
+          <ng-container *ngIf="!cancelSubLoading(); else cancelingTpl"
+            >Confirmar cancelación</ng-container
+          >
+        </button>
+        <ng-template #cancelingTpl>
+          <span class="spinner btn-spinner"></span> Cancelando…
+        </ng-template>
       </div>
     </form>
   </div>

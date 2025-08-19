@@ -1,40 +1,105 @@
 <div class="table-responsive">
   <table class="table table-hover align-middle">
     <thead>
-    <tr>
-      <th>Cliente</th>
-      <th>DNI</th>
-      <th>Plan</th>
-      <th>Estado</th>
-      <th>Inicio</th>
-      <th>Fin</th>
-      <th>Auto-Renovación</th>
-      <th>Acciones</th>
-    </tr>
+      <tr>
+        <th>Cliente</th>
+        <th>DNI</th>
+        <th>Plan</th>
+        <th>Precio</th>
+
+        <th>Estado</th>
+        <th>Inicio</th>
+        <th>Fin</th>
+        <!-- Solo en pendientes -->
+        <th *ngIf="showValidationCol">Validación Pago</th>
+        <th *ngIf="showReceiptCol">Comprobante</th>
+
+        <th>Acciones</th>
+      </tr>
     </thead>
+
     <tbody>
-    <tr *ngFor="let sub of subscriptions">
-      <td>{{ sub.Client?.firstName }} {{ sub.Client?.lastName }}</td>
-      <td>{{ sub.Client?.dni }}</td>
-      <td>{{ sub.Plan?.name }}</td>
-      <td>
-          <span class="badge"
-                [ngClass]="{
-                  'bg-success': sub.status === 'active',
-                  'bg-warning': sub.status === 'past_due' || sub.status === 'trial',
-                  'bg-danger': sub.status === 'canceled' || sub.status === 'expired'
-                }">
-            {{ sub.status | uppercase }}
+      <tr *ngFor="let sub of items; trackBy: trackById">
+        <td>{{ sub.Client?.firstName }} {{ sub.Client?.lastName }}</td>
+        <td>{{ sub.Client?.dni }}</td>
+        <td>{{ sub.Plan?.name }}</td>
+        <td>S/{{ sub.Plan?.price }}</td>
+        <td>
+          <span class="badge" [ngClass]="badgeClass(sub.status)">
+            {{ sub.status }}
           </span>
-      </td>
-      <td>{{ sub.startAt | date:'shortDate' }}</td>
-      <td>{{ sub.endAt | date:'shortDate' }}</td>
-      <td>{{ sub.autoRenew ? 'Sí' : 'No' }}</td>
-      <td>
-        <button class="btn btn-sm btn-primary me-2" (click)="onEdit(sub)">Editar</button>
-        <button class="btn btn-sm btn-danger" (click)="onDelete(sub)">Eliminar</button>
-      </td>
-    </tr>
+        </td>
+
+        <td>{{ sub.startAt | date : "shortDate" }}</td>
+        <td>{{ sub.endAt | date : "shortDate" }}</td>
+
+        <!-- SWITCH solo en pendientes -->
+        <td *ngIf="showValidationCol">
+          <div class="form-check form-switch mb-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              [checked]="sub.paymentValidated"
+              [disabled]="
+                sub.status !== 'pending_validation' ||
+                processingIds?.has(sub.id)
+              "
+              (change)="onTogglePayment(sub, $event)"
+            />
+            <label class="form-check-label ms-2">
+              {{ sub.paymentValidated ? "Validado" : "Pendiente" }}
+            </label>
+          </div>
+        </td>
+
+        <!-- Botón Ver foto → modal (pending y active) -->
+        <td *ngIf="showReceiptCol">
+          <button
+            class="btn btn-link p-0"
+            (click)="onViewReceipt(sub)"
+            [disabled]="!sub.receiptImageUrl"
+          >
+            Ver foto
+          </button>
+          <span *ngIf="!sub.receiptImageUrl">—</span>
+        </td>
+        <td>
+          <button class="btn btn-sm btn-primary me-2" (click)="onEdit(sub)">
+            Editar
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="onDelete(sub)">
+            Eliminar
+          </button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>
+
+<!-- Modal de imagen -->
+<ng-template #receiptModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Comprobante de pago</h5>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="modal.close()"
+    ></button>
+  </div>
+  <div class="modal-body p-0">
+    <div class="text-center p-2">
+      <img
+        *ngIf="selectedReceiptUrl; else noImg"
+        [src]="selectedReceiptUrl"
+        alt="Comprobante de pago"
+        class="img-fluid"
+        style="max-height: 75vh; object-fit: contain"
+      />
+      <ng-template #noImg>
+        <div class="text-muted">Sin comprobante disponible.</div>
+      </ng-template>
+    </div>
+  </div>
+</ng-template>

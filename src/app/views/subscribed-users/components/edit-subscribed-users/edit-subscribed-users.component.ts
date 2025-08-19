@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription } from '@/app/models/subscription.model';
 import { SubscriptionService } from '@core/services/subscription.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-edit-subscribed-users',
@@ -19,13 +20,14 @@ export class EditSubscribedUsersComponent {
 
   constructor(
     private subscriptionService: SubscriptionService,
-    public activeModal: NgbActiveModal
+    public activeModal: NgbActiveModal,
+    private datePipe: DatePipe
   ) {}
 
   ngOnInit() {
     this.formData = {
       planId: this.subscription.planId,
-      startAt: this.subscription.startAt.split('T')[0],
+      startAt: this.datePipe.transform(this.subscription.startAt, 'yyyy-MM-dd') || '',
       status: this.subscription.status,
       autoRenew: this.subscription.autoRenew
     };

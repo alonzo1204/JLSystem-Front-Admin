@@ -28,7 +28,6 @@ import { SubscriptionService } from "@/app/core/services/subscription.service";
 import type { Subscription } from "@/app/models/subscription.model";
 import type { Plan } from "@/app/models/plan.model";
 
-
 type Gender = "M" | "F" | "Otro";
 
 interface PurchaseEvent {
@@ -123,7 +122,24 @@ export class ProfileComponent implements OnInit, OnDestroy {
   subLoading = signal<boolean>(false);
   subError = signal<string | null>(null);
   activeSub = signal<Subscription | null>(null);
+
+  // Estado del visor
+  viewer = { open: false, url: "", title: "" };
   private readonly PW_POLICY = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+
+  // --- Modal de imagen ---
+  showImgModal = signal<boolean>(false);
+  imgModalUrl = signal<string | null>(null);
+  imgModalAlt = signal<string | null>(null);
+
+  // estado para cancelar
+  showCancelSubModal = signal<boolean>(false);
+  cancelSubLoading = signal<boolean>(false);
+  cancelSubError = signal<string | null>(null);
+  cancelSubForm!: FormGroup;
+
+  // formulario (motivo opcional)
+  cancelForm!: FormGroup;
 
   // ---------- Validators ----------
   private passwordsMatchValidator() {
@@ -162,6 +178,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.buildForms();
     if (this.profile) this.patchFormFromProfile(this.profile);
     this.loadProfile();
+
+    this.cancelSubForm = this.fb.group({
+      reason: ["", [Validators.maxLength(500)]], // opcional
+    });
   }
 
   ngOnDestroy() {
@@ -241,68 +261,72 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
   }
 
-private loadParticipations(dni: string): void {
-  this.loadingParts.set(true);
-  this.partsError = null;
+  private loadParticipations(dni: string): void {
+    this.loadingParts.set(true);
+    this.partsError = null;
 
-  this.clientService
-    .getParticipationByDni(dni)
-    .pipe(
-      map((rows: any[] = []): PurchaseRow[] =>
-        rows.map((r: any): PurchaseRow => {
-          const ev = r?.event ?? r?.Event ?? {};
+    this.clientService
+      .getParticipationByDni(dni)
+      .pipe(
+        map((rows: any[] = []): PurchaseRow[] =>
+          rows.map((r: any): PurchaseRow => {
+            const ev = r?.event ?? r?.Event ?? {};
 
-          const start = ev.startDate ?? ev.start_at ?? ev.start ?? null;
-          const end   = ev.endDate   ?? ev.end_at   ?? ev.end   ?? null;
+            const start = ev.startDate ?? ev.start_at ?? ev.start ?? null;
+            const end = ev.endDate ?? ev.end_at ?? ev.end ?? null;
 
-          return {
-            id: Number(r.id),
-            code: r.code,
-            firstName: r.firstName,
-            lastName: r.lastName,
-            dni: r.dni,
-            phone: r.phone ?? null,
-            location: r.location ?? null,
+            return {
+              id: Number(r.id),
+              code: r.code,
+              firstName: r.firstName,
+              lastName: r.lastName,
+              dni: r.dni,
+              phone: r.phone ?? null,
+              location: r.location ?? null,
 
-            ticketsBought: Number(r.ticketsBought ?? r.tickets ?? 0),
-            amountPaid: Number(r.amountPaid ?? r.monto ?? 0),
-            partialAmountPaid:
-              r.partialAmountPaid != null ? Number(r.partialAmountPaid) : null,
-            hasPaid: !!r.hasPaid,
-            status: !!r.status,
-            paymentImage: r.paymentImage ?? null,
-            createdAt: r.createdAt ?? null,
+              ticketsBought: Number(r.ticketsBought ?? r.tickets ?? 0),
+              amountPaid: Number(r.amountPaid ?? r.monto ?? 0),
+              partialAmountPaid:
+                r.partialAmountPaid != null
+                  ? Number(r.partialAmountPaid)
+                  : null,
+              hasPaid: !!r.hasPaid,
+              status: !!r.status,
+              paymentImage: r.paymentImage ?? null,
+              createdAt: r.createdAt ?? null,
 
-            event: {
-              id: ev.id,
-              name: ev.name ?? null,
-              eventCode: ev.eventCode ?? ev.code ?? null,
-              imageUrl: ev.imageUrl ?? ev.poster ?? null,
-              price: ev.price != null ? Number(ev.price) : undefined,
-              ticketsPerSlot:
-                ev.ticketsPerSlot != null ? Number(ev.ticketsPerSlot) : null,
-              status: ev.status != null ? !!ev.status : undefined,
-              startDate: start,
-              endDate: end,
-            },
+              event: {
+                id: ev.id,
+                name: ev.name ?? null,
+                eventCode: ev.eventCode ?? ev.code ?? null,
+                imageUrl: ev.imageUrl ?? ev.poster ?? null,
+                price: ev.price != null ? Number(ev.price) : undefined,
+                ticketsPerSlot:
+                  ev.ticketsPerSlot != null ? Number(ev.ticketsPerSlot) : null,
+                status: ev.status != null ? !!ev.status : undefined,
+                startDate: start,
+                endDate: end,
+              },
 
-            _open: false,
-          };
-        })
-      ),
-      catchError((err) => {
-        this.partsError =
-          err?.error?.message || err?.message || 'No se pudieron cargar las participaciones';
-        // 👇 devolvemos un observable tipado
-        return of<PurchaseRow[]>([]);
-      }),
-      finalize(() => this.loadingParts.set(false))
-    )
-    .subscribe((rows: PurchaseRow[]) => {
-      this.parts = rows;
-      // console.log(this.parts[0]?.event); // debug si quieres
-    });
-}
+              _open: false,
+            };
+          })
+        ),
+        catchError((err) => {
+          this.partsError =
+            err?.error?.message ||
+            err?.message ||
+            "No se pudieron cargar las participaciones";
+          // 👇 devolvemos un observable tipado
+          return of<PurchaseRow[]>([]);
+        }),
+        finalize(() => this.loadingParts.set(false))
+      )
+      .subscribe((rows: PurchaseRow[]) => {
+        this.parts = rows;
+        // console.log(this.parts[0]?.event); // debug si quieres
+      });
+  }
 
   // ---------- Getters ----------
   get f() {
@@ -694,5 +718,97 @@ private loadParticipations(dni: string): void {
     if (total <= 0) return 0;
     const elapsed = this.dateDiffInDays(new Date(s.startAt), new Date());
     return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
+  }
+
+  openImageModal(url: string, alt: string = "Imagen"): void {
+    if (!url) return;
+    this.imgModalUrl.set(url);
+    this.imgModalAlt.set(alt);
+    this.showImgModal.set(true);
+
+    // Mover foco al backdrop para capturar Escape
+    setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(".img-modal-backdrop");
+      el?.focus();
+    }, 0);
+  }
+
+  closeImageModal(): void {
+    this.showImgModal.set(false);
+    this.imgModalUrl.set(null);
+    this.imgModalAlt.set(null);
+  }
+
+  openFlyer(url: string, title?: string) {
+    if (!url) return;
+    this.viewer = { open: true, url, title: title || "" };
+    document.body.style.overflow = "hidden"; // bloquea scroll fondo
+  }
+
+  closeFlyer() {
+    this.viewer.open = false;
+    this.viewer.url = "";
+    document.body.style.overflow = ""; // restaura scroll
+  }
+
+  goToPlans() {
+    this.router.navigateByUrl("/home"); // ajusta la ruta si usas otra
+  }
+  // DI (ya tienes fb)
+
+  openCancelSubModal() {
+    this.cancelSubError.set(null);
+    this.cancelSubForm.reset();
+    this.showCancelSubModal.set(true);
+    setTimeout(() => document.getElementById("cancelReason")?.focus(), 0);
+  }
+
+  // cerrar modal
+  closeCancelSubModal() {
+    if (this.cancelSubLoading()) return;
+    this.showCancelSubModal.set(false);
+  }
+
+  // confirmar cancelación
+  confirmCancelSub() {
+    if (!this.activeSub?.() || this.cancelSubLoading()) return;
+
+    const id = this.activeSub()!.id;
+    const reason = (this.cancelSubForm.value?.reason || "").trim();
+
+    this.cancelSubError.set(null);
+    this.cancelSubLoading.set(true);
+
+    this.subscriptionService.cancel(id, reason ? { reason } : {}).subscribe({
+      next: (res: any) => {
+        // refresca el detalle localmente
+        const updated = res?.subscription ?? null;
+        if (updated) {
+          this.activeSub.set(updated); // si usas signal; si no, asigna a tu variable
+        } else {
+          // fallback: marcar manual
+          const sub = this.activeSub();
+          if (sub) {
+            sub.status = "canceled_grace";
+            sub.autoRenew = false;
+            sub.canceledAt = new Date().toISOString() as any;
+            if (reason) {
+              sub.notes = `[Cancel ${new Date().toISOString()}] ${reason}${
+                sub.notes ? `\n${sub.notes}` : ""
+              }`;
+            }
+            this.activeSub.set({ ...sub });
+          }
+        }
+        this.cancelSubLoading.set(false);
+        this.showCancelSubModal.set(false);
+      },
+      error: (e) => {
+        this.cancelSubLoading.set(false);
+        this.cancelSubError.set(
+          e?.error?.message || "No se pudo cancelar la suscripción."
+        );
+      },
+    });
   }
 }

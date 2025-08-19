@@ -1,34 +1,57 @@
 <div class="modal-header">
   <h5 class="modal-title">Editar Suscripción</h5>
-  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
 </div>
 <div class="modal-body">
   <form>
     <div class="mb-3">
       <label class="form-label">Plan ID</label>
-      <input type="number" class="form-control" [(ngModel)]="formData.planId" name="planId">
+      <input
+        type="number"
+        class="form-control"
+        [(ngModel)]="formData.planId"
+        name="planId"
+      />
     </div>
     <div class="mb-3">
       <label class="form-label">Fecha de Inicio</label>
-      <input type="date" class="form-control" [(ngModel)]="formData.startAt" name="startAt">
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="formData.startAt"
+        name="startAt"
+      />
     </div>
     <div class="mb-3">
       <label class="form-label">Estado</label>
       <select class="form-select" [(ngModel)]="formData.status" name="status">
+        <option value="pending_validation">Validacion Pendiente</option>
         <option value="active">Activo</option>
         <option value="past_due">Vencido</option>
-        <option value="canceled">Cancelado</option>
-        <option value="expired">Expirado</option>
-        <option value="trial">Prueba</option>
+        <option value="canceled_grace">Cancelada pero con Beneficios</option>
+        <option value="canceled_expired">Expirado</option>
       </select>
     </div>
     <div class="mb-3 form-check">
-      <input type="checkbox" class="form-check-input" [(ngModel)]="formData.autoRenew" name="autoRenew" id="autoRenew">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        [(ngModel)]="formData.autoRenew"
+        name="autoRenew"
+        id="autoRenew"
+      />
       <label class="form-check-label" for="autoRenew">Auto-Renovación</label>
     </div>
   </form>
 </div>
 <div class="modal-footer">
-  <button class="btn btn-light" (click)="activeModal.dismiss()">Cancelar</button>
+  <button class="btn btn-light" (click)="activeModal.dismiss()">
+    Cancelar
+  </button>
   <button class="btn btn-primary" (click)="save()">Guardar</button>
 </div>

@@ -1,4 +1,27 @@
+<!-- PENDIENTES -->
 <div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title mb-0">Suscripciones Pendientes</h4>
+    <button class="btn btn-soft-secondary" (click)="openAdd()">
+      Agregar Suscripción
+    </button>
+  </div>
+  <div class="card-body">
+    <app-list-subscribed-users
+      [items]="pendingSubscriptions"
+      variant="pending"
+      [processingIds]="processing"
+      (togglePayment)="onTogglePayment($event)"
+      (edit)="openEdit($event)"
+      (viewReceipt)="openReceipt($event)"
+      (delete)="openDelete($event)"
+    >
+    </app-list-subscribed-users>
+  </div>
+</div>
+
+<!-- ACTIVAS -->
+<div class="card mt-4">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h4 class="card-title mb-0">Suscripciones Activas</h4>
     <button class="btn btn-soft-secondary" (click)="openAdd()">
@@ -7,7 +30,9 @@
   </div>
   <div class="card-body">
     <app-list-subscribed-users
-      [subscriptions]="subscriptions"
+      [items]="subscriptions"
+      variant="active"
+      (viewReceipt)="openReceipt($event)"
       (edit)="openEdit($event)"
       (delete)="openDelete($event)"
     >
@@ -15,23 +40,23 @@
   </div>
 </div>
 
-<hr class="my-4">
-
-<div class="card">
-  <div class="card-header">
-    <h5 class="mb-0">Suscripciones Canceladas</h5>
+<!-- CANCELADAS -->
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="card-title mb-0">Suscripciones Canceladas</h5>
   </div>
   <div class="card-body">
     <app-list-subscribed-users
-      [subscriptions]="canceledSubscriptions">
+      [items]="canceledSubscriptions"
+      variant="canceled"
+      (edit)="openEdit($event)"
+      (delete)="openDelete($event)"
+    >
     </app-list-subscribed-users>
   </div>
 </div>
 
-
-
-
-
+<!-- MODAL CONFIRM DELETE -->
 <ng-template #deleteConfirmModal let-modal>
   <div class="modal-filled bg-danger text-white">
     <div class="modal-header">
@@ -44,8 +69,11 @@
       ></button>
     </div>
     <div class="modal-body">
-      ¿Estás seguro de que deseas eliminar la suscripción de
-      <strong>{{ subscriptionToDelete?.Client?.firstName }} {{ subscriptionToDelete?.Client?.lastName }}</strong>?
+      ¿Estás seguro de eliminar la suscripción de
+      <strong
+        >{{ subscriptionToDelete?.Client?.firstName }}
+        {{ subscriptionToDelete?.Client?.lastName }}</strong
+      >?
       <div *ngIf="errorMessage" class="alert alert-light text-danger mt-2">
         {{ errorMessage }}
       </div>
@@ -53,6 +81,33 @@
     <div class="modal-footer">
       <button class="btn btn-light" (click)="cancelDelete()">Cancelar</button>
       <button class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Modal de imagen -->
+<ng-template #receiptModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Comprobante de pago</h5>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="modal.close()"
+    ></button>
+  </div>
+  <div class="modal-body p-0">
+    <div class="text-center p-2">
+      <img
+        *ngIf="selectedReceiptUrl; else noImg"
+        [src]="selectedReceiptUrl"
+        alt="Comprobante de pago"
+        class="img-fluid"
+        style="max-height: 75vh; object-fit: contain"
+      />
+      <ng-template #noImg>
+        <div class="text-muted">Sin comprobante disponible.</div>
+      </ng-template>
     </div>
   </div>
 </ng-template>

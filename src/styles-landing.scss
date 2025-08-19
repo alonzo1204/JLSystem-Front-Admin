@@ -3518,58 +3518,932 @@ textarea:focus {
 }
 
 /* Botón pill: blanco -> hover oscuro */
-.btn-toggle{
+.btn-toggle {
   --bg: #ffffff;
-  --fg: #111827;                /* negro suave */
-  --bg-hover: #1f2937;          /* gris/azul oscuro */
+  --fg: #111827; /* negro suave */
+  --bg-hover: #1f2937; /* gris/azul oscuro */
   --fg-hover: #ffffff;
-  --ring: rgba(31, 41, 55, .28);
+  --ring: rgba(31, 41, 55, 0.28);
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
+  gap: 0.5rem;
 
-  padding: .5rem 1rem;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
-  border: 1px solid #e5e7eb;    /* borde sutil */
+  border: 1px solid #e5e7eb; /* borde sutil */
   background: var(--bg);
   color: var(--fg) !important;
   font-weight: 600;
-  letter-spacing: .2px;
+  letter-spacing: 0.2px;
 
-  box-shadow: 0 6px 18px rgba(17, 24, 39, .08);
-  transition: background .2s ease, color .2s ease,
-              box-shadow .2s ease, transform .06s ease, border-color .2s ease;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.08);
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.06s ease, border-color 0.2s ease;
 }
 
-.btn-toggle:hover{
+.btn-toggle:hover {
   background: var(--bg-hover);
   color: var(--fg-hover) !important;
   border-color: transparent;
-  box-shadow: 0 8px 22px rgba(17, 24, 39, .20);
+  box-shadow: 0 8px 22px rgba(17, 24, 39, 0.2);
 }
 
-.btn-toggle:focus-visible{
+.btn-toggle:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 3px var(--ring),
-    0 8px 22px rgba(17, 24, 39, .20);
+  box-shadow: 0 0 0 3px var(--ring), 0 8px 22px rgba(17, 24, 39, 0.2);
 }
 
-.btn-toggle:active{
+.btn-toggle:active {
   transform: translateY(1px);
 }
 
-.btn-toggle:disabled{
-  opacity: .6;
+.btn-toggle:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
   box-shadow: none;
 }
 
 /* (Opcional) Cuando está abierto: mantener versión oscura */
-.btn-toggle[aria-expanded="true"]{
+.btn-toggle[aria-expanded="true"] {
   background: var(--bg-hover);
   color: var(--fg-hover) !important;
   border-color: transparent;
+}
+
+/* ===== Tabs pills ===== */
+.tabs {
+  display: flex;
+  gap: 12px;
+}
+
+.tabs .tab,
+.tabs .tab:visited {
+  --tab-fg: #475569; /* gris azulado del texto */
+  --tab-bg: #ffffff; /* fondo normal */
+  --tab-br: #e5e7eb; /* borde normal */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--tab-br);
+  background: var(--tab-bg);
+  color: var(--tab-fg);
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease, transform 0.06s ease;
+}
+
+/* Hover: texto BLANCO y fondo oscuro (o el color que quieras) */
+.tabs .tab:hover,
+.tabs .tab:focus-visible {
+  background: #1f2937; /* oscuro; si prefieres tu morado: #6d5dfc */
+  border-color: #1f2937; /* o #6d5dfc */
+  color: #ffffff !important; /* texto blanco en hover */
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18);
+  outline: none;
+}
+
+/* Estado activo (opción 1: lleno morado con texto blanco) */
+.tabs .tab.active {
+  background: #6d5dfc;
+  border-color: #6d5dfc;
+  color: #ffffff !important;
+}
+
+/* Si prefieres activo con fondo blanco y borde morado, comenta lo de arriba
+   y usa esta variante: */
+/*
+.tabs .tab.active {
+  background: #ffffff;
+  border-color: #6d5dfc;
+  color: #6d5dfc !important;
+  box-shadow: 0 0 0 3px rgba(109, 93, 252, .15);
+}
+*/
+
+/* Opcional: desactivar subrayado azul de anclas en hover */
+.tabs .tab:hover {
+  text-decoration: none;
+}
+
+/* Botón tipo píldora: outline ➜ filled en hover */
+.btn-outline.btn-flyer {
+  --btn-fg: #0f172a; /* texto normal (negro azulado) */
+  --btn-bg: #ffffff; /* fondo normal */
+  --btn-bd: #d9e2ef; /* borde suave */
+  --btn-hover-bg: #223353; /* fondo hover (oscuro) */
+  --btn-hover-fg: #ffffff; /* texto hover */
+  --btn-shadow: 0 8px 18px rgba(12, 21, 38, 0.12);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--btn-bd);
+  background: var(--btn-bg);
+  background-image: none; /* evita degradados raros */
+  color: var(--btn-fg);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.btn-outline.btn-flyer:hover,
+.btn-outline.btn-flyer:focus {
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-fg);
+  border-color: transparent;
+  box-shadow: var(--btn-shadow);
+  transform: translateY(-1px);
+}
+
+.btn-outline.btn-flyer:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px rgba(12, 21, 38, 0.16);
+}
+
+.btn-outline.btn-flyer:focus-visible {
+  outline: 3px solid #a5b4fc; /* aro accesible (indigo) */
+  outline-offset: 2px;
+}
+
+/* Tamaño XS coherente (si tu tema no lo define) */
+.btn-xxs.btn-outline.btn-flyer {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.875rem;
+}
+
+/* Backdrop */
+.img-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6); /* slate-900/60 */
+  display: grid;
+  place-items: center;
+  z-index: 1050; /* por encima de la tabla */
+  outline: none; /* se maneja focus con :focus-visible */
+}
+
+/* Caja del modal */
+.img-modal {
+  position: relative;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(2, 6, 23, 0.25);
+  max-width: min(92vw, 1100px);
+  max-height: 92vh;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Cerrar */
+.img-modal__close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  color: #334155;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 2px 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.img-modal__close:hover {
+  background: #eef2ff;
+  color: #111827;
+}
+
+/* Imagen */
+.img-modal__figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+}
+.img-modal__figure img {
+  max-width: 85vw;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+}
+
+/* Caption */
+.img-modal__caption {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #475569;
+  text-align: center;
+}
+
+/* Footer */
+.img-modal__footer {
+  margin-top: 6px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* (opcional) foco visible para accesibilidad */
+.img-modal-backdrop:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: -3px;
+}
+
+/* ===== Modal base ===== */
+.flyer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2vw, 24px);
+  background: rgba(13, 18, 26, 0.65);
+  backdrop-filter: blur(2px);
+}
+.flyer-modal.is-open {
+  display: flex;
+}
+
+/* Caja del modal */
+.flyer-modal__dialog {
+  width: min(96vw, 1100px);
+  max-height: min(92vh, 1000px);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Zona media (imagen) */
+.flyer-modal__media {
+  position: relative;
+  flex: 1 1 auto;
+  background: #0b1220; /* fondo oscuro para letterboxing */
+}
+.flyer-modal__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* ¡que no se corte! */
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Botón de cerrar */
+.flyer-modal__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  line-height: 34px;
+  border-radius: 999px;
+  border: 1px solid #e7eaf3;
+  background: #fff;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  z-index: 2;
+}
+.flyer-modal__close:hover {
+  background: #111827;
+  color: #fff;
+}
+
+/* Barra inferior con acciones */
+.flyer-modal__bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-top: 1px solid #eef2f7;
+  background: linear-gradient(#fff, #f8fafc);
+}
+.flyer-modal__title {
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flyer-modal__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Botones (usando tus utilidades) */
+.btn-xxs {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.btn-light {
+  background: #fff;
+  border: 1px solid #dbe2ea;
+  color: #111827;
+}
+.btn-light:hover {
+  background: #111827;
+  color: #fff;
+}
+.btn-outline {
+  background: transparent;
+  border: 1px solid #c9d2e3;
+  color: #111827;
+}
+.btn-outline:hover {
+  background: #111827;
+  color: #fff;
+}
+
+/* Móvil: barra en columna y caja más alta */
+@media (max-width: 640px) {
+  .flyer-modal__dialog {
+    width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  .flyer-modal__bar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+  .flyer-modal__actions {
+    justify-content: center;
+  }
+}
+
+/* Botón “Ver flyer”: blanco con texto negro; en hover: oscuro con texto blanco */
+.btn-flyer {
+  /* base */
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d7dce5;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease, transform 0.1s ease;
+  background-image: none; /* por si algún theme mete gradient */
+}
+
+/* Mantener color base para todos los estados “no-hover” */
+.btn-flyer:link,
+.btn-flyer:visited,
+.btn-flyer:focus-visible {
+  color: #111827;
+  text-decoration: none;
+}
+
+/* Hover/focus: oscuro y texto blanco */
+.btn-flyer:hover,
+.btn-flyer:focus {
+  background: #0f1c3a; /* azul oscuro */
+  border-color: #0f1c3a;
+  color: #ffffff !important; /* fuerza contra .btn-outline:hover del theme */
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.22);
+  background-image: none !important;
+}
+
+/* Active: pequeño “click” */
+.btn-flyer:active {
+  transform: translateY(1px);
+}
+
+/* Deshabilitado (opcional) */
+.btn-flyer[disabled],
+.btn-flyer.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Si el botón vive dentro de la sección de tickets, añade aún más especificidad por si persiste el override */
+.tickets-section .btn-flyer:hover,
+.tickets-section .btn-flyer:focus {
+  color: #ffffff !important;
+}
+
+/* Empty state: Mi suscripción */
+.empty-sub {
+  max-width: 880px;
+  margin: 0 auto;
+  text-align: center;
+  background: #fafbff;
+  border: 1px dashed #e6e8ff;
+  border-radius: 18px;
+  padding: 32px 24px;
+  box-shadow: 0 10px 24px rgba(45, 64, 165, 0.06);
+}
+
+.empty-sub__badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b47ff;
+  background: #efeaff;
+  border: 1px solid #e3dcff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.empty-sub__title {
+  margin: 6px 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+  color: #111827;
+  font-weight: 800;
+}
+
+.empty-sub__text {
+  margin: 0 auto 14px;
+  max-width: 620px;
+  color: #4b5563;
+}
+
+.empty-sub__bullets {
+  display: inline-block;
+  text-align: left;
+  margin: 10px auto 18px;
+  padding-left: 0;
+  list-style: none;
+  color: #374151;
+
+  li {
+    margin: 6px 0;
+    padding-left: 8px;
+  }
+}
+
+.empty-sub__cta {
+  margin-top: 8px;
+
+  .btn {
+    min-width: 230px;
+    padding: 12px 18px;
+    font-weight: 700;
+  }
+}
+
+.empty-sub__footnote {
+  display: block;
+  margin-top: 12px;
+  color: #6b7280;
+}
+
+/* Botón primario reutilizable (si ya tienes uno, omite esto) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-pill-shadow {
+  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.18);
+}
+
+.btn-primary {
+  background: #6d5dfc;
+  color: #fff;
+}
+.btn-primary:hover {
+  background: #5748f6;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px rgba(67, 56, 202, 0.25);
+}
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 14px rgba(67, 56, 202, 0.18);
+}
+/* Contenedor */
+.no-sub-card {
+  --border: #eae7fd;
+  --ink: #0f172a; /* texto principal (negro azulado) */
+  --muted: #475569; /* texto secundario */
+  --chip: #c7f9ff; /* resaltado perks */
+  --pill-bg: #f1effe; /* pastilla "Nuevo" */
+  --pill-ink: #42389d;
+
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  background: #fff;
+  border: 1px dashed var(--border);
+  border-radius: 20px;
+  box-shadow: 0 15px 60px rgba(80, 51, 255, 0.08);
+  text-align: center;
+  color: var(--ink);
+}
+
+/* Pastilla "Nuevo" */
+.no-sub-pill {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Título y lead */
+.no-sub-title {
+  margin: 10px 0 12px;
+  font-weight: 800;
+  font-size: clamp(20px, 2.5vw, 28px);
+  color: var(--ink); /* texto oscuro, no blanco */
+}
+
+.no-sub-lead {
+  margin: 0 auto 20px;
+  max-width: 65ch;
+  color: var(--muted);
+}
+
+/* Beneficios */
+.no-sub-perks {
+  list-style: none;
+  padding: 0;
+  margin: 14px auto 26px;
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+}
+
+.no-sub-perks li {
+  display: inline-block;
+  background: #dbdada;
+  color: var(--ink);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  box-decoration-break: clone;
+}
+
+/* Botón propio (no usa .btn para no heredar estilos globales) */
+.subs-btn {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #111827; /* texto NEGRO */
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  padding: 12px 26px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+}
+
+.subs-btn:hover,
+.subs-btn:focus {
+  background: #1f2a44; /* oscuro */
+  color: #ffffff; /* texto BLANCO al hover */
+  border-color: #1f2a44;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.2);
+}
+
+/* Nota inferior */
+.no-sub-foot {
+  margin-top: 14px;
+  display: block;
+  color: #64748b;
+}
+
+/* ===== Administrar Suscripción ===== */
+.manage-sub-card{
+  max-width: 980px;            /* mismo ancho visual que las secciones arriba */
+  margin: 0 auto;
+  padding: 16px 20px;
+  border-radius: 16px;
+}
+
+.manage-sub-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.manage-sub-text { min-width: 260px; }
+
+/* Forzamos color y quitamos “marcado”/fondo del título */
+.manage-sub-text .title,
+.manage-sub-card .title{
+  margin: 0 0 6px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #0f172a;                    /* negro azulado legible */
+  background: transparent !important;/* quita la banda celeste */
+}
+
+/* Texto descriptivo legible */
+.manage-sub-text .hint{
+  margin: 0;
+  color: #475569;                    /* slate-600 */
+  font-size: .95rem;
+}
+
+/* Si tienes una regla global .btn { width:100% } la anulamos aquí */
+.manage-sub-card .btn{ width: auto; }
+
+/* Botón rojo de cancelar (ancho auto) */
+.btn-cancel-sub{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;            /* evita que se estire a toda la fila */
+  padding: .65rem 1.25rem;
+  border-radius: 9999px;
+  border: 0;
+  background: #ef4444;               /* rojo */
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 8px 22px rgba(239,68,68,.25);
+  transition: filter .15s ease, transform .15s ease;
+}
+.btn-cancel-sub:hover{ background: #dc2626; }    /* rojo más oscuro */
+.btn-cancel-sub:active{ transform: translateY(1px); }
+.btn-cancel-sub:disabled{ opacity: .6; cursor: not-allowed; box-shadow: none; }
+
+/* Responsive: apila y centra en pantallas pequeñas */
+@media (max-width: 640px){
+  .manage-sub-row{
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .btn-cancel-sub{ margin-top: .5rem; }
+}
+
+/* Centrado total para la tarjeta de administración */
+.manage-sub-card--center .manage-sub-row{
+  display: flex;
+  flex-direction: column;        /* apila */
+  align-items: center;           /* centra horizontal */
+  justify-content: center;       /* centra vertical dentro del bloque */
+  gap: 12px;
+  text-align: center;            /* centra texto */
+  padding: 8px 0;
+}
+
+.manage-sub-card--center .manage-sub-text .title{
+  text-align: center;
+}
+
+.manage-sub-card--center .manage-sub-text .hint{
+  text-align: center;
+  max-width: 720px;              /* opcional: ancho legible del párrafo */
+  margin: 0 auto;
+}
+
+.manage-sub-card--center .btn-cancel-sub{
+  align-self: center;            /* asegura centrado del botón */
+}
+
+/* Título y descripción */
+.jl-modal__title.danger { color: #ef4444; margin: 0 0 6px; }
+.modal-desc { color: #334155; margin: 0 0 14px; line-height: 1.45; }
+
+/* Formulario */
+.cancel-form .field { margin-top: 8px; }
+.cancel-form .field label {
+  display: block;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.textarea-wrap { position: relative; }
+.textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px 14px 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  resize: vertical;
+  background: #fff;
+  color: #0f172a;
+  outline: none;
+  box-shadow: none;
+}
+.textarea::placeholder { color: #94a3b8; }
+.textarea:focus {
+  border-color: #9b87ff;
+  box-shadow: 0 0 0 4px rgba(155, 135, 255, 0.14);
+}
+
+/* Contador de caracteres */
+.char-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Ayuda */
+.helper { display: block; margin-top: 6px; color: #64748b; }
+
+/* Botonera */
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Botones */
+.btn { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
+.btn-light { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(2,6,23,.06), 0 1px 1px rgba(2,6,23,.04); border: 1px solid #e5e7eb; }
+.btn-light:hover { background: #f8fafc; }
+
+.btn-danger { background: #ef4444; color: #fff; box-shadow: 0 6px 20px rgba(239,68,68,.2); }
+.btn-danger:hover { background: #dc2626; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+
+
+/* ===== Modal cancelar suscripción (solo estilos) ===== */
+.jl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.55);        /* fondo oscuro translúcido */
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+  animation: jl-fade-in .15s ease-out;
+}
+
+.jl-modal {
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(2, 8, 20, 0.20);
+  padding: 20px 22px;
+  transform: translateY(8px);
+  animation: jl-slide-up .18s ease-out forwards;
+}
+
+.jl-modal--small { max-width: 520px; }
+
+.jl-modal__title {
+  margin: 0 0 .4rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: .2px;
+  color: #0f172a; /* gris muy oscuro */
+}
+
+.jl-modal--danger .jl-modal__title {
+  color: #ef4444; /* rojo de alerta */
+}
+
+.jl-modal p.muted {
+  color: #6b7280;  /* gris medio */
+  margin: 0 0 1rem;
+  line-height: 1.55;
+}
+
+/* Formulario */
+.jl-modal form label {
+  display: block;
+  margin: .25rem 0 .4rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.jl-modal textarea {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: .95rem;
+  color: #111827;
+  background: #fff;
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.jl-modal textarea::placeholder { color: #9ca3af; }
+.jl-modal textarea:focus {
+  outline: none;
+  border-color: #6d5dfc;                /* acento lila que ya usas */
+  box-shadow: 0 0 0 3px rgba(109, 93, 252, .15);
+}
+
+.jl-modal small.muted {
+  display: block;
+  margin-top: .35rem;
+  color: #9ca3af;
+}
+
+/* Estados */
+.status-stack { margin-top: .75rem; display: grid; gap: .35rem; }
+.status { padding: .5rem .75rem; border-radius: 10px; font-size: .9rem; }
+.status.saving { background: #f8fafc; color: #334155; }
+.status.error  { background: #fee2e2; color: #991b1b; }
+.status .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; background: #6d5dfc; margin-right: .5rem; animation: jl-pulse .9s infinite; }
+
+/* Acciones */
+.jl-modal__actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+}
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: .65rem 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .05s ease, background-color .2s, box-shadow .2s, color .2s, border-color .2s;
+}
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn:active   { transform: translateY(1px); }
+
+.btn-light {
+  background: #fff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+}
+.btn-light:hover { background: #f9fafb; }
+
+.btn-danger {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(239, 68, 68, .25);
+}
+.btn-danger:hover {
+  background: #dc2626;
+  box-shadow: 0 8px 18px rgba(239, 68, 68, .30);
+}
+
+/* Spinner opcional dentro del botón si lo usas */
+.spinner.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: .5rem;
+  animation: jl-spin 0.8s linear infinite;
+}
+
+/* Animaciones */
+@keyframes jl-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes jl-slide-up { to { transform: translateY(0) } }
+@keyframes jl-pulse { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+@keyframes jl-spin { to { transform: rotate(360deg) } }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .jl-modal { padding: 18px; border-radius: 16px; }
+  .jl-modal__actions { flex-direction: column-reverse; align-items: stretch; }
+  .btn { width: 100%; }
 }
