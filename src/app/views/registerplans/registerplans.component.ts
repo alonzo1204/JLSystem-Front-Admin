@@ -6,6 +6,7 @@ import {PlanService} from '@core/services/plan.service';
 import {Plan} from '@/app/models/plan.model';
 import {SubscriptionService} from '@core/services/subscription.service';
 import {NgIf} from '@angular/common';
+import {FirebaseStorageService} from '@core/services/firebase-storage.service';
 
 
 @Component({
@@ -25,11 +26,15 @@ export class RegisterPlansComponent implements OnInit {
   loading: boolean = false;
   error: string | null = null;
   success: string | null = null;
+  clientData: any = null;
+  isLoadingImage = false;
+  uploadedFileUrl: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private planService: PlanService,
-    private subscriptionService: SubscriptionService
+    private subscriptionService: SubscriptionService,
+    private firebaseStorage: FirebaseStorageService
   ) {}
 
   ngOnInit(): void {
@@ -39,6 +44,11 @@ export class RegisterPlansComponent implements OnInit {
         this.loadPlanInfo(this.planId);
       }
     });
+
+    const client = localStorage.getItem('clientData');
+    if (client) {
+      this.clientData = JSON.parse(client);
+    }
   }
 
   loadPlanInfo(planId: number) {
@@ -61,13 +71,17 @@ export class RegisterPlansComponent implements OnInit {
   registerToPlan() {
     if (!this.planId) return;
 
-    const clientData = localStorage.getItem('clientData');
-    if (!clientData) {
-      this.error = 'Debes iniciar sesión para registrarte.';
+    if (!this.uploadedFileUrl) {
+      this.error = "Debes subir el comprobante de pago antes de registrarte.";
       return;
     }
 
-    const client = JSON.parse(clientData);
+    const client = this.clientData;
+    if (!client) {
+      this.error = "Debes iniciar sesión para registrarte.";
+      return;
+    }
+
     const clientId = client.id;
 
     this.loading = true;
@@ -79,6 +93,7 @@ export class RegisterPlansComponent implements OnInit {
         clientId,
         planId: this.planId,
         startAt: new Date().toISOString(),
+        paymentImage: this.uploadedFileUrl, // ✅ enviar url al backend
       })
       .subscribe({
         next: (res) => {
@@ -91,6 +106,29 @@ export class RegisterPlansComponent implements OnInit {
           this.loading = false;
         },
       });
+  }
+
+  async onFileSelected(event: any): Promise<void> {
+    const file: File = event.target.files[0];
+    if (!file) return;
+
+    if (!this.clientData?.dni) {
+      alert("No se pudo subir la imagen: DNI no disponible.");
+      return;
+    }
+
+    this.isLoadingImage = true;
+    try {
+      const folderPath = `users/${this.clientData.dni}`;
+      const url = await this.firebaseStorage.uploadImage(file, folderPath);
+      this.uploadedFileUrl = url;
+      // Opcional: puedes guardar también en algún campo para enviar al backend
+    } catch (err: any) {
+      console.error("Error al subir imagen:", err);
+      alert(err.message || "Error al subir imagen");
+    } finally {
+      this.isLoadingImage = false;
+    }
   }
 
 }
