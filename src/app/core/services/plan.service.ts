@@ -79,4 +79,25 @@ export class PlanService {
     return this.http.delete(`${this.apiUrl}/${id}`, { headers });
   }
 
+  getActivePlans(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/activeList`).pipe(
+      catchError((error) => {
+        console.error("Error al obtener planes activos:", error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  getPlanById(id: number | string): Observable<any> {
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
+
+    return this.http.get(`${this.apiUrl}/${id}`, { headers }).pipe(
+      catchError((error) => {
+        console.error("Error al obtener plan por id:", error);
+        return throwError(() => error);
+      })
+    );
+  }
+
 }

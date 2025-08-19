@@ -32,6 +32,8 @@ import { VerifyEmailComponent } from '@components/verify-email/verify-email.comp
 
 // Cliente
 import { ProfileComponent } from '@views/profile/profile.component';
+import {AllPlansComponent} from '@views/allplans/allplans.component';
+import {RegisterPlansComponent} from '@views/registerplans/registerplans.component';
 
 export const routes: Routes = [
   /** Redirect raíz */
@@ -40,6 +42,7 @@ export const routes: Routes = [
   /** Públicas */
   { path: 'home', component: HomeComponent },
   { path: 'allevents', component: AllEventsComponent },
+  { path: 'allplans', component: AllPlansComponent },
   { path: 'verifycode', component: CodeByDniComponent },
   { path: 'soat', component: SoatComponent },
   { path: 'questions', component: QuestionsComponent },
@@ -48,7 +51,7 @@ export const routes: Routes = [
   { path: 'new-motorcycles', component: NewVehicleComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'roulette', component: RouletteComponent },
-
+  { path: 'registerPlans', component: RegisterPlansComponent},
   /** Auth (libre) con shell de AuthLayout */
   {
     path: 'login',
