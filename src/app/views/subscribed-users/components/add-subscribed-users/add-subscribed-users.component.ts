@@ -1,32 +1,37 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgIf, NgForOf } from '@angular/common';
+
 import { SubscriptionService } from '@core/services/subscription.service';
-import {Client} from '@/app/models/client.model';
 import { ClientService } from '@core/services/client.service';
-import {NgForOf, NgIf} from '@angular/common';
-import {PlanService} from '@core/services/plan.service';
+import { PlanService } from '@core/services/plan.service';
+import { Client } from '@/app/models/client.model';
 
 @Component({
   selector: 'app-add-subscribed-users',
   standalone: true,
   templateUrl: './add-subscribed-users.component.html',
   styleUrls: ['./add-subscribed-users.component.scss'],
-  imports: [FormsModule, NgIf, NgForOf]
+  imports: [FormsModule, NgIf, NgForOf],
 })
 export class AddSubscribedUsersComponent {
   @Output() created = new EventEmitter<void>();
   @Output() close = new EventEmitter<void>();
 
+  // --- UI state ---
+  dniInput = '';
+  clientData: Partial<Client> | null = null;
+  plans: Array<{ id: number; name: string }> = [];
+  errorMsg: string | null = null;
+  isSaving = false;
+
+  // --- form ---
   formData: { clientId: number | null; planId: number | null; startAt: string } = {
     clientId: null,
     planId: null,
-    startAt: ''
+    startAt: '', // yyyy-MM-dd
   };
-
-  dniInput: string = '';
-  clientData: Client | null = null;
-  plans: any[] = [];
 
   constructor(
     private subscriptionService: SubscriptionService,
@@ -35,63 +40,105 @@ export class AddSubscribedUsersComponent {
     private planService: PlanService,
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadPlans();
   }
 
-  save() {
-    // Validación simple
-    if (this.formData.clientId == null || this.formData.planId == null || !this.formData.startAt) {
-      console.error('Formulario incompleto');
-      return;
-    }
-
-    // Crear payload limpio sin nulls
-    const payload = {
-      clientId: this.formData.clientId,
-      planId: this.formData.planId,
-      startAt: this.formData.startAt
-    };
-
-    this.subscriptionService.create(payload).subscribe({
-      next: () => {
-        this.created.emit();
-        this.activeModal.close();
-      },
-      error: (err) => console.error('Error creating subscription', err)
-    });
+  /** True si la cuenta del cliente está verificada (soportando varios flags posibles) */
+  get isClientVerified(): boolean {
+    const c = this.clientData;
+    if (!c) return false;
+    return Boolean(
+      (c as any).isVerified ||
+      (c as any).verified ||
+      (c as any).emailVerified ||
+      (c as any).accountVerified ||
+      (c as any).verifiedAt
+    );
   }
 
-  lookupClient() {
-    if (!this.dniInput) return;
+  /** Buscar cliente por DNI y setear formData.clientId */
+  lookupClient(): void {
+    this.errorMsg = null;
+    const dni = this.dniInput?.trim();
+    if (!dni) return;
 
-    this.clientService.getClientNameByDni(this.dniInput).subscribe({
+    this.clientService.getClientNameByDni(dni).subscribe({
       next: (client) => {
         this.clientData = client;
-        this.formData.clientId = client.id; // guardamos el ID real
+        this.formData.clientId = client.id as any;
       },
       error: (err) => {
         this.clientData = null;
         this.formData.clientId = null;
-        if (err.status === 404) {
-          console.warn('Cliente no encontrado');
-          alert('Cliente no encontrado con este DNI');
-        } else {
-          console.error('Error buscando cliente', err);
-          alert('Error al buscar el cliente');
-        }
+        this.errorMsg =
+          err?.status === 404
+            ? 'Cliente no encontrado con este DNI.'
+            : 'Error al buscar el cliente.';
+        console.error('lookupClient error:', err);
       },
     });
   }
 
-  loadPlans() {
+  /** Cargar planes activos */
+  loadPlans(): void {
     this.planService.getPlanList(true).subscribe({
       next: (res) => {
-        this.plans = Array.isArray(res) ? res : [];
+        const list = Array.isArray(res) ? res : [];
+        this.plans = list.map((p: any) => ({ id: p.id, name: p.name }));
       },
       error: (err) => {
-        console.error('Error cargando planes', err);
+        this.errorMsg = 'Error cargando planes.';
+        console.error('loadPlans error:', err);
       },
     });
+  }
+
+  /** Guardar suscripción */
+  save(): void {
+    this.errorMsg = null;
+
+    if (!this.clientData) {
+      this.errorMsg = 'Primero busca y selecciona un cliente.';
+      return;
+    }
+    if (!this.isClientVerified) {
+      this.errorMsg = 'No es posible asignar una suscripción a un usuario no verificado.';
+      return;
+    }
+    if (!this.formData.planId || !this.formData.startAt) {
+      this.errorMsg = 'Completa el plan y la fecha de inicio.';
+      return;
+    }
+
+    const payload = {
+      clientId: this.formData.clientId!, // seguro a este punto
+      planId: this.formData.planId!,
+      startAt: this.formData.startAt,
+    };
+
+    this.isSaving = true;
+    this.subscriptionService.create(payload).subscribe({
+      next: () => {
+        this.isSaving = false;
+        this.created.emit();
+        this.activeModal.close(true);
+      },
+      error: (err) => {
+        this.isSaving = false;
+        this.errorMsg =
+          err?.error?.message ??
+          (err.status === 403
+            ? 'La cuenta del cliente no está verificada.'
+            : 'Error al crear la suscripción');
+        console.error('Error creating subscription', err);
+      },
+    });
+  }
+
+  /** Cerrar modal con evento para el padre */
+  onCancel(): void {
+    this.close.emit();
+    this.activeModal.dismiss();
   }
 }

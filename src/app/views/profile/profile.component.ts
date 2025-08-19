@@ -751,8 +751,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
     document.body.style.overflow = ""; // restaura scroll
   }
 
-  goToPlans() {
-    this.router.navigateByUrl("/home"); // ajusta la ruta si usas otra
+  goToProfile() {
+    this.router.navigateByUrl("/profile"); // ajusta la ruta si usas otra
   }
   // DI (ya tienes fb)
 

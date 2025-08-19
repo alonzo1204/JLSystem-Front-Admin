@@ -11,4 +11,8 @@ export interface Event {
   ticketsBought?: number;
   status: boolean;
   imageUrl?: string;
+
+  // 👇 nuevos (coinciden con tu modelo Sequelize)
+  accessType?: "public" | "subs_and_public" | "subs_only";
+  autoEnrollAnchor?: "event_start" | "now";
 }

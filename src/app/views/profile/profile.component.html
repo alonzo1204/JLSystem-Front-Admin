@@ -433,7 +433,7 @@
               <li>Novedades y promociones antes que nadie</li>
             </ul>
 
-            <button type="button" class="subs-btn" (click)="goToPlans()">
+            <button type="button" class="subs-btn" (click)="goToProfile()">
               Ver planes y suscribirme
             </button>
 
@@ -582,7 +582,7 @@
                 type="button"
                 class="btn btn-cancel-sub"
                 (click)="openCancelSubModal()"
-                [disabled]="!activeSub() || activeSub()?.status === 'canceled'"
+                [disabled]="!activeSub() || activeSub()?.status === 'canceled_grace'"
               >
                 Cancelar suscripción
               </button>
