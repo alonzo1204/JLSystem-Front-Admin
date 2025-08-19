@@ -97,7 +97,7 @@
             >Preguntas Frecuentes?</a
           >
         </li>
-        <li class="nav-item d-flex align-items-center mt-3">
+        <li class="nav-item d-flex align-items-center">
           <!-- Bloque de redes sociales + botón -->
           <div class="d-flex flex-column align-items-center me-3">
             <div class="d-flex mb-2">
@@ -131,14 +131,15 @@
               </a>
             </div>
             <a
-              class="btn btn-danger btn-sm d-none"
+              class="btn btn-danger btn-sm mt-2"
               [routerLink]="['/signup']"
               style="border-radius: 20px; font-weight: bold"
             >
               Suscríbete
             </a>
           </div>
-
+        </li>
+        <li class="nav-item ms-3">
           <!-- Si está logueado -->
           <div *ngIf="isLoggedIn; else loginLink" class="dropdown">
             <a
@@ -152,9 +153,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-start">
               <li>
-                <a class="dropdown-item" [routerLink]="['/profile']"
-                  >Mi perfil</a
-                >
+                <a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a>
               </li>
               <li><hr class="dropdown-divider" /></li>
               <li>
@@ -166,14 +165,9 @@
           <!-- Si NO está logueado -->
           <ng-template #loginLink>
             <a
-              class="nav-link p-0 d-none"
+              class="nav-link"
               [routerLink]="['/login']"
-              style="
-                font-size: 0.95rem;
-                font-weight: 500;
-                color: #fff;
-                white-space: nowrap;
-              "
+              style="font-size: 0.95rem; font-weight: 500; color: #fff; white-space: nowrap;"
             >
               Iniciar Sesión
             </a>
