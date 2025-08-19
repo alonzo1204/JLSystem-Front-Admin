@@ -37,6 +37,41 @@
 
                 </ul>
               </div>
+              <!-- Datos del cliente -->
+              <div *ngIf="clientData" class="mb-4">
+                <div class="mb-2">
+                  <label class="form-label">Nombre</label>
+                  <input type="text" class="form-control" [value]="clientData.firstName + ' ' + clientData.lastName" readonly>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">DNI</label>
+                  <input type="text" class="form-control" [value]="clientData.dni" readonly>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Correo</label>
+                  <input type="email" class="form-control" [value]="clientData.email" readonly>
+                </div>
+              </div>
+
+              <!-- Imagen comprobante -->
+              <div class="mb-3">
+                <label class="form-label">Comprobante de pago</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  accept="image/*"
+                  (change)="onFileSelected($event)"
+                />
+                <div *ngIf="isLoadingImage" class="mt-2">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                  </div>
+                  Subiendo imagen...
+                </div>
+                <div *ngIf="uploadedFileUrl" class="mt-2 text-success">
+                  Imagen subida correctamente.
+                </div>
+              </div>
 
               <!-- Botón de registro -->
               <div class="d-grid">

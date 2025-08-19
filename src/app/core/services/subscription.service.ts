@@ -27,6 +27,7 @@ export class SubscriptionService {
     planId?: number;
     planCode?: string;
     startAt?: string;
+    paymentImage?: string;
   }): Observable<any> {
     return this.http.post(`${this.apiUrl}`, data, {
       headers: this.getAuthHeaders(),
