@@ -21,6 +21,7 @@ export class ListSubscribedUsersComponent {
   @Output() togglePayment = new EventEmitter<AppSubscription>();
   @Output() viewReceipt = new EventEmitter<AppSubscription>();
   trackById = (_: number, s: AppSubscription) => s.id;
+  selectedReceiptUrl: string | null = null;
 
   badgeClass(s: AppSubscription["status"]) {
     return {
