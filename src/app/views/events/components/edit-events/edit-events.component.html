@@ -1,57 +1,116 @@
 <div class="modal-header">
   <h5 class="modal-title">Editar Evento</h5>
-  <button type="button" class="btn-close" (click)="close.emit()" aria-label="Close"></button>
+  <button
+    type="button"
+    class="btn-close"
+    (click)="close.emit()"
+    aria-label="Close"
+  ></button>
 </div>
 
 <div class="modal-body">
+  <div *ngIf="errorMessage" class="alert alert-danger py-2">
+    {{ errorMessage }}
+  </div>
+
   <form>
     <!-- Nombre -->
     <div class="row mb-3">
       <div class="col-md-12">
         <label class="form-label">Nombre del Evento *</label>
-        <input type="text" class="form-control" [(ngModel)]="selectedEvent.name" name="name"
-               required [class.is-invalid]="showValidation && !selectedEvent.name" />
-        <div *ngIf="showValidation && !selectedEvent.name" class="invalid-feedback">
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="selectedEvent.name"
+          name="name"
+          required
+          [class.is-invalid]="showValidation && !selectedEvent.name"
+        />
+        <div
+          *ngIf="showValidation && !selectedEvent.name"
+          class="invalid-feedback"
+        >
           El nombre del evento es obligatorio.
         </div>
       </div>
     </div>
 
-    <!-- Fecha inicio/fin -->
+    <!-- Fechas -->
     <div class="row mb-3">
       <div class="col-md-6">
         <label class="form-label">Fecha de Inicio *</label>
-        <input type="date" class="form-control" [(ngModel)]="selectedEvent.startDate" name="startDate"
-               required [class.is-invalid]="showValidation && !selectedEvent.startDate" />
-        <div *ngIf="showValidation && !selectedEvent.startDate" class="invalid-feedback">
+        <input
+          type="date"
+          class="form-control"
+          [(ngModel)]="selectedEvent.startDate"
+          name="startDate"
+          required
+          [class.is-invalid]="showValidation && !selectedEvent.startDate"
+        />
+        <div
+          *ngIf="showValidation && !selectedEvent.startDate"
+          class="invalid-feedback"
+        >
           La fecha de inicio es obligatoria.
         </div>
       </div>
       <div class="col-md-6">
         <label class="form-label">Fecha de Fin *</label>
-        <input type="date" class="form-control" [(ngModel)]="selectedEvent.endDate" name="endDate"
-               required [class.is-invalid]="showValidation && !selectedEvent.endDate" />
-        <div *ngIf="showValidation && !selectedEvent.endDate" class="invalid-feedback">
+        <input
+          type="date"
+          class="form-control"
+          [(ngModel)]="selectedEvent.endDate"
+          name="endDate"
+          required
+          [class.is-invalid]="showValidation && !selectedEvent.endDate"
+        />
+        <div
+          *ngIf="showValidation && !selectedEvent.endDate"
+          class="invalid-feedback"
+        >
           La fecha de fin es obligatoria.
         </div>
       </div>
     </div>
 
-    <!-- Precio / Tickets / Premio -->
+    <!-- Precio / Cupos / Tickets por cupo -->
     <div class="row mb-3">
       <div class="col-md-4">
         <label class="form-label">Precio *</label>
-        <input type="number" class="form-control" [(ngModel)]="selectedEvent.price" name="price"
-               required [class.is-invalid]="showValidation && selectedEvent.price == null" />
-        <div *ngIf="showValidation && selectedEvent.price == null" class="invalid-feedback">
+        <input
+          type="number"
+          class="form-control"
+          [(ngModel)]="selectedEvent.price"
+          name="price"
+          min="0"
+          step="0.01"
+          required
+          [class.is-invalid]="showValidation && selectedEvent.price == null"
+        />
+        <div
+          *ngIf="showValidation && selectedEvent.price == null"
+          class="invalid-feedback"
+        >
           El precio es obligatorio.
         </div>
       </div>
       <div class="col-md-4">
-        <label class="form-label">Tickets *</label>
-        <input type="number" class="form-control" [(ngModel)]="selectedEvent.ticketCount" name="ticketCount"
-               required [class.is-invalid]="showValidation && selectedEvent.ticketCount == null" />
-        <div *ngIf="showValidation && selectedEvent.ticketCount == null" class="invalid-feedback">
+        <label class="form-label">Cupos Totales *</label>
+        <input
+          type="number"
+          class="form-control"
+          [(ngModel)]="selectedEvent.ticketCount"
+          name="ticketCount"
+          min="1"
+          required
+          [class.is-invalid]="
+            showValidation && selectedEvent.ticketCount == null
+          "
+        />
+        <div
+          *ngIf="showValidation && selectedEvent.ticketCount == null"
+          class="invalid-feedback"
+        >
           La cantidad de tickets es obligatoria.
         </div>
       </div>
@@ -62,10 +121,16 @@
           class="form-control"
           [(ngModel)]="selectedEvent.ticketsPerSlot"
           name="ticketsPerSlot"
+          min="1"
           required
-          [class.is-invalid]="showValidation && selectedEvent.ticketsPerSlot == null"
+          [class.is-invalid]="
+            showValidation && selectedEvent.ticketsPerSlot == null
+          "
         />
-        <div *ngIf="showValidation && selectedEvent.ticketsPerSlot == null" class="invalid-feedback">
+        <div
+          *ngIf="showValidation && selectedEvent.ticketsPerSlot == null"
+          class="invalid-feedback"
+        >
           Este valor es obligatorio.
         </div>
       </div>
@@ -74,61 +139,145 @@
     <!-- Descripción -->
     <div class="mb-3">
       <label class="form-label">Descripción</label>
-      <textarea class="form-control" [(ngModel)]="selectedEvent.description" name="description" rows="3"></textarea>
+      <textarea
+        class="form-control"
+        [(ngModel)]="selectedEvent.description"
+        name="description"
+        rows="3"
+      ></textarea>
     </div>
 
-<!-- Imagen actual -->
-<div class="mb-3" *ngIf="selectedEvent.imageUrl">
-  <label class="form-label">Imagen Actual</label>
-  <div class="text-center">
-    <img [src]="selectedEvent.imageUrl" alt="Imagen actual"
-         class="img-thumbnail shadow-sm" style="width: 120px; height: 120px; object-fit: contain;" />
-  </div>
-</div>
+    <!-- Tipo de Acceso y Ancla de Auto-Enrol -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Tipo de Acceso *</label>
+        <select
+          class="form-select"
+          [(ngModel)]="selectedEvent.accessType"
+          name="accessType"
+          required
+        >
+          <option *ngFor="let t of accessTypes" [value]="t.value">
+            {{ t.label }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Ancla de Auto-Enrol *</label>
+        <select
+          class="form-select"
+          [(ngModel)]="selectedEvent.autoEnrollAnchor"
+          name="autoEnrollAnchor"
+          required
+        >
+          <option *ngFor="let a of anchors" [value]="a.value">
+            {{ a.label }}
+          </option>
+        </select>
+        <div class="form-text">
+          “Inicio del evento”: auto-inscribe al llegar la fecha de inicio.
+          “Ahora”: auto-inscribe inmediatamente.
+        </div>
+      </div>
+    </div>
 
-<!-- Subir nueva imagen -->
-<!-- ⬇️ Aquí el bloque que te pasé -->
+    <!-- Publicación -->
+    <div class="mb-3 form-check form-switch">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="statusSwitch"
+        [(ngModel)]="selectedEvent.status"
+        name="status"
+      />
+      <label class="form-check-label" for="statusSwitch"
+        >Evento publicado</label
+      >
+    </div>
 
+    <!-- Imagen actual (centrada) -->
+    <div class="mb-3" *ngIf="selectedEvent.imageUrl">
+      <label class="form-label">Imagen Actual</label>
+      <div class="d-flex justify-content-center">
+        <img
+          [src]="selectedEvent.imageUrl"
+          alt="Imagen actual"
+          class="img-thumbnail shadow-sm d-block"
+          style="
+            width: 160px;
+            height: 160px;
+            object-fit: contain;
+            object-position: center center;
+          "
+        />
+      </div>
+    </div>
 
-<!-- Subir nueva imagen -->
-<div class="mb-3">
-  <label class="form-label">Actualizar Imagen</label>
-  <input type="file" class="form-control" accept="image/*" (change)="onFileSelected($event)">
-</div>
+    <!-- Subir nueva imagen -->
+    <div class="mb-3">
+      <label class="form-label">Actualizar Imagen</label>
+      <input
+        type="file"
+        class="form-control"
+        accept="image/*"
+        (change)="onFileSelected($event)"
+      />
+    </div>
 
-<!-- Cargando imagen -->
-<div *ngIf="isLoadingImage" class="d-flex align-items-center justify-content-center mt-2">
-  <strong>Cargando imagen...</strong>
-  <div class="spinner-border ms-2 text-primary" role="status" aria-hidden="true"></div>
-</div>
+    <!-- Cargando imagen -->
+    <div *ngIf="isLoadingImage" class="d-flex align-items-center mt-2">
+      <strong>Cargando imagen...</strong>
+      <div class="spinner-border ms-2 text-primary" role="status"></div>
+    </div>
 
-<!-- Vista previa -->
-<div *ngIf="uploadedFile?.url" class="text-center mt-2">
-  <p class="fw-semibold">Vista previa:</p>
-  <img [src]="uploadedFile?.url" alt="Vista previa" class="img-thumbnail shadow-sm"
-       style="width: 120px; height: 120px; object-fit: contain;" />
-</div>
-
+    <!-- Vista previa de la nueva imagen -->
+    <div *ngIf="uploadedFile?.url" class="mt-2">
+      <p class="fw-semibold mb-1">Vista previa:</p>
+      <img
+        [src]="uploadedFile?.url"
+        alt="Vista previa"
+        class="img-thumbnail shadow-sm"
+        style="width: 120px; height: 120px; object-fit: contain"
+      />
+    </div>
   </form>
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-secondary" (click)="close.emit()">Cerrar</button>
-  <button type="button" class="btn btn-primary" [disabled]="isLoadingImage" (click)="updateEvent()">Guardar</button>
+  <button
+    type="button"
+    class="btn btn-light"
+    (click)="close.emit()"
+    [disabled]="isSaving || isLoadingImage"
+  >
+    Cancelar
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary"
+    (click)="updateEvent()"
+    [disabled]="isSaving || isLoadingImage"
+  >
+    <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+    Guardar
+  </button>
 </div>
 
-<!-- Modal: Éxito -->
+<!-- Modal éxito -->
 <ng-template #updateSuccessModal let-modal>
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">
       <h4 class="modal-title">✔ Evento actualizado</h4>
-      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
+      <button
+        class="btn-close btn-close-white"
+        (click)="modal.dismiss()"
+      ></button>
     </div>
     <div class="modal-body">
-      <p>Los datos del evento fueron actualizados correctamente.</p>
+      <p>Los cambios del evento fueron guardados correctamente.</p>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
+      <button class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
     </div>
   </div>
 </ng-template>

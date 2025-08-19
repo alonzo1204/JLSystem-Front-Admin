@@ -9,3 +9,81 @@
 
 @import "../public/assets/scss/icons.scss";
 @import "../public/assets/scss/app.scss";
+
+/* Contenedor “glass” (el AuthLayout ya pone fondo/overlay) */
+.login-hero {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 0px);
+  padding: 24px;
+}
+
+.login-card {
+  width: min(94vw, 420px);
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid rgba(107, 61, 240, 0.15); /* violeta suave */
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+  backdrop-filter: saturate(120%) blur(2px);
+  position: relative;
+}
+
+/* Badge superior */
+.login-badge {
+  position: absolute;
+  top: -12px; left: 16px;
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  color: #fff; padding: 6px 10px; border-radius: 999px;
+  font-weight: 700; font-size: .8rem;
+}
+
+/* Titulares */
+.title { font-weight: 800; letter-spacing: .3px; }
+.subtitle { margin-top: -4px; }
+
+/* Inputs con “neón” */
+.input-group-neo .input-group-text {
+  background: #f6f3ff; border-color: #e9e3ff; font-weight: 700;
+}
+.input-group-neo .form-control {
+  border-color: #e9e3ff;
+}
+.input-group-neo .form-control:focus {
+  border-color: #6b3df0;
+  box-shadow: 0 0 0 0.2rem rgba(107, 61, 240, 0.15);
+}
+.toggle-eye {
+  border-color: #e9e3ff;
+  background: #fff;
+}
+
+/* Botones */
+.btn-neo {
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  border: none; color: #fff; font-weight: 800;
+  padding: 10px 14px; border-radius: 12px;
+  transition: transform .06s ease;
+}
+.btn-neo:active { transform: translateY(1px) scale(.99); }
+
+.btn-outline-neo {
+  border: 2px solid #e9e3ff; background: #fff; font-weight: 700;
+  border-radius: 12px; color: #6b3df0;
+}
+.btn-outline-neo:disabled { opacity: 0.7; }
+
+/* Divider fancy */
+.divider {
+  display: flex; align-items: center; gap: 12px; color: #6c757d; margin: 8px 0 12px;
+}
+.divider::before, .divider::after {
+  content: ""; flex: 1 1 auto; height: 2px; background: linear-gradient(90deg, transparent, #eee, transparent);
+}
+
+/* Links */
+.link-neo { color: #6b3df0; text-decoration: none; }
+.link-neo:hover { text-decoration: underline; }
+
+/* Alerts */
+.alert { border-radius: 10px; }

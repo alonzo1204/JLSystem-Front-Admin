@@ -10,6 +10,11 @@
 
 <div class="modal-body">
   <form (ngSubmit)="updateClient()" novalidate>
+    <div *ngIf="errorMessage" class="alert alert-danger py-2 mb-3">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Nombre -->
     <div class="mb-3">
       <label for="firstName" class="form-label">Nombre</label>
       <input
@@ -23,6 +28,7 @@
       <div class="invalid-feedback">El nombre es obligatorio.</div>
     </div>
 
+    <!-- Apellido -->
     <div class="mb-3">
       <label for="lastName" class="form-label">Apellido</label>
       <input
@@ -36,6 +42,7 @@
       <div class="invalid-feedback">El apellido es obligatorio.</div>
     </div>
 
+    <!-- DNI -->
     <div class="mb-3">
       <label for="dni" class="form-label">DNI</label>
       <input
@@ -49,6 +56,7 @@
       <div class="invalid-feedback">El DNI es obligatorio.</div>
     </div>
 
+    <!-- Email -->
     <div class="mb-3">
       <label for="email" class="form-label">Correo Electrónico</label>
       <input
@@ -64,6 +72,7 @@
       </div>
     </div>
 
+    <!-- Teléfono -->
     <div class="mb-3">
       <label for="phone" class="form-label">Teléfono</label>
       <input
@@ -75,40 +84,92 @@
       />
     </div>
 
+    <!-- Notas -->
     <div class="mb-3">
-      <label for="notes" class="form-label">Notas del Usuario (Solo Admin puede ver estas Anotaciones)</label>
-      <input
-        type="notes"
+      <label for="notes" class="form-label"
+        >Notas del Usuario (Solo Admin)</label
+      >
+      <textarea
         id="notes"
         class="form-control"
+        rows="3"
         [(ngModel)]="editClient.notes"
         name="notes"
         [class.is-invalid]="showValidation && !editClient.notes"
-      />
-      <div class="invalid-feedback">
-        El correo es obligatorio y debe ser válido.
-      </div>
+        placeholder="Anotaciones internas sobre el cliente…"
+      ></textarea>
+      <div class="invalid-feedback">Las notas son obligatorias.</div>
     </div>
-    <div *ngIf="errorMessage" class="alert alert-danger">
-      {{ errorMessage }}
+
+    <!-- Verificación (admin-only, sin token) -->
+    <div class="mb-2">
+      <label class="form-label d-block">Verificación de cuenta (admin)</label>
+      <div class="d-flex align-items-center">
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [checked]="verifiedSwitch || isClientVerified"
+            [disabled]="verifying"
+            (change)="onAdminToggleVerify($event)"
+          />
+          <label class="form-check-label ms-2">
+            {{
+              verifiedSwitch || isClientVerified
+                ? "Cuenta verificada"
+                : "Verificar cuenta"
+            }}
+          </label>
+        </div>
+
+        <span
+          class="ms-3 badge"
+          [ngClass]="{
+            'bg-success': verifiedSwitch || isClientVerified,
+            'bg-secondary': !(verifiedSwitch || isClientVerified)
+          }"
+        >
+          {{
+            verifiedSwitch || isClientVerified
+              ? "Cuenta Verificada"
+              : "Cuenta Aún No Verificada"
+          }}
+        </span>
+
+        <div *ngIf="verifying" class="ms-3 small text-muted">
+          Procesando…
+          <span class="spinner-border spinner-border-sm ms-1"></span>
+        </div>
+      </div>
+      <div class="form-text">
+        Este toggle permite verificar y desverificar sin token (sólo admin).
+      </div>
     </div>
   </form>
 </div>
 
 <div class="modal-footer">
-  <button class="btn btn-secondary" (click)="cancel()" [disabled]="isLoading">
+  <button
+    class="btn btn-secondary"
+    (click)="cancel()"
+    [disabled]="isLoading || verifying"
+  >
     Cancelar
   </button>
   <button
     class="btn btn-primary"
     (click)="updateClient()"
-    [disabled]="isLoading"
+    [disabled]="isLoading || verifying"
   >
+    <span
+      *ngIf="isLoading"
+      class="spinner-border spinner-border-sm me-2"
+    ></span>
     Guardar
   </button>
 </div>
 
-<!-- Modal de éxito -->
 <ng-template #updateSuccessModal let-modal>
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">

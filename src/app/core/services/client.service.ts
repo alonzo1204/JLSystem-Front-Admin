@@ -155,4 +155,25 @@ export class ClientService {
       })
       .pipe(map((res: any) => res as Client));
   }
+
+  adminVerifyClient(clientId: number) {
+    return this.http.post(
+      `${this.apiUrl}/${clientId}/verify`,
+      {},
+      {
+        headers: this.buildHeaders("admin"), // ⬅️ con Authorization
+      }
+    );
+  }
+
+  // (Opcional)
+  adminUnverifyClient(clientId: number) {
+    return this.http.post(
+      `${this.apiUrl}/${clientId}/unverify`,
+      {},
+      {
+        headers: this.buildHeaders("admin"),
+      }
+    );
+  }
 }

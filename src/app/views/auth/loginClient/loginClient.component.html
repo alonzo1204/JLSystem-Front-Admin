@@ -1,47 +1,79 @@
-<section class="login-container">
-  <h4 class="fw-semibold mb-2">Inicia sesión en tu cuenta</h4>
+<section class="login-hero">
+  <div class="login-card">
+    <div class="login-badge">Bienvenido, Rider 🏁</div>
+    <h4 class="mb-1 title">Inicia sesión</h4>
+    <p class="text-muted mb-3 subtitle">Tu garage digital te espera.</p>
 
-  <p class="text-muted mb-4">
-    Ingresa tu correo electrónico y contraseña para acceder.
-  </p>
+    <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
+      {{ errorMessage }}
+    </p>
 
-  <p *ngIf="errorMessage.length > 0" class="fs-14 text-danger">
-    {{ errorMessage }}
-  </p>
+    <form [formGroup]="signInForm" (ngSubmit)="login()" novalidate>
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label">Correo electrónico</label>
+        <div class="input-group input-group-neo">
+          <span class="input-group-text">📧</span>
+          <input
+            formControlName="email"
+            type="email"
+            class="form-control"
+            placeholder="tucorreo@ejemplo.com"
+            [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
+          />
+        </div>
+        <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback d-block">
+          <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
+          <div *ngIf="formValues['email'].errors?.['email']">Formato de correo inválido.</div>
+        </div>
+      </div>
 
-  <form [formGroup]="signInForm" (ngSubmit)="login()" class="text-start mb-3">
-    <div class="mb-3">
-      <label class="form-label" for="example-email">Correo electrónico</label>
-      <input
-        formControlName="email"
-        type="email"
-        id="example-email"
-        class="form-control"
-        placeholder="Ingresa tu correo electrónico"
-        [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
-      />
-    </div>
+      <!-- Password -->
+      <div class="mb-2">
+        <label class="form-label">Contraseña</label>
+        <div class="input-group input-group-neo">
+          <span class="input-group-text">🔒</span>
+          <input
+            formControlName="password"
+            [type]="passwordVisible ? 'text' : 'password'"
+            class="form-control"
+            placeholder="••••••••"
+            [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
+          />
+          <button type="button" class="btn btn-outline-secondary toggle-eye" (click)="passwordVisible = !passwordVisible">
+            {{ passwordVisible ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback d-block">
+          Contraseña requerida.
+        </div>
+      </div>
 
-    <div class="mb-3">
-      <label class="form-label" for="example-password">Contraseña</label>
-      <input
-        type="password"
-        formControlName="password"
-        id="example-password"
-        class="form-control"
-        placeholder="Ingresa tu contraseña"
-        [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
-      />
-    </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <label class="form-check-label small text-muted d-flex align-items-center gap-2">
+          <input type="checkbox" class="form-check-input me-1" />
+          Recordarme
+        </label>
+        <a routerLink="/forgot-password" class="link-neo">¿Olvidaste tu contraseña?</a>
+      </div>
 
-    <div class="d-grid">
-      <button class="btn btn-primary" type="submit">Iniciar sesión</button>
-    </div>
-  </form>
+      <button class="btn btn-neo w-100 mb-3" type="submit">
+        Entrar
+      </button>
 
-  <!-- 🔹 Enlace al registro -->
-  <p class="text-center mt-3">
-    ¿No tienes cuenta?
-    <a routerLink="/signup" class="fw-semibold">Regístrate aquí</a>
-  </p>
+      <div class="divider">
+        <span>o continúa con</span>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-neo flex-fill" disabled>Google</button>
+        <button type="button" class="btn btn-outline-neo flex-fill" disabled>Apple</button>
+      </div>
+    </form>
+
+    <p class="text-center mt-3 mb-0">
+      ¿No tienes cuenta?
+      <a routerLink="/signup" class="link-neo fw-semibold">Regístrate aquí</a>
+    </p>
+  </div>
 </section>
