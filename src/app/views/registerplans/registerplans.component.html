@@ -1,0 +1,69 @@
+<app-header></app-header>
+
+<div class="wrapper">
+  <!-- Banner -->
+  <div class="page-header">
+    <div class="banner-container">
+      <img
+        src="assets/img-webp/banner-prueba.webp"
+        alt="Banner del Plan"
+        class="banner-image"
+      />
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <section class="info-form-section flyer-background text-white py-5">
+    <div class="container position-relative z-1">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <div class="card form-glass p-4">
+            <div class="card-body">
+              <h4 class="card-title text-center mb-4">
+                ¡Regístrate al <strong>{{ planInfo?.name }}</strong>!
+              </h4>
+
+
+              <!-- Información del plan -->
+              <div class="plan-details mb-4 text-center">
+                <p>
+                  <span class="badge bg-success fs-6">
+                    {{ planInfo?.price }} {{ planInfo?.currency }}
+                  </span>
+                </p>
+
+                <ul class="list-unstyled">
+                  <li>{{ planInfo?.code }}</li>
+
+                </ul>
+              </div>
+
+              <!-- Botón de registro -->
+              <div class="d-grid">
+                <button
+                  class="btn btn-primary btn-lg w-100"
+                  (click)="registerToPlan()"
+                  [disabled]="loading"
+                >
+                  {{ loading ? 'Registrando...' : 'Registrarme al plan' }}
+                </button>
+              </div>
+
+              <!-- Mensajes -->
+              <div *ngIf="error" class="alert alert-danger mt-3">
+                {{ error }}
+              </div>
+              <div *ngIf="success" class="alert alert-success mt-3">
+                {{ success }}
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<app-footer></app-footer>

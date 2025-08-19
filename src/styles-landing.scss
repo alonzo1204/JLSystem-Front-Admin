@@ -4447,3 +4447,70 @@ textarea:focus {
   .jl-modal__actions { flex-direction: column-reverse; align-items: stretch; }
   .btn { width: 100%; }
 }
+
+
+/* modal.component.scss */
+.custom-modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.custom-modal {
+  background: #1e1e2f; /* fondo oscuro elegante */
+  padding: 2rem;
+  border-radius: 1rem;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: #fff;
+}
+
+.modal-message {
+  color: #ccc;
+  margin-bottom: 2rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.btn-login,
+.btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  height: 42px;
+  padding: 0 1.2rem;
+  border-radius: 0.5rem;
+  font-weight: bold;
+  text-decoration: none;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.btn-login {
+  background: #6b4efc;
+  color: #fff;
+}
+
+.btn-close {
+  background: #333;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
