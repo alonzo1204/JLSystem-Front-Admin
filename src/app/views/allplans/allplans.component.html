@@ -1,0 +1,64 @@
+<app-header></app-header>
+
+<div class="wrapper">
+  <div class="page-header"></div>
+
+  <section class="eventos-section" style="margin-top: 5rem;">
+    <h2 class="text-center">Planes Disponibles</h2>
+
+    <!-- SPINNER -->
+    <div *ngIf="loadingPlans" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <!-- SIN PLANES -->
+    <div
+      *ngIf="!loadingPlans && publicPlans.length === 0"
+      class="text-muted text-center"
+    >
+      No hay planes disponibles.
+    </div>
+
+    <!-- CON PLANES -->
+    <div class="event-grid" *ngIf="!loadingPlans && publicPlans.length > 0">
+      <a
+        class="event-card"
+        *ngFor="let plan of publicPlans; index as i"
+        [style.--i]="i"
+        (click)="goToRegisterPlan(plan.id)"
+      >
+        <img
+          [src]="plan.imageUrl || 'assets/img-webp/placeholder.webp'"
+          alt="Plan"
+        />
+      </a>
+    </div>
+  </section>
+
+  <!-- Modal personalizado -->
+  <div class="custom-modal-backdrop" *ngIf="showLoginModal">
+    <div class="custom-modal">
+      <h2 class="modal-title">⚠ Atención</h2>
+      <p class="modal-message">
+        Necesitas Iniciar Sesion para registrarte en un plan.
+      </p>
+
+      <div class="modal-actions">
+        <a routerLink="/login" class="btn-login">Ir a iniciar sesión</a>
+        <button (click)="closeModal()" class="btn-close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>
+
+
+
+
+
+
+
+
