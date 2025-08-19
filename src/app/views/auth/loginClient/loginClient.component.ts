@@ -2,14 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import {
   FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { ClientService } from '@core/services/client.service';
 import { NgClass, NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-login-client',
   standalone: true,
-  imports: [NgClass, FormsModule, ReactiveFormsModule, NgIf],
+  imports: [NgClass, FormsModule, ReactiveFormsModule, NgIf, RouterLink],
   templateUrl: './loginClient.component.html',
   styleUrls: ['./loginClient.component.scss'],
 })

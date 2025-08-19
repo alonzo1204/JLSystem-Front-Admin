@@ -8,14 +8,14 @@ import {
   Validators,
 } from "@angular/forms";
 import { ClientService } from "@core/services/client.service";
-import { Router } from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import { NgClass, NgIf } from "@angular/common";
 
 @Component({
   selector: "app-register-client",
   standalone: true,
   templateUrl: "./registerClient.component.html",
-  imports: [ReactiveFormsModule, NgClass, NgIf],
+  imports: [ReactiveFormsModule, NgClass, NgIf, RouterLink],
   styleUrls: ["./registerClient.component.scss"],
 })
 export class RegisterClientComponent implements OnInit {
