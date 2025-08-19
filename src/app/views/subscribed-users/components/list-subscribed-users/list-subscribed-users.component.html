@@ -62,7 +62,7 @@
           >
             Ver foto
           </button>
-          <span *ngIf="!sub.receiptImageUrl">—</span>
+          <span *ngIf="!sub.receiptImageUrl"></span>
         </td>
         <td>
           <button class="btn btn-sm btn-primary me-2" (click)="onEdit(sub)">
@@ -77,29 +77,3 @@
   </table>
 </div>
 
-<!-- Modal de imagen -->
-<ng-template #receiptModal let-modal>
-  <div class="modal-header">
-    <h5 class="modal-title">Comprobante de pago</h5>
-    <button
-      type="button"
-      class="btn-close"
-      aria-label="Close"
-      (click)="modal.close()"
-    ></button>
-  </div>
-  <div class="modal-body p-0">
-    <div class="text-center p-2">
-      <img
-        *ngIf="selectedReceiptUrl; else noImg"
-        [src]="selectedReceiptUrl"
-        alt="Comprobante de pago"
-        class="img-fluid"
-        style="max-height: 75vh; object-fit: contain"
-      />
-      <ng-template #noImg>
-        <div class="text-muted">Sin comprobante disponible.</div>
-      </ng-template>
-    </div>
-  </div>
-</ng-template>

@@ -1,6 +1,11 @@
 <div class="modal-header">
   <h5 class="modal-title">Agregar Suscripción</h5>
-  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
 </div>
 <div class="modal-body">
   <form>
@@ -16,7 +21,13 @@
           placeholder="Ingrese DNI"
           required
         />
-        <button class="btn btn-outline-secondary" type="button" (click)="lookupClient()">Buscar</button>
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          (click)="lookupClient()"
+        >
+          Buscar
+        </button>
       </div>
     </div>
 
@@ -25,10 +36,27 @@
       <p><strong>Nombre:</strong> {{ clientData.firstName }}</p>
       <p><strong>Apellido:</strong> {{ clientData.lastName }}</p>
       <p><strong>Email:</strong> {{ clientData.email }}</p>
+      <p>
+        <strong>Verificación:</strong>
+        {{
+          clientData?.isVerified
+            ? "Cuenta Verificada"
+            : "Cuenta Aún No Verificada"
+        }}
+      </p>
+      <!-- ⚠ Aviso si NO está verificado -->
+      <div *ngIf="!isClientVerified" class="alert alert-warning mt-2 mb-0">
+        No es posible asignar una suscripción a un usuario no verificado.
+      </div>
     </div>
     <div class="mb-3">
       <label class="form-label">Plan</label>
-      <select class="form-select" [(ngModel)]="formData.planId" name="planId" required>
+      <select
+        class="form-select"
+        [(ngModel)]="formData.planId"
+        name="planId"
+        required
+      >
         <option value="" disabled selected>Seleccione un plan</option>
         <option *ngFor="let plan of plans" [value]="plan.id">
           {{ plan.name }}
@@ -37,11 +65,29 @@
     </div>
     <div class="mb-3">
       <label class="form-label">Fecha de Inicio</label>
-      <input type="date" class="form-control" [(ngModel)]="formData.startAt" name="startAt" required>
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="formData.startAt"
+        name="startAt"
+        required
+      />
     </div>
   </form>
 </div>
+<!-- Mensaje de error general (por ejemplo, del backend 403) -->
+<div *ngIf="errorMsg" class="alert alert-danger mb-3">
+  {{ errorMsg }}
+</div>
 <div class="modal-footer">
-  <button class="btn btn-light" (click)="activeModal.dismiss()">Cancelar</button>
-  <button class="btn btn-primary" (click)="save()">Guardar</button>
+  <button class="btn btn-light" (click)="activeModal.dismiss()">
+    Cancelar
+  </button>
+  <button
+    class="btn btn-primary"
+    (click)="save()"
+    [disabled]="!clientData || !isClientVerified"
+  >
+    Guardar
+  </button>
 </div>

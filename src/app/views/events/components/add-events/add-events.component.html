@@ -112,9 +112,45 @@
           required
           [class.is-invalid]="showValidation && newEvent.ticketsPerSlot == null"
         />
-        <div *ngIf="showValidation && newEvent.ticketsPerSlot == null" class="invalid-feedback">
+        <div
+          *ngIf="showValidation && newEvent.ticketsPerSlot == null"
+          class="invalid-feedback"
+        >
           Este valor es obligatorio.
         </div>
+      </div>
+    </div>
+
+    <!-- Acceso + Auto-enrol -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Tipo de Acceso *</label>
+        <select
+          class="form-select"
+          [(ngModel)]="newEvent.accessType"
+          name="accessType"
+        >
+          <option value="public">Público</option>
+          <option value="subs_and_public">Suscriptores y público</option>
+          <option value="subs_only">Solo suscriptores</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Ancla de Auto-Enrol</label>
+        <select
+          class="form-select"
+          [(ngModel)]="newEvent.autoEnrollAnchor"
+          name="autoEnrollAnchor"
+          [disabled]="!canAutoEnroll"
+        >
+          <option value="event_start">Inicio del evento</option>
+          <option value="now">Ahora</option>
+        </select>
+        <small class="text-muted">
+          Se usa solo si el acceso es de suscriptores (subs_only /
+          subs_and_public).
+        </small>
       </div>
     </div>
 

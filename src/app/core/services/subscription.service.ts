@@ -98,10 +98,15 @@ export class SubscriptionService {
   }
 
   /** Actualiza suscripción */
-  update(subscriptionId: number, data: any): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${subscriptionId}`, data, {
-      headers: this.getAuthHeaders(),
-    });
+  update(id: number, body: any) {
+    return this.http.put<{ message: string; subscription: Subscription }>(
+      `${this.apiUrl}/${id}`,
+      body,
+      {
+        headers: this.getAuthHeaders(), // si usas JWT
+        // withCredentials: true,         // si usas cookies de sesión
+      }
+    );
   }
 
   /** Elimina suscripción (hard delete) */
