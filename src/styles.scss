@@ -1,89 +1,225 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================
+   Imports
+   ========================= */
 @import "../node_modules/leaflet/dist/leaflet.css";
 @import "flatpickr/dist/flatpickr.css";
 @import "nouislider/dist/nouislider.css";
 @import "quill/dist/quill.snow.css";
 @import "quill/dist/quill.bubble.css";
-
 // @import "simplebar/dist/simplebar.min.css";
 
 @import "../public/assets/scss/icons.scss";
 @import "../public/assets/scss/app.scss";
 
-/* Contenedor “glass” (el AuthLayout ya pone fondo/overlay) */
-.login-hero {
-  display: grid;
-  place-items: center;
-  min-height: calc(100vh - 0px);
-  padding: 24px;
+/* =========================
+   Tokens & Card (Login)
+   ========================= */
+.login-hero{
+  display:grid; place-items:center;
+  min-height:100vh; padding:24px;
 }
 
-.login-card {
-  width: min(94vw, 420px);
-  background: rgba(255, 255, 255, 0.96);
-  border: 2px solid rgba(107, 61, 240, 0.15); /* violeta suave */
+.login-card{
+  width:100%;
+  background: rgba(255,255,255,.96);
+  border: 2px solid rgba(107,61,240,.15);
   border-radius: 18px;
   padding: 22px 20px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 14px 40px rgba(0,0,0,.25);
   backdrop-filter: saturate(120%) blur(2px);
   position: relative;
 }
 
-/* Badge superior */
-.login-badge {
-  position: absolute;
-  top: -12px; left: 16px;
-  background: linear-gradient(135deg, #6b3df0, #8a5bff);
-  color: #fff; padding: 6px 10px; border-radius: 999px;
-  font-weight: 700; font-size: .8rem;
+.login-badge{
+  position:absolute; top:-12px; left:16px;
+  background: linear-gradient(135deg,#6b3df0,#8a5bff);
+  color:#fff; padding:6px 10px; border-radius:999px;
+  font-weight:700; font-size:.8rem;
 }
 
-/* Titulares */
-.title { font-weight: 800; letter-spacing: .3px; }
-.subtitle { margin-top: -4px; }
+.title{ font-weight:800; letter-spacing:.3px; }
+.subtitle{ margin-top:-4px; }
 
-/* Inputs con “neón” */
-.input-group-neo .input-group-text {
-  background: #f6f3ff; border-color: #e9e3ff; font-weight: 700;
+/* =========================
+   Input group “neo” (global)
+   ========================= */
+/* Contenedor cápsula: mismos bordes/radios para input + icono + ojo */
+.input-group-neo{
+  display:flex; align-items:stretch; gap:0;
+  border:1px solid #e9e3ff; border-radius:12px;
+  background:#fff; overflow:hidden;
 }
-.input-group-neo .form-control {
-  border-color: #e9e3ff;
+.input-group-neo .input-group-text{
+  display:flex; align-items:center; justify-content:center;
+  min-width:40px; padding:0 10px;
+  border:0; background:#f6f3ff;
+  font-weight:700;
 }
-.input-group-neo .form-control:focus {
-  border-color: #6b3df0;
-  box-shadow: 0 0 0 0.2rem rgba(107, 61, 240, 0.15);
+.input-group-neo .form-control{
+  border:0; box-shadow:none; height:44px; padding:10px 12px;
 }
-.toggle-eye {
-  border-color: #e9e3ff;
-  background: #fff;
+.input-group-neo .form-control:focus{ box-shadow:none; } /* el foco lo lleva el contenedor */
+.input-group-neo .toggle-eye{
+  border:0; border-left:1px solid #e9e3ff;
+  background:#fff; height:44px; min-width:44px;
+  border-radius:0; display:flex; align-items:center; justify-content:center;
+  line-height:1; padding:0 10px;
 }
+/* Focus/Invalid */
+.input-group-neo:focus-within{
+  border-color:#6b3df0;
+  box-shadow:0 0 0 .2rem rgba(107,61,240,.15);
+}
+.input-group-neo .form-control.is-invalid{ box-shadow:none; }
+.input-group-neo.is-invalid,
+.input-group-neo .form-control.is-invalid{ border-color:#e03131; }
 
-/* Botones */
-.btn-neo {
-  background: linear-gradient(135deg, #6b3df0, #8a5bff);
-  border: none; color: #fff; font-weight: 800;
-  padding: 10px 14px; border-radius: 12px;
+/* =========================
+   Botones / Links / Miscelánea
+   ========================= */
+.btn-neo{
+  background: linear-gradient(135deg,#6b3df0,#8a5bff);
+  border:none; color:#fff; font-weight:800;
+  padding:10px 14px; border-radius:12px;
   transition: transform .06s ease;
 }
-.btn-neo:active { transform: translateY(1px) scale(.99); }
+.btn-neo:active{ transform: translateY(1px) scale(.99); }
 
-.btn-outline-neo {
-  border: 2px solid #e9e3ff; background: #fff; font-weight: 700;
-  border-radius: 12px; color: #6b3df0;
+.btn-outline-neo{
+  border:2px solid #e9e3ff; background:#fff; font-weight:700;
+  border-radius:12px; color:#6b3df0;
 }
-.btn-outline-neo:disabled { opacity: 0.7; }
+.btn-outline-neo:disabled{ opacity:.7; }
 
-/* Divider fancy */
-.divider {
-  display: flex; align-items: center; gap: 12px; color: #6c757d; margin: 8px 0 12px;
+.divider{ display:flex; align-items:center; gap:12px; color:#6c757d; margin:8px 0 12px; }
+.divider::before,.divider::after{ content:""; flex:1 1 auto; height:2px; background:linear-gradient(90deg,transparent,#eee,transparent); }
+
+.link-neo{ color:#6b3df0; text-decoration:none; }
+.link-neo:hover{ text-decoration:underline; }
+
+.alert{ border-radius:10px; }
+
+/* =========================================
+   Auth Layout: ratio panes + alineación
+   ========================================= */
+/* >=1200px: 75/25 (login por defecto: flyer izq / form der) */
+@media (min-width:1200px){
+  .auth-split > .pane{ flex:0 0 auto; }
+  .auth-split > .pane.pane--flyer{ flex-basis:75%; max-width:75%; }
+  .auth-split > .pane.pane--form { flex-basis:25%; max-width:25%; display:grid; align-items:center; }
+
+  /* Centro horizontal del contenido del pane derecho (gutter sutil) */
+  .form-wrap{ display:flex; justify-content:center; align-items:center; padding:24px clamp(16px,2.5vw,40px); }
+
+  /* Contenedor que limita ancho de las cards/form */
+  .login-host{ width:100%; max-width: clamp(320px, 26vw, 420px); margin-inline:auto; }
 }
-.divider::before, .divider::after {
-  content: ""; flex: 1 1 auto; height: 2px; background: linear-gradient(90deg, transparent, #eee, transparent);
+
+/* 1200–1440px: 65/35 + card un poco más angosta */
+@media (max-width:1440px) and (min-width:1200px){
+  .auth-split > .pane.pane--flyer{ flex-basis:65%; max-width:65%; }
+  .auth-split > .pane.pane--form { flex-basis:35%; max-width:35%; }
+  .login-host{ max-width: clamp(320px, 24vw, 380px); }
 }
 
-/* Links */
-.link-neo { color: #6b3df0; text-decoration: none; }
-.link-neo:hover { text-decoration: underline; }
+/* <1200px: flyer fuera y form centrado */
+@media (max-width:1199.98px){
+  .pane--flyer{ display:none; }
+  .pane--form { flex-basis:100%; max-width:100%; display:flex; }
+  .form-wrap  { width:100%; display:flex; justify-content:center; align-items:center; padding:24px; }
+  .login-host { width:min(420px,100%); margin-inline:auto; }
+  .login-card { width:100%; }
+}
 
-/* Alerts */
-.alert { border-radius: 10px; }
+/* =========================================
+   Signup/Register: mismo look & inversión
+   ========================================= */
+/* Invertir panes SOLO en register (form izquierda, flyer derecha) */
+@media (min-width:1200px){
+  .auth-split.is-register .pane--form  { order:1; }
+  .auth-split.is-register .pane--flyer { order:2; }
+}
+
+/* Gradiente del flyer cuando está a la derecha (register) */
+.pane-grad-right-edge{
+  position:absolute; inset:0;
+  background: linear-gradient(270deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 60%);
+  pointer-events:none; z-index:0;
+}
+
+/* Card de register idéntica a login (glass) */
+.auth-card{
+  width:100%;
+  max-width: clamp(320px, 26vw, 420px);
+  background: rgba(255,255,255,.96);
+  border: 2px solid rgba(107,61,240,.15);
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.25);
+  backdrop-filter: saturate(120%) blur(2px);
+}
+
+/* Ancho y gutter del register (idéntico al login) */
+@media (min-width:1200px){
+  .auth-split.is-register .login-host{ width:100%; max-width: clamp(320px, 26vw, 420px); margin-inline:auto; }
+  .auth-split.is-register .form-wrap{ padding-inline: clamp(12px, 2vw, 28px); }
+}
+@media (max-width:1440px) and (min-width:1200px){
+  .auth-split.is-register .login-host{ max-width: clamp(320px, 24vw, 380px); }
+}
+@media (max-width:1199.98px){
+  .auth-split.is-register .login-host{ width:min(420px,100%); margin-inline:auto; }
+}
+
+
+/* ===== SIGNUP COMPACT ===== */
+/* 1) Ancho más angosto que el actual (sin tocar login) */
+@media (min-width:1200px){
+  .auth-split.is-register .login-host{
+    /* antes: clamp(320px, 26vw, 420px) */
+    max-width: clamp(300px, 22vw, 380px);
+  }
+  /* en 1366–1440, un poquito más angosto */
+  @media (max-width:1440px){
+    .auth-split.is-register .login-host{
+      max-width: clamp(300px, 20vw, 360px);
+    }
+  }
+  /* menos gutter lateral del pane */
+  .auth-split.is-register .form-wrap{
+    padding-inline: clamp(10px, 1.8vw, 24px);
+  }
+}
+
+/* 2) Card con menos padding */
+.auth-split.is-register .auth-card{
+  /* antes: 22px 20px */
+  padding: 18px 18px !important;
+}
+
+/* 3) Inputs cápsula: un poco más bajos y con menos radio (solo register) */
+.auth-split.is-register .input-group-neo{ border-radius: 10px; }
+.auth-split.is-register .input-group-neo .form-control{ height: 40px; padding: 8px 10px; }
+.auth-split.is-register .input-group-neo .toggle-eye{ height: 40px; min-width: 40px; padding: 0 8px; }
+.auth-split.is-register .input-group-neo .input-group-text{ min-width: 38px; padding: 0 8px; }
+
+/* 4) Menos espacio vertical entre campos */
+.auth-split.is-register .register-container .mb-3{ margin-bottom: 12px !important; }
+.auth-split.is-register .register-container .mb-2{ margin-bottom: 10px !important; }
+
+/* 5) Titulares más compactos */
+.auth-split.is-register .register-container .title{ margin-bottom: 4px; }
+.auth-split.is-register .register-container .subtitle{
+  margin: 0 0 12px 0; font-size: .9rem; opacity: .9;
+}
+
+/* 6) Botón un pelín más bajo y compacto */
+.auth-split.is-register .register-container .btn-neo,
+.auth-split.is-register .register-container .btn-primary{
+  padding: 9px 12px;      /* antes 10px 14px */
+  border-radius: 10px;    /* acompaña al radio de inputs */
+  font-weight: 800;
+}
+
+/* 7) Ajuste del padding inferior de la sección para que no “respire de más” */
+.auth-split.is-register .register-container{ padding-bottom: 6px; }

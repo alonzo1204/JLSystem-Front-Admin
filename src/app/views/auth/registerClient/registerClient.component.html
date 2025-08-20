@@ -1,114 +1,166 @@
-<section class="register-container">
-  <h4 class="fw-semibold mb-2">Crea tu cuenta</h4>
+<section class="register-container" aria-label="Formulario de registro">
+  <!-- badge como en login -->
+  <div class="login-badge">Crea tu cuenta ✨</div>
 
-  <p *ngIf="errorMessage.length > 0" class="fs-14 text-danger">
+  <h4 class="title mb-1">Crea tu cuenta</h4>
+  <p class="text-muted subtitle mb-3">Es rápido y gratis.</p>
+
+  <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
     {{ errorMessage }}
   </p>
-
-  <p *ngIf="successMessage.length > 0" class="fs-14 text-success">
+  <p *ngIf="successMessage?.length" class="alert alert-success py-2 px-3 mb-3">
     {{ successMessage }}
   </p>
 
-  <form [formGroup]="registerForm" (ngSubmit)="register()" class="text-start mb-3" novalidate>
+  <form [formGroup]="registerForm" (ngSubmit)="register()" class="text-start" novalidate>
+    <!-- Nombre -->
     <div class="mb-3">
       <label class="form-label">Nombre</label>
-      <input
-        formControlName="firstName"
-        type="text"
-        class="form-control"
-        placeholder="Ingresa tu nombre"
-        [ngClass]="{ 'is-invalid': submitted && formValues['firstName'].errors }"
-      />
-      <div *ngIf="submitted && formValues['firstName'].errors" class="invalid-feedback">
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">👤</span>
+        <input
+          formControlName="firstName"
+          type="text"
+          class="form-control"
+          placeholder="Ingresa tu nombre"
+          autocomplete="given-name"
+          [ngClass]="{ 'is-invalid': submitted && formValues['firstName'].errors }"
+        />
+      </div>
+      <div *ngIf="submitted && formValues['firstName'].errors" class="invalid-feedback d-block">
         Nombre requerido.
       </div>
     </div>
 
+    <!-- Apellido -->
     <div class="mb-3">
       <label class="form-label">Apellido</label>
-      <input
-        formControlName="lastName"
-        type="text"
-        class="form-control"
-        placeholder="Ingresa tu apellido"
-        [ngClass]="{ 'is-invalid': submitted && formValues['lastName'].errors }"
-      />
-      <div *ngIf="submitted && formValues['lastName'].errors" class="invalid-feedback">
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">👤</span>
+        <input
+          formControlName="lastName"
+          type="text"
+          class="form-control"
+          placeholder="Ingresa tu apellido"
+          autocomplete="family-name"
+          [ngClass]="{ 'is-invalid': submitted && formValues['lastName'].errors }"
+        />
+      </div>
+      <div *ngIf="submitted && formValues['lastName'].errors" class="invalid-feedback d-block">
         Apellido requerido.
       </div>
     </div>
 
+    <!-- Email -->
     <div class="mb-3">
       <label class="form-label">Correo electrónico</label>
-      <input
-        formControlName="email"
-        type="email"
-        class="form-control"
-        placeholder="Ingresa tu correo"
-        [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
-      />
-      <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback">
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">📧</span>
+        <input
+          formControlName="email"
+          type="email"
+          class="form-control"
+          placeholder="Ingresa tu correo"
+          autocomplete="email"
+          [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
+        />
+      </div>
+      <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback d-block">
         <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
         <div *ngIf="formValues['email'].errors?.['email']">Formato de correo inválido.</div>
       </div>
     </div>
 
+    <!-- Teléfono -->
     <div class="mb-3">
       <label class="form-label">Teléfono</label>
-      <input
-        formControlName="phone"
-        type="text"
-        class="form-control"
-        placeholder="Ingresa tu teléfono"
-        [ngClass]="{ 'is-invalid': submitted && formValues['phone'].errors }"
-      />
-      <div *ngIf="submitted && formValues['phone'].errors" class="invalid-feedback">
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">📱</span>
+        <input
+          formControlName="phone"
+          type="tel"
+          inputmode="numeric"
+          pattern="\\d*"
+          maxlength="9"
+          class="form-control"
+          placeholder="Ingresa tu teléfono"
+          autocomplete="tel"
+          [ngClass]="{ 'is-invalid': submitted && formValues['phone'].errors }"
+        />
+      </div>
+      <div *ngIf="submitted && formValues['phone'].errors" class="invalid-feedback d-block">
         Teléfono requerido.
       </div>
     </div>
 
+    <!-- DNI -->
     <div class="mb-3">
       <label class="form-label">DNI</label>
-      <input
-        formControlName="dni"
-        type="text"
-        class="form-control"
-        placeholder="Ingresa tu DNI"
-        [ngClass]="{ 'is-invalid': submitted && formValues['dni'].errors }"
-      />
-      <div *ngIf="submitted && formValues['dni'].errors" class="invalid-feedback">
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">🆔</span>
+        <input
+          formControlName="dni"
+          type="text"
+          inputmode="numeric"
+          pattern="\\d*"
+          maxlength="8"
+          class="form-control"
+          placeholder="Ingresa tu DNI"
+          autocomplete="off"
+          [ngClass]="{ 'is-invalid': submitted && formValues['dni'].errors }"
+        />
+      </div>
+      <div *ngIf="submitted && formValues['dni'].errors" class="invalid-feedback d-block">
         DNI requerido.
       </div>
     </div>
 
-    <!-- Password -->
+    <!-- Contraseña -->
     <div class="mb-3">
       <label class="form-label">Contraseña</label>
-      <input
-        formControlName="password"
-        type="password"
-        class="form-control"
-        placeholder="Ingresa tu contraseña"
-        [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
-      />
-      <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback">
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">🔒</span>
+        <input
+          formControlName="password"
+          [type]="passwordVisible ? 'text' : 'password'"
+          class="form-control"
+          placeholder="Ingresa tu contraseña"
+          autocomplete="new-password"
+          [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
+        />
+        <button type="button" class="btn btn-outline-secondary toggle-eye"
+                (click)="passwordVisible = !passwordVisible"
+                aria-label="Mostrar/Ocultar contraseña">
+          {{ passwordVisible ? '🙈' : '👁️' }}
+        </button>
+      </div>
+      <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback d-block">
         <div *ngIf="formValues['password'].errors?.['required']">Contraseña requerida.</div>
-        <div *ngIf="formValues['password'].errors?.['minlength']">
-          La contraseña debe tener al menos 6 caracteres.
-        </div>
+        <div *ngIf="formValues['password'].errors?.['minlength']">La contraseña debe tener al menos 6 caracteres.</div>
       </div>
     </div>
 
-    <!-- Confirm Password -->
-    <div class="mb-3">
+    <!-- Confirmar contraseña -->
+    <div class="mb-2">
       <label class="form-label">Confirmar contraseña</label>
-      <input
-        formControlName="confirmPassword"
-        type="password"
-        class="form-control"
-        placeholder="Repite tu contraseña"
-        [ngClass]="{ 'is-invalid': submitted && (formValues['confirmPassword'].errors || registerForm.errors?.['passwordMismatch']) }"
-      />
+      <div class="input-group input-group-neo">
+        <span class="input-group-text">✅</span>
+        <input
+          formControlName="confirmPassword"
+          [type]="confirmVisible ? 'text' : 'password'"
+          class="form-control"
+          placeholder="Repite tu contraseña"
+          autocomplete="new-password"
+          [ngClass]="{
+            'is-invalid': submitted && (formValues['confirmPassword'].errors || registerForm.errors?.['passwordMismatch'])
+          }"
+        />
+        <button type="button" class="btn btn-outline-secondary toggle-eye"
+                (click)="confirmVisible = !confirmVisible"
+                aria-label="Mostrar/Ocultar confirmación">
+          {{ confirmVisible ? '🙈' : '👁️' }}
+        </button>
+      </div>
       <div *ngIf="submitted && formValues['confirmPassword'].errors" class="invalid-feedback">
         Confirmación requerida.
       </div>
@@ -117,14 +169,11 @@
       </div>
     </div>
 
-    <div class="d-grid">
-      <button class="btn btn-primary" type="submit">Registrarme</button>
-    </div>
+    <button class="btn btn-neo w-100 mt-2" type="submit">Registrarme</button>
   </form>
 
-  <!-- Redirección al login -->
-  <p class="text-center mt-3">
+  <p class="text-center mt-3 mb-0">
     ¿Ya tienes una cuenta?
-    <a routerLink="/login" class="text-primary">Inicia sesión aquí</a>
+    <a routerLink="/login" class="link-neo fw-semibold">Inicia sesión aquí</a>
   </p>
 </section>

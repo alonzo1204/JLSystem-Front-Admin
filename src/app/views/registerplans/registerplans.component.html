@@ -12,44 +12,158 @@
     </div>
   </div>
 
-  <!-- Formulario -->
+
+  <!-- INFO + FORMULARIO --------------------------------------------------->
   <section class="info-form-section flyer-background text-white py-5">
     <div class="container position-relative z-1">
-      <div class="row justify-content-center">
+      <div class="row align-items-center">
+        <!-- Columna Izquierda: Pasos -->
+        <div
+          class="col-md-6 mb-5 mb-md-0 text-center text-md-start flyer-steps"
+        >
+          <!-- Nombre dinámico del sorteo -->
+          <!--           <h2 class="mb-4 text-white fw-bold fs-2">
+            {{ eventInfo?.name || "Sorteo" }}
+          </h2> -->
+
+          <!-- PASO 1 -->
+          <div class="paso">
+            <h4 class="fw-bold text-white mb-3">PASO 1: Medios de Pago</h4>
+            <p class="text-light fs-5 mb-3">
+              Elige cualquiera de los siguientes métodos:
+            </p>
+            <ul class="list-unstyled text-light fs-5">
+              <li>
+                📲 <strong>Yape / Plin</strong> al
+                <span class="highlight">920582662</span> (Noelia Onton)
+              </li>
+              <li>
+                📲 <strong>Yape / Plin</strong> al
+                <span class="highlight">920582911</span> (José Luis Veramendi)
+              </li>
+              <li>
+                🏦 <strong>Cuenta Interbank:</strong>
+                <span class="highlight">2003003548919</span> (JLMOTORSCOMPANY)
+              </li>
+              <li>
+                🏦 <strong>CCI:</strong>
+                <span class="highlight">00320000300354891931</span>
+              </li>
+            </ul>
+
+            <!-- QRs -->
+            <div class="qr-grid my-4">
+              <div class="qr-item">
+                <img
+                  src="assets/img-webp/Qr_JL_Yape.webp"
+                  alt="QR Noelia"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">José Luis Veramendi</p>
+              </div>
+              <div class="qr-item">
+                <img
+                  src="assets/img-webp/Qr_JL_Plin.webp"
+                  alt="QR Veramendi"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">José Luis Veramendi</p>
+              </div>
+              <div class="qr-item">
+                <img
+                  src="assets/img-webp/Qr_NOE_Yape.webp"
+                  alt="QR Interbank"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
+              </div>
+              <div class="qr-item">
+                <img
+                  src="assets/img-webp/Qr_NOE_Plin.webp"
+                  alt="QR CCI"
+                  width="120"
+                />
+                <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
+              </div>
+            </div>
+
+            <!-- Precio dinámico -->
+            <p class="mt-3 fs-5 text-light">Costo de la Suscripción:</p>
+            <h2 class="fw-bold text-white mb-0">
+              S/{{ planInfo?.price || "—" }}
+            </h2>
+          </div>
+
+          <!-- PASO 2 -->
+          <div class="paso mt-5">
+            <h4 class="fw-bold text-white mb-3">
+              PASO 2: Rellena el formulario y sube tu comprobante
+            </h4>
+            <p class="text-light fs-5">
+              <strong
+                >Completa el siguiente formulario con toda la información
+                correspondiente</strong
+              ><br />
+              y sube tu captura de Yape/Plin o Transferencia Bancaria
+            </p>
+          </div>
+
+          <!-- PASO 3 -->
+          <div class="paso mt-5">
+            <h4 class="fw-bold text-white mb-3">PASO 3: Espera confirmación</h4>
+            <p class="text-light fs-5">
+              <strong
+                >Para visualizar el estado de tu suscripcion dirígete a la sección “Mi Perfil”</strong
+              >.<br />
+              Ten paciencia, puede demorar hasta <strong>24 horas</strong> en
+              confirmarse.
+            </p>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario -->
         <div class="col-md-8 col-lg-6">
           <div class="card form-glass p-4">
             <div class="card-body">
               <h4 class="card-title text-center mb-4">
-                ¡Regístrate al <strong>{{ planInfo?.name }}</strong>!
+                ¡Regístrate al <strong>{{ planInfo?.name }}</strong
+                >!
               </h4>
-
 
               <!-- Información del plan -->
               <div class="plan-details mb-4 text-center">
-                <p>
-                  <span class="badge bg-success fs-6">
-                    {{ planInfo?.price }} {{ planInfo?.currency }}
-                  </span>
-                </p>
-
                 <ul class="list-unstyled">
                   <li>{{ planInfo?.code }}</li>
-
                 </ul>
               </div>
               <!-- Datos del cliente -->
               <div *ngIf="clientData" class="mb-4">
                 <div class="mb-2">
-                  <label class="form-label">Nombre</label>
-                  <input type="text" class="form-control" [value]="clientData.firstName + ' ' + clientData.lastName" readonly>
+                  <label class="form-label">Nombre de Usuario</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [value]="clientData.firstName + ' ' + clientData.lastName"
+                    readonly
+                  />
                 </div>
                 <div class="mb-2">
                   <label class="form-label">DNI</label>
-                  <input type="text" class="form-control" [value]="clientData.dni" readonly>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [value]="clientData.dni"
+                    readonly
+                  />
                 </div>
                 <div class="mb-2">
                   <label class="form-label">Correo</label>
-                  <input type="email" class="form-control" [value]="clientData.email" readonly>
+                  <input
+                    type="email"
+                    class="form-control"
+                    [value]="clientData.email"
+                    readonly
+                  />
                 </div>
               </div>
 
@@ -63,7 +177,10 @@
                   (change)="onFileSelected($event)"
                 />
                 <div *ngIf="isLoadingImage" class="mt-2">
-                  <div class="spinner-border spinner-border-sm text-primary" role="status">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary"
+                    role="status"
+                  >
                     <span class="visually-hidden">Cargando...</span>
                   </div>
                   Subiendo imagen...
@@ -80,7 +197,7 @@
                   (click)="registerToPlan()"
                   [disabled]="loading"
                 >
-                  {{ loading ? 'Registrando...' : 'Registrarme al plan' }}
+                  {{ loading ? "Registrando..." : "Registrarme al plan" }}
                 </button>
               </div>
 
@@ -91,14 +208,55 @@
               <div *ngIf="success" class="alert alert-success mt-3">
                 {{ success }}
               </div>
-
-
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+  <!-- Si NO hay tickets disponibles -->
+  <section
+    *ngIf="eventInfo?.disponibles === 0"
+    class="py-5 text-center bg-dark text-white"
+  >
+    <div class="container">
+      <h2 class="fw-bold mb-3">¡Entradas agotadas!</h2>
+      <p class="fs-5">
+        Gracias por tu interés. Este evento ya no tiene tickets disponibles.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- Modal de éxito -->
+<div
+  class="modal fade"
+  id="successModal"
+  tabindex="-1"
+  aria-labelledby="successModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-top">
+    <div class="modal-content bg-success text-white">
+      <div class="modal-header">
+        <h5 class="modal-title" id="successModalLabel">✔ Usuario registrado</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p>El usuario fue registrado exitosamente.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <app-footer></app-footer>

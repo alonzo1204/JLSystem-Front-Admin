@@ -1,64 +1,164 @@
 <app-header></app-header>
-
 <div class="wrapper">
-  <div class="page-header"></div>
+  <div class="page-header">
+    <div class="banner-container">
+      <img
+        src="assets/img-webp/FLYER_2.webp"
+        alt="Banner JL"
+        class="banner-image d-none d-md-block"
+      />
 
-  <section class="eventos-section" style="margin-top: 5rem;">
-    <h2 class="text-center">Planes Disponibles</h2>
-
-    <!-- SPINNER -->
-    <div *ngIf="loadingPlans" class="text-center my-4">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Cargando...</span>
-      </div>
-    </div>
-
-    <!-- SIN PLANES -->
-    <div
-      *ngIf="!loadingPlans && publicPlans.length === 0"
-      class="text-muted text-center"
-    >
-      No hay planes disponibles.
-    </div>
-
-    <!-- CON PLANES -->
-    <div class="event-grid" *ngIf="!loadingPlans && publicPlans.length > 0">
-      <a
-        class="event-card"
-        *ngFor="let plan of publicPlans; index as i"
-        [style.--i]="i"
-        (click)="goToRegisterPlan(plan.id)"
-      >
-        <img
-          [src]="plan.imageUrl || 'assets/img-webp/placeholder.webp'"
-          alt="Plan"
-        />
-      </a>
-    </div>
-  </section>
-
-  <!-- Modal personalizado -->
-  <div class="custom-modal-backdrop" *ngIf="showLoginModal">
-    <div class="custom-modal">
-      <h2 class="modal-title">⚠ Atención</h2>
-      <p class="modal-message">
-        Necesitas Iniciar Sesion para registrarte en un plan.
-      </p>
-
-      <div class="modal-actions">
-        <a routerLink="/login" class="btn-login">Ir a iniciar sesión</a>
-        <button (click)="closeModal()" class="btn-close">Cerrar</button>
-      </div>
+      <img
+        src="assets/img-webp/Flyer_2_Proximos_eventos_calendario_cuadrado.webp"
+        alt="Banner JL móvil"
+        class="banner-image d-block d-md-none"
+      />
     </div>
   </div>
 
-  <app-footer></app-footer>
+  <div class="wrapper subs-page">
+    <div class="container">
+      <section class="plans-section " class="plans-section has-bg">
+        <!-- Pasos -->
+
+        <h1 class="display-4 font-weight-bold animate-fade center">
+          ¡Adquieres tu suscripcion!
+        </h1>
+        <div class="steps">
+          <span class="active">Tipo de suscripción</span>
+          <span>Pago</span>
+        </div>
+
+        <p class="hint text-center">
+          Selecciona uno de nuestros
+          <strong>{{ publicPlans.length }}</strong> planes | Participas en todos
+          los premios mientras tu suscripción está activa.
+          <button class="link" (click)="togglePromo()">
+            Aplica Código de descuento aquí
+          </button>
+        </p>
+
+        <!-- PROMO opcional (sin imágenes) -->
+        <form *ngIf="showPromo" class="promo-bar" (submit)="applyPromo($event)">
+          <input
+            [(ngModel)]="promoCode"
+            name="promoCode"
+            placeholder="Ingresa tu código"
+          />
+          <button class="btn">Aplicar</button>
+          <span class="promo-ok" *ngIf="promoApplied">{{ promoLabel }}</span>
+          <span class="promo-err" *ngIf="promoError">{{ promoError }}</span>
+        </form>
+
+        <!-- Loading / vacío -->
+        <div *ngIf="loadingPlans" class="text-center my-4">
+          <div class="spinner-border text-light" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+        </div>
+        <div
+          *ngIf="!loadingPlans && publicPlans.length === 0"
+          class="text-muted text-center"
+        >
+          No hay planes disponibles.
+        </div>
+
+        <!-- GRID -->
+        <div class="plans-grid" *ngIf="!loadingPlans && publicPlans.length > 0">
+          <article
+            class="plan-card"
+            *ngFor="let plan of publicPlans; trackBy: trackById"
+            [class.is-selected]="plan.id === selectedPlanId"
+            [class.is-recommended]="plan.isRecommended"
+            (click)="selectPlan(plan)"
+          >
+            <div
+              class="plan-reco"
+              *ngIf="plan.isRecommended && plan.recommendedBy"
+            >
+              Recomendado por {{ plan.recommendedBy }}
+            </div>
+
+            <header class="plan-head">
+              <span class="plan-badge">PROMO</span>
+              <div class="plan-title">
+                <small>Suscripción</small>
+                <h3>{{ plan.displayName }}</h3>
+              </div>
+            </header>
+
+            <div class="plan-price">
+              <div class="price-main">
+                <span class="cur">S/</span>
+                <span class="num">{{
+                  plan.priceAfterPromo | number : "1.0-0"
+                }}</span>
+              </div>
+              <div class="price-period">
+                <span class="period">{{ plan.periodLabel }}</span>
+              </div>
+            </div>
+
+            <p class="plan-desc">
+              Participas por más de {{ plan.estimatedPrizes }} increíbles
+              premios.
+            </p>
+
+            <!-- Beneficios dinámicos -->
+            <ul class="benefits">
+              <li *ngFor="let b of plan.benefits">{{ b }}</li>
+            </ul>
+
+            <!-- Flags -->
+            <ul class="plan-flags">
+              <li *ngIf="plan.autoRenew">Se renueva automáticamente.</li>
+              <li *ngIf="plan.allowOneTime">
+                Pago único o suscripción recurrente.
+              </li>
+              <li *ngIf="plan.paymentNote">{{ plan.paymentNote }}</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Términos + CTA -->
+        <label class="tnc">
+          <input type="checkbox" [(ngModel)]="acceptTerms" />
+          <span
+            >Acepto los <a routerLink="/terms">términos y condiciones</a></span
+          >
+        </label>
+
+        <div class="cta">
+          <button
+            class="btn-primary"
+            [disabled]="!acceptTerms || !selectedPlanId"
+            (click)="continue()"
+          >
+            Continuar
+          </button>
+        </div>
+
+        <!-- Notas dinámicas -->
+        <div class="notes">
+          <div class="item" *ngFor="let n of dynamicNotes">{{ n }}</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal login -->
+    <div class="custom-modal-backdrop" *ngIf="showLoginModal">
+      <div class="custom-modal">
+        <h2 class="modal-title">⚠ Atención</h2>
+        <p class="modal-message">
+          Necesitas iniciar sesión para registrarte en un plan.
+        </p>
+        <div class="modal-actions">
+          <a routerLink="/login" class="btn-login">Ir a iniciar sesión</a>
+          <button (click)="closeModal()" class="btn-close">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-
-
-
-
-
-
-
+<app-footer></app-footer>
