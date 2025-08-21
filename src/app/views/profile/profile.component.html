@@ -793,7 +793,7 @@
                           *ngIf="r.event?.imageUrl"
                           class="btn btn-xxs btn-outline btn-flyer"
                           (click)="
-                            openFlyer(r.event.imageUrl, r.event.name);
+                            openFlyer(r.event?.imageUrl!, r.event?.name ?? '');
                             $event.preventDefault();
                             $event.stopPropagation()
                           "

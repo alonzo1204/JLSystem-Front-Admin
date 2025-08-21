@@ -17,6 +17,7 @@ export class LoginClientComponent implements OnInit {
   signInForm!: FormGroup;
   submitted = false;
   errorMessage = '';
+  passwordVisible = false;
 
   constructor(
     private fb: FormBuilder,
