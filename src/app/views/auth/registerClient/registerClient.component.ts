@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, OnDestroy } from "@angular/core";
 import {
   AbstractControl,
   FormBuilder,
@@ -6,10 +6,13 @@ import {
   ReactiveFormsModule,
   ValidatorFn,
   Validators,
+  ValidationErrors,
 } from "@angular/forms";
 import { ClientService } from "@core/services/client.service";
 import { Router, RouterLink } from "@angular/router";
 import { NgClass, NgIf } from "@angular/common";
+import { Subject } from "rxjs";
+import { takeUntil } from "rxjs/operators";
 
 @Component({
   selector: "app-register-client",
@@ -18,15 +21,20 @@ import { NgClass, NgIf } from "@angular/common";
   imports: [ReactiveFormsModule, NgClass, NgIf, RouterLink],
   styleUrls: ["./registerClient.component.scss"],
 })
-export class RegisterClientComponent implements OnInit {
+export class RegisterClientComponent implements OnInit, OnDestroy {
   registerForm!: FormGroup;
   submitted = false;
   errorMessage = "";
   successMessage = "";
+  showSuccessModal = false;
+  redirectCountdown = 2;
+  private redirectTimer: any = null;
 
-  // para los ojitos
+  // ojos
   passwordVisible = false;
   confirmVisible = false;
+
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
@@ -40,11 +48,8 @@ export class RegisterClientComponent implements OnInit {
         firstName: ["", [Validators.required, Validators.maxLength(60)]],
         lastName: ["", [Validators.required, Validators.maxLength(60)]],
         email: ["", [Validators.required, Validators.email]],
-
-        // 👉 exactDigits limpia y valida por cantidad de dígitos (sin confiar en pattern)
-        phone: ["", [Validators.required, this.exactDigits(9)]],
-        dni: ["", [Validators.required, this.exactDigits(8)]],
-
+        phone: ["", []], // validadores se aplican abajo
+        dni: ["", []], // validadores se aplican abajo
         password: [
           "",
           [
@@ -57,16 +62,35 @@ export class RegisterClientComponent implements OnInit {
       },
       { validators: this.passwordsMatch("password", "confirmPassword") }
     );
+
+    // Limpia cualquier validador viejo y deja solo exactDigits
+    const phoneCtrl = this.registerForm.get("phone")!;
+    phoneCtrl.clearValidators();
+    phoneCtrl.addValidators([Validators.required, this.exactDigits(9)]);
+    phoneCtrl.updateValueAndValidity({ emitEvent: false });
+
+    const dniCtrl = this.registerForm.get("dni")!;
+    dniCtrl.clearValidators();
+    dniCtrl.addValidators([Validators.required, this.exactDigits(8)]);
+    dniCtrl.updateValueAndValidity({ emitEvent: false });
+
+    // Sanitiza SIEMPRE lo que entra (pegar/autocompletar/teclado)
+    this.bindDigitsSanitizer("phone", 9);
+    this.bindDigitsSanitizer("dni", 8);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    if (this.redirectTimer) clearInterval(this.redirectTimer);
   }
 
   // ===== VALIDADORES CUSTOM =====
-  /** Debe contener al menos un número */
   private atLeastOneNumber(): ValidatorFn {
     return (c: AbstractControl) =>
-      /\d/.test((c.value ?? "").toString()) ? null : { numberRequired: true };
+      /\d/.test(String(c.value ?? "")) ? null : { numberRequired: true };
   }
 
-  /** password y confirmación deben coincidir */
   private passwordsMatch(pwCtrl: string, cpwCtrl: string): ValidatorFn {
     return (group: AbstractControl) => {
       const p = group.get(pwCtrl)?.value ?? "";
@@ -75,15 +99,36 @@ export class RegisterClientComponent implements OnInit {
     };
   }
 
-  /** Valida que, tras limpiar no-dígitos, la longitud sea exactamente `len` */
   private exactDigits(len: number): ValidatorFn {
     return (c: AbstractControl) => {
-      const raw = (c.value ?? "").toString();
-      const digits = raw.replace(/\D/g, "");
+      const digits = String(c.value ?? "").replace(/\D/g, "");
       return digits.length === len
         ? null
         : { digits: { required: len, actual: digits.length } };
     };
+  }
+
+  private bindDigitsSanitizer(controlName: "phone" | "dni", maxLen: number) {
+    const ctrl = this.registerForm.get(controlName);
+    ctrl?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val) => {
+      const clean = String(val ?? "")
+        .replace(/\D/g, "")
+        .slice(0, maxLen);
+      if (clean !== val) {
+        ctrl.setValue(clean, { emitEvent: false });
+        ctrl.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+      }
+    });
+  }
+
+  onDigitsOnly(controlName: "phone" | "dni", maxLen: number) {
+    const ctrl = this.registerForm.get(controlName);
+    if (!ctrl) return;
+    const clean = String(ctrl.value ?? "")
+      .replace(/\D/g, "")
+      .slice(0, maxLen);
+    if (clean !== ctrl.value) ctrl.setValue(clean, { emitEvent: false });
+    ctrl.updateValueAndValidity({ onlySelf: true, emitEvent: false });
   }
 
   // ===== GETTERS PARA HTML =====
@@ -103,34 +148,20 @@ export class RegisterClientComponent implements OnInit {
     return this.registerForm.get("confirmPassword")!;
   }
 
-  /** Limpia a solo números y limita longitud */
-  onDigitsOnly(controlName: "phone" | "dni", maxLen: number) {
-    const ctrl = this.registerForm.get(controlName);
-    if (!ctrl) return;
-    const clean = (ctrl.value ?? "")
-      .toString()
-      .replace(/\D/g, "")
-      .slice(0, maxLen);
-    if (clean !== ctrl.value) {
-      ctrl.setValue(clean, { emitEvent: false });
-    }
-    ctrl.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-  }
-
   // ===== SUBMIT =====
   register(): void {
     this.submitted = true;
 
+    this.onDigitsOnly("phone", 9);
+    this.onDigitsOnly("dni", 8);
+    this.registerForm.updateValueAndValidity({ emitEvent: false });
+
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
-      // Debug útil si algo vuelve a fallar
       console.warn("[Register] invalid form", {
         value: this.registerForm.value,
-        formErrors: this.registerForm.errors,
-        phoneErrors: this.phone.errors,
         dniErrors: this.dni.errors,
-        pwErrors: this.password.errors,
-        cpwErrors: this.confirmPassword.errors,
+        phoneErrors: this.phone.errors,
       });
       return;
     }
@@ -140,17 +171,67 @@ export class RegisterClientComponent implements OnInit {
 
     this.clientService.register(payload).subscribe({
       next: (res) => {
-        this.successMessage =
-          res?.message || "Registro exitoso. Revisa tu correo.";
+        // ✅ Mostrar modal de éxito, limpiar formulario
+        this.successMessage = "";
         this.errorMessage = "";
         this.registerForm.reset();
         this.submitted = false;
-        setTimeout(() => this.router.navigate(["/login"]), 1500);
+
+        this.showSuccessModal = true; // <<--- abre el modal
+        this.redirectCountdown = 2; // por si acaso
       },
       error: (err) => {
+        // ...tu manejo de errores duplicados tal cual lo tienes
+        const code = err?.error?.code ?? err?.status;
+        const field = String(err?.error?.field ?? "").toLowerCase();
+        const msg = String(err?.error?.message ?? "").toLowerCase();
+        const isDup =
+          code === 409 || /(exists|duplicate|already|used|taken)/i.test(msg);
+
+        if (isDup) {
+          if (field === "email" || /email/i.test(msg)) {
+            const emailCtrl = this.registerForm.get("email")!;
+            const emailErrors: ValidationErrors = {
+              ...(emailCtrl.errors ?? {}),
+              taken: true,
+            };
+            emailCtrl.setErrors(emailErrors);
+            emailCtrl.markAsTouched();
+          }
+          if (field === "dni" || /dni/i.test(msg)) {
+            const dniCtrl = this.registerForm.get("dni")!;
+            const dniErrors: ValidationErrors = {
+              ...(dniCtrl.errors ?? {}),
+              taken: true,
+            };
+            dniCtrl.setErrors(dniErrors);
+            dniCtrl.markAsTouched();
+          }
+          this.errorMessage = "Usuario ya registrado";
+          this.successMessage = "";
+          return;
+        }
+
         this.errorMessage = err?.error?.message || "Error al registrar";
         this.successMessage = "";
       },
     });
+  }
+
+  confirmSuccess() {
+    if (this.redirectTimer) clearInterval(this.redirectTimer);
+    this.redirectCountdown = 2;
+    document.body.style.overflow = "hidden";
+
+    this.redirectTimer = setInterval(() => {
+      this.redirectCountdown--;
+      if (this.redirectCountdown <= 0) {
+        clearInterval(this.redirectTimer);
+        this.redirectTimer = null;
+        this.showSuccessModal = false;
+        document.body.style.overflow = "";
+        this.router.navigateByUrl("/"); // Home
+      }
+    }, 2000);
   }
 }

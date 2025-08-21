@@ -30,6 +30,7 @@
           placeholder="Ingresa tu nombre"
           autocomplete="given-name"
           [ngClass]="{ 'is-invalid': submitted && f.firstName.invalid }"
+          [attr.aria-invalid]="submitted && f.firstName.invalid"
         />
       </div>
       <div
@@ -53,6 +54,7 @@
           placeholder="Ingresa tu apellido"
           autocomplete="family-name"
           [ngClass]="{ 'is-invalid': submitted && f.lastName.invalid }"
+          [attr.aria-invalid]="submitted && f.lastName.invalid"
         />
       </div>
       <div
@@ -76,22 +78,16 @@
           placeholder="Ingresa tu correo"
           autocomplete="email"
           [ngClass]="{ 'is-invalid': submitted && f.email.invalid }"
+          [attr.aria-invalid]="submitted && f.email.invalid"
         />
       </div>
       <div
         *ngIf="submitted && f.email.invalid"
         class="invalid-feedback d-block"
       >
-        <div
-          *ngIf="submitted && f.email.invalid"
-          class="invalid-feedback d-block"
-        >
-          <div *ngIf="f.email.errors?.['required']">Correo requerido.</div>
-          <div *ngIf="f.email.errors?.['email']">
-            Formato de correo inválido.
-          </div>
-          <div *ngIf="f.email.errors?.['taken']">Correo ya registrado.</div>
-        </div>
+        <div *ngIf="f.email.errors?.['required']">Correo requerido.</div>
+        <div *ngIf="f.email.errors?.['email']">Formato de correo inválido.</div>
+        <div *ngIf="f.email.errors?.['taken']">Correo ya registrado.</div>
       </div>
     </div>
 
@@ -105,13 +101,13 @@
           formControlName="phone"
           type="tel"
           inputmode="numeric"
-          pattern="\\d*"
           maxlength="9"
           class="form-control"
           placeholder="Ingresa tu teléfono (9 dígitos)"
           autocomplete="tel"
           (input)="onDigitsOnly('phone', 9)"
           [ngClass]="{ 'is-invalid': submitted && f.phone.invalid }"
+          [attr.aria-invalid]="submitted && f.phone.invalid"
         />
       </div>
       <div
@@ -133,18 +129,19 @@
           formControlName="dni"
           type="tel"
           inputmode="numeric"
-          pattern="\\d*"
           maxlength="8"
           class="form-control"
           placeholder="Ingresa tu DNI (8 dígitos)"
           autocomplete="off"
           (input)="onDigitsOnly('dni', 8)"
           [ngClass]="{ 'is-invalid': submitted && f.dni.invalid }"
+          [attr.aria-invalid]="submitted && f.dni.invalid"
         />
       </div>
       <div *ngIf="submitted && f.dni.invalid" class="invalid-feedback d-block">
         <div *ngIf="f.dni.errors?.['required']">DNI requerido.</div>
         <div *ngIf="f.dni.errors?.['digits']">Debe tener 8 dígitos.</div>
+        <div *ngIf="f.dni.errors?.['taken']">DNI ya registrado.</div>
       </div>
     </div>
 
@@ -161,6 +158,7 @@
           placeholder="Ingresa tu contraseña"
           autocomplete="new-password"
           [ngClass]="{ 'is-invalid': submitted && f.password.invalid }"
+          [attr.aria-invalid]="submitted && f.password.invalid"
         />
         <button
           type="button"
@@ -198,8 +196,9 @@
           placeholder="Repite tu contraseña"
           autocomplete="new-password"
           [ngClass]="{
-                 'is-invalid': submitted && (f.confirmPassword.invalid || registerForm.errors?.['passwordMismatch'])
-               }"
+            'is-invalid': submitted && (f.confirmPassword.invalid || registerForm.errors?.['passwordMismatch'])
+          }"
+          [attr.aria-invalid]="submitted && (f.confirmPassword.invalid || registerForm.errors?.['passwordMismatch'])"
         />
         <button
           type="button"
@@ -224,7 +223,13 @@
       </div>
     </div>
 
-    <button class="btn btn-neo w-100 mt-2" type="submit">Registrarme</button>
+    <button
+      class="btn btn-neo w-100 mt-2"
+      type="submit"
+      [disabled]="registerForm.pending"
+    >
+      Registrarme
+    </button>
   </form>
 
   <p class="text-center mt-3 mb-0">
@@ -232,3 +237,23 @@
     <a routerLink="/login" class="link-neo fw-semibold">Inicia sesión aquí</a>
   </p>
 </section>
+
+<!-- ✅ Portal del modal fuera del container para que cubra toda la pantalla -->
+<div class="portal-root" *ngIf="showSuccessModal">
+  <div class="custom-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="custom-modal">
+      <h2 class="modal-title">🎉 Usuario registrado con éxito</h2>
+      <p class="modal-message">
+        Dirígete a tu <strong>bandeja de entrada</strong> o a
+        <strong>no deseados</strong> para <strong>verificar tu cuenta</strong>.
+        Al confirmar te llevaremos al inicio.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-login" (click)="confirmSuccess()">Aceptar</button>
+        <span class="countdown" *ngIf="redirectCountdown < 2">
+          Redirigiendo en {{ redirectCountdown }}s…
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

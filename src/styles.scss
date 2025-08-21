@@ -223,3 +223,43 @@
 
 /* 7) Ajuste del padding inferior de la sección para que no “respire de más” */
 .auth-split.is-register .register-container{ padding-bottom: 6px; }
+
+
+/* raiz del modal fuera del section */
+.portal-root {
+  position: fixed;
+  inset: 0;           /* top/right/bottom/left: 0 */
+  z-index: 99999;
+}
+
+/* backdrop a pantalla completa con opacidad */
+.custom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68); /* <<< opacidad */
+  backdrop-filter: blur(2px);      /* opcional */
+  display: grid;
+  place-items: center;             /* centra el modal */
+  padding: 16px;
+}
+
+/* tarjeta del modal */
+.custom-modal {
+  width: min(92vw, 560px);
+  background: rgba(18, 18, 26, 0.96);
+  color: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  padding: 22px 20px;
+  animation: modal-in .16s ease-out both;
+}
+
+.modal-title { margin: 0 0 8px; font-weight: 800; font-size: 1.125rem; }
+.modal-message { margin: 0 0 14px; color: #cbd5e1; line-height: 1.5; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+.btn-login { background:#7c3aed; color:#fff; border:0; border-radius:10px; padding:10px 16px; font-weight:700; }
+.btn-login:hover { filter: brightness(1.05); }
+.countdown { color:#a3e635; font-weight:700; }
+
+@keyframes modal-in { from {opacity:0; transform:scale(.96)} to {opacity:1; transform:scale(1)} }
