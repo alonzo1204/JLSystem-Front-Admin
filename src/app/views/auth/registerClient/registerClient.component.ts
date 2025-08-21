@@ -8,7 +8,7 @@ import {
   Validators,
 } from "@angular/forms";
 import { ClientService } from "@core/services/client.service";
-import {Router, RouterLink} from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { NgClass, NgIf } from "@angular/common";
 
 @Component({
@@ -24,6 +24,10 @@ export class RegisterClientComponent implements OnInit {
   errorMessage = "";
   successMessage = "";
 
+  // para los ojitos
+  passwordVisible = false;
+  confirmVisible = false;
+
   constructor(
     private fb: FormBuilder,
     private clientService: ClientService,
@@ -33,55 +37,118 @@ export class RegisterClientComponent implements OnInit {
   ngOnInit(): void {
     this.registerForm = this.fb.group(
       {
-        firstName: ["", Validators.required],
-        lastName: ["", Validators.required],
+        firstName: ["", [Validators.required, Validators.maxLength(60)]],
+        lastName: ["", [Validators.required, Validators.maxLength(60)]],
         email: ["", [Validators.required, Validators.email]],
-        phone: ["", Validators.required],
-        dni: ["", Validators.required],
-        password: ["", [Validators.required, Validators.minLength(6)]],
-        confirmPassword: ["", Validators.required],
+
+        // 👉 exactDigits limpia y valida por cantidad de dígitos (sin confiar en pattern)
+        phone: ["", [Validators.required, this.exactDigits(9)]],
+        dni: ["", [Validators.required, this.exactDigits(8)]],
+
+        password: [
+          "",
+          [
+            Validators.required,
+            Validators.minLength(6),
+            this.atLeastOneNumber(),
+          ],
+        ],
+        confirmPassword: ["", [Validators.required]],
       },
-      { validators: this.passwordMatchValidator() }
+      { validators: this.passwordsMatch("password", "confirmPassword") }
     );
   }
 
-  get formValues() {
-    return this.registerForm.controls;
+  // ===== VALIDADORES CUSTOM =====
+  /** Debe contener al menos un número */
+  private atLeastOneNumber(): ValidatorFn {
+    return (c: AbstractControl) =>
+      /\d/.test((c.value ?? "").toString()) ? null : { numberRequired: true };
   }
 
-  passwordMatchValidator(): ValidatorFn {
+  /** password y confirmación deben coincidir */
+  private passwordsMatch(pwCtrl: string, cpwCtrl: string): ValidatorFn {
     return (group: AbstractControl) => {
-      const pw = group.get("password")?.value;
-      const cpw = group.get("confirmPassword")?.value;
-      return pw === cpw ? null : { passwordMismatch: true };
+      const p = group.get(pwCtrl)?.value ?? "";
+      const c = group.get(cpwCtrl)?.value ?? "";
+      return p === c ? null : { passwordMismatch: true };
     };
   }
 
+  /** Valida que, tras limpiar no-dígitos, la longitud sea exactamente `len` */
+  private exactDigits(len: number): ValidatorFn {
+    return (c: AbstractControl) => {
+      const raw = (c.value ?? "").toString();
+      const digits = raw.replace(/\D/g, "");
+      return digits.length === len
+        ? null
+        : { digits: { required: len, actual: digits.length } };
+    };
+  }
+
+  // ===== GETTERS PARA HTML =====
+  get f() {
+    return this.registerForm.controls;
+  }
+  get phone() {
+    return this.registerForm.get("phone")!;
+  }
+  get dni() {
+    return this.registerForm.get("dni")!;
+  }
+  get password() {
+    return this.registerForm.get("password")!;
+  }
+  get confirmPassword() {
+    return this.registerForm.get("confirmPassword")!;
+  }
+
+  /** Limpia a solo números y limita longitud */
+  onDigitsOnly(controlName: "phone" | "dni", maxLen: number) {
+    const ctrl = this.registerForm.get(controlName);
+    if (!ctrl) return;
+    const clean = (ctrl.value ?? "")
+      .toString()
+      .replace(/\D/g, "")
+      .slice(0, maxLen);
+    if (clean !== ctrl.value) {
+      ctrl.setValue(clean, { emitEvent: false });
+    }
+    ctrl.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+  }
+
+  // ===== SUBMIT =====
   register(): void {
     this.submitted = true;
+
     if (this.registerForm.invalid) {
-      // Marca todos como touched para mostrar mensajes
       this.registerForm.markAllAsTouched();
+      // Debug útil si algo vuelve a fallar
+      console.warn("[Register] invalid form", {
+        value: this.registerForm.value,
+        formErrors: this.registerForm.errors,
+        phoneErrors: this.phone.errors,
+        dniErrors: this.dni.errors,
+        pwErrors: this.password.errors,
+        cpwErrors: this.confirmPassword.errors,
+      });
       return;
     }
 
-    // Preparamos el payload sin confirmPassword
     const payload: any = { ...this.registerForm.value };
     delete payload.confirmPassword;
 
     this.clientService.register(payload).subscribe({
       next: (res) => {
         this.successMessage =
-          res.message || "Registro exitoso. Revisa tu correo.";
+          res?.message || "Registro exitoso. Revisa tu correo.";
         this.errorMessage = "";
         this.registerForm.reset();
         this.submitted = false;
-        setTimeout(() => {
-          this.router.navigate(["/login"]);
-        }, 1500);
+        setTimeout(() => this.router.navigate(["/login"]), 1500);
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || "Error al registrar";
+        this.errorMessage = err?.error?.message || "Error al registrar";
         this.successMessage = "";
       },
     });
