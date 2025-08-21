@@ -51,6 +51,7 @@ interface PurchaseRow {
   phone?: string | null;
   location?: string | null;
 
+  ticketsPerSlot?: number | null;
   ticketsBought: number;
   amountPaid: number;
   partialAmountPaid: number | null;

@@ -1,7 +1,7 @@
 import { Component, OnInit } from "@angular/core";
 import {
   AbstractControl,
-  FormBuilder,
+  FormBuilder, FormControl,
   FormGroup,
   ReactiveFormsModule,
   ValidatorFn,
@@ -88,7 +88,15 @@ export class RegisterClientComponent implements OnInit {
 
   // ===== GETTERS PARA HTML =====
   get f() {
-    return this.registerForm.controls;
+    return this.registerForm.controls as {
+      firstName: FormControl;
+      lastName: FormControl;
+      email: FormControl;
+      phone: FormControl;
+      dni: FormControl;
+      password: FormControl;
+      confirmPassword: FormControl;
+    };
   }
   get phone() {
     return this.registerForm.get("phone")!;
