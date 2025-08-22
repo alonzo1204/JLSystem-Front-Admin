@@ -18,6 +18,8 @@ import { UserService } from "@core/services/user.service";
 import { RaffleNumberService } from "@core/services/raffleNumber.service";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
+import {SubscriptionService} from '@core/services/subscription.service';
+import {ClientService} from '@core/services/client.service';
 
 @Component({
   selector: "app-allevents",
@@ -61,7 +63,9 @@ export class AllEventsComponent implements OnInit {
     private eventService: EventService,
     public fb: FormBuilder,
     private userService: UserService,
-    private raffleService: RaffleNumberService
+    private raffleService: RaffleNumberService,
+    private subscriptionService: SubscriptionService,
+    private clientService: ClientService,
   ) {
     this.dniForm = this.fb.group({
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
@@ -71,18 +75,49 @@ export class AllEventsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadingEvents = true;
+
     this.eventService.getPublicEventList().subscribe({
       next: (events) => {
-        this.publicEvents = events.sort(
-          (a: { id: number }, b: { id: number }) => a.id - b.id
-        );
-        this.loadingEvents = false;
+
+        const client = this.clientService.getCurrentClient();
+
+        if (client) {
+          // Si hay cliente logueado, consultamos sub activa
+          this.subscriptionService.getActiveByClient(client.id).subscribe({
+            next: (sub) => {
+              const hasSub = sub?.status === "active";
+              this.publicEvents = this.applyEventFilter(events, hasSub, true);
+              this.loadingEvents = false;
+            },
+            error: (err) => {
+              this.publicEvents = this.applyEventFilter(events, false, true);
+              this.loadingEvents = false;
+            },
+          });
+        } else {
+          // Usuario no logueado → solo public + subs_and_public
+          this.publicEvents = this.applyEventFilter(events, false, false);
+          this.loadingEvents = false;
+        }
       },
       error: (err) => {
-        console.error("Error cargando eventos públicos:", err);
         this.loadingEvents = false;
       },
     });
+  }
+
+  private applyEventFilter(events: any[], hasSub: boolean, hasAccount: boolean) {
+    return events
+      .filter((ev) => {
+        const type = ev.accessType ?? "public";
+
+        return (
+          type === "public" ||
+          (type === "subs_and_public" && hasAccount) ||
+          (type === "subs_only" && hasSub)
+        );
+      })
+      .sort((a, b) => a.id - b.id);
   }
 
   onSubmit(): void {

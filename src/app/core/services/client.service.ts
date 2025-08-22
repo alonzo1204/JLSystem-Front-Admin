@@ -176,4 +176,9 @@ export class ClientService {
       }
     );
   }
+
+  getCurrentClient() {
+    const data = localStorage.getItem('clientData');
+    return data ? JSON.parse(data) : null;
+  }
 }
