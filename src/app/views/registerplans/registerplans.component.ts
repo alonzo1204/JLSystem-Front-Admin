@@ -1,5 +1,5 @@
 import {Component, OnInit, ViewEncapsulation} from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {HeaderComponent} from '@/app/shared/header/header.component';
 import {FooterComponent} from '@/app/shared/footer/footer.component';
 import {PlanService} from '@core/services/plan.service';
@@ -7,7 +7,7 @@ import {Plan} from '@/app/models/plan.model';
 import {SubscriptionService} from '@core/services/subscription.service';
 import {NgIf} from '@angular/common';
 import {FirebaseStorageService} from '@core/services/firebase-storage.service';
-
+import { Subscription } from "@/app/models/subscription.model";
 
 @Component({
   selector: 'app-register-plans',
@@ -17,7 +17,8 @@ import {FirebaseStorageService} from '@core/services/firebase-storage.service';
   imports: [
     HeaderComponent,
     FooterComponent,
-    NgIf
+    NgIf,
+    RouterLink
   ]
 })
 export class RegisterPlansComponent implements OnInit {
@@ -30,6 +31,9 @@ export class RegisterPlansComponent implements OnInit {
   isLoadingImage = false;
   uploadedFileUrl: string | null = null;
 
+  activeSubscription: Subscription | null = null;
+  hasActiveInSamePlan: boolean = false;
+
   constructor(
     private route: ActivatedRoute,
     private planService: PlanService,
@@ -38,17 +42,19 @@ export class RegisterPlansComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      this.planId = params['planId'] ? +params['planId'] : null;
-      if (this.planId) {
-        this.loadPlanInfo(this.planId);
-      }
-    });
-
     const client = localStorage.getItem('clientData');
     if (client) {
       this.clientData = JSON.parse(client);
     }
+
+    this.route.queryParams.subscribe(params => {
+      this.planId = params['planId'] ? +params['planId'] : null;
+      if (this.planId) {
+        this.loadPlanInfo(this.planId);
+        this.checkActiveSubscription();
+      }
+    });
+
   }
 
   loadPlanInfo(planId: number) {
@@ -84,28 +90,27 @@ export class RegisterPlansComponent implements OnInit {
 
     const clientId = client.id;
 
+    const payload = {
+      clientId,
+      planId: this.planId,
+      startAt: new Date().toISOString(),
+      receiptImageUrl: this.uploadedFileUrl,
+    };
+
     this.loading = true;
     this.error = null;
     this.success = null;
 
-    this.subscriptionService
-      .create({
-        clientId,
-        planId: this.planId,
-        startAt: new Date().toISOString(),
-        paymentImage: this.uploadedFileUrl, // ✅ enviar url al backend
-      })
-      .subscribe({
-        next: (res) => {
-          this.success = res.message || '¡Te registraste exitosamente!';
-          this.loading = false;
-        },
-        error: (err) => {
-          this.error = err?.error?.message || 'No se pudo registrar al plan.';
-          console.error(err);
-          this.loading = false;
-        },
-      });
+    this.subscriptionService.create(payload).subscribe({
+      next: (res) => {
+        this.success = res.message || '¡Te registraste exitosamente!';
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'No se pudo registrar al plan.';
+        this.loading = false;
+      },
+    });
   }
 
   async onFileSelected(event: any): Promise<void> {
@@ -122,13 +127,37 @@ export class RegisterPlansComponent implements OnInit {
       const folderPath = `users/${this.clientData.dni}`;
       const url = await this.firebaseStorage.uploadImage(file, folderPath);
       this.uploadedFileUrl = url;
-      // Opcional: puedes guardar también en algún campo para enviar al backend
+
     } catch (err: any) {
-      console.error("Error al subir imagen:", err);
       alert(err.message || "Error al subir imagen");
     } finally {
       this.isLoadingImage = false;
     }
   }
 
+  checkActiveSubscription(): void {
+    if (!this.clientData?.id) {
+      this.hasActiveInSamePlan = false;
+      return;
+    }
+
+    this.subscriptionService.getActiveByClient(this.clientData.id).subscribe({
+      next: (sub: Subscription) => {
+
+        this.activeSubscription = sub;
+
+        this.hasActiveInSamePlan =
+          !!sub &&
+          sub.planId === this.planId &&
+          sub.status === "active";
+
+      },
+      error: (err) => {
+
+        console.warn("⚠ No hay suscripción activa:", err);
+        this.hasActiveInSamePlan = false;
+        this.activeSubscription = null;
+      },
+    });
+  }
 }

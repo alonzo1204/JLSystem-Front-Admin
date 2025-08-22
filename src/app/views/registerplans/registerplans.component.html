@@ -125,89 +125,113 @@
         <div class="col-md-8 col-lg-6">
           <div class="card form-glass p-4">
             <div class="card-body">
-              <h4 class="card-title text-center mb-4">
-                ¡Regístrate al <strong>{{ planInfo?.name }}</strong
-                >!
-              </h4>
 
-              <!-- Información del plan -->
-              <div class="plan-details mb-4 text-center">
-                <ul class="list-unstyled">
-                  <li>{{ planInfo?.code }}</li>
-                </ul>
-              </div>
-              <!-- Datos del cliente -->
-              <div *ngIf="clientData" class="mb-4">
-                <div class="mb-2">
-                  <label class="form-label">Nombre de Usuario</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    [value]="clientData.firstName + ' ' + clientData.lastName"
-                    readonly
-                  />
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">DNI</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    [value]="clientData.dni"
-                    readonly
-                  />
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">Correo</label>
-                  <input
-                    type="email"
-                    class="form-control"
-                    [value]="clientData.email"
-                    readonly
-                  />
-                </div>
-              </div>
+              <!-- Si YA tiene suscripción activa en el mismo plan -->
+              <div *ngIf="hasActiveInSamePlan; else formTemplate"
+                   style="color: white; text-align: center; font-size: 14px; font-weight: 500; margin-top: 8px;">
+                ⚠ Ya tienes una suscripción activa en este plan.
+                <br />
+                Revisa tu estado en la sección
+                <a routerLink="/profile" style="color: white; text-decoration: underline; font-weight: 600;">
+                  Mi Perfil
+                </a>.
 
-              <!-- Imagen comprobante -->
-              <div class="mb-3">
-                <label class="form-label">Comprobante de pago</label>
-                <input
-                  type="file"
-                  class="form-control"
-                  accept="image/*"
-                  (change)="onFileSelected($event)"
-                />
-                <div *ngIf="isLoadingImage" class="mt-2">
-                  <div
-                    class="spinner-border spinner-border-sm text-primary"
-                    role="status"
+                <div style="margin-top: 16px;">
+                  <button
+                    class="btn btn-primary btn-lg w-100"
+                    routerLink="/allplans"
                   >
-                    <span class="visually-hidden">Cargando...</span>
+                    Buscar otros planes
+                  </button>
+                </div>
+              </div>
+
+              <!-- Template con el formulario -->
+              <ng-template #formTemplate>
+                <h4 class="card-title text-center mb-4">
+                  ¡Regístrate al <strong>{{ planInfo?.name }}</strong
+                  >!
+                </h4>
+
+                <!-- Información del plan -->
+                <div class="plan-details mb-4 text-center">
+                  <ul class="list-unstyled">
+                    <li>{{ planInfo?.code }}</li>
+                  </ul>
+                </div>
+                <!-- Datos del cliente -->
+                <div *ngIf="clientData" class="mb-4">
+                  <div class="mb-2">
+                    <label class="form-label">Nombre de Usuario</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      [value]="clientData.firstName + ' ' + clientData.lastName"
+                      readonly
+                    />
                   </div>
-                  Subiendo imagen...
+                  <div class="mb-2">
+                    <label class="form-label">DNI</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      [value]="clientData.dni"
+                      readonly
+                    />
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">Correo</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      [value]="clientData.email"
+                      readonly
+                    />
+                  </div>
                 </div>
-                <div *ngIf="uploadedFileUrl" class="mt-2 text-success">
-                  Imagen subida correctamente.
+
+                <!-- Imagen comprobante -->
+                <div class="mb-3">
+                  <label class="form-label">Comprobante de pago</label>
+                  <input
+                    type="file"
+                    class="form-control"
+                    accept="image/*"
+                    (change)="onFileSelected($event)"
+                  />
+                  <div *ngIf="isLoadingImage" class="mt-2">
+                    <div
+                      class="spinner-border spinner-border-sm text-primary"
+                      role="status"
+                    >
+                      <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    Subiendo imagen...
+                  </div>
+                  <div *ngIf="uploadedFileUrl" class="mt-2 text-success">
+                    Imagen subida correctamente.
+                  </div>
                 </div>
-              </div>
 
-              <!-- Botón de registro -->
-              <div class="d-grid">
-                <button
-                  class="btn btn-primary btn-lg w-100"
-                  (click)="registerToPlan()"
-                  [disabled]="loading"
-                >
-                  {{ loading ? "Registrando..." : "Registrarme al plan" }}
-                </button>
-              </div>
+                <!-- Botón de registro -->
+                <div class="d-grid">
+                  <button
+                    class="btn btn-primary btn-lg w-100"
+                    (click)="registerToPlan()"
+                    [disabled]="loading || !uploadedFileUrl || isLoadingImage"
+                  >
+                    {{ loading ? "Registrando..." : "Registrarme al plan" }}
+                  </button>
+                </div>
 
-              <!-- Mensajes -->
-              <div *ngIf="error" class="alert alert-danger mt-3">
-                {{ error }}
-              </div>
-              <div *ngIf="success" class="alert alert-success mt-3">
-                {{ success }}
-              </div>
+                <!-- Mensajes -->
+                <div *ngIf="error" class="alert alert-danger mt-3">
+                  {{ error }}
+                </div>
+                <div *ngIf="success" class="alert alert-success mt-3">
+                  {{ success }}
+                </div>
+              </ng-template>
             </div>
           </div>
         </div>
