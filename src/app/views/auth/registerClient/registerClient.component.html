@@ -1,9 +1,15 @@
-<section class="register-container" aria-label="Formulario de registro">
+<section
+  class="register-container"
+  [class.overlay-open]="showSuccessModal"
+  aria-label="Formulario de registro"
+>
+  <!-- Badge como en login -->
   <div class="login-badge">Regístrate ✨</div>
 
   <h4 class="title mb-1 text-center">Crea tu cuenta</h4>
   <p class="text-muted subtitle mb-3 text-center">Es rápido y gratis.</p>
 
+  <!-- Mensajes superiores opcionales -->
   <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
     {{ errorMessage }}
   </p>
@@ -11,6 +17,7 @@
     {{ successMessage }}
   </p>
 
+  <!-- FORM -->
   <form
     [formGroup]="registerForm"
     (ngSubmit)="register()"
@@ -196,7 +203,9 @@
           placeholder="Repite tu contraseña"
           autocomplete="new-password"
           [ngClass]="{
-            'is-invalid': submitted && (f.confirmPassword.invalid || registerForm.errors?.['passwordMismatch'])
+            'is-invalid':
+              submitted &&
+              (f.confirmPassword.invalid || registerForm.errors?.['passwordMismatch'])
           }"
           [attr.aria-invalid]="submitted && (f.confirmPassword.invalid || registerForm.errors?.['passwordMismatch'])"
         />
@@ -223,37 +232,49 @@
       </div>
     </div>
 
+    <!-- CTA -->
     <button
       class="btn btn-neo w-100 mt-2"
       type="submit"
-      [disabled]="registerForm.pending"
+      [class.loading]="isSubmitting"
+      [disabled]="registerForm.pending || isSubmitting"
+      [attr.aria-busy]="isSubmitting ? 'true' : null"
     >
-      Registrarme
+      {{ isSubmitting ? "Registrando usuario…" : "Registrarme" }}
     </button>
   </form>
 
+  <!-- Enlace a login -->
   <p class="text-center mt-3 mb-0">
     ¿Ya tienes una cuenta?
     <a routerLink="/login" class="link-neo fw-semibold">Inicia sesión aquí</a>
   </p>
-</section>
 
-<!-- ✅ Portal del modal fuera del container para que cubra toda la pantalla -->
-<div class="portal-root" *ngIf="showSuccessModal">
-  <div class="custom-modal-backdrop" role="dialog" aria-modal="true">
-    <div class="custom-modal">
-      <h2 class="modal-title">🎉 Usuario registrado con éxito</h2>
-      <p class="modal-message">
-        Dirígete a tu <strong>bandeja de entrada</strong> o a
-        <strong>no deseados</strong> para <strong>verificar tu cuenta</strong>.
-        Al confirmar te llevaremos al inicio.
+  <!-- Overlay local SOLO dentro de la sección -->
+
+  <div
+    class="local-overlay"
+    *ngIf="showSuccessModal"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="local-modal">
+      <h2 class="jl-title" style="text-align: center;">🎉 ¡Registro completado!</h2>
+      <p class="jl-msg">
+        ¡Bienvenido(a) a la comunidad JL! Acabamos de enviarte un correo para
+        <strong>verificar tu cuenta</strong>. Revisa tu bandeja de entrada o la
+        carpeta de <strong>“No deseados/Spam”</strong>. Luego vuelve para
+        disfrutar de <strong>eventos</strong>, <strong>sorteos</strong> y
+        <strong>beneficios</strong>. 🚀
       </p>
-      <div class="modal-actions">
-        <button class="btn-login" (click)="confirmSuccess()">Aceptar</button>
-        <span class="countdown" *ngIf="redirectCountdown < 2">
-          Redirigiendo en {{ redirectCountdown }}s…
-        </span>
+
+      <div class="jl-actions">
+        <button class="jl-btn" (click)="confirmSuccess()">¡Entendido!</button>
+      </div>
+
+      <div class="jl-redirect" *ngIf="redirectCountdown < 4">
+        Redirigiendo en {{ redirectCountdown }}s…
       </div>
     </div>
   </div>
-</div>
+</section>

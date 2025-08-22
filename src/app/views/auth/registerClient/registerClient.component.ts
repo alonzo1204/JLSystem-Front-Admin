@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy } from "@angular/core";
 import {
   AbstractControl,
-  FormBuilder, FormControl,
+  FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   ValidatorFn,
@@ -12,7 +13,7 @@ import { ClientService } from "@core/services/client.service";
 import { Router, RouterLink } from "@angular/router";
 import { NgClass, NgIf } from "@angular/common";
 import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
+import { takeUntil, finalize } from "rxjs/operators";
 
 @Component({
   selector: "app-register-client",
@@ -26,11 +27,16 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
   submitted = false;
   errorMessage = "";
   successMessage = "";
+
+  // Modal de éxito
   showSuccessModal = false;
-  redirectCountdown = 2;
+  redirectCountdown = 3;
   private redirectTimer: any = null;
 
-  // ojos
+  // Estado de envío (para el botón)
+  isSubmitting = false;
+
+  // Ojos
   passwordVisible = false;
   confirmVisible = false;
 
@@ -48,8 +54,8 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
         firstName: ["", [Validators.required, Validators.maxLength(60)]],
         lastName: ["", [Validators.required, Validators.maxLength(60)]],
         email: ["", [Validators.required, Validators.email]],
-        phone: ["", []], // validadores se aplican abajo
-        dni: ["", []], // validadores se aplican abajo
+        phone: [""], // validadores se aplican abajo
+        dni: [""], // validadores se aplican abajo
         password: [
           "",
           [
@@ -63,7 +69,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
       { validators: this.passwordsMatch("password", "confirmPassword") }
     );
 
-    // Limpia cualquier validador viejo y deja solo exactDigits
+    // Validadores exactos para phone/dni
     const phoneCtrl = this.registerForm.get("phone")!;
     phoneCtrl.clearValidators();
     phoneCtrl.addValidators([Validators.required, this.exactDigits(9)]);
@@ -74,7 +80,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
     dniCtrl.addValidators([Validators.required, this.exactDigits(8)]);
     dniCtrl.updateValueAndValidity({ emitEvent: false });
 
-    // Sanitiza SIEMPRE lo que entra (pegar/autocompletar/teclado)
+    // Sanitizar siempre
     this.bindDigitsSanitizer("phone", 9);
     this.bindDigitsSanitizer("dni", 8);
   }
@@ -83,6 +89,8 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     if (this.redirectTimer) clearInterval(this.redirectTimer);
+    document.body.classList.remove("modal-open");
+    document.body.style.overflow = "";
   }
 
   // ===== VALIDADORES CUSTOM =====
@@ -166,70 +174,68 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
 
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
-      console.warn("[Register] invalid form", {
-        value: this.registerForm.value,
-        dniErrors: this.dni.errors,
-        phoneErrors: this.phone.errors,
-      });
       return;
     }
 
     const payload: any = { ...this.registerForm.value };
     delete payload.confirmPassword;
 
-    this.clientService.register(payload).subscribe({
-      next: (res) => {
-        // ✅ Mostrar modal de éxito, limpiar formulario
-        this.successMessage = "";
-        this.errorMessage = "";
-        this.registerForm.reset();
-        this.submitted = false;
+    this.isSubmitting = true;
 
-        this.showSuccessModal = true; // <<--- abre el modal
-        this.redirectCountdown = 2; // por si acaso
-      },
-      error: (err) => {
-        // ...tu manejo de errores duplicados tal cual lo tienes
-        const code = err?.error?.code ?? err?.status;
-        const field = String(err?.error?.field ?? "").toLowerCase();
-        const msg = String(err?.error?.message ?? "").toLowerCase();
-        const isDup =
-          code === 409 || /(exists|duplicate|already|used|taken)/i.test(msg);
-
-        if (isDup) {
-          if (field === "email" || /email/i.test(msg)) {
-            const emailCtrl = this.registerForm.get("email")!;
-            const emailErrors: ValidationErrors = {
-              ...(emailCtrl.errors ?? {}),
-              taken: true,
-            };
-            emailCtrl.setErrors(emailErrors);
-            emailCtrl.markAsTouched();
-          }
-          if (field === "dni" || /dni/i.test(msg)) {
-            const dniCtrl = this.registerForm.get("dni")!;
-            const dniErrors: ValidationErrors = {
-              ...(dniCtrl.errors ?? {}),
-              taken: true,
-            };
-            dniCtrl.setErrors(dniErrors);
-            dniCtrl.markAsTouched();
-          }
-          this.errorMessage = "Usuario ya registrado";
+    this.clientService
+      .register(payload)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.isSubmitting = false;
+        }) // ← siempre se limpia
+      )
+      .subscribe({
+        next: () => {
+          // Limpieza del formulario
           this.successMessage = "";
-          return;
-        }
+          this.errorMessage = "";
+          this.registerForm.reset();
+          this.submitted = false;
 
-        this.errorMessage = err?.error?.message || "Error al registrar";
-        this.successMessage = "";
-      },
-    });
+          // Abrir modal + bloquear scroll del fondo
+          this.showSuccessModal = true;
+          this.redirectCountdown = 3;
+          document.body.classList.add("modal-open");
+        },
+        error: (err) => {
+          const code = err?.error?.code ?? err?.status;
+          const field = String(err?.error?.field ?? "").toLowerCase();
+          const msg = String(err?.error?.message ?? "").toLowerCase();
+          const isDup =
+            code === 409 || /(exists|duplicate|already|used|taken)/i.test(msg);
+
+          if (isDup) {
+            if (field === "email" || /email/i.test(msg)) {
+              const emailCtrl = this.registerForm.get("email")!;
+              emailCtrl.setErrors({ ...(emailCtrl.errors ?? {}), taken: true });
+              emailCtrl.markAsTouched();
+            }
+            if (field === "dni" || /dni/i.test(msg)) {
+              const dniCtrl = this.registerForm.get("dni")!;
+              dniCtrl.setErrors({ ...(dniCtrl.errors ?? {}), taken: true });
+              dniCtrl.markAsTouched();
+            }
+            this.errorMessage = "Ya existe un cliente con ese email o DNI.";
+            this.successMessage = "";
+            return;
+          }
+
+          this.errorMessage = err?.error?.message || "Error al registrar";
+          this.successMessage = "";
+        },
+      });
   }
 
+  // Botón del modal: iniciar cuenta regresiva y redirigir
   confirmSuccess() {
     if (this.redirectTimer) clearInterval(this.redirectTimer);
-    this.redirectCountdown = 2;
-    document.body.style.overflow = "hidden";
+    this.redirectCountdown = 4;
 
     this.redirectTimer = setInterval(() => {
       this.redirectCountdown--;
@@ -237,9 +243,10 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
         clearInterval(this.redirectTimer);
         this.redirectTimer = null;
         this.showSuccessModal = false;
+        document.body.classList.remove("modal-open");
         document.body.style.overflow = "";
         this.router.navigateByUrl("/"); // Home
       }
-    }, 2000);
+    }, 1000); // 2s → 1s → 0
   }
 }
