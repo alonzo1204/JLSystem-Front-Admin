@@ -958,3 +958,92 @@ body.modal-open {
   text-align: center !important;
   margin-top: 6px !important;
 }
+
+/* =========================
+   ADMIN LOGIN (aislado)
+   ========================= */
+.admin-login{
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+}
+
+/* Card “glass” como el login cliente */
+.admin-card{
+  width: 100%;
+  max-width: clamp(320px, 26vw, 420px);
+  background: rgba(255,255,255,0.96);
+  border: 2px solid rgba(107,61,240,0.15);
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+  backdrop-filter: saturate(120%) blur(2px);
+  position: relative;
+}
+
+/* Badge superior (sin tocar HTML externo) */
+.admin-badge{
+  position: absolute;
+  top: -12px; left: 16px;
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .8rem;
+}
+
+/* Titulares centrados (match login cliente) */
+.admin-title{
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+.admin-subtitle{
+  text-align: center;
+  margin-top: -4px;
+}
+
+/* Inputs estilo “neón” (equivalente al cliente) */
+.admin-login .form-control{
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #e9e3ff;
+  box-shadow: none;
+}
+.admin-login .form-control:focus{
+  border-color: #6b3df0;
+  box-shadow: 0 0 0 0.2rem rgba(107,61,240,0.15);
+}
+.admin-login .is-invalid{
+  border-color: #e03131 !important;
+  box-shadow: none !important;
+}
+.admin-login .invalid-feedback{ font-size: .8rem; }
+
+/* Botón con el mismo gradiente que .btn-neo del cliente */
+.admin-login .btn-primary{
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  border: none;
+  color: #fff;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 12px;
+  transition: transform .06s ease, filter .15s ease;
+}
+.admin-login .btn-primary:hover{ filter: brightness(1.05); }
+.admin-login .btn-primary:active{ transform: translateY(1px) scale(.99); }
+.admin-login .btn-primary:focus-visible{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(107,61,240,0.18),
+              0 12px 26px rgba(123,97,255,0.25);
+}
+
+/* Alertas redondeadas (match cliente) */
+.admin-login .alert{ border-radius: 10px; }
+
+/* Ajustes responsivos suaves (ya estás dentro de login-host) */
+@media (max-width: 1199.98px){
+  .admin-card{ max-width: 420px; }
+}

@@ -30,7 +30,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
 
   // Modal de éxito
   showSuccessModal = false;
-  redirectCountdown = 3;
+  redirectCountdown = 4;
   private redirectTimer: any = null;
 
   // Estado de envío (para el botón)
@@ -200,7 +200,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
 
           // Abrir modal + bloquear scroll del fondo
           this.showSuccessModal = true;
-          this.redirectCountdown = 3;
+          this.redirectCountdown = 4;
           document.body.classList.add("modal-open");
         },
         error: (err) => {

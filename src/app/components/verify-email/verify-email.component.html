@@ -1,13 +1,30 @@
-<div *ngIf="status === 'pending'" class="alert alert-info text-center">
-  Verificando tu correo electrónico...
-</div>
+<section
+  class="verify-splash"
+  role="status"
+  aria-live="polite"
+  [style.--bg-mobile]="'url(assets/img-webp/Flyer_2_Proximos_eventos_calendario_cuadrado.webp)'"
+  [style.--bg-desktop]="'url(assets/img-webp/FLYER_FONDO.webp)'"
+>
+  <!-- Mensajes arriba, centrados -->
+  <div class="verify-alerts" *ngIf="status">
+    <ng-container [ngSwitch]="status">
+      <div *ngSwitchCase="'pending'" class="alert alert-info">
+        <span class="spinner" aria-hidden="true"></span>
+        Verificando tu correo electrónico…
+      </div>
 
-<div *ngIf="status === 'success'" class="alert alert-success text-center">
-  ✅ {{ message }}<br />
-  Redirigiendo al Home...
-</div>
+      <div *ngSwitchCase="'success'" class="alert alert-success">
+        ✅ {{ message }}<br />
+        Redirigiendo al Home…
+      </div>
 
-<div *ngIf="status === 'error'" class="alert alert-danger text-center">
-  ❌ {{ message }}<br />
-  <a routerLink="/register" class="btn btn-danger mt-3">Registrarse nuevamente</a>
-</div>
+      <div *ngSwitchCase="'error'" class="alert alert-danger">
+        ❌ {{ message }}<br />
+        <a routerLink="/signup" class="btn btn-neo mt-2">Registrarme nuevamente</a>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Logo centrado -->
+  <img class="verify-logo" src="assets/img-webp/logoJL.webp" alt="JL" />
+</section>

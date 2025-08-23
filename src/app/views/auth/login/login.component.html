@@ -1,43 +1,51 @@
-<section class="login-container">
-  <h4 class="fw-semibold mb-2">Inicia sesión en tu cuenta</h4>
+<section class="admin-login">
+  <div class="admin-card">
+    <div class="admin-badge">Bienvenido, Admin ⚙️</div>
 
-  <p class="text-muted mb-4">
-    Ingresa tu correo electrónico y contraseña para acceder al panel de administración.
-  </p>
+    <h4 class="admin-title mb-1">Inicia sesión en tu cuenta</h4>
+    <p class="admin-subtitle text-muted mb-3">
+      Ingresa tu correo electrónico y contraseña para acceder al panel de administración.
+    </p>
 
-  <p *ngIf="errorMessage.length > 0" class="fs-14 text-danger">
-    {{ errorMessage }}
-  </p>
+    <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
+      {{ errorMessage }}
+    </p>
 
-  <form [formGroup]="signInForm" (ngSubmit)="login()" class="text-start mb-3">
-    <div class="mb-3">
-      <label class="form-label" for="example-email">Correo electrónico</label>
-      <input
-        formControlName="email"
-        type="email"
-        id="example-email"
-        class="form-control"
-        placeholder="Ingresa tu correo electrónico"
-        [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
-      />
-    </div>
+    <form [formGroup]="signInForm" (ngSubmit)="login()" class="text-start mb-0" novalidate>
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label" for="admin-email">Correo electrónico</label>
+        <input
+          formControlName="email"
+          type="email"
+          id="admin-email"
+          class="form-control"
+          placeholder="tucorreo@ejemplo.com"
+          [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
+        />
+        <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback d-block">
+          <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
+          <div *ngIf="formValues['email'].errors?.['email']">Formato de correo inválido.</div>
+        </div>
+      </div>
 
-    <div class="mb-3">
-      <label class="form-label" for="example-password">Contraseña</label>
-      <input
-        type="password"
-        formControlName="password"
-        id="example-password"
-        class="form-control"
-        placeholder="Ingresa tu contraseña"
-        [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
-      />
-    </div>
+      <!-- Password -->
+      <div class="mb-2">
+        <label class="form-label" for="admin-password">Contraseña</label>
+        <input
+          formControlName="password"
+          type="password"
+          id="admin-password"
+          class="form-control"
+          placeholder="••••••••"
+          [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
+        />
+        <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback d-block">
+          Contraseña requerida.
+        </div>
+      </div>
 
-    <div class="d-grid">
-      <button class="btn btn-primary" type="submit">Iniciar sesión</button>
-    </div>
-  </form>
+      <button class="btn btn-primary w-100" type="submit">Iniciar sesión</button>
+    </form>
+  </div>
 </section>
-
-

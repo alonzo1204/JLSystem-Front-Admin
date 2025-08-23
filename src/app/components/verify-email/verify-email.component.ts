@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewEncapsulation } from "@angular/core";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { ClientService } from "../../core/services/client.service";
 import { CommonModule } from "@angular/common";
@@ -7,8 +7,9 @@ import { CommonModule } from "@angular/common";
   selector: "app-verify-email",
   standalone: true,
   templateUrl: "./verify-email.component.html",
-  styleUrls: ["./verify-email.component.scss"],
+  styleUrls: ["../../../styles-landing.scss"],
   imports: [CommonModule, RouterModule],
+  encapsulation: ViewEncapsulation.None,
 })
 export class VerifyEmailComponent implements OnInit {
   status: "pending" | "success" | "error" = "pending";

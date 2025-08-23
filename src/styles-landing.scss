@@ -5240,3 +5240,347 @@ textarea:focus {
 }
 
 //
+
+/* Contenedor en dos mitades */
+.auth-split{
+  display:flex;
+  height:100dvh;        /* evita scroll fantasma */
+  min-height:100vh;     /* fallback */
+  width:100%;
+  overflow:hidden;
+}
+
+.pane{
+  position:relative;
+  flex:0 0 auto;        /* base la controlan los MQ de abajo */
+  min-height:0;         /* no dejar que hijos flex estiren */
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
+/* Panel izquierdo (flyer) */
+.pane--flyer{ isolation:isolate; }
+.pane-grad-left{
+  position:absolute; inset:0;
+  background:linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 60%);
+  pointer-events:none; z-index:0;
+}
+/* Cuando el flyer va a la derecha (register) */
+.pane-grad-right-edge{
+  position:absolute; inset:0;
+  background:linear-gradient(270deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 60%);
+  pointer-events:none; z-index:0;
+}
+
+/* Panel derecho (form) + overlay */
+.pane--form{
+  isolation:isolate;
+  background-color:#0b0b0e; /* fallback */
+  display:grid; align-items:center; /* centra vertical */
+}
+.pane-grad-right{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.65) 100%);
+  pointer-events:none; z-index:0;
+}
+
+/* Contenido centrado del formulario */
+.form-wrap{
+  position:relative; z-index:1; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px clamp(16px, 2.5vw, 40px);
+}
+
+/* Host para limitar el ancho de la card/form */
+.login-host{
+  width:100%;
+  max-width:clamp(320px, 26vw, 420px);
+  margin-inline:auto;
+}
+
+/* Card usada en registro/otras vistas (igual que login) */
+.auth-card{
+  backdrop-filter: blur(6px);
+  background: rgba(255,255,255,.9);
+  border:1px solid rgba(255,255,255,.6);
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+  padding:22px 20px;
+}
+
+/* ===== Ratios desktop ===== */
+@media (min-width:1200px){
+  /* Login por defecto: flyer izq / form der */
+  .auth-split > .pane.pane--flyer{ flex-basis:75%; max-width:75%; }
+  .auth-split > .pane.pane--form { flex-basis:25%; max-width:25%; }
+
+  /* En REGISTER invertimos lados (form izquierda, flyer derecha) */
+  .auth-split.is-register .pane--form  { order:1; }
+  .auth-split.is-register .pane--flyer { order:2; }
+}
+
+/* 1200–1440px: 65/35 y host un poco más angosto (respira mejor) */
+@media (max-width:1440px) and (min-width:1200px){
+  .auth-split > .pane.pane--flyer{ flex-basis:65%; max-width:65%; }
+  .auth-split > .pane.pane--form { flex-basis:35%; max-width:35%; }
+  .login-host{ max-width:clamp(320px, 24vw, 380px); }
+}
+
+/* <1200px: ocultar flyer y centrar el form a 100% */
+@media (max-width:1199.98px){
+  .pane--flyer{ display:none; }
+  .pane--form { flex-basis:100%; max-width:100%; display:flex; }
+  .form-wrap{ padding:24px; }
+  .login-host{ width:min(420px,100%); }
+}
+
+/* FIX: el template del login usa .login-hero; que no sume altura extra aquí */
+.auth-split .login-hero{
+  min-height:auto !important;
+  padding:0 !important;
+}
+
+/* Centro absoluto y layout simple */
+.verify-center{
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;   /* full pantalla, sin scroll fantasma */
+  padding: 16px;
+}
+
+/* Cajita compacta con el mensaje */
+.verify-box{
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.96);
+  border: 1px solid rgba(107,61,240,.15);
+  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+}
+
+/* Colores sutiles por estado (opcional) */
+.verify-box.success p{ color:#2f9e44; }
+.verify-box.error   p{ color:#e03131; }
+
+/* Spinner minimal */
+.spinner{
+  display:inline-block; width:14px; height:14px;
+  margin-right:8px; border-radius:50%;
+  border:2px solid rgba(107,61,240,.25);
+  border-top-color:#6b3df0;
+  animation: spin .75s linear infinite;
+  vertical-align:-2px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Si esta vista vive dentro del AuthLayout (pane), 
+   evita doble padding/scroll y se adapta al panel */
+.auth-split .verify-center{
+  min-height: auto;
+  height: 100%;
+  padding: 0;
+}
+
+/* ===== Splash con fondo completo y logo centrado ===== */
+.verify-splash{
+  /* fondo responsive por variables */
+  --bg: var(--bg-mobile);
+
+  position: relative;
+  display: grid;
+  place-items: center;          /* centra el logo */
+  min-height: 100dvh;           /* pantalla completa real */
+  width: 100%;
+  overflow: hidden;
+  background-image: var(--bg);
+  background-size: contain;     /* MUESTRA LA IMAGEN COMPLETA */
+  background-repeat: no-repeat;
+  background-position: center;  /* centrada */
+  background-color: #000;       /* relleno si sobran bandas */
+}
+@media (min-width:768px){
+  .verify-splash{ --bg: var(--bg-desktop); }
+}
+
+/* Mensajes arriba y centrados */
+.verify-alerts{
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 560px);
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+/* Tarjeta glass para las alerts (respeta tus clases bootstrap) */
+.verify-alerts .alert{
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(107,61,240,.15);
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 10px 24px rgba(0,0,0,.18);
+}
+
+/* Botón coherente con el login */
+.btn-neo{
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  color:#fff; border:none; font-weight:800;
+  padding: 9px 14px; border-radius: 12px;
+}
+
+/* Logo centrado y con sombra sutil */
+.verify-logo{
+  width: clamp(120px, 18vw, 260px);
+  height: auto;
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,.35));
+  user-select: none; pointer-events: none;
+}
+
+/* Spinner minimal para "pending" */
+.spinner{
+  display:inline-block; width:14px; height:14px;
+  margin-right:8px; border-radius:50%;
+  border:2px solid rgba(107,61,240,.25);
+  border-top-color:#6b3df0;
+  animation: spin .75s linear infinite;
+  vertical-align:-2px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Si esta pantalla vive dentro del AuthLayout (pane derecho),
+   que llene el pane y no agregue padding extra */
+.auth-split .verify-splash{
+  min-height: 100%;
+  height: 100%;
+}
+
+/* ===== Splash: fondo completo + logo centrado ===== */
+.verify-splash{
+  --bg: var(--bg-mobile);
+  position: relative;
+  display: grid;
+  place-items: center;           /* logo al centro */
+  min-height: 100dvh;
+  width: 100%;
+  background-image: var(--bg);
+  background-size: contain;      /* muestra la imagen COMPLETA */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: #000;        /* barras laterales si sobran */
+  overflow: hidden;
+}
+@media (min-width:768px){
+  .verify-splash{ --bg: var(--bg-desktop); }
+}
+
+/* ===== Mensajes arriba ===== */
+.verify-alerts{
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 560px);
+  z-index: 2;
+  text-align: center;
+}
+.verify-alerts .alert{
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(107,61,240,.15);
+  background: rgba(255,255,255,.96);   /* glass soft */
+  box-shadow: 0 10px 24px rgba(0,0,0,.18);
+}
+
+/* Botón a juego con tu UI */
+.btn-neo{
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  color:#fff; border:none; font-weight:800;
+  padding: 9px 14px; border-radius: 12px;
+}
+
+/* Logo centrado */
+.verify-logo{
+  width: clamp(120px, 18vw, 260px);
+  height: auto;
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,.35));
+  user-select: none; pointer-events: none;
+  z-index: 1;                     /* debajo de las alerts, encima del fondo */
+}
+
+/* Spinner minimal para 'pending' */
+.spinner{
+  display:inline-block; width:14px; height:14px;
+  margin-right:8px; border-radius:50%;
+  border:2px solid rgba(107,61,240,.25);
+  border-top-color:#6b3df0;
+  animation: spin .75s linear infinite;
+  vertical-align:-2px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ====== Alertas arriba: tipografía y jerarquía ====== */
+.verify-alerts{
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 560px);
+  text-align: center;
+  z-index: 2;
+}
+
+.verify-alerts .alert{
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(107,61,240,.14);
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 10px 24px rgba(0,0,0,.18);
+
+  /* texto base (funciona sin cambiar tu HTML) */
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: .2px;
+  color: #2b2b2b;
+}
+
+/* Color de texto por estado (sin cambiar HTML) */
+.verify-alerts .alert-info    { color: #0b7285; }
+.verify-alerts .alert-success { color: #2f9e44; }
+.verify-alerts .alert-danger  { color: #e03131; }
+
+/* Botón debajo del mensaje */
+.verify-alerts .btn-neo{
+  display: inline-block;
+  margin-top: 10px;
+  background: linear-gradient(135deg, #6b3df0, #8a5bff);
+  color:#fff; border:none; font-weight:800;
+  padding: 9px 14px; border-radius: 12px;
+}
+
+/* ====== OPCIONAL: “chip” bonito si envuelves el mensaje en <span class="msg"> ====== */
+.verify-alerts .alert .msg{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+
+/* Colores del chip por estado */
+.verify-alerts .alert-info    .msg{ color:#0b7285; background: rgba(11,114,133,.10); border:1px solid rgba(11,114,133,.28); }
+.verify-alerts .alert-success .msg{ color:#2f9e44; background: rgba(47,158,68,.10); border:1px solid rgba(47,158,68,.28); }
+.verify-alerts .alert-danger  .msg{ color:#e03131; background: rgba(224,49,49,.10); border:1px solid rgba(224,49,49,.28); }
+
+/* iconito opcional delante del texto (si lo dejas en el HTML) */
+.verify-alerts .state-icon{ font-size: 1rem; line-height: 1; }
