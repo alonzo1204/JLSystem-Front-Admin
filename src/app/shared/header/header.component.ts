@@ -102,5 +102,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.router.navigate(['/home']);
   }
 
+  get firstNameOnly(): string {
+    return (this.clientData.firstName || '').split(' ')[0] || '';
+  }
+
+  get lastNameOnly(): string {
+    return (this.clientData.lastName || '').split(' ')[0] || '';
+  }
+
   constructor(private router: Router) {}
 }
