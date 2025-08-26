@@ -1047,3 +1047,47 @@ body.modal-open {
 @media (max-width: 1199.98px){
   .admin-card{ max-width: 420px; }
 }
+
+/* Deja el .pane con cover para el fondo del form,
+   pero fuerza contain solo en el flyer */
+.pane--flyer{
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-color: #0b0b0e; /* color de relleno detrás de la imagen */
+}
+
+/* (opcional) Ajusta un poco el gradiente para que no tape el gráfico */
+.pane-grad-left{
+  background: linear-gradient(90deg, rgba(0,0,0,.30) 0%, rgba(0,0,0,0) 55%);
+}
+
+/* === Ratios desktop: 60/40 (se mantiene) === */
+@media (min-width:1200px){
+  .auth-split > .pane { flex: 0 0 auto; }
+
+  .auth-split > .pane.pane--flyer{
+    flex-basis: 60%;
+    max-width: 60%;
+  }
+  .auth-split > .pane.pane--form{
+    flex-basis: 40%;
+    max-width: 40%;
+    display: grid;
+    align-items: center;
+  }
+}
+
+/* === Ajuste de imágenes: rellenar y “coser” en el centro === */
+.pane--flyer{
+  background-size: cover !important;          /* <- antes estaba en contain */
+  background-position: right center !important;/* <- pega el borde derecho al centro */
+  background-repeat: no-repeat !important;
+  background-color: #0b0b0e;
+}
+
+.pane--form{
+  background-size: cover !important;           /* rellena el 40% derecho */
+  background-position: left center !important; /* pega el borde izquierdo al centro */
+  background-repeat: no-repeat !important;
+}
