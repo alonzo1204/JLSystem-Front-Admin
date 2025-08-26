@@ -100,8 +100,8 @@ import { currentYear } from "@common/constants";
     /* Mobile */
     @media (max-width:1199.98px){
       .pane--flyer{ display:none; }
-      .pane--form{ flex-basis:100%; max-width:100%; display:flex; }
-      .form-wrap{ padding:24px; }
+      .pane--form{ flex-basis:100%; max-width:100%; display:flex;  overflow-y: auto;}
+      .form-wrap{ padding:24px;  max-height: 100vh; overflow-y: auto; align-items: flex-start;}
       .login-host{ width:min(420px, 100%); }
     }
     /* Evitar alturas extra del login-hero dentro del layout */
