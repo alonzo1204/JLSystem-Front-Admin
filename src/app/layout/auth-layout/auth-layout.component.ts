@@ -222,9 +222,13 @@ import { currentYear } from "@common/constants";
           flex-basis: 100%;
           max-width: 100%;
           display: flex;
+          overflow-y: auto;
         }
         .form-wrap {
           padding: 24px;
+          max-height: 100vh;
+          overflow-y: auto;
+          align-items: flex-start;
         }
         .login-host {
           width: min(420px, 100%);
