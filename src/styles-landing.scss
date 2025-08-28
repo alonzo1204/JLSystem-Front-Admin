@@ -2419,6 +2419,20 @@ textarea:focus {
   font-size: 0.95rem;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
 }
+
+@media (max-width: 640px) {
+  .profile-card input[type="text"],
+  .profile-card input[type="url"],
+  .profile-card input[type="date"],
+  .profile-card input[type="password"],
+  .profile-card select,
+  .profile-card textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-width: 100px;
+  }
+}
 .profile-card input:focus,
 .profile-card select:focus,
 .profile-card textarea:focus {
@@ -2501,10 +2515,26 @@ textarea:focus {
   .profile-card .hero-card {
     grid-template-columns: 1fr;
   }
+  .profile-card .avatar {
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
   .profile-card .avatar .img {
     width: 100px;
     height: 100px;
   }
+  .avatar {
+    margin: 0 auto;
+  }
+  .profile-card .avatar .badge {
+    position: static;
+    text-align: center;
+    margin-top: -18px;
+  }
+
 }
 
 /* Layout de secciones con acción a la derecha */
@@ -5440,7 +5470,7 @@ textarea:focus {
   }
 }
 
-/* Si esta vista vive dentro del AuthLayout (pane), 
+/* Si esta vista vive dentro del AuthLayout (pane),
    evita doble padding/scroll y se adapta al panel */
 .auth-split .verify-center {
   min-height: auto;

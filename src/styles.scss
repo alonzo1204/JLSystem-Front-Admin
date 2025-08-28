@@ -693,8 +693,7 @@ body.modal-open {
 }
 
 /* Aplica a cualquiera de los dos modales que uses */
-.jl-modal,
-.custom-modal {
+.jl-modal{
   width: min(92vw, var(--success-modal-width)) !important;
   max-height: 80vh; /* no se sale de pantalla */
   overflow: auto; /* scroll interno si hace falta */

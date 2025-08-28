@@ -30,7 +30,7 @@ export class RegisterPlansComponent implements OnInit {
   clientData: any = null;
   isLoadingImage = false;
   uploadedFileUrl: string | null = null;
-
+  showSuccessModal = false;
   activeSubscription: Subscription | null = null;
   hasActiveInSamePlan: boolean = false;
 
@@ -105,6 +105,7 @@ export class RegisterPlansComponent implements OnInit {
       next: (res) => {
         this.success = res.message || '¡Te registraste exitosamente!';
         this.loading = false;
+        this.openModal();
       },
       error: (err) => {
         this.error = err?.error?.message || 'No se pudo registrar al plan.';
@@ -159,5 +160,13 @@ export class RegisterPlansComponent implements OnInit {
         this.activeSubscription = null;
       },
     });
+  }
+
+  openModal() {
+    this.showSuccessModal = true;
+  }
+
+  closeModal() {
+    this.showSuccessModal = false;
   }
 }
