@@ -4252,8 +4252,13 @@ textarea:focus {
     flex-direction: column;
     align-items: flex-start;
   }
+  .manage-sub-text {
+    min-width: auto; /* permite que se adapte */
+    width: 100%;     /* ocupa todo el ancho */
+  }
   .btn-cancel-sub {
     margin-top: 0.5rem;
+    min-width: auto;
   }
 }
 
