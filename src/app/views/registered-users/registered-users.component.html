@@ -1,17 +1,47 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Usuarios Registrados</h4>
-    <button class="btn btn-soft-secondary" (click)="openAdd()">
-      Agregar Usuario
-    </button>
+    <h4 class="card-title mb-0">
+      Usuarios Registrados
+      <span class="badge bg-primary ms-2">{{ clients.length }}</span>
+    </h4>
+    <div class="d-flex gap-2">
+      <button class="btn btn-soft-secondary" (click)="openAdd()">
+        Agregar Usuario
+      </button>
+    </div>
   </div>
   <div class="card-body">
+    <!-- 🔎 Filtro de búsqueda -->
+    <div class="mb-3 row">
+      <label for="filter-users" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <input
+          id="filter-users"
+          class="form-control"
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilter()"
+          placeholder="Buscar por nombre, DNI, código..."
+        />
+      </div>
+    </div>
     <app-list-registered-users
-      [clients]="clients"
+      [clients]="clientsPaginated"
       (edit)="openEdit($event)"
       (delete)="openDelete($event)"
     >
     </app-list-registered-users>
+    <!-- 📄 Paginación -->
+    <ngb-pagination
+      class="d-flex justify-content-end mt-3"
+      [collectionSize]="clientsFiltered.length"
+      [pageSize]="itemsPerPage"
+      [(page)]="currentPage"
+      (pageChange)="onPageChange($event)"
+      [boundaryLinks]="true"
+      [maxSize]="5"
+      size="sm"
+    ></ngb-pagination>
   </div>
 </div>
 

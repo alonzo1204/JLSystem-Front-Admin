@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from "@angular/core";
 import { NgIf } from "@angular/common";
-import { NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import {NgbModal, NgbModalRef, NgbPagination} from "@ng-bootstrap/ng-bootstrap";
 
 import { SubscriptionService } from "@core/services/subscription.service";
 import { Subscription } from "@/app/models/subscription.model";
@@ -8,13 +8,14 @@ import { Subscription } from "@/app/models/subscription.model";
 import { ListSubscribedUsersComponent } from "./components/list-subscribed-users/list-subscribed-users.component";
 import { AddSubscribedUsersComponent } from "./components/add-subscribed-users/add-subscribed-users.component";
 import { EditSubscribedUsersComponent } from "./components/edit-subscribed-users/edit-subscribed-users.component";
+import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: "app-subscribed-users",
   standalone: true,
   templateUrl: "./subscribed-users.component.html",
   styleUrls: ["./subscribed-users.component.scss"],
-  imports: [NgIf, ListSubscribedUsersComponent],
+  imports: [NgIf, ListSubscribedUsersComponent, NgbPagination, FormsModule],
 })
 export class SubscribedUsersComponent implements OnInit {
   subscriptions: Subscription[] = []; // activas (y/o canceled_grace si así lo devuelve tu endpoint)
@@ -28,6 +29,27 @@ export class SubscribedUsersComponent implements OnInit {
   selectedReceiptUrl: string | null = null;
   @ViewChild("deleteConfirmModal") deleteConfirmModal!: TemplateRef<any>;
   private modalRef!: NgbModalRef;
+
+  // filtros
+  filterPending: string = "";
+  filterActive: string = "";
+  filterCanceled: string = "";
+
+  // listas filtradas
+  subscriptionsFiltered: Subscription[] = [];
+  pendingSubscriptionsFiltered: Subscription[] = [];
+  canceledSubscriptionsFiltered: Subscription[] = [];
+
+  // paginadas
+  subscriptionsPaginated: Subscription[] = [];
+  pendingSubscriptionsPaginated: Subscription[] = [];
+  canceledSubscriptionsPaginated: Subscription[] = [];
+
+  itemsPerPage = 10;
+  currentPagePending = 1;
+  currentPageActive = 1;
+  currentPageCanceled = 1;
+
 
   constructor(
     private subscriptionService: SubscriptionService,
@@ -49,6 +71,8 @@ export class SubscribedUsersComponent implements OnInit {
     this.subscriptionService.listClientsWithSubscriptions().subscribe({
       next: (res) => {
         this.subscriptions = res;
+        this.subscriptionsFiltered = [...res];
+        this.updateActivePaginated();
       },
       error: (err) =>
         console.error("Error al listar suscripciones activas:", err),
@@ -59,6 +83,8 @@ export class SubscribedUsersComponent implements OnInit {
     this.subscriptionService.listClientsWithPendingSubscriptions().subscribe({
       next: (res) => {
         this.pendingSubscriptions = res;
+        this.pendingSubscriptionsFiltered = [...res];
+        this.updatePendingPaginated();
       },
       error: (err) =>
         console.error("Error al listar suscripciones pendientes:", err),
@@ -69,6 +95,8 @@ export class SubscribedUsersComponent implements OnInit {
     this.subscriptionService.listCanceled().subscribe({
       next: (res) => {
         this.canceledSubscriptions = res;
+        this.canceledSubscriptionsFiltered = [...res];
+        this.updateCanceledPaginated();
       },
       error: (err) =>
         console.error("Error al listar suscripciones canceladas:", err),
@@ -157,5 +185,71 @@ export class SubscribedUsersComponent implements OnInit {
     // 👈 NUEVO
     this.selectedReceiptUrl = sub.receiptImageUrl || null;
     this.modalService.open(this.receiptModal, { size: "lg", centered: true });
+  }
+
+  // Paginación de pendientes
+  onPageChangePending(page: number) {
+    this.currentPagePending = page;
+    this.updatePendingPaginated();
+  }
+  updatePendingPaginated() {
+    const start = (this.currentPagePending - 1) * this.itemsPerPage;
+    this.pendingSubscriptionsPaginated = this.pendingSubscriptionsFiltered.slice(start, start + this.itemsPerPage);
+  }
+
+// Paginación de activas
+  onPageChangeActive(page: number) {
+    this.currentPageActive = page;
+    this.updateActivePaginated();
+  }
+  updateActivePaginated() {
+    const start = (this.currentPageActive - 1) * this.itemsPerPage;
+    this.subscriptionsPaginated = this.subscriptionsFiltered.slice(start, start + this.itemsPerPage);
+  }
+
+// Paginación de canceladas
+  onPageChangeCanceled(page: number) {
+    this.currentPageCanceled = page;
+    this.updateCanceledPaginated();
+  }
+  updateCanceledPaginated() {
+    const start = (this.currentPageCanceled - 1) * this.itemsPerPage;
+    this.canceledSubscriptionsPaginated = this.canceledSubscriptionsFiltered.slice(start, start + this.itemsPerPage);
+  }
+
+  onSearchChange(type: "pending" | "active" | "canceled"): void {
+    let filterValue = "";
+    if (type === "pending") {
+      filterValue = this.filterPending.toLowerCase();
+      this.pendingSubscriptionsFiltered = this.pendingSubscriptions.filter(
+        (u) =>
+          u.Client?.firstName?.toLowerCase().includes(filterValue) ||
+          u.Client?.lastName?.toLowerCase().includes(filterValue) ||
+          u.Client?.dni?.toLowerCase().includes(filterValue)
+      );
+      this.onPageChangePending(1);
+    }
+
+    if (type === "active") {
+      filterValue = this.filterActive.toLowerCase();
+      this.subscriptionsFiltered = this.subscriptions.filter(
+        (u) =>
+          u.Client?.firstName?.toLowerCase().includes(filterValue) ||
+          u.Client?.lastName?.toLowerCase().includes(filterValue) ||
+          u.Client?.dni?.toLowerCase().includes(filterValue)
+      );
+      this.onPageChangeActive(1);
+    }
+
+    if (type === "canceled") {
+      filterValue = this.filterCanceled.toLowerCase();
+      this.canceledSubscriptionsFiltered = this.canceledSubscriptions.filter(
+        (u) =>
+          u.Client?.firstName?.toLowerCase().includes(filterValue) ||
+          u.Client?.lastName?.toLowerCase().includes(filterValue) ||
+          u.Client?.dni?.toLowerCase().includes(filterValue)
+      );
+      this.onPageChangeCanceled(1);
+    }
   }
 }

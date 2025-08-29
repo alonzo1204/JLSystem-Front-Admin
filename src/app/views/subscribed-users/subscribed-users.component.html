@@ -1,14 +1,31 @@
 <!-- PENDIENTES -->
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Suscripciones Pendientes</h4>
+    <h4 class="card-title mb-0">
+      Suscripciones Pendientes
+      <span class="badge bg-warning ms-2">{{ pendingSubscriptions.length }}</span>
+    </h4>
     <button class="btn btn-soft-secondary" (click)="openAdd()">
       Agregar Suscripción
     </button>
   </div>
   <div class="card-body">
+    <!-- 🔎 Filtro de búsqueda -->
+    <div class="mb-3 row">
+      <label for="filter-pending" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <input
+          id="filter-pending"
+          class="form-control"
+          type="text"
+          [(ngModel)]="filterPending"
+          (ngModelChange)="onSearchChange('pending')"
+          placeholder="Buscar por nombre, DNI..."
+        />
+      </div>
+    </div>
     <app-list-subscribed-users
-      [items]="pendingSubscriptions"
+      [items]="pendingSubscriptionsPaginated"
       variant="pending"
       [processingIds]="processing"
       (togglePayment)="onTogglePayment($event)"
@@ -17,42 +34,105 @@
       (delete)="openDelete($event)"
     >
     </app-list-subscribed-users>
+    <ngb-pagination
+      class="d-flex justify-content-end mt-3"
+      [collectionSize]="pendingSubscriptions.length"
+      [pageSize]="itemsPerPage"
+      [(page)]="currentPagePending"
+      (pageChange)="onPageChangePending($event)"
+      [boundaryLinks]="true"
+      [maxSize]="5"
+      size="sm"
+    ></ngb-pagination>
   </div>
 </div>
 
 <!-- ACTIVAS -->
 <div class="card mt-4">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Suscripciones Activas</h4>
+    <h4 class="card-title mb-0">Suscripciones Activas
+      <span class="badge bg-success ms-2">{{ subscriptions.length }}</span>
+    </h4>
     <button class="btn btn-soft-secondary" (click)="openAdd()">
       Agregar Suscripción
     </button>
   </div>
   <div class="card-body">
+    <!-- 🔎 Filtro Activas -->
+    <div class="mb-3 row">
+      <label for="filter-active" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <input
+          id="filter-active"
+          class="form-control"
+          type="text"
+          [(ngModel)]="filterActive"
+          (ngModelChange)="onSearchChange('active')"
+          placeholder="Buscar por nombre, DNI..."
+        />
+      </div>
+    </div>
+
     <app-list-subscribed-users
-      [items]="subscriptions"
+      [items]="subscriptionsPaginated"
       variant="active"
       (viewReceipt)="openReceipt($event)"
       (edit)="openEdit($event)"
       (delete)="openDelete($event)"
     >
     </app-list-subscribed-users>
+    <ngb-pagination
+      class="d-flex justify-content-end mt-3"
+      [collectionSize]="subscriptions.length"
+      [pageSize]="itemsPerPage"
+      [(page)]="currentPageActive"
+      (pageChange)="onPageChangeActive($event)"
+      [boundaryLinks]="true"
+      [maxSize]="5"
+      size="sm"
+    ></ngb-pagination>
   </div>
 </div>
 
 <!-- CANCELADAS -->
 <div class="card mt-4">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h5 class="card-title mb-0">Suscripciones Canceladas</h5>
+    <h5 class="card-title mb-0">Suscripciones Canceladas
+      <span class="badge bg-danger ms-2">{{ canceledSubscriptions.length }}</span>
+    </h5>
   </div>
   <div class="card-body">
+    <!-- 🔎 Filtro Canceladas -->
+    <div class="mb-3 row">
+      <label for="filter-canceled" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <input
+          id="filter-canceled"
+          class="form-control"
+          type="text"
+          [(ngModel)]="filterCanceled"
+          (ngModelChange)="onSearchChange('canceled')"
+          placeholder="Buscar por nombre, DNI..."
+        />
+      </div>
+    </div>
     <app-list-subscribed-users
-      [items]="canceledSubscriptions"
+      [items]="canceledSubscriptionsPaginated"
       variant="canceled"
       (edit)="openEdit($event)"
       (delete)="openDelete($event)"
     >
     </app-list-subscribed-users>
+    <ngb-pagination
+      class="d-flex justify-content-end mt-3"
+      [collectionSize]="canceledSubscriptions.length"
+      [pageSize]="itemsPerPage"
+      [(page)]="currentPageCanceled"
+      (pageChange)="onPageChangeCanceled($event)"
+      [boundaryLinks]="true"
+      [maxSize]="5"
+      size="sm"
+    ></ngb-pagination>
   </div>
 </div>
 

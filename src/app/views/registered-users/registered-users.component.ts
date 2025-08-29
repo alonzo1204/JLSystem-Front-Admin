@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import {NgbModal, NgbModalRef, NgbPagination} from '@ng-bootstrap/ng-bootstrap';
 
 import { ClientService } from '@core/services/client.service';
 import { ClientWithUsersAndEvents } from '@/app/models/client.model';
@@ -8,6 +8,7 @@ import { ClientWithUsersAndEvents } from '@/app/models/client.model';
 import { ListRegisteredUsersComponent } from './components/list-registered-users/list-registered-users.component';
 import { AddRegisteredUsersComponent } from './components/add-registered-users/add-registered-users.component';
 import { EditRegisteredUsersComponent } from './components/edit-registered-users/edit-registered-users.component';
+import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-registered-users',
@@ -17,12 +18,22 @@ import { EditRegisteredUsersComponent } from './components/edit-registered-users
   imports: [
     NgIf,
     ListRegisteredUsersComponent,
+    FormsModule,
+    NgbPagination,
   ],
 })
 export class RegisteredUsersComponent implements OnInit {
   clients: ClientWithUsersAndEvents[] = [];
+  clientsFiltered: ClientWithUsersAndEvents[] = [];
+  clientsPaginated: ClientWithUsersAndEvents[] = [];
   clientToDelete: ClientWithUsersAndEvents | null = null;
   errorMessage: string | null = null;
+
+  searchTerm: string = '';
+
+  // 🔢 Paginación
+  itemsPerPage = 5;
+  currentPage = 1;
 
   @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;
   private modalRef!: NgbModalRef;
@@ -38,7 +49,10 @@ export class RegisteredUsersComponent implements OnInit {
 
   loadClients() {
     this.clientService.getAllClients().subscribe({
-      next: (data) => (this.clients = data),
+      next: (data) => {
+        this.clients = data;
+        this.applyFilter();
+      },
       error: (err) => console.error('Error loading clients:', err),
     });
   }
@@ -82,4 +96,33 @@ export class RegisteredUsersComponent implements OnInit {
     this.errorMessage = null;
     this.modalRef.close();
   }
+
+  // 🔍 Filtrar lista
+  applyFilter() {
+    const term = this.searchTerm.toLowerCase();
+    this.clientsFiltered = this.clients.filter(
+      (c) =>
+        c.firstName.toLowerCase().includes(term) ||
+        c.lastName.toLowerCase().includes(term) ||
+        c.email?.toLowerCase().includes(term) ||
+        c.dni?.toString().includes(term)
+    );
+
+    this.currentPage = 1; // reset
+    this.updatePaginated();
+  }
+
+  // 📄 Actualizar paginación
+  updatePaginated() {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    this.clientsPaginated = this.clientsFiltered.slice(start, start + this.itemsPerPage);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+    this.updatePaginated();
+  }
+
+
+
 }
