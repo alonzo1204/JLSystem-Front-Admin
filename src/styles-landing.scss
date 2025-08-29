@@ -3440,11 +3440,25 @@ textarea:focus {
   gap: 16px;
   padding: 16px;
 }
-@media (max-width: 1100px) {
-  .tickets-section .details-grid {
+@media (max-width: 768px) {
+  .tickets-section .ticket-card {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tickets-section .ticket-card .mini-grid {
     grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .tickets-section .ticket-card .actions {
+    justify-content: center;
   }
 }
+
 
 /* Tarjetas internas */
 .tickets-section .ticket-card {
@@ -3546,6 +3560,35 @@ textarea:focus {
 .tickets-section .pv-8 {
   padding: 8px 0;
 }
+
+@media (max-width: 768px) {
+  .tickets-section .tickets-table {
+    table-layout: auto !important;
+  }
+
+  .tickets-section colgroup col {
+    width: auto !important;
+  }
+
+  .tickets-section .td-event {
+    min-width: 160px;
+  }
+  .tickets-section .td-num {
+    min-width: 80px;
+  }
+  .tickets-section .td-money {
+    min-width: 110px;
+    text-align: center;
+  }
+
+  .tickets-section .tickets-table th,
+  .tickets-section .tickets-table td {
+    font-size: 13px;
+    padding: 6px 4px;
+  }
+}
+
+
 
 /* Botón pill: blanco -> hover oscuro */
 .btn-toggle {
