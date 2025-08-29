@@ -146,7 +146,7 @@
             <a class="nav-link dropdown-toggle"
                role="button"
                (click)="userDropdownOpen = !userDropdownOpen"
-               aria-expanded="{{userDropdownOpen}}">
+               [attr.aria-expanded]="userDropdownOpen">
               <i class="fas fa-user-circle"></i>
               {{ firstNameOnly }} {{ lastNameOnly }}
             </a>
