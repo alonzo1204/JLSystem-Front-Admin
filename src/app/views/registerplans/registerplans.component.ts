@@ -164,9 +164,11 @@ export class RegisterPlansComponent implements OnInit {
 
   openModal() {
     this.showSuccessModal = true;
+    document.body.style.overflow = "hidden";
   }
 
   closeModal() {
     this.showSuccessModal = false;
+    document.body.style.overflow = "";
   }
 }

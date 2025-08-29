@@ -111,6 +111,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   get lastNameOnly(): string {
     return (this.clientData.lastName || '').split(' ')[0] || '';
   }
-  
+
   constructor(private router: Router) {}
 }

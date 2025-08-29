@@ -347,6 +347,7 @@ export class AllPlansComponent implements OnInit {
     const token = this.authService.getToken();
     if (!token) {
       this.showLoginModal = true;
+      document.body.style.overflow = 'hidden';
       return;
     }
 
@@ -359,6 +360,7 @@ export class AllPlansComponent implements OnInit {
 
   closeModal() {
     this.showLoginModal = false;
+    document.body.style.overflow = '';
   }
 
   /** Debug helper: volcado tabular */

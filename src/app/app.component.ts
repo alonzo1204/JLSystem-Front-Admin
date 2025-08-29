@@ -30,6 +30,7 @@ export class AppComponent {
 
   ngOnInit(): void {
     this.titleService.init()
+    document.body.style.overflow = ''
   }
 
   checkRouteChange(routerEvent: Event) {
