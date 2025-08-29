@@ -132,7 +132,7 @@
             </div>
             <a
               *ngIf="!isLoggedIn"
-              class="btn btn-danger btn-sm mt-2"
+              class="btn btn-danger btn-sm mt-2 d-none d-lg-block"
               [routerLink]="['/signup']"
               style="border-radius: 20px; font-weight: bold"
             >
@@ -142,37 +142,52 @@
         </li>
         <li class="nav-item ms-3">
           <!-- Si está logueado -->
-          <div *ngIf="isLoggedIn; else loginLink" class="dropdown">
-            <a
-              class="nav-link dropdown-toggle"
-              href="#"
-              role="button"
-              data-bs-toggle="dropdown"
-            >
+          <div *ngIf="isLoggedIn; else loginLink" class="dropdown" [class.show]="userDropdownOpen">
+            <a class="nav-link dropdown-toggle"
+               role="button"
+               (click)="userDropdownOpen = !userDropdownOpen"
+               aria-expanded="{{userDropdownOpen}}">
               <i class="fas fa-user-circle"></i>
               {{ firstNameOnly }} {{ lastNameOnly }}
             </a>
-            <ul class="dropdown-menu dropdown-menu-start">
-              <li>
-                <a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a>
-              </li>
+            <ul class="dropdown-menu dropdown-menu-start" [class.show]="userDropdownOpen">
+              <li><a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a></li>
               <li><hr class="dropdown-divider" /></li>
-              <li>
-                <a class="dropdown-item" (click)="logout()">Cerrar sesión</a>
-              </li>
+              <li><a class="dropdown-item" (click)="logout()">Cerrar sesión</a></li>
             </ul>
           </div>
 
           <!-- Si NO está logueado -->
           <ng-template #loginLink>
             <a
-              class="nav-link"
+              class="nav-link d-none d-lg-block"
               [routerLink]="['/login']"
               style="font-size: 0.95rem; font-weight: 500; color: #fff; white-space: nowrap;"
             >
               Iniciar Sesión
             </a>
           </ng-template>
+        </li>
+        <!-- Bloque de registro/login solo en responsive -->
+        <li class="nav-item d-lg-none w-100">
+          <div class="auth-buttons d-flex justify-content-center w-100 mt-3">
+            <a
+              *ngIf="!isLoggedIn"
+              class="btn btn-danger btn-sm me-2 flex-fill"
+              [routerLink]="['/signup']"
+              style="border-radius: 20px; font-weight: bold"
+            >
+              Regístrate
+            </a>
+            <a
+              *ngIf="!isLoggedIn"
+              class="btn btn-outline-light btn-sm flex-fill"
+              [routerLink]="['/login']"
+              style="border-radius: 20px; font-weight: bold"
+            >
+              Iniciar Sesión
+            </a>
+          </div>
         </li>
       </ul>
     </div>

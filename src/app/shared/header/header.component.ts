@@ -27,6 +27,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   clientData: ClientData = {};
 
+  userDropdownOpen = false;
+
   ngOnInit(): void {
     this.syncAuthState();
     // Actualiza si otro tab hace login/logout
@@ -109,6 +111,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   get lastNameOnly(): string {
     return (this.clientData.lastName || '').split(' ')[0] || '';
   }
-
+  
   constructor(private router: Router) {}
 }
