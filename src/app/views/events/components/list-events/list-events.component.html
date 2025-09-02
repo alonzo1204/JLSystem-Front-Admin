@@ -30,7 +30,13 @@
         <td>S/ {{ event.price }}</td>
         <td>{{ event.ticketCount ?? "—" }}</td>
         <td>{{ event.disponibles ?? "—" }}</td>
-        <td>{{ event.vendidos ?? "—" }}</td>
+        <td
+          class="col-vendidos"
+          [class.has-sales]="(event.vendidos ?? 0) > 0"
+          [class.zero-sales]="(event.vendidos ?? 0) === 0"
+        >
+          {{ event.vendidos ?? "—" }}
+        </td>
         <td>{{ event.ticketsPerSlot ?? "—" }}</td>
         <!-- Estado (switch personalizado) -->
         <td>

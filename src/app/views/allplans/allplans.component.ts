@@ -111,8 +111,7 @@ export class AllPlansComponent implements OnInit {
 
     // Si no llega recomendado, marcamos anual por defecto
     const isRecommended = p.isRecommended ?? (months >= 12 && months < 24);
-    const recommendedBy =
-      p.recommendedBy ?? (isRecommended ? "JL" : undefined);
+    const recommendedBy = p.recommendedBy ?? (isRecommended ? "JL" : undefined);
 
     const ui: PlanUI = {
       ...p,
@@ -220,7 +219,11 @@ export class AllPlansComponent implements OnInit {
     const base = [
       "Acceso a todos los eventos y sorteos activos",
       "Participaciones mensuales en premios",
-      "Contenido y preventas exclusivas",
+      "Descuentos en equipos tecnológicos",
+      "Descuentos en motos nuevas",
+      "Bonos en SOAT",
+      "Ubicacion preferencial en eventos JL",
+      "Video promocional de tu moto si deseas venderla",
     ];
 
     let result: string[];
@@ -228,28 +231,16 @@ export class AllPlansComponent implements OnInit {
     if (months < 3) {
       result = [...base];
     } else if (months < 6) {
-      result = [
-        ...base,
-        "Descuentos en equipos tecnológicos",
-        "Bonos en SOAT y seguros vehiculares",
-      ];
+      result = [...base];
     } else if (months < 12) {
-      result = [
-        ...base,
-        "Descuentos en equipos tecnológicos",
-        "Bonos en SOAT y seguros vehiculares",
-        "Prioridad en lanzamientos y motos nuevas",
-        "Premios especiales semestrales",
-      ];
+      result = [...base, "Contenido y preventas exclusivas"];
     } else {
       result = [
         ...base,
-        "Descuentos en equipos tecnológicos",
-        "Bonos en SOAT y seguros vehiculares",
-        "Prioridad en lanzamientos y motos nuevas",
-        "Premios especiales semestrales",
+        "Contenido y preventas exclusivas",
         "Experiencia VIP: eventos y sorteos de alto valor",
         "Atención prioritaria y beneficios exclusivos anuales",
+        "Bono de 1 Ticket de regalo en evento Chapa Tu Moto",
       ];
     }
 
@@ -347,7 +338,7 @@ export class AllPlansComponent implements OnInit {
     const token = this.authService.getToken();
     if (!token) {
       this.showLoginModal = true;
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
       return;
     }
 
@@ -360,7 +351,7 @@ export class AllPlansComponent implements OnInit {
 
   closeModal() {
     this.showLoginModal = false;
-    document.body.style.overflow = '';
+    document.body.style.overflow = "";
   }
 
   /** Debug helper: volcado tabular */
