@@ -2534,7 +2534,6 @@ textarea:focus {
     text-align: center;
     margin-top: -18px;
   }
-
 }
 
 /* Layout de secciones con acción a la derecha */
@@ -3459,7 +3458,6 @@ textarea:focus {
   }
 }
 
-
 /* Tarjetas internas */
 .tickets-section .ticket-card {
   border-radius: 14px;
@@ -3587,8 +3585,6 @@ textarea:focus {
     padding: 6px 4px;
   }
 }
-
-
 
 /* Botón pill: blanco -> hover oscuro */
 .btn-toggle {
@@ -4297,7 +4293,7 @@ textarea:focus {
   }
   .manage-sub-text {
     min-width: auto; /* permite que se adapte */
-    width: 100%;     /* ocupa todo el ancho */
+    width: 100%; /* ocupa todo el ancho */
   }
   .btn-cancel-sub {
     margin-top: 0.5rem;
@@ -6120,4 +6116,116 @@ textarea:focus {
 }
 .tier--superbike .tier__chip {
   background: #f7e9ff;
+}
+
+.btn.active {
+  filter: brightness(1.05);
+  box-shadow: 0 14px 36px rgba(107, 61, 240, 0.45);
+}
+
+/* Contenedor general */
+.subevents-box {
+  background: rgba(12, 12, 20, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  padding: clamp(16px, 2.5vw, 24px);
+}
+.subevents-title {
+  color: #eaeaff;
+  text-align: center;
+  font-weight: 900;
+  margin-bottom: clamp(10px, 2vw, 16px);
+}
+
+/* Grilla responsiva */
+.subevents-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: stretch;
+}
+
+/* Tarjeta */
+.subcard {
+  position: relative;
+  display: flex;
+  align-items: center; /* centra horizontal */
+  justify-content: center; /* centra vertical   */
+  text-align: center;
+  min-height: 160px; /* misma altura en todas */
+  padding: 18px;
+  border-radius: 18px;
+  color: #e8e8f3;
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+
+  background: url("/assets/img/FLYER_BN.webp") center/cover no-repeat; // fondo degradado suave
+  opacity: 0.95;
+}
+.subcard:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.subcard:focus-visible {
+  outline: 2px solid #7c5cff;
+  outline-offset: 2px;
+}
+.subcard.is-active {
+  background: url("/assets/img/FLYER_FONDO.webp") center/cover no-repeat; // fondo degradado suave
+
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 18px 42px rgba(107, 61, 240, 0.38);
+}
+
+/* Pill con ID (esquina) */
+.subcard-id {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Contenido centrado */
+.subcard-body {
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.subcard-name {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.2;
+  font-size: 1rem;
+  word-break: break-word;
+}
+.subcard-price {
+  display: inline-block;
+  font-size:large;
+  font-weight: 900;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* Ajustes móviles */
+@media (max-width: 576px) {
+  .subcard {
+    min-height: 150px;
+    padding: 16px;
+  }
+  .subcard-name {
+    font-size: 0.98rem;
+  }
 }

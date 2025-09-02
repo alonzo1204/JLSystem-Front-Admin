@@ -3,9 +3,43 @@
 <div class="wrapper">
   <div class="page-header">
     <div class="banner-container">
-      <img [src]="eventInfo?.imageUrl" alt="Banner del Evento" class="banner-image" />
+      <img
+        [src]="eventInfo?.imageUrl"
+        alt="Banner del Evento"
+        class="banner-image"
+      />
     </div>
   </div>
+
+  <!-- ===== Selector de sub-eventos (solo si eventId ∈ [8..14]) ===== -->
+  <section *ngIf="isMultiEventMode" class="container my-3">
+    <div class="subevents-box">
+      <h2 class="subevents-title">Selecciona tu Combo JL</h2>
+
+      <div class="subevents-grid" role="radiogroup" aria-label="Sub eventos">
+        <button
+          *ngFor="let se of subEvents"
+          type="button"
+          class="subcard"
+          role="radio"
+          [attr.aria-checked]="user.eventId === se.id"
+          [class.is-active]="user.eventId === se.id"
+          (click)="selectSubEvent(se.id)"
+          (keydown.enter)="selectSubEvent(se.id)"
+          (keydown.space)="selectSubEvent(se.id)"
+          [title]="se.name"
+        >
+          <div class="subcard-body">
+            <h6 class="subcard-name">{{ se.name || "Evento #" + se.id }}</h6>
+
+            <div class="subcard-price" *ngIf="se.price != null">
+              S/ {{ se.price }}
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- CONTADOR + NOMBRE + DISPONIBILIDAD --------------------------------->
   <section class="countdown-section text-white py-4">
@@ -42,6 +76,11 @@
         Tickets disponibles:
         <strong>{{ eventInfo?.disponibles }}</strong> /
         {{ eventInfo?.totalTickets }}
+      </p>
+      <!-- Tickets disponibles / totales -->
+      <p class="mt-3 fs-5 fw-bold">
+        Info de Evento:
+        {{ eventInfo?.description || "—" }}
       </p>
     </div>
   </section>

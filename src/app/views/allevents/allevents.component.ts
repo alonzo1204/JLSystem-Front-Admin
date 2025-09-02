@@ -2,7 +2,6 @@ import {
   Component,
   OnInit,
   ViewEncapsulation,
-  HostListener,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { EventService } from "@core/services/event.service";
@@ -18,8 +17,8 @@ import { UserService } from "@core/services/user.service";
 import { RaffleNumberService } from "@core/services/raffleNumber.service";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
-import {SubscriptionService} from '@core/services/subscription.service';
-import {ClientService} from '@core/services/client.service';
+import { SubscriptionService } from "@core/services/subscription.service";
+import { ClientService } from "@core/services/client.service";
 
 @Component({
   selector: "app-allevents",
@@ -36,6 +35,7 @@ import {ClientService} from '@core/services/client.service';
   ],
 })
 export class AllEventsComponent implements OnInit {
+  // Galería (sin cambios)
   images = [
     "assets/img-webp/ganador1.jpeg",
     "assets/img-webp/ganador2.jpeg",
@@ -50,14 +50,21 @@ export class AllEventsComponent implements OnInit {
     "assets/img-webp/ganador11.jpeg",
     "assets/img-webp/ganador12.jpeg",
   ];
-  publicEvents: any[] = [];
-  public dniForm: FormGroup;
-  resultMessage: string = "";
+
+  // ✅ Ahora guardamos TODO y aparte lo visible
+  allEvents: any[] = [];
+  visibleEvents: any[] = [];
+
+  // IDs a ocultar SOLO en UI
+  private readonly EXCLUDED_IDS = new Set<number>([9, 10, 11, 12, 13, 14]);
+
+  dniForm: FormGroup;
+  resultMessage = "";
   codeFound: string | null = null;
   loading = false;
+
+  loadingEvents = false;
   selectedImage: string | null = null;
-  loadingEvents: boolean = false;
-  selectedEventId: number | null = null;
 
   constructor(
     private eventService: EventService,
@@ -65,7 +72,7 @@ export class AllEventsComponent implements OnInit {
     private userService: UserService,
     private raffleService: RaffleNumberService,
     private subscriptionService: SubscriptionService,
-    private clientService: ClientService,
+    private clientService: ClientService
   ) {
     this.dniForm = this.fb.group({
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
@@ -78,39 +85,70 @@ export class AllEventsComponent implements OnInit {
 
     this.eventService.getPublicEventList().subscribe({
       next: (events) => {
+        // 1) Conservamos TODO
+        this.allEvents = Array.isArray(events) ? events : [];
 
         const client = this.clientService.getCurrentClient();
 
         if (client) {
-          // Si hay cliente logueado, consultamos sub activa
+          // Si hay cliente logueado → consultamos sub activa
           this.subscriptionService.getActiveByClient(client.id).subscribe({
             next: (sub) => {
               const hasSub = sub?.status === "active";
-              this.publicEvents = this.applyEventFilter(events, hasSub, true);
+              // 2) Aplica reglas de acceso (public/subs) y luego ocultamos IDs para la UI
+              const accessFiltered = this.applyEventAccessFilter(
+                this.allEvents,
+                hasSub,
+                true
+              );
+              this.visibleEvents = this.hideExcludedIds(accessFiltered);
               this.loadingEvents = false;
+
+              // (Opcional) logs
+              console.log("[AllEvents] total:", this.allEvents.length);
+              console.log("[AllEvents] visibles:", this.visibleEvents.length);
             },
-            error: (err) => {
-              this.publicEvents = this.applyEventFilter(events, false, true);
+            error: () => {
+              const accessFiltered = this.applyEventAccessFilter(
+                this.allEvents,
+                false,
+                true
+              );
+              this.visibleEvents = this.hideExcludedIds(accessFiltered);
               this.loadingEvents = false;
             },
           });
         } else {
           // Usuario no logueado → solo public + subs_and_public
-          this.publicEvents = this.applyEventFilter(events, false, false);
+          const accessFiltered = this.applyEventAccessFilter(
+            this.allEvents,
+            false,
+            false
+          );
+          this.visibleEvents = this.hideExcludedIds(accessFiltered);
           this.loadingEvents = false;
+
+          // (Opcional) logs
+          console.log("[AllEvents] total:", this.allEvents.length);
+          console.log("[AllEvents] visibles:", this.visibleEvents.length);
         }
       },
       error: (err) => {
+        console.error("Error al cargar eventos", err);
         this.loadingEvents = false;
       },
     });
   }
 
-  private applyEventFilter(events: any[], hasSub: boolean, hasAccount: boolean) {
-    return events
+  /** Mantiene reglas de acceso existentes */
+  private applyEventAccessFilter(
+    events: any[],
+    hasSub: boolean,
+    hasAccount: boolean
+  ) {
+    return (events || [])
       .filter((ev) => {
         const type = ev.accessType ?? "public";
-
         return (
           type === "public" ||
           (type === "subs_and_public" && hasAccount) ||
@@ -120,6 +158,12 @@ export class AllEventsComponent implements OnInit {
       .sort((a, b) => a.id - b.id);
   }
 
+  /** Oculta SOLO en pantalla los IDs excluidos (sin tocar allEvents) */
+  private hideExcludedIds(events: any[]) {
+    return (events || []).filter((ev) => !this.EXCLUDED_IDS.has(ev.id));
+  }
+
+  // ====== DNI Form ======
   onSubmit(): void {
     if (this.dniForm.invalid) return;
 
@@ -153,16 +197,18 @@ export class AllEventsComponent implements OnInit {
             "Gracias por registrarte, tu pago está siendo validado.";
           this.codeFound = null;
         } else {
-        this.resultMessage = `Tienes ${res.total} ticket(s): ${res.tickets.join(", ")}`;
+          this.resultMessage = `Tienes ${res.total} ticket(s): ${res.tickets.join(
+            ", "
+          )}`;
           this.codeFound = res.tickets.join(", ");
         }
       });
   }
 
+  // Modal de imágenes (sin cambios)
   openModal(img: string) {
     this.selectedImage = img;
   }
-
   closeModal() {
     this.selectedImage = null;
   }

@@ -13,8 +13,11 @@ import { User } from "@/app/models/user.model";
 import { EventService } from "@core/services/event.service";
 import { UserService } from "@core/services/user.service";
 import { RaffleNumberService } from "@core/services/raffleNumber.service";
-import { ActivatedRoute } from "@angular/router";
-import { catchError, throwError } from "rxjs";
+import { ActivatedRoute, Router } from "@angular/router";
+import { catchError, map, throwError } from "rxjs";
+import { Location } from "@angular/common";
+import { forkJoin, of } from "rxjs";
+
 import {
   FormBuilder,
   FormGroup,
@@ -24,7 +27,6 @@ import {
 } from "@angular/forms";
 import { CommonModule, NgIf } from "@angular/common";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
-import { Router } from "@angular/router";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
 
@@ -44,6 +46,15 @@ import { HeaderComponent } from "@/app/shared/header/header.component";
   ],
 })
 export class RegisterComponent implements OnInit, OnDestroy {
+  // ====== NUEVO: Modo multievento (8..14) ======
+  readonly multiEventIds = [8, 9, 10, 11, 12, 13, 14];
+  // debajo de multiEventIds / flags
+  subEvents: Array<{ id: number; name: string; price: number | null }> = [];
+
+  isMultiEventMode = false;
+  selectedSubEventId: number | null = null;
+
+  // ====== Modelo de usuario / formulario existente ======
   user: Partial<User> = {
     firstName: "",
     lastName: "",
@@ -56,17 +67,19 @@ export class RegisterComponent implements OnInit, OnDestroy {
     eventId: 1,
   };
 
-  formState = {
-    isAdult: false,
-  };
-  targetDate = new Date("2025-07-29T00:00:00"); // Fecha de tu sorteo
+  formState = { isAdult: false };
+
+  targetDate = new Date("2025-07-29T00:00:00");
   intervalId: any;
   eventInfo: any = null;
-  days: number = 0;
-  hours: number = 0;
-  minutes: number = 0;
-  seconds: number = 0;
+
+  days = 0;
+  hours = 0;
+  minutes = 0;
+  seconds = 0;
+
   selectedImage: string | null = null;
+
   provinciasPeru: string[] = [
     "Lima",
     "Callao",
@@ -93,13 +106,23 @@ export class RegisterComponent implements OnInit, OnDestroy {
     "Moquegua",
     "Huancavelica",
   ].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
-  events: { id: number; name: string; imageUrl: string }[] = [];
+
+  // Lista completa de eventos (no filtrada)
+  events: {
+    id: number;
+    name: string;
+    imageUrl: string;
+    price?: number;
+    description: string;
+    endDate?: string;
+  }[] = [];
+
   showValidation = false;
   paymentType: "total" | "parcial" = "total";
-  paymentAmount: number = 0;
+  paymentAmount = 0;
 
-  ticketCount: number = 1;
-  totalCalculatedAmount: number = 0;
+  ticketCount = 1;
+  totalCalculatedAmount = 0;
 
   dniForm!: FormGroup;
   resultMessage = "";
@@ -120,7 +143,8 @@ export class RegisterComponent implements OnInit, OnDestroy {
     private raffleService: RaffleNumberService,
     private route: ActivatedRoute,
     private firebaseStorage: FirebaseStorageService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
 
   isLoadingImage = false;
@@ -131,6 +155,35 @@ export class RegisterComponent implements OnInit, OnDestroy {
     url: string;
   } | null = null;
 
+  // ===== Helpers de UI / Evento seleccionado =====
+  private getEventById(id: number | null | undefined) {
+    if (!id) return undefined;
+    return this.events.find((e) => e.id === id);
+  }
+  get selectedEventName(): string {
+    return (
+      this.getEventById(this.user.eventId!)?.name ??
+      `Evento ${this.user.eventId}`
+    );
+  }
+  get selectedEventImage(): string {
+    return (
+      this.getEventById(this.user.eventId!)?.imageUrl ??
+      "assets/img-webp/placeholder.webp"
+    );
+  }
+
+  private updateUrlQuietly(eventId: number) {
+    const tree = this.router.createUrlTree([], {
+      relativeTo: this.route,
+      queryParams: { eventId },
+      queryParamsHandling: "merge",
+    });
+    // Actualiza la barra de direcciones SIN navegar (no hay scroll ni recarga)
+    this.location.replaceState(tree.toString());
+  }
+
+  // ====== Contador ======
   updateCountdown() {
     const now = new Date().getTime();
     const distance = this.targetDate.getTime() - now;
@@ -149,6 +202,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.seconds = Math.floor((distance % (1000 * 60)) / 1000);
   }
 
+  // ====== Consulta DNI (sin cambios funcionales) ======
   onSubmitDni(): void {
     if (this.dniForm.invalid) return;
 
@@ -164,11 +218,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
       .pipe(
         catchError((err) => {
           this.loadingDni = false;
-          if (err.status === 404) {
-            this.resultMessage = "Usuario no registrado en este evento.";
-          } else {
-            this.resultMessage = "Ocurrió un error al consultar el código.";
-          }
+          this.resultMessage =
+            err.status === 404
+              ? "Usuario no registrado en este evento."
+              : "Ocurrió un error al consultar el código.";
           return throwError(() => err);
         })
       )
@@ -189,45 +242,99 @@ export class RegisterComponent implements OnInit, OnDestroy {
       });
   }
 
+  // ====== INIT con soporte de modo multievento ======
   ngOnInit(): void {
-    /* a. Formulario DNI */
+    // a) Formulario DNI
     this.dniForm = this.fb.group({
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
     });
 
+    // b) Cargar todos los eventos y resolver el evento inicial
     this.eventService.getPublicEventList().subscribe({
       next: (res) => {
         this.events = res;
 
-        this.route.queryParams.subscribe((params) => {
-          // Obtener eventId desde query o usar el primero
-          const eventIdFromQuery = +params["eventId"];
-          const resolvedEventId = eventIdFromQuery || this.events[0]?.id || 1;
-          this.user.eventId = resolvedEventId;
+        // Mapa por id para armar las cards de sub-eventos
+        const byId = new Map(this.events.map((e: any) => [Number(e.id), e]));
+        this.setupSubEvents(byId); // <- NUEVO
 
-          // ✅ Cargar la info del evento específico
-          this.loadEventInfo(resolvedEventId);
+        this.route.queryParams.subscribe((params) => {
+          const qpId = Number(params["eventId"] ?? params["id"]);
+          const firstId = this.events[0]?.id ?? 1;
+          let initialId = Number.isFinite(qpId) && qpId > 0 ? qpId : firstId;
+
+          this.isMultiEventMode = this.multiEventIds.includes(initialId);
+
+          if (this.isMultiEventMode) {
+            // asegura selección válida entre 8..14 (y que exista)
+            const exists = this.subEvents.some((s) => s.id === initialId);
+            const selected = exists ? initialId : this.subEvents[0]?.id ?? 8;
+            this.selectSubEvent(selected);
+          } else {
+            this.selectedSubEventId = null;
+            this.user.eventId = initialId;
+            this.loadEventInfo(initialId);
+          }
         });
       },
       error: (err) => console.error("Error al cargar eventos", err),
     });
   }
 
+  private setupSubEvents(byId: Map<number, any>) {
+    // solo ids que existan en la lista
+    const ids = this.multiEventIds.filter((id) => byId.has(id));
+
+    // crea las cards con nombre; precio se completa luego
+    this.subEvents = ids.map((id) => ({
+      id,
+      name: byId.get(id)?.name ?? `Evento #${id}`,
+      price: null,
+    }));
+
+    // completa precios consultando cada sub-evento
+    const calls = ids.map((id) =>
+      this.eventService.getAvailableTickets(id).pipe(
+        map((info: any) => ({ id, price: Number(info?.price) || null })),
+        catchError(() => of({ id, price: null }))
+      )
+    );
+
+    if (calls.length) {
+      forkJoin(calls).subscribe((updates) => {
+        const priceMap = new Map(updates.map((u) => [u.id, u.price]));
+        this.subEvents = this.subEvents.map((se) => ({
+          ...se,
+          price: priceMap.get(se.id) ?? se.price,
+        }));
+      });
+    }
+  }
+
+  // ====== Selección de sub-evento en modo multievento ======
+  selectSubEvent(id: number, ev?: Event) {
+    ev?.preventDefault();
+    ev?.stopPropagation();
+    if (!this.multiEventIds.includes(id)) return;
+
+    this.selectedSubEventId = id;
+    this.user.eventId = id;
+
+    this.updateUrlQuietly(id); // ← evita el “salto”
+    this.loadEventInfo(id);
+  }
+
+  // ====== Carga info del evento, contador, precios, etc. ======
   private loadEventInfo(eventId: number): void {
     this.eventService.getAvailableTickets(eventId).subscribe({
       next: (info) => {
         this.eventInfo = info;
 
-        // Actualizar la fecha del contador según el evento
+        // Actualiza fecha del contador según el evento
         this.targetDate = new Date(`${info.endDate}T00:00:00`);
-        this.updateCountdown(); // ejecutar una vez inmediatamente
+        this.updateCountdown();
 
-        // Limpiar intervalo previo si existe
-        if (this.intervalId) {
-          clearInterval(this.intervalId);
-        }
-
-        // Re-iniciar contador
+        if (this.intervalId) clearInterval(this.intervalId);
         this.intervalId = setInterval(() => this.updateCountdown(), 1000);
 
         if (this.paymentType === "total") {
@@ -240,19 +347,12 @@ export class RegisterComponent implements OnInit, OnDestroy {
     });
   }
 
+  // ====== Submit del formulario principal (sin cambios) ======
   submit(): void {
     this.showValidation = true;
 
-    const {
-      firstName,
-      lastName,
-      dni,
-      phone,
-      location,
-      amountPaid,
-      eventId,
-      paymentImage,
-    } = this.user;
+    const { firstName, lastName, dni, phone, location, eventId, paymentImage } =
+      this.user;
 
     if (
       !firstName?.trim() ||
@@ -262,12 +362,12 @@ export class RegisterComponent implements OnInit, OnDestroy {
       !location?.trim() ||
       !paymentImage?.trim() ||
       !eventId ||
-      this.paymentAmount === null ||
-      this.paymentAmount === undefined ||
+      this.paymentAmount == null ||
       this.paymentAmount <= 0
     ) {
       return;
     }
+
     if (this.paymentType === "total") {
       this.user.amountPaid = this.paymentAmount;
       this.user.partialAmountPaid = 0;
@@ -275,6 +375,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
       this.user.amountPaid = 0;
       this.user.partialAmountPaid = this.paymentAmount;
     }
+
     this.userService.createUser(this.user).subscribe({
       next: () => {
         this.resetForm();
@@ -305,7 +406,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
       partialAmountPaid: 0,
       status: false,
       paymentImage: "",
-      eventId: this.events[0]?.id || 1,
+      eventId: this.user.eventId, // mantener el seleccionado
     };
     this.paymentType = "parcial";
     this.paymentAmount = 0;
@@ -330,9 +431,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
         name: file.name,
         size: file.size,
         type: file.type,
-        url: url,
+        url,
       };
-      this.user.paymentImage = url; // ✅ Establecer en el modelo
+      this.user.paymentImage = url;
     } catch (err: any) {
       console.error("Error al subir imagen:", err);
       alert(err.message || "Error al subir imagen");
@@ -340,13 +441,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
       this.isLoadingImage = false;
     }
   }
+
   ngOnDestroy(): void {
     clearInterval(this.intervalId);
   }
 
   updateTotalAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
-
     let ticketCountInt = Math.floor(Number(this.ticketCount));
 
     if (Number.isNaN(ticketCountInt) || ticketCountInt < 1) {
@@ -356,7 +457,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
     }
 
     this.ticketCount = ticketCountInt;
-
     this.totalCalculatedAmount = this.ticketCount * eventPrice;
     this.paymentAmount = this.totalCalculatedAmount;
   }
@@ -374,13 +474,11 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   validatePartialAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
-
     let enteredAmount = Math.floor(Math.abs(this.paymentAmount || 0));
 
     if (enteredAmount >= eventPrice) {
       enteredAmount = Math.max(eventPrice - 1, 1);
       this.paymentAmount = enteredAmount;
-
       if (this.partialInput?.nativeElement) {
         this.partialInput.nativeElement.value = enteredAmount;
       }

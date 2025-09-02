@@ -753,7 +753,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   goToProfile() {
-    this.router.navigateByUrl("/profile"); // ajusta la ruta si usas otra
+    this.router.navigateByUrl("/allplans"); // ajusta la ruta si usas otra
   }
   // DI (ya tienes fb)
 
