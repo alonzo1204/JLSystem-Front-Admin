@@ -6229,3 +6229,97 @@ textarea:focus {
     font-size: 0.98rem;
   }
 }
+
+
+/* Overlay de pantalla completa, SIEMPRE centrado */
+.local-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100dvh;                 /* dinámico: corrige barras móviles */
+  inset: 0;
+  z-index: 1050;
+
+  /* Centro absoluto */
+  display: grid;
+  place-items: center;
+
+  /* Fallback por si algún navegador no soporta grid */
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* Fallback si no hay soporte para 100dvh */
+@supports not (height: 100dvh) {
+  .local-overlay { height: 100vh; }
+}
+
+/* Caja del modal, centrada y con límites para que no “desborde” */
+.local-modal {
+  width: min(720px, 92vw);
+  max-height: min(86dvh, 760px);
+  overflow: auto;                   /* si el contenido crece, scrollea dentro */
+  border-radius: 18px;
+  padding: 24px 22px;
+  background: linear-gradient(180deg, #0f172a, #0b1223);
+  color: #eaf1ff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+/* Título, texto y botón (igual que antes) */
+.jl-title {
+  margin: 0 0 8px 0;
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: .2px;
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  color: #ffffff;
+}
+
+.jl-msg {
+  margin: 0;
+  text-align: center;
+  color: #d9e2ff;
+  line-height: 1.55;
+  font-size: clamp(.95rem, 1.6vw, 1rem);
+}
+
+.jl-actions {
+  margin-top: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.jl-btn {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #7057ff, #9c6bff);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(112, 87, 255, 0.35);
+  transition: transform .06s ease, filter .15s ease, box-shadow .2s ease;
+}
+.jl-btn:hover { filter: brightness(1.08); box-shadow: 0 20px 44px rgba(156, 107, 255, 0.42); }
+.jl-btn:active { transform: translateY(1px) scale(.99); }
+
+.jl-redirect {
+  margin-top: 10px;
+  text-align: center;
+  color: #93c5fd;
+  font-weight: 600;
+  font-size: .95rem;
+}

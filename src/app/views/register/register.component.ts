@@ -14,10 +14,8 @@ import { EventService } from "@core/services/event.service";
 import { UserService } from "@core/services/user.service";
 import { RaffleNumberService } from "@core/services/raffleNumber.service";
 import { ActivatedRoute, Router } from "@angular/router";
-import { catchError, map, throwError } from "rxjs";
-import { Location } from "@angular/common";
-import { forkJoin, of } from "rxjs";
-
+import { catchError, map, throwError, of, forkJoin } from "rxjs";
+import { Location as NgLocation } from "@angular/common";
 import {
   FormBuilder,
   FormGroup,
@@ -29,6 +27,10 @@ import { CommonModule, NgIf } from "@angular/common";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
+import {
+  UbigeoService,
+  UbigeoOption,
+} from "../../core/services/ubigeo.service"; // <-- NUEVO
 
 @Component({
   selector: "app-register",
@@ -46,21 +48,22 @@ import { HeaderComponent } from "@/app/shared/header/header.component";
   ],
 })
 export class RegisterComponent implements OnInit, OnDestroy {
-  // ====== NUEVO: Modo multievento (8..14) ======
+  // ====== Modo multievento ======
   readonly multiEventIds = [8, 9, 10, 11, 12, 13, 14];
-  // debajo de multiEventIds / flags
   subEvents: Array<{ id: number; name: string; price: number | null }> = [];
-
   isMultiEventMode = false;
   selectedSubEventId: number | null = null;
+  showSuccessModal = false;
+  redirectCountdown = 5;
 
-  // ====== Modelo de usuario / formulario existente ======
+  private redirectTimer: any = null;
+  // ====== Modelo de usuario ======
   user: Partial<User> = {
     firstName: "",
     lastName: "",
     dni: "",
     phone: "",
-    location: "",
+    location: "", // <- aquí guardamos "Departamento - Provincia - Distrito"
     amountPaid: 0,
     status: false,
     paymentImage: "",
@@ -78,34 +81,27 @@ export class RegisterComponent implements OnInit, OnDestroy {
   minutes = 0;
   seconds = 0;
 
-  selectedImage: string | null = null;
+  // ====== Ubigeo (nuevo) ======
+  departments: UbigeoOption[] = [];
+  provinces: UbigeoOption[] = [];
+  districts: UbigeoOption[] = [];
 
-  provinciasPeru: string[] = [
-    "Lima",
-    "Callao",
-    "Arequipa",
-    "Cusco",
-    "La Libertad",
-    "Piura",
-    "Junín",
-    "Lambayeque",
-    "Ancash",
-    "Puno",
-    "Cajamarca",
-    "Ica",
-    "Loreto",
-    "Ucayali",
-    "San Martín",
-    "Tacna",
-    "Tumbes",
-    "Apurímac",
-    "Ayacucho",
-    "Huánuco",
-    "Pasco",
-    "Madre de Dios",
-    "Moquegua",
-    "Huancavelica",
-  ].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+  selectedDeptCode = "";
+  selectedProvCode = "";
+  selectedDistCode = "";
+
+  // cache de nombres para armar el string "D - P - D"
+  private selectedDeptName = "";
+  private selectedProvName = "";
+  private selectedDistName = "";
+
+  isLoadingImage = false;
+  uploadedFile: {
+    name: string;
+    size: number;
+    type: string;
+    url: string;
+  } | null = null;
 
   // Lista completa de eventos (no filtrada)
   events: {
@@ -131,7 +127,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   @Output() close = new EventEmitter<void>();
   @Output() created = new EventEmitter<void>();
-
   @Input() modalRef: any;
   @ViewChild("createSuccessModal") createSuccessModal!: TemplateRef<any>;
   @ViewChild("partialInput") partialInput!: any;
@@ -144,16 +139,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private firebaseStorage: FirebaseStorageService,
     private router: Router,
-    private location: Location
+    private locationSvc: NgLocation,
+    private ubigeo: UbigeoService // <-- NUEVO
   ) {}
-
-  isLoadingImage = false;
-  uploadedFile: {
-    name: string;
-    size: number;
-    type: string;
-    url: string;
-  } | null = null;
 
   // ===== Helpers de UI / Evento seleccionado =====
   private getEventById(id: number | null | undefined) {
@@ -173,27 +161,32 @@ export class RegisterComponent implements OnInit, OnDestroy {
     );
   }
 
+  // 👇 Bloquea/desbloquea el scroll del body
+  private lockScroll(lock: boolean) {
+    try {
+      document.body.style.overflow = lock ? "hidden" : "";
+      document.documentElement.style.overflow = lock ? "hidden" : "";
+    } catch {}
+  }
+
   private updateUrlQuietly(eventId: number) {
     const tree = this.router.createUrlTree([], {
       relativeTo: this.route,
       queryParams: { eventId },
       queryParamsHandling: "merge",
     });
-    // Actualiza la barra de direcciones SIN navegar (no hay scroll ni recarga)
-    this.location.replaceState(tree.toString());
+    this.locationSvc.replaceState(tree.toString());
   }
 
   // ====== Contador ======
   updateCountdown() {
     const now = new Date().getTime();
     const distance = this.targetDate.getTime() - now;
-
     if (distance <= 0) {
       this.days = this.hours = this.minutes = this.seconds = 0;
       clearInterval(this.intervalId);
       return;
     }
-
     this.days = Math.floor(distance / (1000 * 60 * 60 * 24));
     this.hours = Math.floor(
       (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
@@ -202,10 +195,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.seconds = Math.floor((distance % (1000 * 60)) / 1000);
   }
 
-  // ====== Consulta DNI (sin cambios funcionales) ======
+  // ====== Consulta DNI ======
   onSubmitDni(): void {
     if (this.dniForm.invalid) return;
-
     this.resultMessage = "";
     this.codeFound = null;
     this.loadingDni = true;
@@ -227,7 +219,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
       )
       .subscribe((res) => {
         this.loadingDni = false;
-
         if (res.total === 0) {
           this.resultMessage =
             res.message ||
@@ -242,21 +233,50 @@ export class RegisterComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ====== INIT con soporte de modo multievento ======
+  private openSuccessModal() {
+    this.showSuccessModal = true;
+    this.redirectCountdown = 5;
+    this.lockScroll(true);
+    if (this.redirectTimer) {
+      clearInterval(this.redirectTimer);
+    }
+    this.redirectTimer = setInterval(() => {
+      this.redirectCountdown--;
+      if (this.redirectCountdown <= 0) {
+        this.confirmSuccess(); // cierra y redirige
+      }
+    }, 1000);
+  }
+
+  confirmSuccess() {
+    if (this.redirectTimer) {
+      clearInterval(this.redirectTimer);
+      this.redirectTimer = null;
+    }
+    this.showSuccessModal = false;
+    // 👉 Ajusta la ruta si quieres ir a otro lado
+    this.router.navigate(["/allevents"]);
+  }
+
+  // ====== INIT ======
   ngOnInit(): void {
-    // a) Formulario DNI
+    // Form DNI
     this.dniForm = this.fb.group({
       dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
     });
 
-    // b) Cargar todos los eventos y resolver el evento inicial
+    // 1) Cargar ubigeo (departamentos primero)
+    this.ubigeo.getDepartments().subscribe((deps) => {
+      this.departments = deps;
+    });
+
+    // 2) Cargar eventos y resolver modo/selección
     this.eventService.getPublicEventList().subscribe({
       next: (res) => {
         this.events = res;
 
-        // Mapa por id para armar las cards de sub-eventos
         const byId = new Map(this.events.map((e: any) => [Number(e.id), e]));
-        this.setupSubEvents(byId); // <- NUEVO
+        this.setupSubEvents(byId);
 
         this.route.queryParams.subscribe((params) => {
           const qpId = Number(params["eventId"] ?? params["id"]);
@@ -266,7 +286,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
           this.isMultiEventMode = this.multiEventIds.includes(initialId);
 
           if (this.isMultiEventMode) {
-            // asegura selección válida entre 8..14 (y que exista)
             const exists = this.subEvents.some((s) => s.id === initialId);
             const selected = exists ? initialId : this.subEvents[0]?.id ?? 8;
             this.selectSubEvent(selected);
@@ -282,17 +301,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
   }
 
   private setupSubEvents(byId: Map<number, any>) {
-    // solo ids que existan en la lista
     const ids = this.multiEventIds.filter((id) => byId.has(id));
-
-    // crea las cards con nombre; precio se completa luego
     this.subEvents = ids.map((id) => ({
       id,
       name: byId.get(id)?.name ?? `Evento #${id}`,
       price: null,
     }));
 
-    // completa precios consultando cada sub-evento
     const calls = ids.map((id) =>
       this.eventService.getAvailableTickets(id).pipe(
         map((info: any) => ({ id, price: Number(info?.price) || null })),
@@ -311,43 +326,91 @@ export class RegisterComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ====== Selección de sub-evento en modo multievento ======
+  // ====== Selección de sub-evento ======
   selectSubEvent(id: number, ev?: Event) {
     ev?.preventDefault();
     ev?.stopPropagation();
     if (!this.multiEventIds.includes(id)) return;
-
     this.selectedSubEventId = id;
     this.user.eventId = id;
-
-    this.updateUrlQuietly(id); // ← evita el “salto”
+    this.updateUrlQuietly(id);
     this.loadEventInfo(id);
   }
 
-  // ====== Carga info del evento, contador, precios, etc. ======
+  // ====== Carga info del evento ======
   private loadEventInfo(eventId: number): void {
     this.eventService.getAvailableTickets(eventId).subscribe({
       next: (info) => {
         this.eventInfo = info;
-
-        // Actualiza fecha del contador según el evento
         this.targetDate = new Date(`${info.endDate}T00:00:00`);
         this.updateCountdown();
-
         if (this.intervalId) clearInterval(this.intervalId);
         this.intervalId = setInterval(() => this.updateCountdown(), 1000);
-
-        if (this.paymentType === "total") {
-          this.updateTotalAmount();
-        }
+        if (this.paymentType === "total") this.updateTotalAmount();
       },
-      error: (err) => {
-        console.error("Error al obtener datos del evento:", err);
-      },
+      error: (err) => console.error("Error al obtener datos del evento:", err),
     });
   }
 
-  // ====== Submit del formulario principal (sin cambios) ======
+  // ====== Ubigeo handlers ======
+  onDeptChange(code: string) {
+    this.selectedDeptCode = code;
+    const dep = this.departments.find((d) => d.code === code);
+    this.selectedDeptName = dep?.name ?? "";
+
+    // reset niveles siguientes
+    this.provinces = [];
+    this.districts = [];
+    this.selectedProvCode = "";
+    this.selectedDistCode = "";
+    this.selectedProvName = "";
+    this.selectedDistName = "";
+
+    if (this.selectedDeptName) {
+      this.ubigeo
+        .getProvincesByDepartment(this.selectedDeptName)
+        .subscribe((ps) => {
+          this.provinces = ps;
+        });
+    }
+    this.updateLocationString();
+  }
+
+  onProvChange(code: string) {
+    this.selectedProvCode = code;
+    const prov = this.provinces.find((p) => p.code === code);
+    this.selectedProvName = prov?.name ?? "";
+
+    // reset distritos
+    this.districts = [];
+    this.selectedDistCode = "";
+    this.selectedDistName = "";
+
+    if (this.selectedDeptName && this.selectedProvName) {
+      this.ubigeo
+        .getDistricts(this.selectedDeptName, this.selectedProvName)
+        .subscribe((ds) => (this.districts = ds));
+    }
+    this.updateLocationString();
+  }
+
+  onDistChange(code: string) {
+    this.selectedDistCode = code;
+    const dist = this.districts.find((d) => d.code === code);
+    this.selectedDistName = dist?.name ?? "";
+    this.updateLocationString();
+  }
+
+  private updateLocationString() {
+    const parts = [
+      this.selectedDeptName,
+      this.selectedProvName,
+      this.selectedDistName,
+    ].filter(Boolean);
+    this.user.location = parts.join(" - ");
+  }
+
+  // ====== Submit ======
   submit(): void {
     this.showValidation = true;
 
@@ -359,7 +422,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
       !lastName?.trim() ||
       !dni?.trim() ||
       !phone?.trim() ||
-      !location?.trim() ||
+      !location?.trim() || // <- ahora exige D - P - D
       !paymentImage?.trim() ||
       !eventId ||
       this.paymentAmount == null ||
@@ -379,7 +442,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.userService.createUser(this.user).subscribe({
       next: () => {
         this.resetForm();
-        this.router.navigate(["/allevents"]);
+        //this.router.navigate(["/allevents"]);
         const modalElement = document.getElementById("successModal");
         if (modalElement) {
           const bootstrapModal = new (window as any).bootstrap.Modal(
@@ -387,6 +450,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
           );
           bootstrapModal.show();
         }
+        this.openSuccessModal();
       },
       error: (err) => {
         console.error("Error al crear usuario:", err);
@@ -406,8 +470,14 @@ export class RegisterComponent implements OnInit, OnDestroy {
       partialAmountPaid: 0,
       status: false,
       paymentImage: "",
-      eventId: this.user.eventId, // mantener el seleccionado
+      eventId: this.user.eventId,
     };
+    // reset ubigeo
+    this.selectedDeptCode = this.selectedProvCode = this.selectedDistCode = "";
+    this.selectedDeptName = this.selectedProvName = this.selectedDistName = "";
+    this.provinces = [];
+    this.districts = [];
+
     this.paymentType = "parcial";
     this.paymentAmount = 0;
     this.showValidation = false;
@@ -444,18 +514,21 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.intervalId);
+    if (this.redirectTimer) {
+      clearInterval(this.redirectTimer);
+    }
+    this.lockScroll(false);
   }
 
+  // ====== Monto / tickets ======
   updateTotalAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
     let ticketCountInt = Math.floor(Number(this.ticketCount));
-
     if (Number.isNaN(ticketCountInt) || ticketCountInt < 1) {
       this.totalCalculatedAmount = 0;
       this.paymentAmount = 0;
       return;
     }
-
     this.ticketCount = ticketCountInt;
     this.totalCalculatedAmount = this.ticketCount * eventPrice;
     this.paymentAmount = this.totalCalculatedAmount;
@@ -475,7 +548,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
   validatePartialAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
     let enteredAmount = Math.floor(Math.abs(this.paymentAmount || 0));
-
     if (enteredAmount >= eventPrice) {
       enteredAmount = Math.max(eventPrice - 1, 1);
       this.paymentAmount = enteredAmount;

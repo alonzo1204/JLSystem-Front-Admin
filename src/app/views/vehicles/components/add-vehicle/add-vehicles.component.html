@@ -18,16 +18,25 @@
       />
     </div>
 
-    <!-- Marca -->
+    <!-- ===== Marca (dinámica con opción 'Agregar marca…') ===== -->
     <div class="col-md-4">
       <label class="form-label">Marca *</label>
-      <select class="form-select" [(ngModel)]="newVehicle.brand" name="brand">
+      <select
+        class="form-select"
+        [(ngModel)]="newVehicle.brand"
+        name="brand"
+        (ngModelChange)="onBrandChange($event)"
+      >
         <option [ngValue]="null" disabled selected>Selecciona una Marca</option>
-        <option *ngFor="let brand of motorcycleBrandsInPeru" [value]="brand">
+        <option *ngFor="let brand of brands" [value]="brand">
           {{ brand }}
         </option>
+        <option [ngValue]="OTHER_VALUE">➕ Otra marca…</option>
       </select>
+
+      <div class="invalid-feedback">La marca es obligatoria.</div>
     </div>
+
     <!-- Modelo -->
     <div class="col-md-4">
       <label class="form-label">Modelo</label>
@@ -39,7 +48,7 @@
       />
     </div>
 
-    <!-- Año / Kilometraje / Mantenimiento / Dueños -->
+    <!-- Año / Kilometraje / Precio / Dueños -->
     <div class="col-md-3">
       <label class="form-label">Año</label>
       <input
@@ -76,7 +85,7 @@
       />
     </div>
     <div class="col-md-3">
-      <label class="form-label">Propietarios (Incluyendote)</label>
+      <label class="form-label">Propietarios</label>
       <input
         type="number"
         class="form-control"
@@ -86,24 +95,56 @@
       />
     </div>
 
-    <!-- Precio / Tipo / Distrito / Método de Pago -->
+    <!-- ===== Ubigeo: Departamento / Provincia / Distrito (misma fila) ===== -->
+    <div class="col-md-4">
+      <label class="form-label">Departamento</label>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedDepartmentName"
+        name="departmentName"
+        (change)="onDepartmentChange()"
+      >
+        <option [ngValue]="null" disabled selected>Seleccione</option>
+        <option *ngFor="let d of departments" [value]="d.name">
+          {{ d.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Provincia</label>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedProvinceName"
+        name="provinceName"
+        (change)="onProvinceChange()"
+        [disabled]="!selectedDepartmentName"
+      >
+        <option [ngValue]="null" disabled selected>Seleccione</option>
+        <option *ngFor="let p of provinces" [value]="p.name">
+          {{ p.name }}
+        </option>
+      </select>
+    </div>
 
     <div class="col-md-4">
       <label class="form-label">Distrito</label>
       <select
         class="form-select"
-        [(ngModel)]="newVehicle.district"
-        name="district"
+        [(ngModel)]="selectedDistrictName"
+        name="districtName"
+        (change)="onDistrictChange()"
+        [disabled]="!selectedProvinceName"
       >
-        <option [ngValue]="null" disabled selected>
-          Selecciona un distrito
-        </option>
-        <option *ngFor="let distrito of limaDistricts" [value]="distrito">
-          {{ distrito }}
+        <option [ngValue]="null" disabled selected>Seleccione</option>
+        <option *ngFor="let d of districts" [value]="d.name">
+          {{ d.name }}
         </option>
       </select>
+      <!-- NOTA: Se almacena en newVehicle.district como "Dep - Prov - Dist" -->
     </div>
 
+    <!-- Método de Pago / Último Mantenimiento / Switches -->
     <div class="col-md-4">
       <label class="form-label">Método de Pago</label>
       <select
@@ -116,6 +157,7 @@
         <option value="Financiamiento">Financiamiento</option>
       </select>
     </div>
+
     <div class="col-md-3">
       <label class="form-label">Último Mantenimiento</label>
       <input
@@ -125,7 +167,7 @@
         name="lastMaintenance"
       />
     </div>
-    <!-- Switches -->
+
     <div class="col-md-3 d-flex align-items-end">
       <div class="form-check form-switch">
         <input
@@ -138,6 +180,7 @@
         <label class="form-check-label" for="statusSwitch">¿Activo?</label>
       </div>
     </div>
+
     <div class="col-md-3 d-flex align-items-end">
       <div class="form-check form-switch">
         <input
@@ -150,6 +193,7 @@
         <label class="form-check-label" for="soatSwitch">SOAT vigente</label>
       </div>
     </div>
+
     <div class="col-md-3 d-flex align-items-end">
       <div class="form-check form-switch">
         <input
@@ -247,5 +291,31 @@
     <div class="modal-footer">
       <button class="btn btn-light" (click)="modal.dismiss()">Cerrar</button>
     </div>
+  </div>
+</ng-template>
+
+<!-- ===== Modal: Agregar nueva marca ===== -->
+<ng-template #addBrandModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Agregar nueva marca</h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <input
+      type="text"
+      class="form-control"
+      [(ngModel)]="newBrandName"
+      placeholder="Escribe la marca (p. ej. Husqvarna)"
+    />
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
+    <button
+      class="btn btn-primary"
+      [disabled]="addingBrand || !newBrandName?.trim()"
+      (click)="saveNewBrand(modal)"
+    >
+      {{ addingBrand ? "Guardando…" : "Guardar" }}
+    </button>
   </div>
 </ng-template>

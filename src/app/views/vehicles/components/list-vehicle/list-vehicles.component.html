@@ -13,10 +13,8 @@
         <th>Precio (Soles)</th>
         <th>Soat</th>
         <th>Revisión Tec.</th>
-        <th>Nro Propietarios</th>
-        <th>Método Pago</th>
         <th>Kilometraje</th>
-        <th>Distrito</th>
+        <th>Ubicacion</th>
         <th>Visible</th>
         <th>Descripcion</th>
         <th>Foto</th>
@@ -32,8 +30,6 @@
         <td>S/ {{ vehicle.price }}</td>
         <td>{{ vehicle.soat ? "Sí" : "No" }}</td>
         <td>{{ vehicle.technicalInspection ? "Sí" : "No" }}</td>
-        <td>{{ vehicle.ownerCount || "—" }}</td>
-        <td>{{ vehicle.paymentMethod || "—" }}</td>
         <td>{{ vehicle.mileage ?? "—" }} km</td>
         <td>{{ vehicle.district || "—" }}</td>
 
