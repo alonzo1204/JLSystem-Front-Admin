@@ -12,10 +12,11 @@
         <th>Teléfono</th>
         <th>Ubicación</th>
         <th>Monto Pagado</th>
-<!--         <th>Abono Parcial</th> -->
+        <!--         <th>Abono Parcial</th> -->
         <th>Cupos</th>
         <th>Comprobante</th>
-        <th>Estado</th>
+        <th>Validacion Pago</th>
+        <th>QR</th>
         <th class="text-center">Acciones</th>
       </tr>
     </thead>
@@ -30,7 +31,7 @@
         <td>{{ user.phone }}</td>
         <td>{{ user.location }}</td>
         <td>S/ {{ user.amountPaid }}</td>
-<!--         <td>S/ {{ user.partialAmountPaid }}</td> -->
+        <!--         <td>S/ {{ user.partialAmountPaid }}</td> -->
 
         <td>{{ user.ticketsBought }}</td>
         <!-- Ver Foto -->
@@ -43,23 +44,54 @@
             Ver Foto
           </a>
         </td>
-        <!-- Columna de estado con switch -->
         <td>
-          <div>
-            <input
-              type="checkbox"
-              [id]="'switch-' + user.id"
-              [checked]="user.status"
-              (change)="onToggleStatus(user)"
-              data-switch="success"
-            />
-            <label
-              [for]="'switch-' + user.id"
-              [attr.data-on-label]="'Sí'"
-              [attr.data-off-label]="'No'"
-              class="mb-0 d-block"
-            ></label>
+          <div class="d-flex align-items-center gap-2">
+            <div>
+              <input
+                type="checkbox"
+                [id]="'switch-' + user.id"
+                [checked]="user.status"
+                (change)="onToggleStatus(user)"
+                [disabled]="busyIds?.has(user.id!)"
+                data-switch="success"
+              />
+              <label
+                [for]="'switch-' + user.id"
+                [attr.data-on-label]="'Sí'"
+                [attr.data-off-label]="'No'"
+                class="mb-0 d-block"
+              ></label>
+            </div>
+            <div
+              *ngIf="busyIds?.has(user.id!)"
+              class="spinner-border spinner-border-sm text-success"
+              role="status"
+            ></div>
           </div>
+        </td>
+        <td class="text-nowrap">
+          <!-- Generando... -->
+          <ng-container *ngIf="busyIds?.has(user.id!); else qrCell">
+            <span class="text-muted d-inline-flex align-items-center">
+              <span
+                class="spinner-border spinner-border-sm me-1"
+                role="status"
+              ></span>
+              Generando…
+            </span>
+          </ng-container>
+
+          <!-- Celda QR -->
+          <ng-template #qrCell>
+            <ng-container *ngIf="user.status && user.imgQr; else noQr">
+              <a href="javascript:void(0)" (click)="viewQr.emit(user)"
+                >Ver QR</a
+              >
+            </ng-container>
+            <ng-template #noQr>
+              <span class="text-muted">Sin QR</span>
+            </ng-template>
+          </ng-template>
         </td>
         <!-- Acciones -->
         <td class="text-center">

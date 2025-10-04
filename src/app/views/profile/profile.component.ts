@@ -17,8 +17,9 @@ import {
   ValidationErrors,
 } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { of } from "rxjs";
+import { of, firstValueFrom } from "rxjs";
 import { map, catchError, finalize } from "rxjs/operators";
+import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 
 import { ClientService } from "@/app/core/services/client.service";
 import { HeaderComponent } from "@/app/shared/header/header.component";
@@ -26,9 +27,14 @@ import { FooterComponent } from "@/app/shared/footer/footer.component";
 import type { Client } from "@/app/models/client.model";
 import { SubscriptionService } from "@/app/core/services/subscription.service";
 import type { Subscription } from "@/app/models/subscription.model";
-import type { Plan } from "@/app/models/plan.model";
+
+import {
+  EntryPassService,
+  EntryPass,
+} from "../../core/services/entry-pass.service";
 
 type Gender = "M" | "F" | "Otro";
+type EntryPassVM = EntryPass & { _open?: boolean };
 
 interface PurchaseEvent {
   id?: number;
@@ -38,7 +44,7 @@ interface PurchaseEvent {
   price?: number;
   ticketsPerSlot?: number | null;
   status?: boolean;
-  startDate?: string | null; // 'YYYY-MM-DD' ok para date pipe
+  startDate?: string | null;
   endDate?: string | null;
 }
 
@@ -50,7 +56,6 @@ interface PurchaseRow {
   dni?: string;
   phone?: string | null;
   location?: string | null;
-
   ticketsPerSlot?: number | null;
   ticketsBought: number;
   amountPaid: number;
@@ -59,9 +64,8 @@ interface PurchaseRow {
   status: boolean;
   paymentImage?: string | null;
   createdAt?: string | null;
-
   event: PurchaseEvent;
-  _open: boolean; // para expandir detalles
+  _open: boolean;
 }
 
 @Component({
@@ -83,10 +87,12 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private clientService = inject(ClientService);
   private router = inject(Router);
-  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "recibos">(
-    "perfil"
-  );
   private subscriptionService = inject(SubscriptionService);
+  private entryPass = inject(EntryPassService);
+  private sanitizer = inject(DomSanitizer);
+
+  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "recibos">("perfil");
+
   // State base
   loading = signal<boolean>(true);
   saving = signal<boolean>(false);
@@ -101,7 +107,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   pwdSaved = signal<boolean>(false);
   pwdError = signal<string | null>(null);
 
-  // Desactivación (modal)
+  // Desactivación
   showDeactivateModal = signal<boolean>(false);
   deactivating = signal<boolean>(false);
   deactivateError = signal<string | null>(null);
@@ -109,50 +115,52 @@ export class ProfileComponent implements OnInit, OnDestroy {
   redirecting = signal<boolean>(false);
   countdown = signal<number>(3);
   private redirectTimer: ReturnType<typeof setInterval> | null = null;
+
   deactivateForm!: FormGroup;
-  partsLoaded = false;
   clientId!: number;
   profile!: Client;
 
   form!: FormGroup;
   pwdForm!: FormGroup;
 
+  // Compras
   parts: PurchaseRow[] = [];
   partsError: string | null = null;
 
+  // Suscripción
   subLoading = signal<boolean>(false);
   subError = signal<string | null>(null);
   activeSub = signal<Subscription | null>(null);
 
-  // Estado del visor
-  viewer = { open: false, url: "", title: "" };
-  private readonly PW_POLICY = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
-
-  // --- Modal de imagen ---
+  // Modal imagen simple
   showImgModal = signal<boolean>(false);
   imgModalUrl = signal<string | null>(null);
   imgModalAlt = signal<string | null>(null);
 
-  // estado para cancelar
+  // Cancelación sub
   showCancelSubModal = signal<boolean>(false);
   cancelSubLoading = signal<boolean>(false);
   cancelSubError = signal<string | null>(null);
   cancelSubForm!: FormGroup;
 
-  // formulario (motivo opcional)
-  cancelForm!: FormGroup;
+  // Mis tickets
+  ticketLoading = signal<boolean>(false);
+  ticketError = signal<string | null>(null);
+  myTickets = signal<EntryPassVM[]>([]);
 
-  // ---------- Validators ----------
-  private passwordsMatchValidator() {
-    return (group: AbstractControl): ValidationErrors | null => {
-      const np = group.get("newPassword")?.value ?? "";
-      const cp = group.get("confirmPassword")?.value ?? "";
-      return np && cp && np !== cp ? { mismatch: true } : null;
-    };
-  }
+  // ====== Previa PDF inline (por ticket) ======
+  previewUrl: Record<string, SafeResourceUrl> = {}; // para <iframe [src]>
+  previewBlobUrl: Record<string, string> = {};      // URL cruda para revocar
+  previewLoading: Record<string, boolean> = {};
+  previewError: Record<string, string | null> = {};
 
+  // Viewer flyer
+  viewer = { open: false, url: "", title: "" };
+
+  private readonly PW_POLICY = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+
+  // ---------- Ciclo ----------
   ngOnInit(): void {
-    // ID desde cache o ruta
     const cached = this.readClientData();
     if (cached) {
       this.clientId = cached.id;
@@ -181,12 +189,20 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.loadProfile();
 
     this.cancelSubForm = this.fb.group({
-      reason: ["", [Validators.maxLength(500)]], // opcional
+      reason: ["", [Validators.maxLength(500)]],
     });
   }
 
   ngOnDestroy() {
     if (this.redirectTimer) clearInterval(this.redirectTimer);
+    // revoca todas las previews creadas
+    Object.values(this.previewBlobUrl).forEach((u) => {
+      try { URL.revokeObjectURL(u); } catch {}
+    });
+    this.previewBlobUrl = {};
+    this.previewUrl = {};
+    this.previewLoading = {};
+    this.previewError = {};
   }
 
   // ---------- Forms ----------
@@ -205,20 +221,24 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.pwdForm = this.fb.group(
       {
         currentPassword: ["", [Validators.required, Validators.minLength(6)]],
-        newPassword: [
-          "",
-          [Validators.required, Validators.pattern(this.PW_POLICY)],
-        ],
+        newPassword: ["", [Validators.required, Validators.pattern(this.PW_POLICY)]],
         confirmPassword: ["", [Validators.required]],
       },
       { validators: [this.passwordsMatchValidator()] }
     );
 
-    // Modal de desactivación
     this.deactivateForm = this.fb.group({
       currentPassword: ["", [Validators.required, Validators.minLength(6)]],
       reason: ["", [Validators.maxLength(200)]],
     });
+  }
+
+  private passwordsMatchValidator() {
+    return (group: AbstractControl): ValidationErrors | null => {
+      const np = group.get("newPassword")?.value ?? "";
+      const cp = group.get("confirmPassword")?.value ?? "";
+      return np && cp && np !== cp ? { mismatch: true } : null;
+    };
   }
 
   private patchFormFromProfile(p: Client) {
@@ -256,7 +276,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
           if (this.profile?.dni) this.loadParticipations(this.profile.dni);
         },
         error: (e) => {
-          console.error("Error cargando perfil", e);
           this.profileError.set(e?.message || "No se pudo cargar el perfil.");
         },
       });
@@ -272,7 +291,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
         map((rows: any[] = []): PurchaseRow[] =>
           rows.map((r: any): PurchaseRow => {
             const ev = r?.event ?? r?.Event ?? {};
-
             const start = ev.startDate ?? ev.start_at ?? ev.start ?? null;
             const end = ev.endDate ?? ev.end_at ?? ev.end ?? null;
 
@@ -284,18 +302,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
               dni: r.dni,
               phone: r.phone ?? null,
               location: r.location ?? null,
-
               ticketsBought: Number(r.ticketsBought ?? r.tickets ?? 0),
               amountPaid: Number(r.amountPaid ?? r.monto ?? 0),
               partialAmountPaid:
-                r.partialAmountPaid != null
-                  ? Number(r.partialAmountPaid)
-                  : null,
+                r.partialAmountPaid != null ? Number(r.partialAmountPaid) : null,
               hasPaid: !!r.hasPaid,
               status: !!r.status,
               paymentImage: r.paymentImage ?? null,
               createdAt: r.createdAt ?? null,
-
               event: {
                 id: ev.id,
                 name: ev.name ?? null,
@@ -308,63 +322,25 @@ export class ProfileComponent implements OnInit, OnDestroy {
                 startDate: start,
                 endDate: end,
               },
-
               _open: false,
             };
           })
         ),
         catchError((err) => {
           this.partsError =
-            err?.error?.message ||
-            err?.message ||
-            "No se pudieron cargar las participaciones";
-          // 👇 devolvemos un observable tipado
+            err?.error?.message || err?.message || "No se pudieron cargar las participaciones";
           return of<PurchaseRow[]>([]);
         }),
         finalize(() => this.loadingParts.set(false))
       )
       .subscribe((rows: PurchaseRow[]) => {
         this.parts = rows;
-        // console.log(this.parts[0]?.event); // debug si quieres
       });
   }
 
   // ---------- Getters ----------
-  get f() {
-    return this.form.controls;
-  }
-  get p() {
-    return this.pwdForm.controls;
-  }
-
-  get fullName(): string {
-    if (!this.profile) return "";
-    return [this.profile.firstName, this.profile.lastName]
-      .filter(Boolean)
-      .join(" ");
-  }
-
-  get verifiedLabel(): string {
-    return this.profile?.isVerified ? "Verificado" : "No verificado";
-  }
-
-  get profileHtmlUrl(): string {
-    return `/api/clients/profile/${this.clientId}`;
-  }
-
-  get age(): number | null {
-    const b = this.dateOnly(this.profile?.birthday);
-    if (!b) return null;
-    const [y, m, d] = b.split("-").map(Number);
-    const today = new Date();
-    let age = today.getFullYear() - y;
-    if (
-      today.getMonth() + 1 < m ||
-      (today.getMonth() + 1 === m && today.getDate() < d)
-    )
-      age--;
-    return age;
-  }
+  get f() { return this.form.controls; }
+  get p() { return this.pwdForm.controls; }
 
   // ---------- Actions ----------
   onSubmitProfile() {
@@ -398,10 +374,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.loadProfile();
       },
       error: (e) => {
-        console.error("Error actualizando perfil", e);
-        this.saveError.set(
-          e?.error?.message || "No se pudo actualizar el perfil."
-        );
+        this.saveError.set(e?.error?.message || "No se pudo actualizar el perfil.");
       },
       complete: () => this.saving.set(false),
     });
@@ -412,7 +385,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.pwdForm.markAllAsTouched();
       return;
     }
-
     if (this.p["newPassword"].value !== this.p["confirmPassword"].value) {
       this.p["confirmPassword"].setErrors({ mismatch: true });
       this.pwdError.set("Las contraseñas nuevas no coinciden.");
@@ -439,14 +411,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
         },
         error: (e) => {
           const msg = (e?.error?.message || e?.message || "").toLowerCase();
-          if (
-            e?.status === 400 ||
-            e?.status === 401 ||
-            e?.status === 403 ||
-            msg.includes("incorrect") ||
-            msg.includes("invalid") ||
-            msg.includes("actual")
-          ) {
+          if (e?.status === 400 || e?.status === 401 || e?.status === 403 ||
+              msg.includes("incorrect") || msg.includes("invalid") || msg.includes("actual")) {
             this.p["currentPassword"].setErrors({ invalidCurrent: true });
           }
           this.pwdError.set(this.humanizePwdError(e));
@@ -456,20 +422,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private humanizePwdError(e: any): string {
     const msg = (e?.error?.message || e?.message || "").toLowerCase();
-    if (
-      msg.includes("incorrect") ||
-      msg.includes("invalid") ||
-      msg.includes("actual")
-    ) {
+    if (msg.includes("incorrect") || msg.includes("invalid") || msg.includes("actual")) {
       return "La contraseña actual es incorrecta.";
     }
     return "No se pudo actualizar la contraseña. Inténtalo de nuevo.";
   }
 
   onDeleteAccount() {
-    const ok = confirm(
-      "¿Seguro que deseas eliminar tu cuenta? Esta acción es permanente."
-    );
+    const ok = confirm("¿Seguro que deseas eliminar tu cuenta? Esta acción es permanente.");
     if (!ok) return;
 
     this.deleting.set(true);
@@ -483,20 +443,50 @@ export class ProfileComponent implements OnInit, OnDestroy {
         },
         error: (e) => {
           if (e?.status === 403) {
-            alert(
-              "No tienes permisos para eliminar desde esta ruta (403). " +
-                "Esta operación suele ser solo para administradores."
-            );
+            alert("No tienes permisos para eliminar desde esta ruta (403).");
           } else if (e?.status === 401) {
             alert("Sesión expirada (401). Vuelve a iniciar sesión.");
           } else if (e?.status === 404) {
             alert("Cliente no encontrado (404).");
           } else {
-            console.error("Error eliminando cuenta", e);
             alert("No se pudo eliminar la cuenta. Inténtalo de nuevo.");
           }
         },
       });
+  }
+
+  // ---------- Previa PDF inline ----------
+  private async ensureInlinePreview(code: string) {
+    if (this.previewUrl[code] || this.previewLoading[code]) return;
+    this.previewLoading[code] = true;
+    this.previewError[code] = null;
+
+    try {
+      // usa el endpoint "me" que agrega auth + identidad en query
+      const blob = await firstValueFrom(this.entryPass.getTicketPdfBlob(code));
+      const url = URL.createObjectURL(blob);
+      this.previewBlobUrl[code] = url;
+
+      // argumentos de visualización (zoom ancho de página)
+      const withArgs = `${url}#page=1&view=FitH&zoom=page-width`;
+      this.previewUrl[code] = this.sanitizer.bypassSecurityTrustResourceUrl(withArgs);
+    } catch (e: any) {
+      this.previewError[code] =
+        e?.error?.message || e?.message || "No se pudo cargar la vista previa.";
+    } finally {
+      this.previewLoading[code] = false;
+    }
+  }
+
+  private closePreview(code: string) {
+    const raw = this.previewBlobUrl[code];
+    if (raw) {
+      try { URL.revokeObjectURL(raw); } catch {}
+    }
+    delete this.previewBlobUrl[code];
+    delete this.previewUrl[code];
+    delete this.previewLoading[code];
+    delete this.previewError[code];
   }
 
   // ---------- Modal de desactivación ----------
@@ -510,7 +500,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   closeDeactivateModal() {
-    // corta un posible contador
     if (this.redirectTimer) {
       clearInterval(this.redirectTimer);
       this.redirectTimer = null;
@@ -522,12 +511,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.showDeactivateModal.set(false);
   }
 
-  // Cerrar con click en el fondo
   onBackdropClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) this.closeDeactivateModal();
   }
 
-  // Cerrar con ESC
   @HostListener("document:keydown.escape")
   onEsc() {
     if (this.showDeactivateModal()) this.closeDeactivateModal();
@@ -550,7 +537,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
           this.deactivating.set(false);
           this.deactivateDone.set(true);
 
-          // Redirigir con contador
           this.redirecting.set(true);
           this.countdown.set(3);
 
@@ -576,9 +562,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
             "No se pudo desactivar la cuenta";
           this.deactivateError.set(msg);
           if (msg.toLowerCase().includes("contraseña")) {
-            this.deactivateForm
-              .get("currentPassword")
-              ?.setErrors({ invalidCurrent: true });
+            this.deactivateForm.get("currentPassword")?.setErrors({ invalidCurrent: true });
           }
         },
       });
@@ -620,16 +604,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  // Avatar local por defecto
+  // Avatar
   defaultAvatar = "assets/img-webp/profile.webp";
   private readonly imgExt = /\.(png|jpe?g|webp|gif|avif)$/i;
 
   get avatarUrl(): string {
     const raw = (this.profile?.imageUrl || "").trim();
     if (!raw) return this.defaultAvatar;
-    const url = raw.startsWith("http://")
-      ? raw.replace("http://", "https://")
-      : raw;
+    const url = raw.startsWith("http://") ? raw.replace("http://", "https://") : raw;
     return this.imgExt.test(url) ? url : this.defaultAvatar;
   }
 
@@ -653,26 +635,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
     try {
       const obj = JSON.parse(raw);
       return obj && Number.isFinite(Number(obj.id)) ? obj : null;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   }
 
-  setTab(tab: "perfil" | "suscripcion" | "tickets" | "recibos") {
-    (this as any)._activeTab?.set
-      ? (this as any)._activeTab.set(tab)
-      : ((this as any).activeTab = () => tab);
-
-    if (
-      tab === "suscripcion" &&
-      !this.subLoading() &&
-      this.activeSub() === null
-    ) {
-      this.loadActiveSubscription();
-    }
-  }
-
-  private loadActiveSubscription() {
+  private loadActiveSubscription(): void {
     if (!Number.isFinite(this.clientId) || this.clientId <= 0) return;
 
     this.subLoading.set(true);
@@ -685,16 +651,28 @@ export class ProfileComponent implements OnInit, OnDestroy {
         next: (sub: Subscription) => this.activeSub.set(sub),
         error: (e) => {
           if (e?.status === 404) {
-            this.activeSub.set(null); // sin suscripción activa
+            this.activeSub.set(null);
           } else {
-            this.subError.set(
-              e?.error?.message || "No se pudo cargar la suscripción."
-            );
+            this.subError.set(e?.error?.message || "No se pudo cargar la suscripción.");
           }
         },
       });
   }
-  // ------- helpers UI (reutilizables con TU modelo) --------
+
+  setTab(tab: "perfil" | "suscripcion" | "tickets" | "recibos") {
+    (this as any)._activeTab?.set
+      ? (this as any)._activeTab.set(tab)
+      : ((this as any).activeTab = () => tab);
+
+    if (tab === "suscripcion" && !this.subLoading() && this.activeSub() === null) {
+      this.loadActiveSubscription();
+    }
+    if (tab === "recibos" && !this.ticketLoading()) {
+      this.loadMyTickets();
+    }
+  }
+
+  // Suscripcion helpers
   private dateDiffInDays(a: Date, b: Date): number {
     const MS = 24 * 60 * 60 * 1000;
     return Math.round((b.getTime() - a.getTime()) / MS);
@@ -726,8 +704,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.imgModalUrl.set(url);
     this.imgModalAlt.set(alt);
     this.showImgModal.set(true);
-
-    // Mover foco al backdrop para capturar Escape
     setTimeout(() => {
       const el = document.querySelector<HTMLElement>(".img-modal-backdrop");
       el?.focus();
@@ -743,19 +719,18 @@ export class ProfileComponent implements OnInit, OnDestroy {
   openFlyer(url: string, title?: string) {
     if (!url) return;
     this.viewer = { open: true, url, title: title || "" };
-    document.body.style.overflow = "hidden"; // bloquea scroll fondo
+    document.body.style.overflow = "hidden";
   }
 
   closeFlyer() {
     this.viewer.open = false;
     this.viewer.url = "";
-    document.body.style.overflow = ""; // restaura scroll
+    document.body.style.overflow = "";
   }
 
   goToProfile() {
-    this.router.navigateByUrl("/allplans"); // ajusta la ruta si usas otra
+    this.router.navigateByUrl("/allplans");
   }
-  // DI (ya tienes fb)
 
   openCancelSubModal() {
     this.cancelSubError.set(null);
@@ -764,13 +739,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
     setTimeout(() => document.getElementById("cancelReason")?.focus(), 0);
   }
 
-  // cerrar modal
   closeCancelSubModal() {
     if (this.cancelSubLoading()) return;
     this.showCancelSubModal.set(false);
   }
 
-  // confirmar cancelación
   confirmCancelSub() {
     if (!this.activeSub?.() || this.cancelSubLoading()) return;
 
@@ -782,12 +755,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     this.subscriptionService.cancel(id, reason ? { reason } : {}).subscribe({
       next: (res: any) => {
-        // refresca el detalle localmente
         const updated = res?.subscription ?? null;
         if (updated) {
-          this.activeSub.set(updated); // si usas signal; si no, asigna a tu variable
+          this.activeSub.set(updated);
         } else {
-          // fallback: marcar manual
           const sub = this.activeSub();
           if (sub) {
             sub.status = "canceled_grace";
@@ -806,10 +777,86 @@ export class ProfileComponent implements OnInit, OnDestroy {
       },
       error: (e) => {
         this.cancelSubLoading.set(false);
-        this.cancelSubError.set(
-          e?.error?.message || "No se pudo cancelar la suscripción."
-        );
+        this.cancelSubError.set(e?.error?.message || "No se pudo cancelar la suscripción.");
       },
     });
   }
+
+  // =========================
+  // === MIS TICKETS (UI) ===
+  // =========================
+
+  onOpenMyTicketsPdf() {
+    this.entryPass.openMyTicketsPdf(undefined);
+  }
+
+  qrSrcFor(t: EntryPass) {
+    return this.entryPass.myQrSrc(t.code, t.qrUrl ?? null);
+  }
+
+  async copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      alert("Código copiado: " + code);
+    } catch {
+      alert("No se pudo copiar el código");
+    }
+  }
+
+  private loadMyTickets() {
+    this.ticketLoading.set(true);
+    this.ticketError.set(null);
+
+    this.entryPass
+      .getMyTickets()
+      .pipe(finalize(() => this.ticketLoading.set(false)))
+      .subscribe({
+        next: ({ data }) => {
+          const list: EntryPassVM[] = (data || []).map((t) => ({
+            ...t,
+            _open: false,
+          }));
+          this.myTickets.set(list);
+        },
+        error: (err) => {
+          this.ticketError.set(
+            err?.error?.message || err?.message || "No se pudieron cargar tus tickets."
+          );
+        },
+      });
+  }
+
+  // Botones PDF
+  onOpenMyTicketPdf(code: string) {
+    this.entryPass.openMyTicketPdfWindow(code);
+  }
+
+  onDownloadMyTicketPdf(code: string) {
+    this.entryPass.downloadMyTicketPdf(code);
+  }
+
+  // Helpers UI
+  trackByTicket = (_: number, t: EntryPassVM) => t.id;
+
+  eventName(t: EntryPassVM) {
+    return t.event?.name ?? "—";
+  }
+
+  eventDate(t: EntryPassVM) {
+    return t.event?.startDate ?? t.event?.endDate ?? null;
+  }
+
+  toggleTicket(t: EntryPassVM) {
+    t._open = !t._open;
+    this.myTickets.set(
+      this.myTickets().map((x) => (x.id === t.id ? { ...t } : x))
+    );
+    if (t._open) this.ensureInlinePreview(t.code);
+    else this.closePreview(t.code);
+  }
+
+  async onOpenMyTicketPreview(code: string) {
+  await this.ensureInlinePreview(code);
+}
+
 }

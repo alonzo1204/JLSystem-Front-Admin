@@ -11,6 +11,7 @@ export interface Event {
   ticketsBought?: number;
   status: boolean;
   imageUrl?: string;
+  qrEnabled: boolean;
 
   // 👇 nuevos (coinciden con tu modelo Sequelize)
   accessType?: "public" | "subs_and_public" | "subs_only";

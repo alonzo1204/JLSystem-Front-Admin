@@ -71,6 +71,12 @@ export const MENU_ITEMS: MenuItemType[] = [
     url: "/subscribed-users",
     icon: "ri-user-star-line",
   },
+  {
+    key: "qr-validation",
+    label: "Validacion de QR",
+    url: "/qr-validation",
+    icon: "ri-qr-scan-2-line",
+  },
 ];
 
 export const HORIZONTAL_MENU_ITEM: MenuItemType[] = [...MENU_ITEMS];

@@ -154,6 +154,14 @@
       </div>
     </div>
 
+    <!-- QR habilitado -->
+    <div class="form-check form-switch mt-2">
+      <input class="form-check-input" type="checkbox" id="qrEnabled"
+      name="qrEnabled"
+      [(ngModel)]="newEvent.qrEnabled" />
+      <label class="form-check-label" for="qrEnabled">Generacion de QR</label>
+    </div>
+
     <!-- Descripción -->
     <div class="mb-3">
       <label class="form-label">Descripción</label>
@@ -174,7 +182,6 @@
         accept="image/*"
         (change)="onFileSelected($event)"
       />
-      <!-- ✅ Input para seleccionar la imagen -->
     </div>
 
     <!-- Spinner de carga mientras se sube la imagen -->

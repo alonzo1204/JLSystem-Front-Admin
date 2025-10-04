@@ -33,6 +33,7 @@ import { RegisterClientComponent } from "@views/auth/registerClient/registerClie
 // Email verify
 import { VerifyEmailComponent } from "@components/verify-email/verify-email.component";
 import { ProfileComponent } from "@views/profile/profile.component";
+import { QrValidationComponent } from "@views/qr-validation/qr-validation.component";
 
 export const routes: Routes = [
   { path: "", pathMatch: "full", redirectTo: "home" },

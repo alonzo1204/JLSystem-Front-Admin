@@ -4,9 +4,9 @@
       <tr>
         <th>Cliente</th>
         <th>DNI</th>
+        <th>Telefono</th>
         <th>Plan</th>
         <th>Precio</th>
-
         <th>Estado</th>
         <th>Inicio</th>
         <th>Fin</th>
@@ -22,6 +22,7 @@
       <tr *ngFor="let sub of items; trackBy: trackById">
         <td>{{ sub.Client?.firstName }} {{ sub.Client?.lastName }}</td>
         <td>{{ sub.Client?.dni }}</td>
+        <td>{{ sub.Client?.phone }}</td>
         <td>{{ sub.Plan?.name }}</td>
         <td>S/{{ sub.Plan?.price }}</td>
         <td>
@@ -76,4 +77,3 @@
     </tbody>
   </table>
 </div>
-

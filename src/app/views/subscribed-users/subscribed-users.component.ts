@@ -1,6 +1,10 @@
 import { Component, OnInit, TemplateRef, ViewChild } from "@angular/core";
 import { NgIf } from "@angular/common";
-import {NgbModal, NgbModalRef, NgbPagination} from "@ng-bootstrap/ng-bootstrap";
+import {
+  NgbModal,
+  NgbModalRef,
+  NgbPagination,
+} from "@ng-bootstrap/ng-bootstrap";
 
 import { SubscriptionService } from "@core/services/subscription.service";
 import { Subscription } from "@/app/models/subscription.model";
@@ -8,7 +12,7 @@ import { Subscription } from "@/app/models/subscription.model";
 import { ListSubscribedUsersComponent } from "./components/list-subscribed-users/list-subscribed-users.component";
 import { AddSubscribedUsersComponent } from "./components/add-subscribed-users/add-subscribed-users.component";
 import { EditSubscribedUsersComponent } from "./components/edit-subscribed-users/edit-subscribed-users.component";
-import {FormsModule} from '@angular/forms';
+import { FormsModule } from "@angular/forms";
 
 @Component({
   selector: "app-subscribed-users",
@@ -25,7 +29,7 @@ export class SubscribedUsersComponent implements OnInit {
   errorMessage: string | null = null;
   totalCount = 0;
   processing = new Set<number>();
-  @ViewChild('receiptModal') receiptModal!: TemplateRef<any>;
+  @ViewChild("receiptModal") receiptModal!: TemplateRef<any>;
   selectedReceiptUrl: string | null = null;
   @ViewChild("deleteConfirmModal") deleteConfirmModal!: TemplateRef<any>;
   private modalRef!: NgbModalRef;
@@ -50,7 +54,6 @@ export class SubscribedUsersComponent implements OnInit {
   currentPageActive = 1;
   currentPageCanceled = 1;
 
-
   constructor(
     private subscriptionService: SubscriptionService,
     private modalService: NgbModal
@@ -70,6 +73,7 @@ export class SubscribedUsersComponent implements OnInit {
   loadSubscriptions() {
     this.subscriptionService.listClientsWithSubscriptions().subscribe({
       next: (res) => {
+
         this.subscriptions = res;
         this.subscriptionsFiltered = [...res];
         this.updateActivePaginated();
@@ -82,6 +86,7 @@ export class SubscribedUsersComponent implements OnInit {
   loadPendingSubscriptions() {
     this.subscriptionService.listClientsWithPendingSubscriptions().subscribe({
       next: (res) => {
+                console.log("log", res)
         this.pendingSubscriptions = res;
         this.pendingSubscriptionsFiltered = [...res];
         this.updatePendingPaginated();
@@ -194,27 +199,35 @@ export class SubscribedUsersComponent implements OnInit {
   }
   updatePendingPaginated() {
     const start = (this.currentPagePending - 1) * this.itemsPerPage;
-    this.pendingSubscriptionsPaginated = this.pendingSubscriptionsFiltered.slice(start, start + this.itemsPerPage);
+    this.pendingSubscriptionsPaginated =
+      this.pendingSubscriptionsFiltered.slice(start, start + this.itemsPerPage);
   }
 
-// Paginación de activas
+  // Paginación de activas
   onPageChangeActive(page: number) {
     this.currentPageActive = page;
     this.updateActivePaginated();
   }
   updateActivePaginated() {
     const start = (this.currentPageActive - 1) * this.itemsPerPage;
-    this.subscriptionsPaginated = this.subscriptionsFiltered.slice(start, start + this.itemsPerPage);
+    this.subscriptionsPaginated = this.subscriptionsFiltered.slice(
+      start,
+      start + this.itemsPerPage
+    );
   }
 
-// Paginación de canceladas
+  // Paginación de canceladas
   onPageChangeCanceled(page: number) {
     this.currentPageCanceled = page;
     this.updateCanceledPaginated();
   }
   updateCanceledPaginated() {
     const start = (this.currentPageCanceled - 1) * this.itemsPerPage;
-    this.canceledSubscriptionsPaginated = this.canceledSubscriptionsFiltered.slice(start, start + this.itemsPerPage);
+    this.canceledSubscriptionsPaginated =
+      this.canceledSubscriptionsFiltered.slice(
+        start,
+        start + this.itemsPerPage
+      );
   }
 
   onSearchChange(type: "pending" | "active" | "canceled"): void {

@@ -1,50 +1,73 @@
+// src/app/views/users/users.component.ts
 import { Component, OnInit, TemplateRef, ViewChild } from "@angular/core";
-import { UserService } from "@core/services/user.service";
-import { EventService } from "@core/services/event.service";
-import { User } from "@/app/models/user.model";
-import { Event } from "@/app/models/event.model";
 import { FormsModule } from "@angular/forms";
 import { NgForOf, NgIf } from "@angular/common";
-import { ListUsersComponent } from "@views/users/components/list-users/list-users.component";
 import { NgbModal, NgbPagination } from "@ng-bootstrap/ng-bootstrap";
+
+import { UserService } from "@core/services/user.service";
+import { EventService } from "@core/services/event.service";
+import { FirebaseStorageService } from "@core/services/firebase-storage.service";
+
+import { ListUsersComponent } from "@views/users/components/list-users/list-users.component";
 import { EditUserComponent } from "@views/users/components/edit-users/edit-users.component";
 import { AddUserComponent } from "@views/users/components/add-users/add-users.component";
 
+import { EntryPassService } from "../../core/services/entry-pass.service";
+import { firstValueFrom } from "rxjs";
+
+import { User } from "@/app/models/user.model";
+import { Event } from "@/app/models/event.model";
+import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 @Component({
   selector: "app-users",
   templateUrl: "./users.component.html",
-  imports: [FormsModule, NgForOf, ListUsersComponent, NgIf, NgbPagination],
   styleUrls: ["./users.component.scss"],
+  standalone: true,
+  imports: [FormsModule, NgForOf, ListUsersComponent, NgIf, NgbPagination],
 })
 export class UsersComponent implements OnInit {
   users: User[] = [];
-  modalData: any = {};
+  filteredUsers: User[] = [];
+  paginatedUsers: User[] = [];
+
   events: Event[] = [];
   selectedEventCode: string = "";
-  userIdToDelete: number | null = null;
-  errorMessage: string = "";
-  modalRef: any;
-  filteredUsers: User[] = [];
-  filter: string = "";
 
+  filter: string = "";
   currentPage: number = 1;
   itemsPerPage: number = 25;
-  paginatedUsers: User[] = [];
   collectionSize: number = 0;
+
+  modalData: any = {};
+  modalRef: any;
+  userIdToDelete: number | null = null;
+  errorMessage: string = "";
+
+  // Modal QR
+  qrUrls: string[] = [];
+  qrIndex = 0;
+  qrSafeUrl?: SafeResourceUrl;
+
+  // ⛓️ Bloquea el switch mientras generamos/subimos QR para ese userId
+  qrBusy = new Set<number>();
 
   @ViewChild("deleteModal") deleteModal!: TemplateRef<any>;
   @ViewChild("photoModal", { static: false }) photoModal!: TemplateRef<any>;
-
+  @ViewChild("qrModal") qrModal!: TemplateRef<any>;
   constructor(
     private userService: UserService,
     private eventService: EventService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private entryPass: EntryPassService,
+    private firebaseStorage: FirebaseStorageService,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
     this.loadEvents();
   }
 
+  // ─────────────── Datos base ───────────────
   loadEvents(): void {
     this.eventService.getEventList().subscribe({
       next: (data: Event[]) => {
@@ -68,13 +91,18 @@ export class UsersComponent implements OnInit {
     });
   }
 
+  onEventChange(code: string): void {
+    this.selectedEventCode = code;
+    this.loadUsersByEventCode(code);
+  }
+
+  // ─────────────── Filtro + paginación ───────────────
   onSearchChange(): void {
     this.applyFilter();
   }
 
   applyFilter(resetPage: boolean = true): void {
     const term = this.filter.toLowerCase().trim();
-
     if (!term) {
       this.filteredUsers = [...this.users];
     } else {
@@ -91,9 +119,7 @@ export class UsersComponent implements OnInit {
     }
 
     this.collectionSize = this.filteredUsers.length;
-    if (resetPage) {
-      this.currentPage = 1;
-    }
+    if (resetPage) this.currentPage = 1;
     this.updatePaginatedUsers();
   }
 
@@ -102,32 +128,105 @@ export class UsersComponent implements OnInit {
     const end = start + this.itemsPerPage;
     this.paginatedUsers = this.filteredUsers.slice(start, end);
   }
+
   onPageChange(page: number): void {
     this.currentPage = page;
     this.updatePaginatedUsers();
   }
 
-  onEventChange(code: string): void {
-    this.selectedEventCode = code;
-    this.loadUsersByEventCode(code);
-  }
-
+  // ─────────────── Modal de foto ───────────────
   openPhotoModal(imgUrl: string): void {
     this.modalData.paymentImage = imgUrl;
     this.modalService.open(this.photoModal, { centered: true });
   }
 
-  onToggleUserStatus(user: User): void {
+  // ─────────────── Switch de estado + emisión de QR ───────────────
+  async onToggleUserStatus(user: User): Promise<void> {
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
-      next: () => {
-        // 🔁 Actualiza el usuario directamente en la lista original
-        const index = this.users.findIndex((u) => u.id === user.id);
-        if (index !== -1) {
-          this.users[index].status = user.status;
-        }
-
-        // ✅ Vuelve a aplicar el filtro SIN reiniciar de página
+      next: async () => {
+        const idx = this.users.findIndex((u) => u.id === user.id);
+        if (idx !== -1) this.users[idx].status = user.status;
         this.applyFilter(false);
+
+        if (!user.status) return; // sólo cuando se activa
+        if (this.qrBusy.has(user.id!)) return;
+        this.qrBusy.add(user.id!);
+
+        try {
+          const ev = this.events.find(
+            (e) => e.eventCode === this.selectedEventCode
+          );
+          if (!ev) {
+            alert("Evento no encontrado.");
+            return;
+          }
+          if (!ev.qrEnabled) {
+            alert("Este evento no tiene QR habilitado.");
+            return;
+          }
+
+          const quantity = Math.max(1, Number(user.ticketsBought || 1));
+          const gen = await firstValueFrom(
+            this.entryPass.generatePasses({
+              eventId: ev.id!,
+              userId: user.id!,
+              quantity,
+              purchaseId: user.id!,
+            })
+          );
+
+          const newUrls: string[] = [];
+          for (const p of gen.passes) {
+            try {
+              const pdfBlob = await firstValueFrom(
+                this.entryPass.getTicketPdfBlob(p.code)
+              );
+              const pdfFile = this.blobToFile(
+                pdfBlob,
+                `${p.code}.pdf`,
+                "application/pdf"
+              );
+              const folder = `entry-passes/${ev.eventCode}/${user.id}`;
+              const url = await this.firebaseStorage.uploadPdf(
+                pdfFile,
+                folder,
+                `${p.code}.pdf`
+              );
+              await firstValueFrom(this.entryPass.setQrUrl(p.code, url));
+              newUrls.push(url);
+            } catch (e) {
+              console.error("[QR] fallo procesando pase", p.code, e);
+            }
+          }
+
+          // Merge con los existentes en Users.imgQr
+          const existing = (user.imgQr || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const merged = Array.from(new Set([...existing, ...newUrls]));
+          const imgQrString = merged.join(",");
+
+          await firstValueFrom(
+            this.userService.updateUser(user.id!, {
+              imgQr: imgQrString,
+              statusQr: true,
+            })
+          );
+
+          // Refresca en memoria
+          const i = this.users.findIndex((u) => u.id === user.id);
+          if (i !== -1) {
+            this.users[i].imgQr = imgQrString;
+            (this.users[i] as any).statusQr = true;
+            this.applyFilter(false);
+          }
+        } catch (err) {
+          console.error("Error generando QR:", err);
+          alert("Error generando los QR del usuario.");
+        } finally {
+          this.qrBusy.delete(user.id!);
+        }
       },
       error: (err) => {
         alert("Error al actualizar el estado del usuario.");
@@ -136,6 +235,32 @@ export class UsersComponent implements OnInit {
     });
   }
 
+  // helper
+  private blobToFile(
+    blob: Blob,
+    filename: string,
+    mime = "application/pdf"
+  ): File {
+    try {
+      return new File([blob], filename, { type: mime });
+    } catch {
+      (blob as any).name = filename;
+      return blob as any;
+    }
+  }
+
+  /** Convierte el SVG en File para reusar tu FirebaseStorageService.uploadImage */
+  private svgTextToFile(svg: string, filename: string): File {
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    try {
+      return new File([blob], filename, { type: "image/svg+xml" });
+    } catch {
+      (blob as any).name = filename; // fallback Safari antiguo
+      return blob as any;
+    }
+  }
+
+  // ─────────────── CRUD de usuario ───────────────
   openDeleteModal(userId: number): void {
     this.userIdToDelete = userId;
     this.errorMessage = "";
@@ -144,7 +269,6 @@ export class UsersComponent implements OnInit {
 
   confirmDeleteUser(modalRef: any): void {
     if (!this.userIdToDelete) return;
-
     this.userService.deleteUser(this.userIdToDelete).subscribe({
       next: () => {
         modalRef.close();
@@ -164,11 +288,10 @@ export class UsersComponent implements OnInit {
       centered: true,
       size: "lg",
     });
-    modalRef.componentInstance.user = { ...user }; // pasar copia del usuario
+    modalRef.componentInstance.user = { ...user };
     modalRef.componentInstance.events = this.events;
-
     modalRef.componentInstance.updated.subscribe(() => {
-      this.loadUsersByEventCode(this.selectedEventCode); // recargar lista después de editar
+      this.loadUsersByEventCode(this.selectedEventCode);
     });
   }
 
@@ -180,20 +303,52 @@ export class UsersComponent implements OnInit {
       centered: true,
       size: "lg",
     });
-
     modalRef.componentInstance.events = this.events;
     modalRef.componentInstance.preselectedEventId = selectedEvent?.id ?? null;
-
     modalRef.componentInstance.userAdded.subscribe(() => {
       this.loadUsersByEventCode(this.selectedEventCode);
     });
   }
+
   downloadUserReport(): void {
     const selectedEvent = this.events.find(
       (e) => e.eventCode === this.selectedEventCode
     );
     if (!selectedEvent) return;
-
     this.eventService.downloadUserTicketSummaryExcel(selectedEvent.id!);
+  }
+  openQrModal(user: User) {
+    const urls = (user.imgQr || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (!urls.length) {
+      alert("Este usuario no tiene QR subida aún.");
+      return;
+    }
+
+    this.qrUrls = urls;
+    this.qrIndex = 0;
+    this.qrSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+      this.qrUrls[this.qrIndex]
+    );
+    this.modalService.open(this.qrModal, { size: "xl", centered: true });
+  }
+
+  nextQr() {
+    if (!this.qrUrls.length) return;
+    this.qrIndex = (this.qrIndex + 1) % this.qrUrls.length;
+    this.qrSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+      this.qrUrls[this.qrIndex]
+    );
+  }
+
+  prevQr() {
+    if (!this.qrUrls.length) return;
+    this.qrIndex = (this.qrIndex - 1 + this.qrUrls.length) % this.qrUrls.length;
+    this.qrSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+      this.qrUrls[this.qrIndex]
+    );
   }
 }

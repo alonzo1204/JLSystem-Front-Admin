@@ -5,6 +5,8 @@ import {
   EventEmitter,
   ViewChild,
   TemplateRef,
+  OnChanges,
+  SimpleChanges,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
@@ -20,9 +22,9 @@ import { Event as EventModel } from "@/app/models/event.model";
   imports: [CommonModule, FormsModule],
   templateUrl: "./edit-events.component.html",
 })
-export class EditEventComponent {
+export class EditEventComponent implements OnChanges {
   /** El evento a editar (inyectado por el padre) */
-  @Input() selectedEvent!: EventModel;
+  @Input() selectedEvent!: EventModel & { qrEnabled?: boolean };
   /** Si lo abres dentro de un modal (NgbModal.open), puedes pasarlo para cerrarlo */
   @Input() modalRef!: any;
   @Input() isLoadingImage: boolean = false;
@@ -34,7 +36,6 @@ export class EditEventComponent {
 
   // UI state
   showValidation = false;
-
   isSaving = false;
   errorMessage: string | null = null;
 
@@ -63,6 +64,23 @@ export class EditEventComponent {
     private eventService: EventService,
     private firebaseStorage: FirebaseStorageService
   ) {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // Asegura boolean definido para el binding del switch
+    if (
+      this.selectedEvent &&
+      typeof this.selectedEvent.qrEnabled === "undefined"
+    ) {
+      this.selectedEvent.qrEnabled = false;
+    }
+  }
+
+  get canAutoEnroll(): boolean {
+    return (
+      this.selectedEvent?.accessType === "subs_only" ||
+      this.selectedEvent?.accessType === "subs_and_public"
+    );
+  }
 
   /** Subir imagen a Firebase y setear preview */
   async onFileSelected(event: any) {
@@ -113,7 +131,7 @@ export class EditEventComponent {
       return;
     }
 
-    const payload: Partial<EventModel> = {
+    const payload: Partial<EventModel & { qrEnabled: boolean }> = {
       name: this.selectedEvent.name,
       startDate: this.selectedEvent.startDate,
       endDate: this.selectedEvent.endDate,
@@ -124,22 +142,25 @@ export class EditEventComponent {
       imageUrl: this.uploadedFile?.url || this.selectedEvent.imageUrl || "",
       status: !!this.selectedEvent.status,
       accessType: this.selectedEvent.accessType as any,
-      autoEnrollAnchor: this.selectedEvent.autoEnrollAnchor as any,
+      autoEnrollAnchor: this.canAutoEnroll
+        ? (this.selectedEvent.autoEnrollAnchor as any)
+        : "event_start",
+      qrEnabled: !!this.selectedEvent.qrEnabled, // 👈 incluir siempre el boolean
     };
 
     this.isSaving = true;
 
+    // Usa el método que tengas en tu servicio (ajusta si tu nombre difiere)
     this.eventService.updateEvent(this.selectedEvent.id!, payload).subscribe({
       next: () => {
         this.isSaving = false;
         this.updated.emit();
-        this.modalRef.close();
-        // Mostrar éxito y cerrar
+        this.modalRef?.close?.();
         const ref = this.modalService.open(this.updateSuccessModal, {
           centered: true,
         });
         ref.result.finally(() => {
-          if (this.modalRef) this.modalRef.close();
+          this.modalRef?.close?.();
           this.close.emit();
         });
       },

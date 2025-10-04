@@ -6210,7 +6210,7 @@ textarea:focus {
 }
 .subcard-price {
   display: inline-block;
-  font-size:large;
+  font-size: large;
   font-weight: 900;
   padding: 6px 12px;
   border-radius: 999px;
@@ -6230,13 +6230,13 @@ textarea:focus {
   }
 }
 
-
 /* Overlay de pantalla completa, SIEMPRE centrado */
 .local-overlay {
   position: fixed;
-  top: 0; left: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
-  height: 100dvh;                 /* dinámico: corrige barras móviles */
+  height: 100dvh; /* dinámico: corrige barras móviles */
   inset: 0;
   z-index: 1050;
 
@@ -6261,20 +6261,23 @@ textarea:focus {
 
 /* Fallback si no hay soporte para 100dvh */
 @supports not (height: 100dvh) {
-  .local-overlay { height: 100vh; }
+  .local-overlay {
+    height: 100vh;
+  }
 }
 
 /* Caja del modal, centrada y con límites para que no “desborde” */
 .local-modal {
   width: min(720px, 92vw);
   max-height: min(86dvh, 760px);
-  overflow: auto;                   /* si el contenido crece, scrollea dentro */
+  overflow: auto; /* si el contenido crece, scrollea dentro */
   border-radius: 18px;
   padding: 24px 22px;
   background: linear-gradient(180deg, #0f172a, #0b1223);
   color: #eaf1ff;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Título, texto y botón (igual que antes) */
@@ -6282,7 +6285,7 @@ textarea:focus {
   margin: 0 0 8px 0;
   text-align: center;
   font-weight: 800;
-  letter-spacing: .2px;
+  letter-spacing: 0.2px;
   font-size: clamp(1.15rem, 2.2vw, 1.4rem);
   color: #ffffff;
 }
@@ -6292,7 +6295,7 @@ textarea:focus {
   text-align: center;
   color: #d9e2ff;
   line-height: 1.55;
-  font-size: clamp(.95rem, 1.6vw, 1rem);
+  font-size: clamp(0.95rem, 1.6vw, 1rem);
 }
 
 .jl-actions {
@@ -6311,15 +6314,366 @@ textarea:focus {
   border: none;
   cursor: pointer;
   box-shadow: 0 14px 32px rgba(112, 87, 255, 0.35);
-  transition: transform .06s ease, filter .15s ease, box-shadow .2s ease;
+  transition: transform 0.06s ease, filter 0.15s ease, box-shadow 0.2s ease;
 }
-.jl-btn:hover { filter: brightness(1.08); box-shadow: 0 20px 44px rgba(156, 107, 255, 0.42); }
-.jl-btn:active { transform: translateY(1px) scale(.99); }
+.jl-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 20px 44px rgba(156, 107, 255, 0.42);
+}
+.jl-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
 
 .jl-redirect {
   margin-top: 10px;
   text-align: center;
   color: #93c5fd;
   font-weight: 600;
-  font-size: .95rem;
+  font-size: 0.95rem;
+}
+
+/* ===== Mis Tickets ===== */
+
+.section-title.center {
+  text-align: center;
+}
+.center {
+  text-align: center;
+}
+.max-w-720 {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.pv-8 {
+  padding-block: 0.5rem;
+}
+
+/* Acciones globales */
+.tickets-actions {
+  margin: 1rem 0 1.25rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* Lista */
+.my-tickets-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ticket-row {
+  background: #fff;
+  border: 1px solid #ececf6;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(10, 10, 30, 0.04);
+  overflow: hidden;
+}
+
+/* Cabecera compacta de cada fila */
+.row-head {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.row-main {
+  min-width: 0; /* Enable text ellipsis */
+}
+
+.event-title {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #1c1b29;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-date {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6b6a7a;
+}
+
+.row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+.code-trim {
+  font-size: 12px;
+  color: #4a4960;
+  background: #f6f6fb;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Chip de estado */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border: 1px solid transparent;
+  &.success {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+  &.warn {
+    background: #fff7ed;
+    color: #9a3412;
+    border-color: #fed7aa;
+  }
+  &.danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Botón mini */
+.btn-xxs {
+  --btn-bg: #f7f7fe;
+  --btn-fg: #2c2b3a;
+  --btn-bd: #e7e7f5;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: 1px solid var(--btn-bd);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.15s ease;
+  cursor: pointer;
+
+  &.btn-outline {
+    background: #fff;
+  }
+  &.btn-light {
+    background: #f3f4ff;
+  }
+  &:hover {
+    filter: brightness(0.98);
+    transform: translateY(-1px);
+  }
+}
+
+/* Detalle expandible */
+.row-detail {
+  border-top: 1px dashed #ececf6;
+  background: #fafaff;
+}
+
+.ticket-detail-card {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  padding: 14px;
+}
+
+.tdc-left {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.qr-wrap {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #ececf6;
+  border-radius: 12px;
+  padding: 10px;
+  width: 200px;
+  height: 200px;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+  }
+}
+
+.tdc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.tdc-right {
+  min-width: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+
+  .label {
+    font-size: 11px;
+    color: #6b6a7a;
+    margin-bottom: 2px;
+  }
+  .value {
+    font-size: 14px;
+    color: #242338;
+    &.mono {
+      font-size: 13px;
+    }
+  }
+  .fw-600 {
+    font-weight: 600;
+  }
+  .ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Tarjetas suaves reutilizables */
+.card.soft {
+  background: #fff;
+  border: 1px dashed #eae7fd;
+  border-radius: 16px;
+}
+
+/* Utilidades de botón heredadas (si ya las tienes, puedes omitir) */
+.btn {
+  border: 1px solid #e7e7f5;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1e2e;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: 0.15s ease;
+  &.btn-light {
+    background: #f3f4ff;
+  }
+  &.btn-outline {
+    background: #fff;
+  }
+  &.btn-pill-shadow {
+    box-shadow: 0 6px 18px rgba(60, 60, 120, 0.08);
+  }
+}
+
+/* Estados y helpers */
+.status {
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  &.error {
+    background: #fff1f2;
+    color: #b91c1c;
+  }
+  &.saving {
+    background: #f8f5ff;
+    color: #6d28d9;
+  }
+  &.success {
+    background: #ecfdf5;
+    color: #047857;
+  }
+  &.info {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .row-head {
+    grid-template-columns: 1fr auto;
+  }
+  .row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .ticket-detail-card {
+    grid-template-columns: 1fr;
+  }
+  .qr-wrap {
+    width: 180px;
+    height: 180px;
+  }
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .row-head {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .row-meta {
+    justify-content: space-between;
+  }
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+  .qr-wrap {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+.pdf-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 8, 56, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+}
+.pdf-preview {
+  background: #fff;
+  padding: 16px;
+  border-radius: 16px;
+  max-width: 90vw;
+}
+.pdf-preview .close {
+  float: right;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+}
+
+.pdf-frame-shell {
+  width: 100%;
+  max-width: 320px; /* “mini” */
+  aspect-ratio: 3 / 4; /* alto proporcional */
+  border: 1px solid #eee;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
 }

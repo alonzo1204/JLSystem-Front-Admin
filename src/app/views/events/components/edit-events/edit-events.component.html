@@ -169,6 +169,7 @@
           [(ngModel)]="selectedEvent.autoEnrollAnchor"
           name="autoEnrollAnchor"
           required
+          [disabled]="!canAutoEnroll"
         >
           <option *ngFor="let a of anchors" [value]="a.value">
             {{ a.label }}
@@ -181,18 +182,37 @@
       </div>
     </div>
 
-    <!-- Publicación -->
-    <div class="mb-3 form-check form-switch">
-      <input
-        class="form-check-input"
-        type="checkbox"
-        id="statusSwitch"
-        [(ngModel)]="selectedEvent.status"
-        name="status"
-      />
-      <label class="form-check-label" for="statusSwitch"
-        >Evento publicado</label
-      >
+    <!-- Publicación + QR habilitado en una fila -->
+    <div class="row mb-3">
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="form-check form-switch mb-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="statusSwitch"
+            [(ngModel)]="selectedEvent.status"
+            name="status"
+          />
+          <label class="form-check-label ms-2" for="statusSwitch">
+            Evento publicado
+          </label>
+        </div>
+      </div>
+
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="form-check form-switch mb-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="qrEnabled"
+            name="qrEnabled"
+            [(ngModel)]="selectedEvent.qrEnabled"
+          />
+          <label class="form-check-label ms-2" for="qrEnabled">
+            Generación de QR
+          </label>
+        </div>
+      </div>
     </div>
 
     <!-- Imagen actual (centrada) -->
@@ -207,7 +227,7 @@
             width: 160px;
             height: 160px;
             object-fit: contain;
-            object-position: center center;
+            object-position: center;
           "
         />
       </div>

@@ -5,16 +5,19 @@ import {
   uploadBytes,
   getDownloadURL,
 } from "@angular/fire/storage";
-import { v4 as uuidv4 } from "uuid";
 
 @Injectable({ providedIn: "root" })
 export class FirebaseStorageService {
   constructor(private storage: Storage) {}
 
+  /**
+   * Sube imágenes: convierte a WebP, comprime y valida tipo.
+   * (Se mantiene igual para productos, vehículos, JL, etc.)
+   */
   async uploadImage(file: File, folder: string = "JL"): Promise<string> {
-    const maxSize = 5 * 1024 * 1024; // ✅ 5MB por imagen
+    const maxSize = 5 * 1024 * 1024; // 5MB
 
-    // Validar tipo (pero tolerar MIME vacío o raro)
+    // Validar tipo (tolerar HEIC/HEIF)
     if (
       file.type &&
       !file.type.startsWith("image/") &&
@@ -46,13 +49,57 @@ export class FirebaseStorageService {
     return await getDownloadURL(storageRef);
   }
 
+  /**
+   * 🚀 NUEVO: Subir PDF (para tickets/QR)
+   * - No convierte ni comprime.
+   * - Guarda con contentType application/pdf
+   * - Ruta: public/<folder>/<fileName>.pdf
+   */
+  async uploadPdf(
+    file: File | Blob,
+    folder: string = "entry-passes",
+    fileName?: string
+  ): Promise<string> {
+    const ct = (file as any).type || "application/pdf";
+    if (ct !== "application/pdf") {
+      throw new Error("Solo se permiten archivos PDF.");
+    }
+
+    const safeFolder = this.slugifyFolder(folder).slice(0, 60) || "entry-passes";
+    // Si viene nombre, lo sanetizamos/forzamos .pdf; si no, generamos uno
+    let safeName =
+      fileName ||
+      (file as any).name ||
+      `ticket-${this.shortId()}.pdf`;
+
+    // Asegurar .pdf y nombre seguro
+    if (!/\.pdf$/i.test(safeName)) {
+      safeName = `${this.slugifyBaseName(safeName)}.pdf`;
+    } else {
+      // quitar extensión y volver a poner para limpiar caracteres
+      const base = safeName.replace(/\.pdf$/i, "");
+      safeName = `${this.slugifyBaseName(base)}.pdf`;
+    }
+
+    const objectPath = `public/${safeFolder}/${safeName}`;
+    const storageRef = ref(this.storage, objectPath);
+
+    await uploadBytes(storageRef, file, {
+      contentType: "application/pdf",
+      cacheControl: "public, max-age=31536000, immutable",
+    });
+
+    return await getDownloadURL(storageRef);
+  }
+
   // ======================
-  // Conversión robusta
+  // Conversión robusta a WebP (para uploadImage)
   // ======================
   private async convertToWebP(file: File, maxSize: number): Promise<Blob> {
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isHeic =
-      /image\/heic|image\/heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+      /image\/heic|image\/heif/i.test(file.type) ||
+      /\.(heic|heif)$/i.test(file.name);
     const useBitmap =
       typeof createImageBitmap === "function" && !isIOS && !isHeic;
 
@@ -76,12 +123,11 @@ export class FirebaseStorageService {
       draw = (c, w, h) => c.drawImage(img, 0, 0, w, h);
     }
 
-    // Redimensionar si es gigante (para evitar OOM)
     const { w, h } = this.fitWithin(width, height, 2048);
     const { canvas, ctx } = this.makeCanvas(w, h);
     draw(ctx, w, h);
 
-    // Compresión dinámica hasta ≤ maxSize
+    // Compresión dinámica
     let quality = 0.85;
     let blob = await this.toBlobAsync(canvas, "image/webp", quality);
     while (blob.size > maxSize && quality > 0.5) {
@@ -137,7 +183,6 @@ export class FirebaseStorageService {
       if (canvas.toBlob) {
         canvas.toBlob((b) => resolve(b as Blob), type, quality);
       } else {
-        // Polyfill para Safari viejos
         const dataURL = canvas.toDataURL(type, quality);
         const byteString = atob(dataURL.split(",")[1]);
         const mimeString = dataURL.split(",")[0].split(":")[1].split(";")[0];

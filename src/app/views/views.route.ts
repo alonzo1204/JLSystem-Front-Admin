@@ -8,6 +8,7 @@ import { NEW_VEHICLES_ROUTES } from "./new-vehicles/new-vehicles.route";
 import { PLANS_ROUTES } from "@views/plans/plans.route";
 import { REGISTERED_USERS_ROUTES } from "@views/registered-users/registered-users.route";
 import { SUBSCRIBED_USERS_ROUTES } from "@views/subscribed-users/subscribed-users.route";
+import { QR_VALIDATION_ROUTES } from "./qr-validation/qr-validation.route";
 
 export const VIEWS_ROUTES: Route[] = [
   {
@@ -45,6 +46,10 @@ export const VIEWS_ROUTES: Route[] = [
   {
     path: "subscribed-users",
     children: SUBSCRIBED_USERS_ROUTES,
+  },
+    {
+    path: "qr-validation",
+    children: QR_VALIDATION_ROUTES,
   },
 
 ];

@@ -1,6 +1,5 @@
 <app-header></app-header>
 
-<!-- PAGE WRAPPER -->
 <div class="profile-page" style="margin-top: 150px">
   <div class="profile-card">
     <!-- Tabs -->
@@ -98,7 +97,6 @@
           (ngSubmit)="onSubmitProfile()"
           class="form-grid"
         >
-          <!-- fila 1: nombres / ap paterno / ap materno -->
           <div class="form-field">
             <label>Nombres</label>
             <input formControlName="firstName" type="text" placeholder="" />
@@ -127,7 +125,6 @@
             />
           </div>
 
-          <!-- fila 2: teléfono / fecha / género -->
           <div class="form-field">
             <label>Número de teléfono *</label>
             <div class="phone-input">
@@ -155,7 +152,6 @@
             </select>
           </div>
 
-          <!-- Dirección (último input) -->
           <div class="form-field">
             <label>Dirección</label>
             <input formControlName="address" type="text" placeholder="" />
@@ -171,9 +167,9 @@
                 >Actualizar Datos</ng-container
               >
             </button>
-            <ng-template #savingTpl>
-              <span class="spinner btn-spinner"></span> Guardando…
-            </ng-template>
+            <ng-template #savingTpl
+              ><span class="spinner btn-spinner"></span> Guardando…</ng-template
+            >
           </div>
 
           <div class="form-cta col-3">
@@ -215,7 +211,6 @@
           (ngSubmit)="onChangePassword()"
           class="password-form"
         >
-          <!-- Actual -->
           <div class="form-field">
             <label>Contraseña actual</label>
             <input
@@ -237,18 +232,16 @@
                   p['currentPassword'].touched &&
                   p['currentPassword'].hasError('invalidCurrent')
                 "
+                >La contraseña actual es incorrecta.</ng-container
               >
-                La contraseña actual es incorrecta.
-              </ng-container>
               <ng-container
                 *ngIf="
                   p['currentPassword'].touched &&
                   !p['currentPassword'].hasError('invalidCurrent') &&
                   p['currentPassword'].hasError('minlength')
                 "
+                >Mínimo 6 caracteres</ng-container
               >
-                Mínimo 6 caracteres
-              </ng-container>
               <span
                 *ngIf="
                   !(p['currentPassword'].touched && p['currentPassword'].errors)
@@ -258,7 +251,6 @@
             </div>
           </div>
 
-          <!-- Nueva -->
           <div class="form-field">
             <label>Nueva contraseña</label>
             <input
@@ -281,18 +273,16 @@
                   (p['newPassword'].hasError('pattern') ||
                     p['newPassword'].hasError('minlength'))
                 "
+                >Debe tener al menos 6 caracteres, con letras y
+                números.</ng-container
               >
-                Debe tener al menos 6 caracteres, con letras y números.
-              </ng-container>
               <span
                 *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)"
+                >&nbsp;</span
               >
-                &nbsp;
-              </span>
             </div>
           </div>
 
-          <!-- Confirmar -->
           <div class="form-field">
             <label>Confirmar nueva contraseña</label>
             <input
@@ -314,9 +304,8 @@
                     p['confirmPassword'].touched) &&
                   pwdForm.hasError('mismatch')
                 "
+                >Las contraseñas no coinciden.</ng-container
               >
-                Las contraseñas no coinciden.
-              </ng-container>
               <span
                 *ngIf="
                   !(
@@ -330,7 +319,6 @@
             </div>
           </div>
 
-          <!-- CTA centrada -->
           <div class="password-cta">
             <button
               class="btn btn-light btn-pill-shadow"
@@ -341,9 +329,10 @@
                 >Actualizar contraseña</ng-container
               >
             </button>
-            <ng-template #pwdSavingTpl>
-              <span class="spinner btn-spinner"></span> Actualizando…
-            </ng-template>
+            <ng-template #pwdSavingTpl
+              ><span class="spinner btn-spinner"></span>
+              Actualizando…</ng-template
+            >
 
             <div
               class="status-stack"
@@ -406,7 +395,6 @@
     <section class="section sub-section" *ngIf="activeTab() === 'suscripcion'">
       <h2 class="section-title center">Mi suscripción</h2>
 
-      <!-- Estados -->
       <div *ngIf="subLoading()" class="muted center mt-12">Cargando…</div>
       <div *ngIf="subError()" class="status error center max-w-720">
         ⚠️ {{ subError() }}
@@ -417,26 +405,21 @@
         <div *ngIf="activeSub() === null">
           <div class="no-sub-card">
             <span class="no-sub-pill">✨ Nuevo</span>
-
             <h3 class="no-sub-title">
               ¡Aún no eres parte de la comunidad de suscriptores!
             </h3>
-
             <p class="no-sub-lead">
               Suscríbete y desbloquea beneficios exclusivos: sorteos especiales,
               prioridad en eventos, descuentos y mucho más. ¡Es súper rápido!
             </p>
-
             <ul class="no-sub-perks">
               <li>Acceso preferente y precios especiales</li>
               <li>Participación en sorteos de suscriptores</li>
               <li>Novedades y promociones antes que nadie</li>
             </ul>
-
             <button type="button" class="subs-btn" (click)="goToProfile()">
               Ver planes y suscribirme
             </button>
-
             <small class="no-sub-foot"
               >Desde S/ 2 al mes. Cancela cuando quieras.</small
             >
@@ -445,31 +428,12 @@
 
         <!-- CON suscripción -->
         <div *ngIf="activeSub() as sub" class="sub-card max-w-900">
-          <!-- Encabezado -->
           <div class="card sub-card__header">
             <div class="sub-head">
               <div class="sub-plan">
                 <div class="label"></div>
-                <!-- NOMBRE DEL PLAN -->
                 <h3 class="sub-name">{{ sub.Plan?.name }}</h3>
-
-                <!-- Periodicidad legible: mensual/trimestral/semestral/anual -->
-                <div class="muted">
-                  {{ sub.Plan?.code }}
-                  <!--                   {{
-                    sub.Plan.interval === "year"
-                      ? "anual"
-                      : sub.Plan.interval === "month"
-                      ? sub.Plan.intervalCount === 1
-                        ? "mensual"
-                        : sub.Plan.intervalCount === 3
-                        ? "trimestral"
-                        : sub.Plan.intervalCount === 6
-                        ? "semestral"
-                        : "mensual"
-                      : sub.Plan.interval
-                  }} -->
-                </div>
+                <div class="muted">{{ sub.Plan?.code }}</div>
               </div>
 
               <div class="sub-meta">
@@ -486,7 +450,6 @@
                   </span>
                 </div>
 
-                <!-- Precio + sufijo correcto -->
                 <div class="sub-price">
                   {{
                     sub.Plan?.price
@@ -495,8 +458,8 @@
                         : "symbol"
                         : "1.2-2"
                   }}
-                  <small class="muted"
-                    >/
+                  <small class="muted">
+                    /
                     {{
                       sub.Plan?.interval === "year"
                         ? "anual"
@@ -516,7 +479,6 @@
             </div>
           </div>
 
-          <!-- Periodo + progreso -->
           <div class="card sub-card__period">
             <div class="info-grid cols-3">
               <div>
@@ -543,7 +505,6 @@
             </div>
           </div>
 
-          <!-- Metadatos -->
           <div class="card sub-card__meta">
             <div class="info-grid cols-3">
               <div>
@@ -566,7 +527,6 @@
             </div>
           </div>
 
-          <!-- Cancelacion -->
           <section class="section card manage-sub-card manage-sub-card--center">
             <div class="manage-sub-row">
               <div class="manage-sub-text">
@@ -582,7 +542,9 @@
                 type="button"
                 class="btn btn-cancel-sub"
                 (click)="openCancelSubModal()"
-                [disabled]="!activeSub() || activeSub()?.status === 'canceled_grace'"
+                [disabled]="
+                  !activeSub() || activeSub()?.status === 'canceled_grace'
+                "
               >
                 Cancelar suscripción
               </button>
@@ -592,7 +554,7 @@
       </ng-container>
     </section>
 
-    <!-- ====== PESTAÑA: MIS COMPRAS (shape real, con detalles) ====== -->
+    <!-- ====== PESTAÑA: MIS COMPRAS ====== -->
     <section class="section tickets-section" *ngIf="activeTab() === 'tickets'">
       <h2 class="section-title">Mis compras</h2>
 
@@ -606,26 +568,6 @@
         *ngIf="!loadingParts() && (parts?.length || 0) > 0; else noParts"
       >
         <table class="table clean tickets-table">
-          <!-- Control del ancho por columna -->
-          <colgroup>
-            <col style="width: 150px" />
-            <!-- Fecha -->
-            <col />
-            <!-- Evento (toma el espacio restante) -->
-            <col style="width: 100px" />
-            <!-- Código -->
-            <col style="width: 100px" />
-            <!-- Tickets -->
-            <col style="width: 100px" />
-            <!-- Monto -->
-            <col style="width: 100px" />
-            <!-- Estado -->
-            <col style="width: 120px" />
-            <!-- Comprobante -->
-            <col style="width: 60px" />
-            <!-- Detalles -->
-          </colgroup>
-
           <thead>
             <tr style="text-align: center">
               <th>Fecha</th>
@@ -639,11 +581,9 @@
           </thead>
 
           <tbody>
-            <!-- Fila principal + fila de detalle -->
             <ng-container *ngFor="let r of parts">
               <tr>
                 <td class="td-code">{{ r.createdAt | date : "short" }}</td>
-
                 <td class="td-event">
                   <div class="flex items-center gap-2">
                     <img
@@ -662,21 +602,17 @@
                 <td class="td-num">
                   {{ r.ticketsBought ?? 0 | number : "1.0-0" }}
                 </td>
-
-                <!-- Monto SIN símbolo -->
                 <td class="td-money" style="text-align: center">
                   S/{{ r.amountPaid | number : "1.2-2" }}
                   <small *ngIf="r.partialAmountPaid">
                     (+ {{ r.partialAmountPaid | number : "1.2-2" }} parcial)
                   </small>
                 </td>
-
                 <td style="text-align: center">
                   <span class="chip" [ngClass]="r.status ? 'success' : 'warn'">
                     {{ r.status ? "Confirmado" : "En revisión" }}
                   </span>
                 </td>
-
                 <td style="text-align: center">
                   <a
                     *ngIf="r.paymentImage"
@@ -687,7 +623,6 @@
                   >
                   <span *ngIf="!r.paymentImage" class="muted">—</span>
                 </td>
-
                 <td class="text-center">
                   <button
                     class="btn btn-xs btn-toggle"
@@ -700,7 +635,6 @@
                 </td>
               </tr>
 
-              <!-- Detalles expandibles -->
               <tr *ngIf="r._open" class="row-details">
                 <td colspan="8">
                   <div class="details-grid">
@@ -877,19 +811,235 @@
 
     <!-- ====== PESTAÑA: MIS TICKETS ====== -->
     <section class="section" *ngIf="activeTab() === 'recibos'">
-      <h2 class="section-title" style="text-align: center; margin-bottom: 1rem">
-        Mis recibos
-      </h2>
-      <p class="muted" style="text-align: center; margin-bottom: 2rem">
-        Aquí verás tus tickes generados en cada evento.
+      <h2 class="section-title center">Mis tickets</h2>
+      <p class="muted center">
+        Aquí puedes ver, previsualizar y descargar los tickets generados para
+        tus eventos.
       </p>
 
-      <div
-        class="card"
-        style="padding: 1rem; border: 1px dashed #eae7fd; border-radius: 16px"
-      >
-        <div class="muted">Contenido por integrar.</div>
+      <!-- Acciones globales -->
+      <div class="tickets-actions center">
+        <button
+          type="button"
+          class="btn btn-light btn-pill-shadow"
+          (click)="onOpenMyTicketsPdf()"
+          *ngIf="(myTickets()?.length || 0) > 0"
+        >
+          Descargar todos en PDF
+        </button>
       </div>
+
+      <!-- Estados -->
+      <div *ngIf="ticketLoading()" class="muted center pv-8">Cargando…</div>
+      <div *ngIf="ticketError()" class="status error center max-w-720">
+        ⚠️ {{ ticketError() }}
+      </div>
+
+      <ng-container *ngIf="!ticketLoading() && !ticketError()">
+        <!-- Vacío -->
+        <div
+          *ngIf="(myTickets()?.length || 0) === 0"
+          class="card soft"
+          style="
+            padding: 1rem;
+            border: 1px dashed #eae7fd;
+            border-radius: 16px;
+            text-align: center;
+          "
+        >
+          <div class="muted">Aún no tienes tickets generados.</div>
+        </div>
+
+        <!-- LISTA -->
+        <ul class="my-tickets-list" *ngIf="(myTickets()?.length || 0) > 0">
+          <li
+            class="ticket-row"
+            *ngFor="let t of myTickets(); trackBy: trackByTicket"
+          >
+            <!-- Cabecera compacta -->
+            <div class="row-head">
+              <div class="row-main">
+                <div class="event-title" [title]="eventName(t)">
+                  {{ eventName(t) }}
+                </div>
+                <div class="event-date muted">
+                  {{ eventDate(t) | date : "mediumDate" }}
+                </div>
+              </div>
+
+              <div class="row-meta">
+                <code class="mono code-trim" [title]="t.code">{{
+                  t.code
+                }}</code>
+                <span
+                  class="chip"
+                  [ngClass]="
+                    t.status === 'USED'
+                      ? 'danger'
+                      : t.status === 'UNUSED'
+                      ? 'success'
+                      : 'warn'
+                  "
+                >
+                  {{
+                    t.status === "USED"
+                      ? "Usado"
+                      : t.status === "UNUSED"
+                      ? "Sin usar"
+                      : "Anulado"
+                  }}
+                </span>
+              </div>
+
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="btn btn-xxs btn-outline"
+                  (click)="toggleTicket(t)"
+                  [attr.aria-expanded]="t._open ? 'true' : 'false'"
+                >
+                  {{ t._open ? "Ocultar" : "Ver detalles" }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Detalle expandible -->
+            <div class="row-detail" *ngIf="t._open">
+              <div class="ticket-detail-card">
+                <div class="tdc-left">
+                  <!-- PREVIA PDF INLINE -->
+                  <div class="pdf-preview-wrap">
+                    <!-- Estado de carga -->
+                    <div class="muted tiny" *ngIf="previewLoading[t.code]">
+                      Generando vista previa…
+                    </div>
+
+                    <!-- Error -->
+                    <div class="status error tiny" *ngIf="previewError[t.code]">
+                      ⚠️ {{ previewError[t.code] }}
+                    </div>
+
+                    <!-- Botón para cargar la previa -->
+                    <button
+                      type="button"
+                      class="btn btn-xxs btn-light"
+                      *ngIf="
+                        !previewUrl[t.code] &&
+                        !previewLoading[t.code] &&
+                        !previewError[t.code]
+                      "
+                      (click)="onOpenMyTicketPreview(t.code)"
+                    >
+                      Ver vista previa
+                    </button>
+
+                    <!-- IFRAME con el Blob URL del PDF -->
+                    <div class="pdf-frame-shell" *ngIf="previewUrl[t.code]">
+                      <iframe
+                        class="pdf-frame"
+                        [src]="previewUrl[t.code]"
+                        title="Vista previa de ticket"
+                        loading="lazy"
+                      ></iframe>
+                    </div>
+
+                    <!-- Acciones PDF -->
+                    <div class="tdc-actions mt-3">
+                      <button
+                        type="button"
+                        class="btn btn-xxs btn-outline"
+                        (click)="onOpenMyTicketPdf(t.code)"
+                      >
+                        Ver PDF
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-xxs btn-light"
+                        (click)="onDownloadMyTicketPdf(t.code)"
+                      >
+                        Descargar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-xxs btn-light"
+                        (click)="copyCode(t.code)"
+                      >
+                        Copiar código
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tdc-right">
+                  <div class="meta-grid">
+                    <div>
+                      <div class="label">Evento</div>
+                      <div class="value fw-600 ellipsis">
+                        {{ eventName(t) || "—" }}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="label">Fecha</div>
+                      <div class="value">
+                        {{
+                          eventDate(t)
+                            ? (eventDate(t) | date : "mediumDate")
+                            : "—"
+                        }}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="label">Creado</div>
+                      <div class="value">
+                        {{ t.createdAt ? (t.createdAt | date : "short") : "—" }}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="label">Estado</div>
+                      <div class="value">
+                        <span
+                          class="chip"
+                          [ngClass]="
+                            t.status === 'USED'
+                              ? 'danger'
+                              : t.status === 'UNUSED'
+                              ? 'success'
+                              : 'warn'
+                          "
+                        >
+                          {{
+                            t.status === "USED"
+                              ? "Usado"
+                              : t.status === "UNUSED"
+                              ? "Sin usar"
+                              : "Anulado"
+                          }}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="label">Usado</div>
+                      <div class="value">
+                        {{
+                          t.status === "USED" && t.usedAt
+                            ? (t.usedAt | date : "short")
+                            : t.status === "USED"
+                            ? "—"
+                            : "No usado"
+                        }}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="label">Código</div>
+                      <div class="value mono">{{ t.code }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </ng-container>
     </section>
   </div>
 </div>

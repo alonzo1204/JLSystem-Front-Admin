@@ -16,6 +16,7 @@
         <th>Vendidos</th>
         <th>Tickets x Cupo</th>
         <th>Estado</th>
+        <th>Evento con QR</th>
         <th>Descripción</th>
         <th>Foto</th>
         <th class="text-center">Acciones</th>
@@ -55,6 +56,14 @@
               class="mb-0 d-block"
             ></label>
           </div>
+        </td>
+        <td>
+          <span
+            class="badge"
+            [ngClass]="event.qrEnabled ? 'bg-success' : 'bg-danger'"
+          >
+            {{ event.qrEnabled ? "Habilitado" : "Deshabilitado" }}
+          </span>
         </td>
 
         <!-- Descripción con modal -->

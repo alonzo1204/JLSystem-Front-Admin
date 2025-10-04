@@ -12,6 +12,8 @@ export interface User {
   code?: string;
   eventId: number;
   ticketsBought: number;
+  imgQr: string,
+  statusQr: boolean,
   event?: {
     id: number;
     name: string;
