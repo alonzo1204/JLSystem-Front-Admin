@@ -71,7 +71,7 @@ export class AddPlansComponent {
       month: 1,
       quarter: 3,
       semester: 6,
-      year: 12
+      year: 1
     };
     this.newPlan.intervalCount = mapping[this.newPlan.interval] || 0;
   }

@@ -4,13 +4,17 @@
   id="navbar-top"
 >
   <!-- Logo fuera del container -->
-  <a class="navbar-brand d-flex align-items-center ms-3"
-     [routerLink]="['/home']"
-     placement="bottom"
-     tooltip="Inicio">
-    <img src="assets/img/logoJL.webp"
-         alt="Logo JL"
-         style="height: 100px; width: auto; margin-right: 15px" />
+  <a
+    class="navbar-brand d-flex align-items-center ms-3"
+    [routerLink]="['/home']"
+    placement="bottom"
+    tooltip="Inicio"
+  >
+    <img
+      src="assets/img/logoJL.webp"
+      alt="Logo JL"
+      style="height: 100px; width: auto; margin-right: 15px"
+    />
     <span class="d-block brand-text">
       <strong>JL•</strong> Pasión Por Las Motos
     </span>
@@ -20,7 +24,6 @@
     <div
       class="navbar-translate d-flex justify-content-between align-items-center"
     >
-
       <button
         class="navbar-toggler"
         type="button"
@@ -132,9 +135,8 @@
             </div>
             <a
               *ngIf="!isLoggedIn"
-              class="btn btn-danger btn-sm mt-2 d-none d-lg-block"
+              class="btn btn-register btn-sm mt-2 d-none d-lg-block"
               [routerLink]="['/signup']"
-              style="border-radius: 20px; font-weight: bold"
             >
               Regístrate
             </a>
@@ -142,18 +144,33 @@
         </li>
         <li class="nav-item">
           <!-- Si está logueado -->
-          <div *ngIf="isLoggedIn; else loginLink" class="dropdown" [class.show]="userDropdownOpen">
-            <a class="nav-link dropdown-toggle"
-               role="button"
-               (click)="userDropdownOpen = !userDropdownOpen"
-               [attr.aria-expanded]="userDropdownOpen">
+          <div
+            *ngIf="isLoggedIn; else loginLink"
+            class="dropdown"
+            [class.show]="userDropdownOpen"
+          >
+            <a
+              class="nav-link dropdown-toggle"
+              role="button"
+              (click)="userDropdownOpen = !userDropdownOpen"
+              [attr.aria-expanded]="userDropdownOpen"
+            >
               <i class="fas fa-user-circle"></i>
               {{ firstNameOnly }} {{ lastNameOnly }}
             </a>
-            <ul class="dropdown-menu dropdown-menu-start" [class.show]="userDropdownOpen">
-              <li><a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a></li>
+            <ul
+              class="dropdown-menu dropdown-menu-start"
+              [class.show]="userDropdownOpen"
+            >
+              <li>
+                <a class="dropdown-item" [routerLink]="['/profile']"
+                  >Mi perfil</a
+                >
+              </li>
               <li><hr class="dropdown-divider" /></li>
-              <li><a class="dropdown-item" (click)="logout()">Cerrar sesión</a></li>
+              <li>
+                <a class="dropdown-item" (click)="logout()">Cerrar sesión</a>
+              </li>
             </ul>
           </div>
 
@@ -162,7 +179,12 @@
             <a
               class="nav-link d-none d-lg-block"
               [routerLink]="['/login']"
-              style="font-size: 0.95rem; font-weight: 500; color: #fff; white-space: nowrap;"
+              style="
+                font-size: 0.95rem;
+                font-weight: 500;
+                color: #fff;
+                white-space: nowrap;
+              "
             >
               Iniciar Sesión
             </a>

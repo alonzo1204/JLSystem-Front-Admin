@@ -63,7 +63,7 @@
         </div>
 
         <div class="hero-info">
-          <h3 class="title mb-4">Suscriptor</h3>
+          <h3 class="title mb-4">Usuario JL</h3>
           <div class="info-grid">
             <div>
               <span class="label">Tipo de documento</span>
@@ -556,7 +556,7 @@
 
     <!-- ====== PESTAÑA: MIS COMPRAS ====== -->
     <section class="section tickets-section" *ngIf="activeTab() === 'tickets'">
-      <h2 class="section-title">Mis compras</h2>
+      <h2 class="section-title text-center">Mis compras</h2>
 
       <div *ngIf="loadingParts()" class="muted pv-8">Cargando…</div>
       <div *ngIf="partsError" class="status error maxw-800">
@@ -568,6 +568,19 @@
         *ngIf="!loadingParts() && (parts?.length || 0) > 0; else noParts"
       >
         <table class="table clean tickets-table">
+          <colgroup>
+            <col style="width: 140px" />
+            <!-- Fecha -->
+            <col style="width: 450px" />
+            <!-- Evento (flexible) -->
+            <!-- Cupos -->
+            <col style="width: 120px" />
+            <!-- Monto -->
+            <col style="width: 120px" />
+            <!-- Estado -->
+            <col style="width: 120px" />
+            <!-- Detalles -->
+          </colgroup>
           <thead>
             <tr style="text-align: center">
               <th>Fecha</th>
@@ -575,7 +588,6 @@
               <th>Cupos</th>
               <th>Monto</th>
               <th>Estado</th>
-              <th>Comprobante</th>
               <th>Detalles</th>
             </tr>
           </thead>
@@ -584,8 +596,9 @@
             <ng-container *ngFor="let r of parts">
               <tr>
                 <td class="td-code">{{ r.createdAt | date : "short" }}</td>
-                <td class="td-event">
-                  <div class="flex items-center gap-2">
+
+                <td class="td-event text-center">
+                  <div class="event-cell">
                     <img
                       *ngIf="r.event?.imageUrl"
                       [src]="r.event.imageUrl"
@@ -593,42 +606,36 @@
                       alt=""
                     />
                     <div class="event-text">
-                      <div class="fw-600 ellipsis">
+                      <span class="event-title" [title]="r.event?.name || ''">
                         {{ r.event?.name || "—" }}
-                      </div>
+                      </span>
                     </div>
                   </div>
                 </td>
-                <td class="td-num">
+
+                <td class="td-num text-center">
                   {{ r.ticketsBought ?? 0 | number : "1.0-0" }}
                 </td>
-                <td class="td-money" style="text-align: center">
+
+                <td class="td-money nowrap text-center">
                   S/{{ r.amountPaid | number : "1.2-2" }}
                   <small *ngIf="r.partialAmountPaid">
                     (+ {{ r.partialAmountPaid | number : "1.2-2" }} parcial)
                   </small>
                 </td>
-                <td style="text-align: center">
+
+                <td class="nowrap text-center">
                   <span class="chip" [ngClass]="r.status ? 'success' : 'warn'">
                     {{ r.status ? "Confirmado" : "En revisión" }}
                   </span>
                 </td>
-                <td style="text-align: center">
-                  <a
-                    *ngIf="r.paymentImage"
-                    [href]="r.paymentImage"
-                    target="_blank"
-                    rel="noopener"
-                    >Ver</a
-                  >
-                  <span *ngIf="!r.paymentImage" class="muted">—</span>
-                </td>
+
+                <!-- ÚNICA acción: ver/ocultar detalle -->
                 <td class="text-center">
                   <button
                     class="btn btn-xs btn-toggle"
                     type="button"
                     (click)="r._open = !r._open"
-                    [attr.aria-expanded]="r._open ? 'true' : 'false'"
                   >
                     {{ r._open ? "Ocultar" : "Ver" }}
                   </button>
@@ -636,14 +643,13 @@
               </tr>
 
               <tr *ngIf="r._open" class="row-details">
-                <td colspan="8">
+                <!-- OJO: ahora el thead tiene 6 columnas -->
+                <td colspan="6">
                   <div class="details-grid">
                     <!-- Comprador -->
                     <div class="card soft ticket-card ticket-card--buyer">
-                      <div class="label mt-2" style="text-align: center">
-                        Comprador
-                      </div>
-                      <div class="value fw-600 mb-2" style="text-align: center">
+                      <div class="label mt-2 text-center">Comprador</div>
+                      <div class="value fw-600 mb-2 text-center">
                         {{ r.firstName }} {{ r.lastName }}
                       </div>
 
@@ -658,15 +664,20 @@
                         </div>
                         <div>
                           <div class="label">Ubicación</div>
-                          <div class="value">{{ r.location || "—" }}</div>
+                          <div class="value value--location">
+                            {{ r.location || "—" }}
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     <!-- Evento -->
                     <div class="card soft ticket-card ticket-card--event">
-                      <div class="label" style="text-align: center">Evento</div>
-                      <div class="value fw-600" style="text-align: center">
+                      <div class="label text-center">Evento</div>
+                      <div
+                        class="value fw-600 event-name-2l"
+                        style="text-align: center"
+                      >
                         {{ r.event?.name || "—" }}
                       </div>
 
@@ -704,7 +715,7 @@
                           </div>
                         </div>
                         <div>
-                          <div class="label">Tickets por cupo</div>
+                          <div class="label">Tickets x cupo</div>
                           <div class="value">
                             {{ r.event?.ticketsPerSlot || "—" }}
                           </div>
@@ -739,10 +750,8 @@
 
                     <!-- Pago -->
                     <div class="card soft ticket-card ticket-card--pay">
-                      <div class="label" style="text-align: center">
-                        Información de compra
-                      </div>
-                      <div class="value fw-600" style="text-align: center">
+                      <div class="label text-center">Información de compra</div>
+                      <div class="value fw-600 text-center">
                         <span
                           class="chip"
                           [ngClass]="r.status ? 'success' : 'warn'"
@@ -750,6 +759,7 @@
                           {{ r.status ? "Confirmado" : "En revisión" }}
                         </span>
                       </div>
+
                       <div class="mini-grid">
                         <div>
                           <div class="label">Cupos</div>
@@ -789,7 +799,6 @@
                               'Comprobante de pago'
                             )
                           "
-                          rel="noopener"
                           class="btn btn-xxs btn-outline btn-flyer"
                         >
                           Ver comprobante
@@ -816,18 +825,6 @@
         Aquí puedes ver, previsualizar y descargar los tickets generados para
         tus eventos.
       </p>
-
-      <!-- Acciones globales -->
-      <div class="tickets-actions center">
-        <button
-          type="button"
-          class="btn btn-light btn-pill-shadow"
-          (click)="onOpenMyTicketsPdf()"
-          *ngIf="(myTickets()?.length || 0) > 0"
-        >
-          Descargar todos en PDF
-        </button>
-      </div>
 
       <!-- Estados -->
       <div *ngIf="ticketLoading()" class="muted center pv-8">Cargando…</div>

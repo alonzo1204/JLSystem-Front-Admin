@@ -98,7 +98,16 @@ export class EntryPassService {
   // ================= PDFs (usuario) =================
 
   /** Obtiene el PDF del ticket del usuario actual (con query auth + headers) */
+  // (ADMIN) blob de ticket por código -> usa /:code
   getTicketPdfBlob(code: string) {
+    const url = `${this.base}/entry-passes/${encodeURIComponent(
+      code
+    )}/ticket.pdf?download=0`;
+    return this.http.get(url, { responseType: "blob", ...this.authHeaders() });
+  }
+
+  // (CLIENTE) blob de ticket propio -> usa /me/:code
+  getMyTicketPdfBlob(code: string) {
     const u = new URL(
       `${this.base}/entry-passes/me/${encodeURIComponent(code)}/ticket.pdf`
     );
@@ -117,17 +126,17 @@ export class EntryPassService {
     });
   }
 
-  /** Abre el PDF en nueva pestaña usando Blob + ObjectURL */
+  // Abre el PDF en nueva pestaña usando Blob + ObjectURL (CLIENTE)
   async openMyTicketPdfWindow(code: string, filename?: string) {
-    const blob = await firstValueFrom(this.getTicketPdfBlob(code));
+    const blob = await firstValueFrom(this.getMyTicketPdfBlob(code));
     const url = URL.createObjectURL(blob);
     window.open(url, "_blank");
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  /** Fuerza descarga del PDF */
+  // Fuerza descarga del PDF (CLIENTE)
   async downloadMyTicketPdf(code: string, filename?: string) {
-    const blob = await firstValueFrom(this.getTicketPdfBlob(code));
+    const blob = await firstValueFrom(this.getMyTicketPdfBlob(code));
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

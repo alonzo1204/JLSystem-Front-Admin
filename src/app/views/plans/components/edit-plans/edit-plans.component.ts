@@ -85,7 +85,7 @@ export class EditPlansComponent implements OnInit {
       month: 1,
       quarter: 3,
       semester: 6,
-      year: 12,
+      year: 1,
     };
     this.editPlan.intervalCount = mapping[this.editPlan.interval] || 0;
   }
