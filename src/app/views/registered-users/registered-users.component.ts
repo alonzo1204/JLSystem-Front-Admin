@@ -32,7 +32,7 @@ export class RegisteredUsersComponent implements OnInit {
   searchTerm: string = '';
 
   // 🔢 Paginación
-  itemsPerPage = 5;
+  itemsPerPage = 15;
   currentPage = 1;
 
   @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;

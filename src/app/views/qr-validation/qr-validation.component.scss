@@ -26,3 +26,13 @@
   font-weight: 600;
   letter-spacing: .3px;
 }
+
+.event-logo-modal {
+  max-width: 140px;
+  max-height: 140px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.25);
+}

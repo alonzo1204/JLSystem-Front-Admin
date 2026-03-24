@@ -19,8 +19,8 @@ import { Location as NgLocation } from "@angular/common";
 import {
   FormBuilder,
   FormGroup,
-  FormsModule,
   Validators,
+  FormsModule,
   ReactiveFormsModule,
 } from "@angular/forms";
 import { CommonModule, NgIf } from "@angular/common";
@@ -30,7 +30,7 @@ import { HeaderComponent } from "@/app/shared/header/header.component";
 import {
   UbigeoService,
   UbigeoOption,
-} from "../../core/services/ubigeo.service"; // <-- NUEVO
+} from "../../core/services/ubigeo.service";
 
 @Component({
   selector: "app-register",
@@ -48,40 +48,59 @@ import {
   ],
 })
 export class RegisterComponent implements OnInit, OnDestroy {
-  // ====== Modo multievento ======
-  readonly multiEventIds = [8, 9, 10, 11, 12, 13, 14];
+
+  /* ======================================================
+     MODO MULTIEVENTO
+  ====================================================== */
+  //colocar id de evento primario y ramas
+  readonly multiEventIds = [23,24];
   subEvents: Array<{ id: number; name: string; price: number | null }> = [];
   isMultiEventMode = false;
   selectedSubEventId: number | null = null;
+
+  /* ======================================================
+     MODAL ÉXITO
+  ====================================================== */
   showSuccessModal = false;
   redirectCountdown = 5;
-
   private redirectTimer: any = null;
-  // ====== Modelo de usuario ======
+
+  /* ======================================================
+     REGISTRO – DOCUMENTO
+  ====================================================== */
+  documentType: 'DNI' | 'CE' = 'DNI';
+
   user: Partial<User> = {
     firstName: "",
     lastName: "",
     dni: "",
     phone: "",
-    location: "", // <- aquí guardamos "Departamento - Provincia - Distrito"
+    location: "",
     amountPaid: 0,
+    partialAmountPaid: 0,
     status: false,
     paymentImage: "",
     eventId: 1,
   };
 
   formState = { isAdult: false };
+  showValidation = false;
 
+  /* ======================================================
+     EVENTO / CONTADOR
+  ====================================================== */
   targetDate = new Date("2025-07-29T00:00:00");
   intervalId: any;
   eventInfo: any = null;
-
+  isRegistrationExpired = false;
   days = 0;
   hours = 0;
   minutes = 0;
   seconds = 0;
 
-  // ====== Ubigeo (nuevo) ======
+  /* ======================================================
+     UBIGEO
+  ====================================================== */
   departments: UbigeoOption[] = [];
   provinces: UbigeoOption[] = [];
   districts: UbigeoOption[] = [];
@@ -90,11 +109,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
   selectedProvCode = "";
   selectedDistCode = "";
 
-  // cache de nombres para armar el string "D - P - D"
   private selectedDeptName = "";
   private selectedProvName = "";
   private selectedDistName = "";
 
+  /* ======================================================
+     ARCHIVOS
+  ====================================================== */
   isLoadingImage = false;
   uploadedFile: {
     name: string;
@@ -103,7 +124,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
     url: string;
   } | null = null;
 
-  // Lista completa de eventos (no filtrada)
+  /* ======================================================
+     EVENTOS
+  ====================================================== */
   events: {
     id: number;
     name: string;
@@ -113,24 +136,36 @@ export class RegisterComponent implements OnInit, OnDestroy {
     endDate?: string;
   }[] = [];
 
-  showValidation = false;
+  /* ======================================================
+     PAGOS
+  ====================================================== */
   paymentType: "total" | "parcial" = "total";
   paymentAmount = 0;
-
   ticketCount = 1;
   totalCalculatedAmount = 0;
 
+  /* ======================================================
+     BÚSQUEDA DNI / CE
+  ====================================================== */
   dniForm!: FormGroup;
+  searchDocumentType: 'DNI' | 'CE' | null = null;
+  loadingDni = false;
   resultMessage = "";
   codeFound: string | null = null;
-  loadingDni = false;
 
+  /* ======================================================
+     OUTPUTS / VIEWCHILD
+  ====================================================== */
   @Output() close = new EventEmitter<void>();
   @Output() created = new EventEmitter<void>();
   @Input() modalRef: any;
+
   @ViewChild("createSuccessModal") createSuccessModal!: TemplateRef<any>;
   @ViewChild("partialInput") partialInput!: any;
 
+  /* ======================================================
+     CONSTRUCTOR
+  ====================================================== */
   constructor(
     private fb: FormBuilder,
     private eventService: EventService,
@@ -140,20 +175,24 @@ export class RegisterComponent implements OnInit, OnDestroy {
     private firebaseStorage: FirebaseStorageService,
     private router: Router,
     private locationSvc: NgLocation,
-    private ubigeo: UbigeoService // <-- NUEVO
+    private ubigeo: UbigeoService
   ) {}
 
-  // ===== Helpers de UI / Evento seleccionado =====
+  /* ======================================================
+     HELPERS EVENTO
+  ====================================================== */
   private getEventById(id: number | null | undefined) {
     if (!id) return undefined;
     return this.events.find((e) => e.id === id);
   }
+
   get selectedEventName(): string {
     return (
       this.getEventById(this.user.eventId!)?.name ??
       `Evento ${this.user.eventId}`
     );
   }
+
   get selectedEventImage(): string {
     return (
       this.getEventById(this.user.eventId!)?.imageUrl ??
@@ -161,46 +200,78 @@ export class RegisterComponent implements OnInit, OnDestroy {
     );
   }
 
-  // 👇 Bloquea/desbloquea el scroll del body
-  private lockScroll(lock: boolean) {
-    try {
-      document.body.style.overflow = lock ? "hidden" : "";
-      document.documentElement.style.overflow = lock ? "hidden" : "";
-    } catch {}
+  /* ======================================================
+     DOCUMENTO – LÓGICA REUTILIZABLE
+  ====================================================== */
+  private sanitizeDocumentValue(
+    rawValue: string,
+    documentType: 'DNI' | 'CE'
+  ): string {
+    let value = rawValue.replace(/\D+/g, '');
+    const maxLength = documentType === 'DNI' ? 8 : 12;
+    return value.slice(0, maxLength);
   }
 
-  private updateUrlQuietly(eventId: number) {
-    const tree = this.router.createUrlTree([], {
-      relativeTo: this.route,
-      queryParams: { eventId },
-      queryParamsHandling: "merge",
-    });
-    this.locationSvc.replaceState(tree.toString());
+  onDocumentTypeChange(): void {
+    this.user.dni = '';
   }
 
-  // ====== Contador ======
-  updateCountdown() {
-    const now = new Date().getTime();
-    const distance = this.targetDate.getTime() - now;
-    if (distance <= 0) {
-      this.days = this.hours = this.minutes = this.seconds = 0;
-      clearInterval(this.intervalId);
-      return;
-    }
-    this.days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    this.hours = Math.floor(
-      (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+  onDocumentInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const cleanValue = this.sanitizeDocumentValue(
+      input.value,
+      this.documentType
     );
-    this.minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    this.seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    input.value = cleanValue;
+    this.user.dni = cleanValue;
   }
 
-  // ====== Consulta DNI ======
+  isDocumentValid(): boolean {
+    const value = this.user.dni || '';
+    return this.documentType === 'DNI'
+      ? /^\d{8}$/.test(value)
+      : /^\d{8,12}$/.test(value);
+  }
+
+  /* ======================================================
+     BÚSQUEDA – DOCUMENTO
+  ====================================================== */
+  onSearchDocumentTypeChange(type: 'DNI' | 'CE'): void {
+    this.searchDocumentType = type;
+
+    const ctrl = this.dniForm.get('dni');
+    ctrl?.reset();
+    ctrl?.enable();
+
+    ctrl?.setValidators([
+      Validators.required,
+      Validators.pattern(
+        type === 'DNI' ? /^\d{8}$/ : /^\d{8,12}$/
+      ),
+    ]);
+
+    ctrl?.updateValueAndValidity();
+  }
+
+  onSearchDocumentInput(event: Event): void {
+    if (!this.searchDocumentType) return;
+
+    const input = event.target as HTMLInputElement;
+    const cleanValue = this.sanitizeDocumentValue(
+      input.value,
+      this.searchDocumentType
+    );
+
+    input.value = cleanValue;
+    this.dniForm.get('dni')?.setValue(cleanValue, { emitEvent: false });
+  }
+
   onSubmitDni(): void {
-    if (this.dniForm.invalid) return;
+    if (this.dniForm.invalid || !this.searchDocumentType) return;
+
+    this.loadingDni = true;
     this.resultMessage = "";
     this.codeFound = null;
-    this.loadingDni = true;
 
     const dni = this.dniForm.value.dni;
     const eventId = this.user.eventId;
@@ -220,57 +291,79 @@ export class RegisterComponent implements OnInit, OnDestroy {
       .subscribe((res) => {
         this.loadingDni = false;
         if (res.total === 0) {
-          this.resultMessage =
-            res.message ||
-            "Gracias por registrarte, tu pago está siendo validado.";
+        this.resultMessage =
+          res.message ||
+          "Gracias por registrarte, tu pago está siendo validado. La generación de tus Tickets se realizará el día del sorteo.";
           this.codeFound = null;
         } else {
-          this.resultMessage = `Tienes ${
-            res.total
-          } ticket(s): ${res.tickets.join(", ")}`;
+          this.resultMessage = `Tienes ${res.total} ticket(s):`;
           this.codeFound = res.tickets.join(", ");
         }
       });
   }
 
-  private openSuccessModal() {
-    this.showSuccessModal = true;
-    this.redirectCountdown = 5;
-    this.lockScroll(true);
-    if (this.redirectTimer) {
-      clearInterval(this.redirectTimer);
-    }
-    this.redirectTimer = setInterval(() => {
-      this.redirectCountdown--;
-      if (this.redirectCountdown <= 0) {
-        this.confirmSuccess(); // cierra y redirige
-      }
-    }, 1000);
+  /* ======================================================
+     SCROLL / URL
+  ====================================================== */
+  private lockScroll(lock: boolean) {
+    try {
+      document.body.style.overflow = lock ? "hidden" : "";
+      document.documentElement.style.overflow = lock ? "hidden" : "";
+    } catch {}
   }
 
-  confirmSuccess() {
-    if (this.redirectTimer) {
-      clearInterval(this.redirectTimer);
-      this.redirectTimer = null;
-    }
-    this.showSuccessModal = false;
-    // 👉 Ajusta la ruta si quieres ir a otro lado
-    this.router.navigate(["/allevents"]);
+  private updateUrlQuietly(eventId: number) {
+    const tree = this.router.createUrlTree([], {
+      relativeTo: this.route,
+      queryParams: { eventId },
+      queryParamsHandling: "merge",
+    });
+    this.locationSvc.replaceState(tree.toString());
   }
 
-  // ====== INIT ======
+  /* ======================================================
+     CONTADOR
+  ====================================================== */
+  updateCountdown() {
+    const now = new Date().getTime();
+    const distance = this.targetDate.getTime() - now;
+
+  if (distance <= 0) {
+    this.days = 0;
+    this.hours = 0;
+    this.minutes = 0;
+    this.seconds = 0;
+
+    this.isRegistrationExpired = true; // 🔐 CIERRE DEFINITIVO
+
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+
+    return;
+  }
+
+    this.days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    this.hours = Math.floor(
+      (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+    );
+    this.minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    this.seconds = Math.floor((distance % (1000 * 60)) / 1000);
+  }
+
+  /* ======================================================
+     INIT
+  ====================================================== */
   ngOnInit(): void {
-    // Form DNI
     this.dniForm = this.fb.group({
-      dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
+      dni: [{ value: '', disabled: true }, Validators.required],
     });
 
-    // 1) Cargar ubigeo (departamentos primero)
     this.ubigeo.getDepartments().subscribe((deps) => {
       this.departments = deps;
     });
 
-    // 2) Cargar eventos y resolver modo/selección
     this.eventService.getPublicEventList().subscribe({
       next: (res) => {
         this.events = res;
@@ -281,13 +374,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
         this.route.queryParams.subscribe((params) => {
           const qpId = Number(params["eventId"] ?? params["id"]);
           const firstId = this.events[0]?.id ?? 1;
-          let initialId = Number.isFinite(qpId) && qpId > 0 ? qpId : firstId;
+          const initialId = Number.isFinite(qpId) && qpId > 0 ? qpId : firstId;
 
           this.isMultiEventMode = this.multiEventIds.includes(initialId);
 
           if (this.isMultiEventMode) {
             const exists = this.subEvents.some((s) => s.id === initialId);
-            const selected = exists ? initialId : this.subEvents[0]?.id ?? 8;
+            const selected = exists ? initialId : this.subEvents[0]?.id ?? 18;
             this.selectSubEvent(selected);
           } else {
             this.selectedSubEventId = null;
@@ -296,12 +389,15 @@ export class RegisterComponent implements OnInit, OnDestroy {
           }
         });
       },
-      error: (err) => console.error("Error al cargar eventos", err),
     });
   }
 
+  /* ======================================================
+     SUBEVENTOS
+  ====================================================== */
   private setupSubEvents(byId: Map<number, any>) {
     const ids = this.multiEventIds.filter((id) => byId.has(id));
+
     this.subEvents = ids.map((id) => ({
       id,
       name: byId.get(id)?.name ?? `Evento #${id}`,
@@ -326,39 +422,46 @@ export class RegisterComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ====== Selección de sub-evento ======
   selectSubEvent(id: number, ev?: Event) {
     ev?.preventDefault();
     ev?.stopPropagation();
     if (!this.multiEventIds.includes(id)) return;
+
     this.selectedSubEventId = id;
     this.user.eventId = id;
     this.updateUrlQuietly(id);
     this.loadEventInfo(id);
   }
 
-  // ====== Carga info del evento ======
   private loadEventInfo(eventId: number): void {
     this.eventService.getAvailableTickets(eventId).subscribe({
       next: (info) => {
         this.eventInfo = info;
+        this.isRegistrationExpired = false; // 🔄 RESET
         this.targetDate = new Date(`${info.endDate}T00:00:00`);
+        if (this.targetDate.getTime() <= Date.now()) {
+          this.isRegistrationExpired = true;
+          this.days = this.hours = this.minutes = this.seconds = 0;
+          return;
+        }
         this.updateCountdown();
+
         if (this.intervalId) clearInterval(this.intervalId);
         this.intervalId = setInterval(() => this.updateCountdown(), 1000);
+
         if (this.paymentType === "total") this.updateTotalAmount();
       },
-      error: (err) => console.error("Error al obtener datos del evento:", err),
     });
   }
 
-  // ====== Ubigeo handlers ======
+  /* ======================================================
+     UBIGEO HANDLERS
+  ====================================================== */
   onDeptChange(code: string) {
     this.selectedDeptCode = code;
     const dep = this.departments.find((d) => d.code === code);
     this.selectedDeptName = dep?.name ?? "";
 
-    // reset niveles siguientes
     this.provinces = [];
     this.districts = [];
     this.selectedProvCode = "";
@@ -369,10 +472,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
     if (this.selectedDeptName) {
       this.ubigeo
         .getProvincesByDepartment(this.selectedDeptName)
-        .subscribe((ps) => {
-          this.provinces = ps;
-        });
+        .subscribe((ps) => (this.provinces = ps));
     }
+
     this.updateLocationString();
   }
 
@@ -381,7 +483,6 @@ export class RegisterComponent implements OnInit, OnDestroy {
     const prov = this.provinces.find((p) => p.code === code);
     this.selectedProvName = prov?.name ?? "";
 
-    // reset distritos
     this.districts = [];
     this.selectedDistCode = "";
     this.selectedDistName = "";
@@ -391,6 +492,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
         .getDistricts(this.selectedDeptName, this.selectedProvName)
         .subscribe((ds) => (this.districts = ds));
     }
+
     this.updateLocationString();
   }
 
@@ -407,25 +509,31 @@ export class RegisterComponent implements OnInit, OnDestroy {
       this.selectedProvName,
       this.selectedDistName,
     ].filter(Boolean);
+
     this.user.location = parts.join(" - ");
   }
 
-  // ====== Submit ======
+  /* ======================================================
+     SUBMIT REGISTRO
+  ====================================================== */
   submit(): void {
+    if (this.isRegistrationExpired) {
+      alert("El registro para este evento ya se encuentra cerrado.");
+      return;
+    }
     this.showValidation = true;
 
-    const { firstName, lastName, dni, phone, location, eventId, paymentImage } =
+    const { firstName, lastName, phone, location, eventId, paymentImage } =
       this.user;
 
     if (
       !firstName?.trim() ||
       !lastName?.trim() ||
-      !dni?.trim() ||
+      !this.isDocumentValid() ||
       !phone?.trim() ||
-      !location?.trim() || // <- ahora exige D - P - D
+      !location?.trim() ||
       !paymentImage?.trim() ||
       !eventId ||
-      this.paymentAmount == null ||
       this.paymentAmount <= 0
     ) {
       return;
@@ -442,20 +550,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.userService.createUser(this.user).subscribe({
       next: () => {
         this.resetForm();
-        //this.router.navigate(["/allevents"]);
-        const modalElement = document.getElementById("successModal");
-        if (modalElement) {
-          const bootstrapModal = new (window as any).bootstrap.Modal(
-            modalElement
-          );
-          bootstrapModal.show();
-        }
         this.openSuccessModal();
       },
-      error: (err) => {
-        console.error("Error al crear usuario:", err);
-        alert("Hubo un error al registrar el usuario.");
-      },
+      error: () => alert("Hubo un error al registrar el usuario."),
     });
   }
 
@@ -472,30 +569,38 @@ export class RegisterComponent implements OnInit, OnDestroy {
       paymentImage: "",
       eventId: this.user.eventId,
     };
-    // reset ubigeo
-    this.selectedDeptCode = this.selectedProvCode = this.selectedDistCode = "";
-    this.selectedDeptName = this.selectedProvName = this.selectedDistName = "";
+
+    this.selectedDeptCode = "";
+    this.selectedProvCode = "";
+    this.selectedDistCode = "";
     this.provinces = [];
     this.districts = [];
 
-    this.paymentType = "parcial";
     this.paymentAmount = 0;
+    this.ticketCount = 1;
     this.showValidation = false;
     this.uploadedFile = null;
   }
 
+  /* ======================================================
+     IMAGEN
+  ====================================================== */
   async onFileSelected(event: any): Promise<void> {
     const file: File = event.target.files[0];
     if (!file) return;
+
     this.isLoadingImage = true;
+
     try {
       const dni = this.user.dni?.trim();
       if (!dni) {
         alert("DNI no ingresado. No se puede subir el comprobante.");
         return;
       }
+
       const folderPath = `users/${dni}`;
       const url = await this.firebaseStorage.uploadImage(file, folderPath);
+      this.user.paymentImage = url;
 
       this.uploadedFile = {
         name: file.name,
@@ -503,59 +608,88 @@ export class RegisterComponent implements OnInit, OnDestroy {
         type: file.type,
         url,
       };
-      this.user.paymentImage = url;
     } catch (err: any) {
-      console.error("Error al subir imagen:", err);
       alert(err.message || "Error al subir imagen");
     } finally {
       this.isLoadingImage = false;
     }
   }
 
+  /* ======================================================
+     MODAL / REDIRECT
+  ====================================================== */
+  private openSuccessModal() {
+    this.showSuccessModal = true;
+    this.redirectCountdown = 5;
+    this.lockScroll(true);
+
+    if (this.redirectTimer) clearInterval(this.redirectTimer);
+
+    this.redirectTimer = setInterval(() => {
+      this.redirectCountdown--;
+      if (this.redirectCountdown <= 0) {
+        this.confirmSuccess();
+      }
+    }, 1000);
+  }
+
+  confirmSuccess() {
+    if (this.redirectTimer) clearInterval(this.redirectTimer);
+    this.redirectTimer = null;
+    this.showSuccessModal = false;
+    this.lockScroll(false);
+    this.router.navigate(["/allevents"]);
+  }
+
+  /* ======================================================
+     DESTROY
+  ====================================================== */
   ngOnDestroy(): void {
     clearInterval(this.intervalId);
-    if (this.redirectTimer) {
-      clearInterval(this.redirectTimer);
-    }
+    if (this.redirectTimer) clearInterval(this.redirectTimer);
     this.lockScroll(false);
   }
 
-  // ====== Monto / tickets ======
+  /* ======================================================
+     TICKETS / MONTO
+  ====================================================== */
   updateTotalAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
-    let ticketCountInt = Math.floor(Number(this.ticketCount));
-    if (Number.isNaN(ticketCountInt) || ticketCountInt < 1) {
+    let count = Math.floor(Number(this.ticketCount));
+
+    if (Number.isNaN(count) || count < 1) {
       this.totalCalculatedAmount = 0;
       this.paymentAmount = 0;
       return;
     }
-    this.ticketCount = ticketCountInt;
-    this.totalCalculatedAmount = this.ticketCount * eventPrice;
+
+    this.ticketCount = count;
+    this.totalCalculatedAmount = count * eventPrice;
     this.paymentAmount = this.totalCalculatedAmount;
   }
 
   onPaymentTypeChange(): void {
     if (this.paymentType === "total") {
       this.updateTotalAmount();
-    } else if (this.paymentType === "parcial") {
+    } else {
       const price = this.eventInfo?.price || 0;
-      const safePartial = Math.max(price - 1, 1);
-      this.paymentAmount = safePartial;
+      this.paymentAmount = Math.max(price - 1, 1);
       this.totalCalculatedAmount = price;
     }
   }
 
   validatePartialAmount(): void {
     const eventPrice = this.eventInfo?.price || 0;
-    let enteredAmount = Math.floor(Math.abs(this.paymentAmount || 0));
-    if (enteredAmount >= eventPrice) {
-      enteredAmount = Math.max(eventPrice - 1, 1);
-      this.paymentAmount = enteredAmount;
+    let amount = Math.floor(Math.abs(this.paymentAmount || 0));
+
+    if (amount >= eventPrice) {
+      amount = Math.max(eventPrice - 1, 1);
+      this.paymentAmount = amount;
       if (this.partialInput?.nativeElement) {
-        this.partialInput.nativeElement.value = enteredAmount;
+        this.partialInput.nativeElement.value = amount;
       }
     } else {
-      this.paymentAmount = enteredAmount;
+      this.paymentAmount = amount;
     }
   }
 

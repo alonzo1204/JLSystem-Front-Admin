@@ -3,11 +3,7 @@
 <div class="wrapper">
   <div class="page-header">
     <div class="banner-container">
-      <img
-        [src]="eventInfo?.imageUrl"
-        alt="Banner del Evento"
-        class="banner-image"
-      />
+      <img [src]="eventInfo?.imageUrl" alt="Banner del Evento" class="banner-image" />
     </div>
   </div>
 
@@ -17,18 +13,10 @@
       <h2 class="subevents-title">Selecciona tu Combo JL</h2>
 
       <div class="subevents-grid" role="radiogroup" aria-label="Sub eventos">
-        <button
-          *ngFor="let se of subEvents"
-          type="button"
-          class="subcard"
-          role="radio"
-          [attr.aria-checked]="user.eventId === se.id"
-          [class.is-active]="user.eventId === se.id"
-          (click)="selectSubEvent(se.id)"
-          (keydown.enter)="selectSubEvent(se.id)"
-          (keydown.space)="selectSubEvent(se.id)"
-          [title]="se.name"
-        >
+        <button *ngFor="let se of subEvents" type="button" class="subcard" role="radio"
+          [attr.aria-checked]="user.eventId === se.id" [class.is-active]="user.eventId === se.id"
+          (click)="selectSubEvent(se.id)" (keydown.enter)="selectSubEvent(se.id)"
+          (keydown.space)="selectSubEvent(se.id)" [title]="se.name">
           <div class="subcard-body">
             <h6 class="subcard-name">{{ se.name || "Evento #" + se.id }}</h6>
             <div class="subcard-price" *ngIf="se.price != null">
@@ -40,10 +28,10 @@
     </div>
   </section>
 
-  <!-- CONTADOR + NOMBRE + DISPONIBILIDAD --------------------------------->
+  <!-- CONTADOR + NOMBRE + DISPONIBILIDAD -->
   <section class="countdown-section text-white py-4">
     <div class="text-center">
-      <h2 class="fw-bold mb-2 fs-4 mt-3 fs-5 fw-bold available-text">
+      <h2 class="fw-bold mb-2 fs-5 available-text">
         {{ eventInfo?.name || "Sorteo" }}
       </h2>
 
@@ -68,11 +56,12 @@
         </div>
       </div>
 
-      <p class="mt-3 fs-5 fw-bold available-text">
+      <!--       <p *ngIf="!isRegistrationExpired" class="mt-3 fs-5 fw-bold available-text">
         Tickets disponibles:
         <strong>{{ eventInfo?.disponibles }}</strong> /
         {{ eventInfo?.totalTickets }}
-      </p>
+      </p> -->
+
 
       <p class="mt-3 fs-5 fw-bold">
         Info de Evento:
@@ -81,91 +70,142 @@
     </div>
   </section>
 
+
   <!-- INFO + FORMULARIO --------------------------------------------------->
-  <section
-    *ngIf="eventInfo?.disponibles > 0"
-    class="info-form-section flyer-background text-white py-5"
-  >
+  <section *ngIf="!isRegistrationExpired && eventInfo?.disponibles > 0"
+    class="info-form-section flyer-background text-white py-5">
     <div class="container position-relative z-1">
       <div class="row align-items-center">
         <!-- Columna Izquierda: Pasos -->
-        <div
-          class="col-md-6 mb-5 mb-md-0 text-center text-md-start flyer-steps"
-        >
+        <div class="col-md-6 mb-5 mb-md-0 text-center text-md-start flyer-steps">
+          <!-- ================= PASO 1: MEDIOS DE PAGO ================= -->
           <div class="paso">
             <h4 class="fw-bold text-white mb-3">PASO 1: Medios de Pago</h4>
-            <p class="text-light fs-5 mb-3">
-              Elige cualquiera de los siguientes métodos:
+
+            <!-- ===== MODO COMBO JL (MULTI EVENTO) ===== -->
+            <ng-container *ngIf="isMultiEventMode; else normalPaymentBlock">
+
+              <p class="text-light fs-5 mb-3">
+                Elige cualquiera de los siguientes métodos:
+              </p>
+
+              <div class="combo-payment-box">
+
+                <h5 class="fw-bold text-warning mb-3">
+                  🔥 Pago Único
+                </h5>
+
+                <div class="combo-accounts">
+
+                  <div class="combo-account">
+                    <span class="icon">📲</span>
+                    <div>
+                      <strong>Yape / Plin</strong>
+                      <div class="highlight">997 271 072</div>
+                      <small class="text-light opacity-75">JCI Producciones</small>
+                    </div>
+                  </div>
+
+                  <div class="combo-account">
+                    <span class="icon">🏦</span>
+                    <div>
+                      <strong>Cuenta BCP</strong>
+                      <div class="highlight">Desde BCP: 19314791277082 <br> CCI: 00219311479127708211 </div>
+                      <small class="text-light opacity-75">JCI Producciones</small>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="combo-qr-grid mt-4">
+         <!--          <img src="assets/img-webp/Qr_JL_Yape.webp" alt="QR Yape Combo JL" /> -->
+        <!--           <img src="assets/img-webp/Qr_JL_Plin.webp" alt="QR Plin Combo JL" /> -->
+                </div>
+
+                <p class="text-light fs-6 mt-3 opacity-75 text-center">
+                  Usa cualquiera de estos medios para completar tu pago del combo.
+                </p>
+
+              </div>
+
+            </ng-container>
+
+            <!-- ===== MODO NORMAL (EVENTO ÚNICO) ===== -->
+            <ng-template #normalPaymentBlock>
+
+              <p class="text-light fs-5 mb-3">
+                Elige cualquiera de los siguientes métodos:
+              </p>
+
+              <ul class="list-unstyled text-light fs-5">
+                <li class="mb-2">
+                  📲 <strong>Yape / Plin</strong>
+                  <span class="highlight">920582662</span> (Noelia Onton)
+                </li>
+                <li class="mb-2">
+                  📲 <strong>Yape / Plin</strong>
+                  <span class="highlight">920582911</span> (José Luis Veramendi)
+                </li>
+                <li class="mb-2">
+                  🏦 <strong>Cuenta Interbank:</strong>
+                  <span class="highlight">2003003548919</span> (JLMOTORSCOMPANY)
+                </li>
+                <li>
+                  🏦 <strong>CCI:</strong>
+                  <span class="highlight">00320000300354891931</span>
+                </li>
+              </ul>
+
+              <div class="qr-grid my-4">
+                <div class="qr-item">
+                  <img src="assets/img-webp/Qr_JL_Yape.webp" alt="QR Yape José Luis" width="120" />
+                  <p class="qr-label fs-6 mt-2 text-light">
+                    José Luis Veramendi
+                  </p>
+                </div>
+
+                <div class="qr-item">
+                  <img src="assets/img-webp/Qr_JL_Plin.webp" alt="QR Plin José Luis" width="120" />
+                  <p class="qr-label fs-6 mt-2 text-light">
+                    José Luis Veramendi
+                  </p>
+                </div>
+
+                <div class="qr-item">
+                  <img src="assets/img-webp/Qr_NOE_Yape.webp" alt="QR Yape Noelia" width="120" />
+                  <p class="qr-label fs-6 mt-2 text-light">
+                    Noelia Onton
+                  </p>
+                </div>
+
+                <div class="qr-item">
+                  <img src="assets/img-webp/Qr_NOE_Plin.webp" alt="QR Plin Noelia" width="120" />
+                  <p class="qr-label fs-6 mt-2 text-light">
+                    Noelia Onton
+                  </p>
+                </div>
+              </div>
+
+            </ng-template>
+
+            <p class="mt-3 fs-5 text-light">
+              Costo del ticket:
             </p>
-            <ul class="list-unstyled text-light fs-5">
-              <li>
-                📲 <strong>Yape / Plin</strong> al
-                <span class="highlight">920582662</span> (Noelia Onton)
-              </li>
-              <li>
-                📲 <strong>Yape / Plin</strong> al
-                <span class="highlight">920582911</span> (José Luis Veramendi)
-              </li>
-              <li>
-                🏦 <strong>Cuenta Interbank:</strong>
-                <span class="highlight">2003003548919</span> (JLMOTORSCOMPANY)
-              </li>
-              <li>
-                🏦 <strong>CCI:</strong>
-                <span class="highlight">00320000300354891931</span>
-              </li>
-            </ul>
 
-            <div class="qr-grid my-4">
-              <div class="qr-item">
-                <img
-                  src="assets/img-webp/Qr_JL_Yape.webp"
-                  alt="QR Noelia"
-                  width="120"
-                />
-                <p class="qr-label fs-6 mt-2 text-light">José Luis Veramendi</p>
-              </div>
-              <div class="qr-item">
-                <img
-                  src="assets/img-webp/Qr_JL_Plin.webp"
-                  alt="QR Veramendi"
-                  width="120"
-                />
-                <p class="qr-label fs-6 mt-2 text-light">José Luis Veramendi</p>
-              </div>
-              <div class="qr-item">
-                <img
-                  src="assets/img-webp/Qr_NOE_Yape.webp"
-                  alt="QR Interbank"
-                  width="120"
-                />
-                <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
-              </div>
-              <div class="qr-item">
-                <img
-                  src="assets/img-webp/Qr_NOE_Plin.webp"
-                  alt="QR CCI"
-                  width="120"
-                />
-                <p class="qr-label fs-6 mt-2 text-light">Noelia Onton</p>
-              </div>
-            </div>
-
-            <p class="mt-3 fs-5 text-light">Costo del ticket:</p>
             <h2 class="fw-bold text-white mb-0">
               S/{{ eventInfo?.price || "—" }}
             </h2>
           </div>
+          <!-- ================= FIN PASO 1 ================= -->
+
 
           <div class="paso mt-5">
             <h4 class="fw-bold text-white mb-3">
               PASO 2: Rellena el formulario y sube tu comprobante
             </h4>
             <p class="text-light fs-5">
-              <strong
-                >Completa el siguiente formulario con toda la información
-                correspondiente</strong
-              ><br />
+              <strong>Completa el siguiente formulario con toda la información
+                correspondiente</strong><br />
               y sube tu captura de Yape/Plin o Transferencia Bancaria
             </p>
           </div>
@@ -173,10 +213,8 @@
           <div class="paso mt-5">
             <h4 class="fw-bold text-white mb-3">PASO 3: Espera confirmación</h4>
             <p class="text-light fs-5">
-              <strong
-                >Para visualizar tu código dirígete a la sección “Tu
-                Ticket”</strong
-              >.<br />
+              <strong>Para visualizar tu código dirígete a la sección “Tu
+                Ticket”</strong>.<br />
               Ten paciencia, puede demorar hasta <strong>2 días</strong> en
               confirmarse.
             </p>
@@ -190,47 +228,61 @@
               <h4 class="card-title text-center mb-4">¡Registra tu ticket!</h4>
 
               <form>
-                <!-- DNI + WhatsApp -->
+                <!-- Tipo de documento -->
+                <div class="mb-3 text-center">
+                  <label class="form-label d-block mb-2">Tipo de documento</label>
+
+                  <div class="d-flex justify-content-center gap-4 align-items-center">
+                    <div class="form-check d-flex align-items-center gap-0">
+                      <input class="form-check-input" type="radio" id="docDni" name="documentType" value="DNI"
+                        [(ngModel)]="documentType" (change)="onDocumentTypeChange()" />
+                      <label class="form-check-label mb-0 mr-5" for="docDni">DNI</label>
+                    </div>
+
+                    <div class="form-check d-flex align-items-center gap-0">
+                      <input class="form-check-input" type="radio" id="docCe" name="documentType" value="CE"
+                        [(ngModel)]="documentType" (change)="onDocumentTypeChange()" />
+                      <label class="form-check-label mb-0" for="docCe">
+                        Carné de Extranjería
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Documento + WhatsApp -->
                 <div class="row mb-3">
                   <div class="col">
-                    <input
-                      type="text"
-                      class="form-control"
-                      placeholder="DNI"
-                      [(ngModel)]="user.dni"
-                      name="dni"
-                    />
+                    <input type="text" class="form-control" [placeholder]="
+                      documentType === 'DNI'
+                        ? 'DNI (8 dígitos)'
+                        : 'CE (8 a 12 dígitos)'
+                    " [(ngModel)]="user.dni" name="dni" inputmode="numeric" autocomplete="off"
+                      maxlength="{{ documentType === 'DNI' ? 8 : 12 }}" (input)="onDocumentInput($event)" />
+
+                    <small class="text-danger" *ngIf="showValidation && !isDocumentValid()">
+                      {{
+                      documentType === 'DNI'
+                      ? 'El DNI debe tener exactamente 8 dígitos'
+                      : 'El CE debe tener entre 8 y 12 dígitos'
+                      }}
+                    </small>
                   </div>
+
                   <div class="col">
-                    <input
-                      type="text"
-                      class="form-control"
-                      placeholder="WhatsApp"
-                      [(ngModel)]="user.phone"
-                      name="phone"
-                    />
+                    <input type="text" class="form-control" placeholder="WhatsApp" [(ngModel)]="user.phone"
+                      name="phone" />
                   </div>
                 </div>
 
                 <!-- Nombre + Apellido -->
                 <div class="row mb-3">
                   <div class="col">
-                    <input
-                      type="text"
-                      class="form-control"
-                      placeholder="Nombres"
-                      [(ngModel)]="user.firstName"
-                      name="firstName"
-                    />
+                    <input type="text" class="form-control" placeholder="Nombres" [(ngModel)]="user.firstName"
+                      name="firstName" />
                   </div>
                   <div class="col">
-                    <input
-                      type="text"
-                      class="form-control"
-                      placeholder="Apellidos"
-                      [(ngModel)]="user.lastName"
-                      name="lastName"
-                    />
+                    <input type="text" class="form-control" placeholder="Apellidos" [(ngModel)]="user.lastName"
+                      name="lastName" />
                   </div>
                 </div>
 
@@ -238,12 +290,8 @@
                 <div class="row g-3 align-items-end mb-3">
                   <div class="col-12 col-md-4">
                     <label class="form-label">Departamento</label>
-                    <select
-                      class="form-select"
-                      [ngModel]="selectedDeptCode"
-                      (ngModelChange)="onDeptChange($event)"
-                      name="dept"
-                    >
+                    <select class="form-select" [ngModel]="selectedDeptCode" (ngModelChange)="onDeptChange($event)"
+                      name="dept">
                       <option [ngValue]="''" disabled>Departamento</option>
                       <option *ngFor="let d of departments" [ngValue]="d.code">
                         {{ d.name }}
@@ -253,13 +301,8 @@
 
                   <div class="col-12 col-md-4">
                     <label class="form-label">Provincia</label>
-                    <select
-                      class="form-select"
-                      [disabled]="!selectedDeptCode"
-                      [ngModel]="selectedProvCode"
-                      (ngModelChange)="onProvChange($event)"
-                      name="prov"
-                    >
+                    <select class="form-select" [disabled]="!selectedDeptCode" [ngModel]="selectedProvCode"
+                      (ngModelChange)="onProvChange($event)" name="prov">
                       <option [ngValue]="''" disabled>Provincia</option>
                       <option *ngFor="let p of provinces" [ngValue]="p.code">
                         {{ p.name }}
@@ -269,13 +312,8 @@
 
                   <div class="col-12 col-md-4">
                     <label class="form-label">Distrito</label>
-                    <select
-                      class="form-select"
-                      [disabled]="!selectedProvCode"
-                      [ngModel]="selectedDistCode"
-                      (ngModelChange)="onDistChange($event)"
-                      name="dist"
-                    >
+                    <select class="form-select" [disabled]="!selectedProvCode" [ngModel]="selectedDistCode"
+                      (ngModelChange)="onDistChange($event)" name="dist">
                       <option [ngValue]="''" disabled>Distrito</option>
                       <option *ngFor="let d of districts" [ngValue]="d.code">
                         {{ d.name }}
@@ -286,79 +324,39 @@
 
                 <!-- Tipo de pago (oculto por ahora según tu lógica) -->
                 <div class="mb-3 d-none">
-                  <label class="form-label d-block text-center mb-2"
-                    >Tipo de Pago</label
-                  >
+                  <label class="form-label d-block text-center mb-2">Tipo de Pago</label>
                   <div class="d-flex justify-content-center gap-4">
                     <div class="form-check d-flex align-items-center gap-1">
-                      <input
-                        class="form-check-input m-0"
-                        type="radio"
-                        name="paymentType"
-                        id="paymentTotal"
-                        value="total"
-                        [(ngModel)]="paymentType"
-                        (ngModelChange)="onPaymentTypeChange()"
-                      />
-                      <label class="form-check-label mb-0" for="paymentTotal"
-                        >Pago Total</label
-                      >
+                      <input class="form-check-input m-0" type="radio" name="paymentType" id="paymentTotal"
+                        value="total" [(ngModel)]="paymentType" (ngModelChange)="onPaymentTypeChange()" />
+                      <label class="form-check-label mb-0" for="paymentTotal">Pago Total</label>
                     </div>
                     <div class="form-check d-flex align-items-center gap-1">
-                      <input
-                        class="form-check-input m-0"
-                        type="radio"
-                        name="paymentType"
-                        id="paymentPartial"
-                        value="parcial"
-                        [(ngModel)]="paymentType"
-                        (ngModelChange)="onPaymentTypeChange()"
-                      />
-                      <label class="form-check-label mb-0" for="paymentPartial"
-                        >Pago Parcial</label
-                      >
+                      <input class="form-check-input m-0" type="radio" name="paymentType" id="paymentPartial"
+                        value="parcial" [(ngModel)]="paymentType" (ngModelChange)="onPaymentTypeChange()" />
+                      <label class="form-check-label mb-0" for="paymentPartial">Pago Parcial</label>
                     </div>
                   </div>
                 </div>
 
                 <!-- Monto / Cantidad -->
                 <div class="mb-3" *ngIf="paymentType === 'parcial'">
-                  <input
-                    #partialInput
-                    type="number"
-                    class="form-control"
-                    placeholder="Monto Abonado"
-                    [(ngModel)]="paymentAmount"
-                    name="paymentAmount"
-                    (input)="validatePartialAmount()"
-                    required
-                  />
+                  <input #partialInput type="number" class="form-control" placeholder="Monto Abonado"
+                    [(ngModel)]="paymentAmount" name="paymentAmount" (input)="validatePartialAmount()" required />
                 </div>
 
                 <div *ngIf="paymentType === 'total'">
                   <div class="mb-2">
-                    <label for="ticketCount" class="form-label"
-                      >Cantidad de Tickets</label
-                    >
-                    <div
-                      class="d-flex align-items-center justify-content-center gap-3"
-                    >
-                      <button
-                        class="btn btn-light"
-                        (click)="decrementTicketCount()"
-                        [disabled]="ticketCount <= 1"
-                        aria-label="Disminuir ticket"
-                      >
+                    <label for="ticketCount" class="form-label">Cantidad de Tickets</label>
+                    <div class="d-flex align-items-center justify-content-center gap-3">
+                      <button class="btn btn-light" (click)="decrementTicketCount()" [disabled]="ticketCount <= 1"
+                        aria-label="Disminuir ticket">
                         <i class="ri-subtract-line"></i>
                       </button>
                       <span class="fw-bold fs-4 text-white" id="ticketCount">{{
                         ticketCount
-                      }}</span>
-                      <button
-                        class="btn btn-light"
-                        (click)="incrementTicketCount()"
-                        aria-label="Aumentar ticket"
-                      >
+                        }}</span>
+                      <button class="btn btn-light" (click)="incrementTicketCount()" aria-label="Aumentar ticket">
                         <i class="ri-add-line"></i>
                       </button>
                     </div>
@@ -366,43 +364,26 @@
 
                   <div class="mb-3">
                     <label class="form-label">Monto Total</label>
-                    <input
-                      type="text"
-                      class="form-control"
-                      [value]="totalCalculatedAmount | currency : 'S/'"
-                      readonly
-                    />
+                    <input type="text" class="form-control" [value]="totalCalculatedAmount | currency : 'S/'"
+                      readonly />
                   </div>
                 </div>
 
                 <!-- Imagen comprobante -->
                 <div class="mb-3">
-                  <input
-                    type="file"
-                    class="form-control"
-                    accept="image/*"
-                    (change)="onFileSelected($event)"
-                  />
+                  <input type="file" class="form-control" accept="image/*" (change)="onFileSelected($event)" />
                 </div>
 
                 <!-- Mayor de edad -->
                 <div class="checkbox-wrap mb-3">
-                  <input
-                    type="checkbox"
-                    id="isAdult"
-                    [(ngModel)]="formState.isAdult"
-                    name="isAdult"
-                    class="force-visible-checkbox"
-                  />
+                  <input type="checkbox" id="isAdult" [(ngModel)]="formState.isAdult" name="isAdult"
+                    class="force-visible-checkbox" />
                   <label for="isAdult">Confirmo que soy mayor de edad</label>
                 </div>
 
                 <!-- Botón -->
-                <button
-                  class="btn btn-primary w-100"
-                  (click)="submit()"
-                  [disabled]="!formState.isAdult || isLoadingImage"
-                >
+                <button class="btn btn-primary w-100" (click)="submit()"
+                  [disabled]="isRegistrationExpired || !formState.isAdult || isLoadingImage">
                   {{ isLoadingImage ? "Subiendo imagen..." : "Guardar" }}
                 </button>
               </form>
@@ -413,11 +394,8 @@
     </div>
   </section>
 
-  <!-- Si NO hay tickets disponibles -->
-  <section
-    *ngIf="eventInfo?.disponibles === 0"
-    class="py-5 text-center bg-dark text-white"
-  >
+  <!-- 🎟️ Entradas agotadas -->
+  <section *ngIf="!isRegistrationExpired && eventInfo?.disponibles === 0" class="py-5 text-center bg-dark text-white">
     <div class="container">
       <h2 class="fw-bold mb-3">¡Entradas agotadas!</h2>
       <p class="fs-5">
@@ -426,65 +404,98 @@
     </div>
   </section>
 
-  <section
-    class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5"
-  >
+
+  <!-- ⏰ Registro cerrado por tiempo -->
+  <section *ngIf="isRegistrationExpired" class="py-5 text-center bg-dark text-white">
+    <div class="container">
+      <h2 class="fw-bold mb-3">Registro cerrado</h2>
+
+      <p class="fs-5 mb-1">
+        El periodo de inscripción para este evento ha finalizado.
+      </p>
+
+      <p class="opacity-75">
+        Gracias por tu interés. Te esperamos en próximos sorteos.
+      </p>
+    </div>
+  </section>
+
+
+
+  <section class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5">
     <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
       ¡Consulta tu Código de Usuario desde Aquí!
     </h1>
 
     <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">
-      <h4 class="text-center mb-4">Consultar Código por DNI/CE</h4>
 
-      <form
-        [formGroup]="dniForm"
-        (ngSubmit)="onSubmitDni()"
-        class="row g-3 align-items-center justify-content-center"
-      >
-        <div class="col-md-7">
-          <input
-            type="text"
-            class="form-control dni-input"
-            placeholder="Ingrese su DNI"
-            formControlName="dni"
-            [class.is-invalid]="
-              dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
-            "
-          />
-          <div class="invalid-feedback text-start">
-            Ingrese un DNI válido (8 dígitos).
+      <form [formGroup]="dniForm" (ngSubmit)="onSubmitDni()" class="w-100">
+        <!-- Tipo de documento -->
+        <div class="mb-3 text-center">
+          <label class="form-label d-block mb-2">Tipo de documento</label>
+
+          <div class="d-flex justify-content-center gap-4 align-items-center">
+            <div class="form-check d-flex align-items-center gap-0">
+              <input class="form-check-input" type="radio" id="searchDni" name="searchDocumentType"
+                [checked]="searchDocumentType === 'DNI'" (change)="onSearchDocumentTypeChange('DNI')" />
+              <label class="form-check-label mb-0 mr-5" for="searchDni">
+                DNI
+              </label>
+            </div>
+
+            <div class="form-check d-flex align-items-center gap-0">
+              <input class="form-check-input" type="radio" id="searchCe" name="searchDocumentType"
+                [checked]="searchDocumentType === 'CE'" (change)="onSearchDocumentTypeChange('CE')" />
+              <label class="form-check-label mb-0" for="searchCe">
+                Carné de Extranjería
+              </label>
+            </div>
           </div>
         </div>
 
-        <div class="col-md-4">
-          <button
-            class="btn dni-btn btn-lg w-100 animate-fade delay-2"
-            type="submit"
-            [disabled]="loadingDni || dniForm.invalid"
-          >
-            {{ loadingDni ? "Buscando..." : "Buscar Código" }}
-          </button>
+
+        <!-- Input documento -->
+        <div class="mb-3 d-flex justify-content-center">
+          <div style="width: 100%; max-width: 520px">
+            <input type="text" class="form-control dni-input text-center" [disabled]="!searchDocumentType"
+              [placeholder]="
+              searchDocumentType === 'DNI'
+                ? 'Ingrese su DNI (8 dígitos)'
+                : 'Ingrese su CE (8 a 12 dígitos)'
+            " formControlName="dni" inputmode="numeric" autocomplete="off" (input)="onSearchDocumentInput($event)" />
+
+            <div class="invalid-feedback d-block text-center" *ngIf="showValidation && !isDocumentValid()">
+              {{
+              documentType === 'DNI'
+              ? 'El DNI debe tener exactamente 8 dígitos'
+              : 'El CE debe tener entre 8 y 12 dígitos'
+              }}
+            </div>
+          </div>
         </div>
+
+        <!-- Botón -->
+        <div class="d-flex justify-content-center">
+          <div style="width: 100%; max-width: 520px">
+            <button class="btn dni-btn btn-lg w-100" type="submit" [disabled]="loadingDni || dniForm.invalid">
+              {{ loadingDni ? 'Buscando...' : 'Buscar Código' }}
+            </button>
+          </div>
+        </div>
+
       </form>
 
+
+
       <div class="text-center mt-3">
-        <span
-          *ngIf="resultMessage"
-          class="dni-result-message d-block mb-3"
-          [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }"
-        >
+        <span *ngIf="resultMessage" class="dni-result-message d-block mb-3"
+          [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }">
           {{ resultMessage }}
         </span>
 
-        <div
-          *ngIf="codeFound"
-          class="d-flex flex-wrap justify-content-center gap-2"
-        >
-          <span
-            *ngFor="let ticket of codeFound.split(',')"
-            class="badge fs-6 px-3 py-2"
-            style="background-color: #f26100; color: white"
-          >
+        <div *ngIf="codeFound" class="d-flex flex-wrap justify-content-center gap-2">
+          <span *ngFor="let ticket of codeFound.split(',')" class="badge fs-6 px-3 py-2"
+            style="background-color: #f26100; color: white">
             {{ ticket.trim() }}
           </span>
         </div>
@@ -494,20 +505,14 @@
 </div>
 
 <!-- Modal de éxito (overlay local, sin Bootstrap) -->
-<div
-  class="local-overlay"
-  *ngIf="showSuccessModal"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="successTitle"
->
+<div class="local-overlay" *ngIf="showSuccessModal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
   <div class="local-modal">
     <h2 id="successTitle" class="jl-title">🎉 ¡Registro exitoso!</h2>
 
     <p class="jl-msg">
       Gracias por participar en eventos JL. Tu pago será <strong>validado</strong> por el
       equipo de JL. Te avisaremos y podrás ver tus tickets en
-      <strong>“Tus Transacciones”</strong>. 
+      <strong>“Tus Transacciones” el mismo día del sorteo.</strong>
     </p>
 
     <div class="jl-actions">

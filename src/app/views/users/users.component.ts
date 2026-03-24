@@ -35,7 +35,7 @@ export class UsersComponent implements OnInit {
 
   filter: string = "";
   currentPage: number = 1;
-  itemsPerPage: number = 25;
+  itemsPerPage: number = 60;
   collectionSize: number = 0;
 
   modalData: any = {};
@@ -161,7 +161,7 @@ export class UsersComponent implements OnInit {
             return;
           }
           if (!ev.qrEnabled) {
-            alert("Este evento no tiene QR habilitado.");
+            //alert("Este evento no tiene QR habilitado.");
             return;
           }
 

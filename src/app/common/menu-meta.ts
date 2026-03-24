@@ -24,9 +24,15 @@ export const MENU_ITEMS: MenuItemType[] = [
   },
   {
     key: "users",
-    label: "Usuarios",
+    label: "Usuarios Generales",
     icon: "ri-group-line",
     url: "/users",
+  },
+  {
+    key: "unvalidated-users",
+    label: "Usuarios No Validados",
+    icon: "ri-user-forbid-line",
+    url: "/unvalidated-users",
   },
   {
     key: "ticket-generator",

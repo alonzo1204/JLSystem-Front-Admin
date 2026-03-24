@@ -56,8 +56,9 @@ export class AllEventsComponent implements OnInit {
   visibleEvents: any[] = [];
 
   // IDs a ocultar SOLO en UI
-  private readonly EXCLUDED_IDS = new Set<number>([9, 10, 11, 12, 13, 14]);
-
+  private readonly EXCLUDED_IDS = new Set<number>([24]);
+  searchDocumentType: "DNI" | "CE" | null = null;
+  showValidation = false;
   dniForm: FormGroup;
   resultMessage = "";
   codeFound: string | null = null;
@@ -75,10 +76,54 @@ export class AllEventsComponent implements OnInit {
     private clientService: ClientService
   ) {
     this.dniForm = this.fb.group({
-      dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
       eventId: ["", Validators.required],
+      dni: [{ value: "", disabled: true }, Validators.required],
     });
+    
   }
+  onSearchDocumentTypeChange(type: "DNI" | "CE") {
+    this.searchDocumentType = type;
+    this.showValidation = false;
+  
+    const dniControl = this.dniForm.get("dni");
+  
+    dniControl?.reset();
+    dniControl?.enable();
+  }
+  
+
+  onSearchDocumentInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let cleanValue = input.value.replace(/[^0-9]/g, "");
+  
+    if (this.searchDocumentType === "DNI") {
+      cleanValue = cleanValue.slice(0, 8);
+    }
+  
+    if (this.searchDocumentType === "CE") {
+      cleanValue = cleanValue.slice(0, 12);
+    }
+  
+    this.dniForm.get("dni")?.setValue(cleanValue, { emitEvent: false });
+  }
+  
+  
+  isDocumentValid(): boolean {
+    const value: string = this.dniForm.get("dni")?.value || "";
+  
+    if (!this.searchDocumentType) return false;
+  
+    if (this.searchDocumentType === "DNI") {
+      return /^\d{8}$/.test(value);
+    }
+  
+    if (this.searchDocumentType === "CE") {
+      return /^\d{8,12}$/.test(value);
+    }
+  
+    return false;
+  }
+  
 
   ngOnInit(): void {
     this.loadingEvents = true;
@@ -165,7 +210,9 @@ export class AllEventsComponent implements OnInit {
 
   // ====== DNI Form ======
   onSubmit(): void {
-    if (this.dniForm.invalid) return;
+    this.showValidation = true;
+
+    if (this.dniForm.invalid || !this.isDocumentValid()) return;
 
     this.resultMessage = "";
     this.codeFound = null;
@@ -182,7 +229,7 @@ export class AllEventsComponent implements OnInit {
             this.resultMessage = "Usuario no registrado en el evento.";
           } else if (err.status === 403) {
             this.resultMessage =
-              "Gracias por registrarte, tu pago está siendo validado.";
+          "Gracias por registrarte, tu pago está siendo validado.";
           } else {
             this.resultMessage = "Ocurrió un error al consultar tus tickets.";
           }
@@ -194,7 +241,7 @@ export class AllEventsComponent implements OnInit {
         if (res.total === 0) {
           this.resultMessage =
             res.message ||
-            "Gracias por registrarte, tu pago está siendo validado.";
+          "Gracias por registrarte, tu pago está siendo validado.";
           this.codeFound = null;
         } else {
           this.resultMessage = `Tienes ${res.total} ticket(s): ${res.tickets.join(

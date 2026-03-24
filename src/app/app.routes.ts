@@ -34,6 +34,7 @@ import { RegisterClientComponent } from "@views/auth/registerClient/registerClie
 import { VerifyEmailComponent } from "@components/verify-email/verify-email.component";
 import { ProfileComponent } from "@views/profile/profile.component";
 import { QrValidationComponent } from "@views/qr-validation/qr-validation.component";
+import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 
 export const routes: Routes = [
   { path: "", pathMatch: "full", redirectTo: "home" },
@@ -51,6 +52,10 @@ export const routes: Routes = [
   { path: "register", component: RegisterComponent },
   { path: "roulette", component: RouletteComponent },
   { path: "registerPlans", component: RegisterPlansComponent },
+  {
+    path: 'forgot-password',
+    component: ForgotPasswordComponent
+  },
 
   /** 👇 Verificación de email (debe ir ANTES de los shells con path:'') */
   { path: "verify-email", component: VerifyEmailComponent },

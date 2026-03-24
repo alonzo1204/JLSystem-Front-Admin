@@ -16,17 +16,18 @@
       (ngSubmit)="onSubmit()"
       class="row justify-content-center g-2"
     >
+    <!--           [class.is-invalid]="
+            dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
+          " -->
       <div class="col-md-4">
         <input
           type="text"
           class="form-control"
           placeholder="Ingrese su DNI"
           formControlName="dni"
-          [class.is-invalid]="
-            dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
-          "
+
         />
-        <div class="invalid-feedback">Ingrese un DNI válido (8 dígitos).</div>
+        <div class="invalid-feedback">Ingrese un DNI o CE válido.</div>
       </div>
       <div class="col-md-2">
         <button

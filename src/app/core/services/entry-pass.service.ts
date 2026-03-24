@@ -218,17 +218,28 @@ export class EntryPassService {
       ok: boolean;
       status: "UNUSED" | "USED" | "VOID";
       usedAt?: string;
+  
+      // 🔥 AGREGAMOS ESTO
+      event?: EntryPassEvent;
     }>(
       `${this.base}/entry-passes/${encodeURIComponent(code)}/status`,
       this.authHeaders()
     );
   }
-
+  
   redeem(code: string) {
-    return this.http.post<{ ok: true; code: string; usedAt: string }>(
+    return this.http.post<{
+      ok: true;
+      code: string;
+      usedAt: string;
+  
+      // 🔥 AGREGAMOS ESTO
+      event?: EntryPassEvent;
+    }>(
       `${this.base}/entry-passes/${encodeURIComponent(code)}/redeem`,
       {},
       this.authHeaders()
     );
   }
+  
 }

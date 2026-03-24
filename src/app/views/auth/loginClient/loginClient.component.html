@@ -14,13 +14,8 @@
         <label class="form-label">Correo electrónico</label>
         <div class="input-group input-group-neo">
           <span class="input-group-text">📧</span>
-          <input
-            formControlName="email"
-            type="email"
-            class="form-control"
-            placeholder="tucorreo@ejemplo.com"
-            [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
-          />
+          <input formControlName="email" type="email" class="form-control" placeholder="tucorreo@ejemplo.com"
+            [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }" />
         </div>
         <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback d-block">
           <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
@@ -33,14 +28,10 @@
         <label class="form-label">Contraseña</label>
         <div class="input-group input-group-neo">
           <span class="input-group-text">🔒</span>
-          <input
-            formControlName="password"
-            [type]="passwordVisible ? 'text' : 'password'"
-            class="form-control"
-            placeholder="••••••••"
-            [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
-          />
-          <button type="button" class="btn btn-outline-secondary toggle-eye" (click)="passwordVisible = !passwordVisible">
+          <input formControlName="password" [type]="passwordVisible ? 'text' : 'password'" class="form-control"
+            placeholder="••••••••" [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }" />
+          <button type="button" class="btn btn-outline-secondary toggle-eye"
+            (click)="passwordVisible = !passwordVisible">
             {{ passwordVisible ? '🙈' : '👁️' }}
           </button>
         </div>
@@ -76,4 +67,7 @@
       <a routerLink="/signup" class="link-neo fw-semibold">Regístrate aquí</a>
     </p>
   </div>
+
 </section>
+
+

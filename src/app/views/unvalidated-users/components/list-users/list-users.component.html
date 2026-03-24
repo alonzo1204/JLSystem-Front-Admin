@@ -1,0 +1,124 @@
+<div *ngIf="users.length === 0" class="text-muted">
+  No hay usuarios registrados para este evento.
+</div>
+
+<div *ngIf="users.length > 0" class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>DNI</th>
+        <th class="d-flex align-items-center gap-2">
+          <i class="fab fa-whatsapp text-success"></i>
+          Teléfono
+        </th>
+        
+        <th>Ubicación</th>
+        <th>Monto Pagado</th>
+        <!--         <th>Abono Parcial</th> -->
+        <th>Cupos</th>
+        <th>Comprobante</th>
+        <th>Validacion Pago</th>
+        <th>QR</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let user of users"
+        [class.table-warning]="!!user?.amountPaid && !!user?.partialAmountPaid"
+      >
+        <td>{{ user.code }}</td>
+        <td>{{ user.firstName }} {{ user.lastName }}</td>
+        <td>{{ user.dni }}</td>
+        <td>
+          <a 
+            [href]="'https://wa.me/' + user.phone"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ user.phone }}
+          </a>
+        </td>
+        
+        <td>{{ user.location }}</td>
+        <td>S/ {{ user.amountPaid }}</td>
+        <!--         <td>S/ {{ user.partialAmountPaid }}</td> -->
+
+        <td>{{ user.ticketsBought }}</td>
+        <!-- Ver Foto -->
+        <td>
+          <a
+            href="javascript:void(0);"
+            class="link-secondary text-decoration-underline"
+            (click)="openPhoto.emit(user.paymentImage || '')"
+          >
+            Ver Foto
+          </a>
+        </td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div>
+              <input
+                type="checkbox"
+                [id]="'switch-' + user.id"
+                [checked]="user.status"
+                (change)="onToggleStatus(user)"
+                [disabled]="busyIds?.has(user.id!)"
+                data-switch="success"
+              />
+              <label
+                [for]="'switch-' + user.id"
+                [attr.data-on-label]="'Sí'"
+                [attr.data-off-label]="'No'"
+                class="mb-0 d-block"
+              ></label>
+            </div>
+            <div
+              *ngIf="busyIds?.has(user.id!)"
+              class="spinner-border spinner-border-sm text-success"
+              role="status"
+            ></div>
+          </div>
+        </td>
+        <td class="text-nowrap">
+          <!-- Generando... -->
+          <ng-container *ngIf="busyIds?.has(user.id!); else qrCell">
+            <span class="text-muted d-inline-flex align-items-center">
+              <span
+                class="spinner-border spinner-border-sm me-1"
+                role="status"
+              ></span>
+              Generando…
+            </span>
+          </ng-container>
+
+          <!-- Celda QR -->
+          <ng-template #qrCell>
+            <ng-container *ngIf="user.status && user.imgQr; else noQr">
+              <a href="javascript:void(0)" (click)="viewQr.emit(user)"
+                >Ver QR</a
+              >
+            </ng-container>
+            <ng-template #noQr>
+              <span class="text-muted">Sin QR</span>
+            </ng-template>
+          </ng-template>
+        </td>
+        <!-- Acciones -->
+        <td class="text-center">
+          <button class="btn btn-sm btn-soft-primary" (click)="edit.emit(user)">
+            Editar
+          </button>
+          <button
+            class="btn btn-sm btn-soft-danger"
+            (click)="remove.emit(user.id!)"
+          >
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

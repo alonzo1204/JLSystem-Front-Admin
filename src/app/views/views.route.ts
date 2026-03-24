@@ -1,6 +1,7 @@
 import type { Route } from "@angular/router";
 import { EVENTS_ROUTES } from "@views/events/events.route";
 import { USERS_ROUTES } from "@views/users/users.route";
+import { UNVALIDATED_USERS_ROUTES } from "@views/unvalidated-users/users.route";
 import { TICKET_GENERATOR_ROUTE } from "@views/ticketGenerator/ticketGenerator.route";
 import { PRODUCTS_ROUTES } from "@views/products/product.route";
 import { USED_VEHICLES_ROUTES } from "@views/vehicles/vehicles.route";
@@ -18,6 +19,10 @@ export const VIEWS_ROUTES: Route[] = [
   {
     path: "users",
     children: USERS_ROUTES,
+  },
+  {
+    path: "unvalidated-users",
+    children: UNVALIDATED_USERS_ROUTES,
   },
   {
     path: "generador",

@@ -6,27 +6,32 @@
   <div class="page-header">
     <div class="banner-container">
       <!-- Imagen para pantallas grandes -->
-      <img
-        src="assets/img-webp/Flyer_1_JL_Home_horizontal.webp"
-        alt="Banner JL"
-        class="banner-image d-none d-md-block"
-      />
+      <img src="assets/img-webp/Flyer_1_JL_Home_horizontal.webp" alt="Banner JL"
+        class="banner-image d-none d-md-block" />
 
       <!-- Imagen para pantallas pequeñas (celulares) -->
-      <img
-        src="assets/img-webp/Flyer_1_JL_Home_cuadrado.webp"
-        alt="Banner JL móvil"
-        class="banner-image d-block d-md-none"
-      />
+      <img src="assets/img-webp/Flyer_1_JL_Home_cuadrado.webp" alt="Banner JL móvil"
+        class="banner-image d-block d-md-none" />
     </div>
   </div>
-  <!-- Contador -->
+
+  <!-- 📌 FLYER DEL EVENTO (responsive) -->
+  <div class="event-flyer-container">
+    <!-- Desktop -->
+    <img src="assets/img/flyer25.jpeg" class="banner-image d-none d-md-block" alt="Flyer del sorteo" />
+
+    <!-- Mobile -->
+    <img src="assets/img/flyer25.jpeg" class="banner-image d-block d-md-none" alt="Flyer móvil del sorteo" />
+  </div>
+
+  <!-- 📌 CONTADOR -->
   <div class="countdown-container">
-    <!-- Nombre del evento -->
     <h1 class="fw-bold mb-2 fs-4 mt-3 fs-5 fw-bold available-text">
       {{ eventInfo?.name || "Sorteo" }}
     </h1>
+
     <div class="countdown-title">EMPIEZA EN:</div>
+
     <div class="d-flex justify-content-center gap-2">
       <div class="countdown-box">
         <span class="number">{{ days }}</span>
@@ -46,22 +51,25 @@
       </div>
     </div>
 
-    <p class="mt-3 fs-5 fw-bold available-text">
+<!--     <p class="mt-3 fs-5 fw-bold available-text">
       Tickets disponibles:
       <strong>{{ animatedDisponibles }}</strong> /
       {{ animatedTotal }}
-    </p>
+    </p> -->
 
-    <!-- ✅ Botón para comprar -->
-    <a
-      *ngIf="eventInfo"
-      [routerLink]="['/register']"
-      [queryParams]="{ eventId: eventInfo?.id }"
-      class="btn btn-lg btn-danger animate-fade delay-2"
-      style="font-size: 1.1rem"
-    >
+    <a *ngIf="eventInfo" [routerLink]="['/register']" [queryParams]="{ eventId: eventInfo?.id }"
+      class="mt-3 btn btn-lg btn-danger animate-fade delay-2" style="font-size: 1.1rem">
       Adquiere tu Ticket desde aquí
     </a>
+  </div>
+
+    <!-- 📌 FLYER DEL EVENTO PROXIMO -->
+  <div class="event-flyer-container">
+    <!-- Desktop -->
+    <img src="assets/img/flyer_proximamente.png" class="banner-image d-none d-md-block" alt="Flyer del sorteo" />
+
+    <!-- Mobile -->
+    <img src="assets/img/flyer_proximamente_cuadrado.png" class="banner-image d-block d-md-none" alt="Flyer móvil del sorteo" />
   </div>
 
   <!-- Carrusel responsive duplicado con hover -->
@@ -88,7 +96,7 @@
       </header>
 
       <!-- Beneficios -->
-      <ul class="subs-benefits mt-4" role="list" >
+      <ul class="subs-benefits mt-4" role="list">
         <li class="benefit">🏆 Premios y recompensas mensuales</li>
         <li class="benefit">🎟️ Acceso anticipado a eventos y preventas</li>
         <li class="benefit">🛍️ Descuentos en marcas aliadas</li>
@@ -104,39 +112,39 @@
       </ul>
 
       <!-- Resumen 4 planes -->
-<div class="subs-tiers moto">
-  <article class="tier tier--rider">
-    <header class="tier__hdr">
-      <span class="tier__chip">125cc</span>
-      <h3 class="tier__name">Rider Esencial</h3>
-    </header>
-    <p class="tier__tagline">Arranca la ruta.   🏁</p>
-  </article>
+      <div class="subs-tiers moto">
+        <article class="tier tier--rider">
+          <header class="tier__hdr">
+            <span class="tier__chip">125cc</span>
+            <h3 class="tier__name">Rider Esencial</h3>
+          </header>
+          <p class="tier__tagline">Arranca la ruta. 🏁</p>
+        </article>
 
-  <article class="tier tier--street">
-    <header class="tier__hdr">
-      <span class="tier__chip">300cc</span>
-      <h3 class="tier__name">Pro Street</h3>
-    </header>
-    <p class="tier__tagline">Más torque en premios. ⚙️</p>
-  </article>
+        <article class="tier tier--street">
+          <header class="tier__hdr">
+            <span class="tier__chip">300cc</span>
+            <h3 class="tier__name">Pro Street</h3>
+          </header>
+          <p class="tier__tagline">Más torque en premios. ⚙️</p>
+        </article>
 
-  <article class="tier tier--touring">
-    <header class="tier__hdr">
-      <span class="tier__chip">600cc</span>
-      <h3 class="tier__name">Élite Touring</h3>
-    </header>
-    <p class="tier__tagline">Kilómetros de exclusividad. 🛣️</p>
-  </article>
+        <article class="tier tier--touring">
+          <header class="tier__hdr">
+            <span class="tier__chip">600cc</span>
+            <h3 class="tier__name">Élite Touring</h3>
+          </header>
+          <p class="tier__tagline">Kilómetros de exclusividad. 🛣️</p>
+        </article>
 
-  <article class="tier tier--superbike">
-    <header class="tier__hdr">
-      <span class="tier__chip">1000cc</span>
-      <h3 class="tier__name">Superbike</h3>
-    </header>
-    <p class="tier__tagline">Velocidad máxima. ⚡️</p>
-  </article>
-</div>
+        <article class="tier tier--superbike">
+          <header class="tier__hdr">
+            <span class="tier__chip">1000cc</span>
+            <h3 class="tier__name">Superbike</h3>
+          </header>
+          <p class="tier__tagline">Velocidad máxima. ⚡️</p>
+        </article>
+      </div>
 
 
       <!-- CTA centrado -->
@@ -159,20 +167,11 @@
     <div class="social-banner">
       <h2>¡SÉ PARTE DEL RIDE! DESCUBRE TODO LO NUEVO QUE TENEMOS PARA TI 🏍️</h2>
       <div class="social-icons">
-        <a href="https://www.instagram.com/jl_vz28/" target="_blank"
-          ><i class="fab fa-instagram"></i
-        ></a>
-        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank"
-          ><i class="fab fa-tiktok"></i
-        ></a>
-        <a
-          href="https://www.facebook.com/profile.php?id=100067511791778"
-          target="_blank"
-          ><i class="fab fa-facebook"></i
-        ></a>
-        <a href="https://www.youtube.com/@jl_vz28" target="_blank"
-          ><i class="fab fa-youtube"></i
-        ></a>
+        <a href="https://www.instagram.com/jl_vz28/" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank"><i class="fab fa-tiktok"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank"><i
+            class="fab fa-facebook"></i></a>
+        <a href="https://www.youtube.com/@jl_vz28" target="_blank"><i class="fab fa-youtube"></i></a>
       </div>
     </div>
   </div>

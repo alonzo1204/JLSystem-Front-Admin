@@ -34,7 +34,7 @@ export class CodeByDniComponent implements OnInit {
     private userService: UserService
   ) {
     this.dniForm = this.fb.group({
-      dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
+      dni: ["", [Validators.required, Validators.pattern(/^\d{9}$/)]],
     });
   }
 

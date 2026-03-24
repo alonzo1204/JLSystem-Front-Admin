@@ -1,4 +1,5 @@
 export interface User {
+  documentType: 'DNI',
   id?: number;
   firstName: string;
   lastName: string;

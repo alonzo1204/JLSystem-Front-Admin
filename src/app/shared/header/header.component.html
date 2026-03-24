@@ -100,117 +100,96 @@
             >Preguntas Frecuentes?</a
           >
         </li>
-        <li class="nav-item d-flex align-items-center">
-          <!-- Bloque de redes sociales + botón -->
-          <div class="d-flex flex-column align-items-center me-3">
-            <div class="d-flex mb-2">
-              <a
-                class="nav-link p-0 me-2"
-                href="https://www.tiktok.com/@jloficial1.0"
-                target="_blank"
-              >
-                <i class="fab fa-tiktok"></i>
-              </a>
-              <a
-                class="nav-link p-0 me-2"
-                href="https://www.facebook.com/profile.php?id=100067511791778"
-                target="_blank"
-              >
-                <i class="fab fa-facebook-square"></i>
-              </a>
-              <a
-                class="nav-link p-0 me-2"
-                href="https://www.instagram.com/jl_vz28/"
-                target="_blank"
-              >
-                <i class="fab fa-instagram"></i>
-              </a>
-              <a
-                class="nav-link p-0"
-                href="https://www.youtube.com/@jl_vz28"
-                target="_blank"
-              >
-                <i class="fab fa-youtube"></i>
-              </a>
-            </div>
-            <a
-              *ngIf="!isLoggedIn"
-              class="btn btn-register btn-sm mt-2 d-none d-lg-block"
-              [routerLink]="['/signup']"
-            >
-              Regístrate
-            </a>
-          </div>
-        </li>
-        <li class="nav-item">
-          <!-- Si está logueado -->
-          <div
-            *ngIf="isLoggedIn; else loginLink"
-            class="dropdown"
-            [class.show]="userDropdownOpen"
-          >
-            <a
-              class="nav-link dropdown-toggle"
-              role="button"
-              (click)="userDropdownOpen = !userDropdownOpen"
-              [attr.aria-expanded]="userDropdownOpen"
-            >
-              <i class="fas fa-user-circle"></i>
-              {{ firstNameOnly }} {{ lastNameOnly }}
-            </a>
-            <ul
-              class="dropdown-menu dropdown-menu-start"
-              [class.show]="userDropdownOpen"
-            >
-              <li>
-                <a class="dropdown-item" [routerLink]="['/profile']"
-                  >Mi perfil</a
-                >
-              </li>
-              <li><hr class="dropdown-divider" /></li>
-              <li>
-                <a class="dropdown-item" (click)="logout()">Cerrar sesión</a>
-              </li>
-            </ul>
-          </div>
+<!-- Redes sociales + botones (escritorio) -->
+<li class="nav-item d-flex align-items-center">
+  <div class="d-flex flex-column align-items-center me-3">
+    <div class="d-flex mb-2">
+      <a class="nav-link p-0 me-2" href="https://www.tiktok.com/@jloficial1.0" target="_blank">
+        <i class="fab fa-tiktok"></i>
+      </a>
+      <a class="nav-link p-0 me-2" href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank">
+        <i class="fab fa-facebook-square"></i>
+      </a>
+      <a class="nav-link p-0 me-2" href="https://www.instagram.com/jl_vz28/" target="_blank">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a class="nav-link p-0" href="https://www.youtube.com/@jl_vz28" target="_blank">
+        <i class="fab fa-youtube"></i>
+      </a>
+    </div>
 
-          <!-- Si NO está logueado -->
-          <ng-template #loginLink>
-            <a
-              class="nav-link d-none d-lg-block"
-              [routerLink]="['/login']"
-              style="
-                font-size: 0.95rem;
-                font-weight: 500;
-                color: #fff;
-                white-space: nowrap;
-              "
-            >
-              Iniciar Sesión
-            </a>
-          </ng-template>
-        </li>
-        <!-- Bloque de registro/login solo en responsive -->
-        <li class="nav-item d-lg-none w-100">
-          <div class="auth-buttons d-flex justify-content-center w-100 mt-3">
-            <a
-              *ngIf="!isLoggedIn"
-              class="btn btn-danger btn-sm me-2 flex-fill"
-              [routerLink]="['/signup']"
-              style="border-radius: 20px; font-weight: bold"
-            >
-              Regístrate
-            </a>
-            <a
-              *ngIf="!isLoggedIn"
-              class="btn btn-outline-light btn-sm flex-fill"
-              [routerLink]="['/login']"
-              style="border-radius: 20px; font-weight: bold"
-            >
-              Iniciar Sesión
-            </a>
-          </div>
-        </li>
+    <!-- Grupo de botones (solo desktop) -->
+    <div class="jl-buttons-desktop d-none d-lg-flex mt-2">
+      <a
+        *ngIf="!isLoggedIn"
+        class="btn-jl-register me-2"
+        [routerLink]="['/signup']"
+      >
+        Regístrate
+      </a>
+
+      <a
+        *ngIf="!isLoggedIn"
+        class="btn-jl-login"
+        [routerLink]="['/login']"
+      >
+        Iniciar Sesión
+      </a>
+    </div>
+
+  </div>
+</li>
+
+<!-- Bloque de usuario logueado -->
+<li class="nav-item">
+  <div
+    *ngIf="isLoggedIn; else loginLink"
+    class="dropdown"
+    [class.show]="userDropdownOpen"
+  >
+    <a
+      class="nav-link dropdown-toggle"
+      role="button"
+      (click)="userDropdownOpen = !userDropdownOpen"
+      [attr.aria-expanded]="userDropdownOpen"
+    >
+      <i class="fas fa-user-circle"></i>
+      {{ firstNameOnly }} {{ lastNameOnly }}
+    </a>
+    <ul class="dropdown-menu dropdown-menu-start" [class.show]="userDropdownOpen">
+      <li><a class="dropdown-item" [routerLink]="['/profile']">Mi perfil</a></li>
+      <li><hr class="dropdown-divider" /></li>
+      <li><a class="dropdown-item" (click)="logout()">Cerrar sesión</a></li>
+    </ul>
+  </div>
+
+  <!-- Si NO está logueado en desktop -->
+  <ng-template #loginLink>
+    <!-- se oculta porque ya tenemos botones arriba -->
+  </ng-template>
+</li>
+
+<!-- Bloque de botones (solo responsive) -->
+<li class="nav-item d-lg-none w-100">
+  <div class="auth-buttons d-flex justify-content-center w-100 mt-3">
+    <a
+      *ngIf="!isLoggedIn"
+      class="btn-jl-register flex-fill me-2"
+      [routerLink]="['/signup']"
+    >
+      Regístrate
+    </a>
+    <a
+      *ngIf="!isLoggedIn"
+      class="btn-jl-login flex-fill"
+      [routerLink]="['/login']"
+    >
+      Iniciar Sesión
+    </a>
+  </div>
+</li>
+
+
       </ul>
     </div>
   </div>

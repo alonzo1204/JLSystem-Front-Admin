@@ -1,87 +1,66 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h4 class="card-title mb-0">Validación de QR</h4>
+
     <div class="d-flex align-items-center gap-2">
       <div class="form-check form-switch m-0">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          id="soundSwitch"
-          [(ngModel)]="soundEnabled"
-        />
-        <label class="form-check-label" for="soundSwitch">
-          Sonido
-        </label>
+        <input class="form-check-input" type="checkbox" id="soundSwitch" [(ngModel)]="soundEnabled" />
+        <label class="form-check-label" for="soundSwitch">Sonido</label>
       </div>
     </div>
   </div>
 
   <div class="card-body">
-    <!-- Controles superiores -->
+    <!-- Cámara + linterna -->
     <div class="row g-2 align-items-end mb-3">
-      <!-- Selector de cámara -->
       <div class="col-sm-6 col-md-7">
         <label class="form-label">Cámara</label>
-        <select
-          class="form-select"
-          [ngModel]="currentDevice?.deviceId"
-          (ngModelChange)="onDeviceChange($event)"
-          [disabled]="!devices.length"
-        >
+
+        <select class="form-select" [ngModel]="currentDevice?.deviceId" (ngModelChange)="onDeviceChange($event)"
+          [disabled]="!devices.length">
           <option *ngFor="let d of devices" [value]="d.deviceId">
-            {{ d.label || 'Dispositivo de cámara' }}
+            {{ d.label || "Dispositivo de cámara" }}
           </option>
         </select>
+
         <small class="text-muted">
-          {{ devices.length ? '' : 'Detectando…' }}
+          {{ devices.length ? "" : "Detectando…" }}
         </small>
       </div>
 
-      <!-- Linterna -->
       <div class="col-sm-6 col-md-5">
         <label class="form-label d-block">Linterna</label>
-        <button
-          class="btn"
-          [ngClass]="torchEnabled ? 'btn-warning' : 'btn-outline-secondary'"
-          (click)="toggleTorch()"
-          [disabled]="!torchSupported"
-        >
+        <button class="btn" [ngClass]="torchEnabled ? 'btn-warning' : 'btn-outline-secondary'" (click)="toggleTorch()"
+          [disabled]="!torchSupported">
           <i class="mdi mdi-flashlight"></i>
-          {{ torchSupported ? (torchEnabled ? 'Apagar' : 'Encender') : 'No compatible' }}
+          {{
+          torchSupported
+          ? torchEnabled
+          ? "Apagar"
+          : "Encender"
+          : "No compatible"
+          }}
         </button>
       </div>
     </div>
 
     <!-- Scanner -->
     <div class="ratio ratio-4x3 mb-3 border rounded overflow-hidden">
-      <zxing-scanner
-        #scanner
-        [device]="currentDevice"
-        [torch]="torchEnabled"
-        (permissionResponse)="onPermissionResponse($event)"
-        (camerasFound)="onCamerasFound($event)"
-        (camerasNotFound)="onCamerasNotFound()"
-        (scanSuccess)="onScanSuccess($event)"
-      ></zxing-scanner>
+      <zxing-scanner #scanner [device]="currentDevice" [torch]="torchEnabled"
+        (permissionResponse)="onPermissionResponse($event)" (camerasFound)="onCamerasFound($event)"
+        (camerasNotFound)="onCamerasNotFound()" (scanSuccess)="onScanSuccess($event)"></zxing-scanner>
     </div>
 
     <!-- Validación manual -->
     <div class="row g-2 align-items-end">
       <div class="col-md-8">
         <label class="form-label">Validación manual</label>
-        <input
-          class="form-control"
-          placeholder="Pega / escribe el código del QR (p.ej. EVT-79SS0T-XXXX...)"
-          [(ngModel)]="manualCode"
-          (keyup.enter)="validateCode()"
-        />
+        <input class="form-control" placeholder="Pega / escribe el código del QR" [(ngModel)]="manualCode"
+          (keyup.enter)="validateCode()" />
       </div>
+
       <div class="col-md-4">
-        <button
-          class="btn btn-primary w-100"
-          (click)="validateCode()"
-          [disabled]="validating || !manualCode.trim()"
-        >
+        <button class="btn btn-primary w-100" (click)="validateCode()" [disabled]="validating || !manualCode.trim()">
           <span *ngIf="validating" class="spinner-border spinner-border-sm me-2"></span>
           Validar código
         </button>
@@ -95,19 +74,29 @@
   <div class="modal-filled" [ngClass]="modalBgClass">
     <div class="modal-header">
       <h5 class="modal-title">{{ modalTitle }}</h5>
-      <button
-        type="button"
-        class="btn-close"
-        [ngClass]="modalBgClass.includes('text-white') ? 'btn-close-white' : ''"
-        aria-label="Close"
-        (click)="closeFeedback()"
-      ></button>
+
+      <button type="button" class="btn-close" [ngClass]="modalBgClass.includes('text-white') ? 'btn-close-white' : ''"
+        aria-label="Close" (click)="closeFeedback()"></button>
     </div>
+
     <div class="modal-body">
+      <!-- Imagen del evento -->
+      <div class="text-center mb-3" *ngIf="eventImage">
+        <img [src]="eventImage" class="event-logo-modal" alt="Logo del evento" />
+      </div>
+
       <p class="mb-0">{{ modalMsg }}</p>
+
+      <!-- Info del evento -->
+      <p class="mt-2 fw-bold" *ngIf="eventName">
+        Evento: {{ eventName }}
+      </p>
     </div>
+
     <div class="modal-footer">
-      <button type="button" class="btn btn-light" (click)="closeFeedback()">Cerrar</button>
+      <button type="button" class="btn btn-light" (click)="closeFeedback()">
+        Cerrar
+      </button>
     </div>
   </div>
 </ng-template>

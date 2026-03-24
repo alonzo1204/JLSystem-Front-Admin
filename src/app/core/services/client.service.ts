@@ -181,4 +181,14 @@ export class ClientService {
     const data = localStorage.getItem('clientData');
     return data ? JSON.parse(data) : null;
   }
+
+  // ---------- Recuperar contraseña (público) ----------
+requestPasswordReset(body: { email: string; dni: string }) {
+  return this.http.post(
+    `${this.apiUrl}/forgot-password`,
+    body,
+    { headers: this.buildHeaders("none") } // ⬅️ no requiere autenticación
+  );
+}
+
 }

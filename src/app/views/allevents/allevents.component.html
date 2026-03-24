@@ -29,106 +29,144 @@
     </div>
 
     <!-- SIN EVENTOS -->
-    <div
-      *ngIf="!loadingEvents && visibleEvents.length === 0"
-      class="text-muted text-center"
-    >
+    <div *ngIf="!loadingEvents && visibleEvents.length === 0" class="text-muted text-center">
       No hay eventos disponibles.
     </div>
 
     <!-- CON EVENTOS -->
     <div class="event-grid" *ngIf="!loadingEvents && visibleEvents.length > 0">
-      <a
-        class="event-card"
-        *ngFor="let event of visibleEvents; index as i"
-        [style.--i]="i"
-        [routerLink]="['/register']"
-        [queryParams]="{ eventId: event.id }"
-      >
-        <img
-          [src]="event.imageUrl || 'assets/img-webp/placeholder.webp'"
-          [alt]="event.name || 'Evento JL'"
-        />
+      <a class="event-card" *ngFor="let event of visibleEvents; index as i" [style.--i]="i" [routerLink]="['/register']"
+        [queryParams]="{ eventId: event.id }">
+        <img [src]="event.imageUrl || 'assets/img-webp/placeholder.webp'" [alt]="event.name || 'Evento JL'" />
       </a>
     </div>
   </section>
 
-  <section
-    class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5"
-  >
+  <section class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5">
     <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
       ¡Consulta tu Código de Usuario desde Aquí!
     </h1>
-
+  
     <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">
-      <h4 class="text-center mb-4">Consultar Código por DNI/CE</h4>
-
-      <form
-        [formGroup]="dniForm"
-        (ngSubmit)="onSubmit()"
-        class="row g-3 align-items-center justify-content-center"
-      >
-        <div class="col-md-7 col-12">
+  
+      <form [formGroup]="dniForm" (ngSubmit)="onSubmit()" class="w-100">
+  
+        <!-- SELECT EVENTO -->
+        <div class="mb-4 text-center">
+          <label class="form-label d-block mb-2">Evento</label>
+  
           <select
-            class="dni-select"
+            class="dni-select mx-auto"
+            style="max-width: 520px"
             formControlName="eventId"
-            [class.is-invalid]="
-              dniForm.get('eventId')?.invalid && dniForm.get('eventId')?.touched
-            "
+            [class.is-invalid]="dniForm.get('eventId')?.invalid && showValidation"
           >
-            <option value="" disabled selected>Seleccione un evento</option>
+            <option value="" disabled>Seleccione un evento</option>
             <option *ngFor="let ev of visibleEvents" [value]="ev.id">
               {{ ev.name }}
             </option>
           </select>
-          <div class="invalid-feedback text-start">
+  
+          <div
+            class="invalid-feedback d-block text-center"
+            *ngIf="showValidation && dniForm.get('eventId')?.invalid"
+          >
             Debe seleccionar un evento.
           </div>
         </div>
-
-        <div class="col-md-7">
-          <input
-            type="text"
-            class="form-control dni-input"
-            placeholder="Ingrese su DNI"
-            formControlName="dni"
-            [class.is-invalid]="
-              dniForm.get('dni')?.invalid && dniForm.get('dni')?.touched
-            "
-          />
-          <div class="invalid-feedback text-start">
-            Ingrese un DNI válido (8 dígitos).
+  
+        <!-- TIPO DOCUMENTO -->
+        <div class="mb-3 text-center">
+          <label class="form-label d-block mb-2">Tipo de documento</label>
+  
+          <div class="d-flex justify-content-center gap-4 align-items-center">
+            <div class="form-check d-flex align-items-center gap-0">
+              <input
+                class="form-check-input"
+                type="radio"
+                id="searchDniEvent"
+                name="searchDocumentTypeEvent"
+                [checked]="searchDocumentType === 'DNI'"
+                (change)="onSearchDocumentTypeChange('DNI')"
+              />
+              <label class="form-check-label mb-0 mr-5" for="searchDniEvent">
+                DNI
+              </label>
+            </div>
+  
+            <div class="form-check d-flex align-items-center gap-0">
+              <input
+                class="form-check-input"
+                type="radio"
+                id="searchCeEvent"
+                name="searchDocumentTypeEvent"
+                [checked]="searchDocumentType === 'CE'"
+                (change)="onSearchDocumentTypeChange('CE')"
+              />
+              <label class="form-check-label mb-0" for="searchCeEvent">
+                Carné de Extranjería
+              </label>
+            </div>
           </div>
         </div>
-
-        <div class="col-md-4">
-          <button
-            class="btn dni-btn btn-lg w-100 animate-fade delay-2"
-            type="submit"
-            [disabled]="loading || dniForm.invalid"
-          >
-            {{ loading ? "Buscando..." : "Buscar Código" }}
-          </button>
+  
+        <!-- INPUT DNI / CE -->
+        <div class="mb-3 d-flex justify-content-center">
+          <div style="width: 100%; max-width: 520px">
+            <input
+              type="text"
+              class="form-control dni-input text-center"
+              [disabled]="!searchDocumentType"
+              [placeholder]="
+                searchDocumentType === 'DNI'
+                  ? 'Ingrese su DNI (8 dígitos)'
+                  : 'Ingrese su CE (8 a 12 dígitos)'
+              "
+              formControlName="dni"
+              inputmode="numeric"
+              autocomplete="off"
+              (input)="onSearchDocumentInput($event)"
+            />
+  
+            <div
+              class="invalid-feedback d-block text-center"
+              *ngIf="showValidation && !isDocumentValid()"
+            >
+              {{
+                searchDocumentType === 'DNI'
+                  ? 'El DNI debe tener exactamente 8 dígitos'
+                  : 'El CE debe tener entre 8 y 12 dígitos'
+              }}
+            </div>
+          </div>
         </div>
+  
+        <!-- BOTÓN -->
+        <div class="d-flex justify-content-center">
+          <div style="width: 100%; max-width: 520px">
+            <button
+              class="btn dni-btn btn-lg w-100"
+              type="submit"
+              [disabled]="loading || dniForm.invalid || !isDocumentValid()"
+            >
+              {{ loading ? 'Buscando...' : 'Buscar Código' }}
+            </button>
+          </div>
+        </div>
+  
       </form>
-
+  
+      <!-- RESULTADOS -->
       <div class="text-center mt-3">
         <span
           *ngIf="resultMessage"
           class="dni-result-message d-block mb-3"
-          [ngClass]="{
-            'text-success': codeFound,
-            'text-danger': !codeFound
-          }"
+          [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }"
         >
           {{ resultMessage }}
         </span>
-
-        <!-- Mostrar tickets como badges si hay -->
-        <div
-          *ngIf="codeFound"
-          class="d-flex flex-wrap justify-content-center gap-2"
-        >
+  
+        <div *ngIf="codeFound" class="d-flex flex-wrap justify-content-center gap-2">
           <span
             *ngFor="let ticket of codeFound.split(',')"
             class="badge fs-6 px-3 py-2"
@@ -138,8 +176,10 @@
           </span>
         </div>
       </div>
+  
     </div>
   </section>
+  
 
   <app-footer></app-footer>
 </div>

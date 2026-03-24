@@ -1,0 +1,22 @@
+/* --- FIX GLOBAL PARA PERMITIR ESCRIBIR --- */
+
+/* Desactiva blur y sombras solo dentro del login */
+:host ::ng-deep .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: rgba(0,0,0,0.55) !important; /* normal */
+    z-index: 1050 !important; /* debajo del modal */
+  }
+  
+  /* Asegura que el modal esté por encima del backdrop */
+  :host ::ng-deep .modal {
+    z-index: 1060 !important;
+    position: relative !important;
+  }
+  
+  /* Asegura que el contenido esté totalmente arriba */
+  :host ::ng-deep .modal-dialog {
+    z-index: 1070 !important;
+    position: relative !important;
+  }
+  
