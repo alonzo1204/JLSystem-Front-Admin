@@ -8,41 +8,43 @@ import {
 
 @Injectable({ providedIn: "root" })
 export class FirebaseStorageService {
-  constructor(private storage: Storage) {}
+  constructor(private storage: Storage) { }
 
   /**
    * Sube imágenes: convierte a WebP, comprime y valida tipo.
    * (Se mantiene igual para productos, vehículos, JL, etc.)
    */
   async uploadImage(file: File, folder: string = "JL"): Promise<string> {
-    const maxSize = 5 * 1024 * 1024; // 5MB
+    const maxSize = 15 * 1024 * 1024; // 15MB
 
-    // Validar tipo (tolerar HEIC/HEIF)
-    if (
-      file.type &&
-      !file.type.startsWith("image/") &&
-      !/heic|heif/i.test(file.name)
-    ) {
-      throw new Error("Solo se permiten archivos de imagen.");
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/jpg",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error("Formato no permitido.");
     }
 
-    // Convertir a WebP con fallback para iOS/HEIC
-    const webpFile = await this.convertToWebP(file, maxSize);
-
-    if (webpFile.size > maxSize) {
-      throw new Error("La imagen comprimida supera los 5MB.");
+    if (file.size > maxSize) {
+      throw new Error("La imagen supera los 15MB.");
     }
 
-    // Sanitizar carpeta y nombre
     const safeFolder = this.slugifyFolder(folder).slice(0, 40) || "JL";
     const baseName = this.slugifyBaseName(file.name).slice(0, 24) || "img";
     const shortId = this.shortId();
-    const fileName = `${baseName}-${shortId}.webp`;
+
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+
+    const fileName = `${baseName}-${shortId}.${extension}`;
     const objectPath = `public/${safeFolder}/${fileName}`;
 
     const storageRef = ref(this.storage, objectPath);
-    await uploadBytes(storageRef, webpFile, {
-      contentType: "image/webp",
+
+    await uploadBytes(storageRef, file, {
+      contentType: file.type,
       cacheControl: "public, max-age=2592000, immutable",
     });
 

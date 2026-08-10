@@ -90,16 +90,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    // limpia sesión unificada
+
     localStorage.removeItem('token');
     localStorage.removeItem('role');
     localStorage.removeItem('clientData');
-    // compat viejo
     localStorage.removeItem('clientToken');
 
     this.isLoggedIn = false;
     this.clientData = {};
-    this.isCollapsed = true;
 
     this.router.navigate(['/home']);
   }
@@ -112,5 +110,5 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return (this.clientData.lastName || '').split(' ')[0] || '';
   }
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) { }
 }

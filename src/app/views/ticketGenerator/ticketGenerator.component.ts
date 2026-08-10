@@ -10,11 +10,13 @@ import { Event } from "@/app/models/event.model";
 import { FormsModule } from "@angular/forms";
 import { NgForOf, NgIf } from "@angular/common";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
+import { EmailCampaignMonitorComponent } from "./email-campaign-monitor/email-campaign-monitor.component";
 
 @Component({
   selector: "app-ticket-generator",
   templateUrl: "./ticketGenerator.component.html",
-  imports: [FormsModule, NgIf, NgForOf],
+  imports: [FormsModule, NgIf, NgForOf, EmailCampaignMonitorComponent
+  ],
   styleUrls: ["./ticketGenerator.component.scss"],
 })
 export class TicketGeneratorComponent implements OnInit {
@@ -22,7 +24,7 @@ export class TicketGeneratorComponent implements OnInit {
   selectedEventId: number | null = null;
   numbersPerTicket: number = 0;
   hasMinimumForRaffle = false;
-
+  showCampaignMonitor = false;
   isLoading = false;
   result: GenerateRaffleNumbersResponse | null = null;
 
@@ -34,7 +36,7 @@ export class TicketGeneratorComponent implements OnInit {
     private raffleService: RaffleNumberService,
     private eventService: EventService,
     private modalService: NgbModal
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.eventService.getEventList().subscribe({
@@ -54,6 +56,7 @@ export class TicketGeneratorComponent implements OnInit {
     if (!this.selectedEventId) return;
 
     this.isLoading = true;
+
     const payload = {
       eventId: this.selectedEventId,
       numbersPerTicket: this.numbersPerTicket,
@@ -87,7 +90,7 @@ export class TicketGeneratorComponent implements OnInit {
       this.numbersPerTicket = selected.ticketsPerSlot;
       this.result = null;
       this.loadRaffleNumbers(selectedId);
-      this.checkIfHasMinimum(selectedId); //
+      this.checkIfHasMinimum(selectedId);
     }
   }
 
@@ -104,7 +107,7 @@ export class TicketGeneratorComponent implements OnInit {
     });
   }
 
-  loadRaffleNumbers(eventId: number) {
+  loadRaffleNumbers(eventId: number): void {
     this.raffleService.getRaffleNumbers(eventId).subscribe({
       next: (res) => {
         const grouped: { [dni: string]: GroupedTickets } = {};
@@ -115,9 +118,11 @@ export class TicketGeneratorComponent implements OnInit {
               dni: item.dni,
               name: item.name,
               code: item.code,
+              emails: item.emails ?? [],
               numbers: [],
             };
           }
+
 
           grouped[item.dni].numbers.push(item.number);
         }
@@ -131,5 +136,35 @@ export class TicketGeneratorComponent implements OnInit {
   downloadRaffleExcel(): void {
     if (!this.selectedEventId) return;
     this.raffleService.downloadRaffleNumbersExcel(this.selectedEventId);
+  }
+
+  openCampaignMonitor(): void {
+
+    if (!this.selectedEventId) {
+
+      return;
+
+    }
+
+    const modalRef = this.modalService.open(
+
+      EmailCampaignMonitorComponent,
+
+      {
+
+        fullscreen: true,
+
+        backdrop: "static",
+
+        keyboard: false,
+
+        scrollable: true
+
+      }
+
+    );
+
+    modalRef.componentInstance.eventId = this.selectedEventId;
+
   }
 }

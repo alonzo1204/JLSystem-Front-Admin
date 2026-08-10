@@ -118,8 +118,8 @@
                 </div>
 
                 <div class="combo-qr-grid mt-4">
-         <!--          <img src="assets/img-webp/Qr_JL_Yape.webp" alt="QR Yape Combo JL" /> -->
-        <!--           <img src="assets/img-webp/Qr_JL_Plin.webp" alt="QR Plin Combo JL" /> -->
+                  <!--          <img src="assets/img-webp/Qr_JL_Yape.webp" alt="QR Yape Combo JL" /> -->
+                  <!--           <img src="assets/img-webp/Qr_JL_Plin.webp" alt="QR Plin Combo JL" /> -->
                 </div>
 
                 <p class="text-light fs-6 mt-3 opacity-75 text-center">
@@ -275,52 +275,23 @@
                 </div>
 
                 <!-- Nombre + Apellido -->
-                <div class="row mb-3">
-                  <div class="col">
-                    <input type="text" class="form-control" placeholder="Nombres" [(ngModel)]="user.firstName"
-                      name="firstName" />
-                  </div>
-                  <div class="col">
-                    <input type="text" class="form-control" placeholder="Apellidos" [(ngModel)]="user.lastName"
-                      name="lastName" />
-                  </div>
+                <div class="mb-3">
+                  <input type="text" class="form-control" placeholder="Nombres y Apellidos" [(ngModel)]="user.firstName"
+                    name="firstName">
                 </div>
 
-                <!-- Ubicación: Departamento / Provincia / Distrito EN UNA SOLA FILA -->
-                <div class="row g-3 align-items-end mb-3">
-                  <div class="col-12 col-md-4">
-                    <label class="form-label">Departamento</label>
-                    <select class="form-select" [ngModel]="selectedDeptCode" (ngModelChange)="onDeptChange($event)"
-                      name="dept">
-                      <option [ngValue]="''" disabled>Departamento</option>
-                      <option *ngFor="let d of departments" [ngValue]="d.code">
-                        {{ d.name }}
-                      </option>
-                    </select>
-                  </div>
-
-                  <div class="col-12 col-md-4">
-                    <label class="form-label">Provincia</label>
-                    <select class="form-select" [disabled]="!selectedDeptCode" [ngModel]="selectedProvCode"
-                      (ngModelChange)="onProvChange($event)" name="prov">
-                      <option [ngValue]="''" disabled>Provincia</option>
-                      <option *ngFor="let p of provinces" [ngValue]="p.code">
-                        {{ p.name }}
-                      </option>
-                    </select>
-                  </div>
-
-                  <div class="col-12 col-md-4">
-                    <label class="form-label">Distrito</label>
-                    <select class="form-select" [disabled]="!selectedProvCode" [ngModel]="selectedDistCode"
-                      (ngModelChange)="onDistChange($event)" name="dist">
-                      <option [ngValue]="''" disabled>Distrito</option>
-                      <option *ngFor="let d of districts" [ngValue]="d.code">
-                        {{ d.name }}
-                      </option>
-                    </select>
-                  </div>
+                <!-- Correo -->
+                <div class="mb-3">
+                  <input type="email" style="font-size: 16px;" class="form-control" placeholder="Correo electrónico"
+                    [(ngModel)]="user.email" name="email" autocomplete="email" />
+                  <small class="text-danger" *ngIf="
+        showValidation &&
+        !user.email?.trim()
+      ">
+                    El correo electrónico es obligatorio
+                  </small>
                 </div>
+
 
                 <!-- Tipo de pago (oculto por ahora según tu lógica) -->
                 <div class="mb-3 d-none">
@@ -369,9 +340,100 @@
                   </div>
                 </div>
 
-                <!-- Imagen comprobante -->
-                <div class="mb-3">
-                  <input type="file" class="form-control" accept="image/*" (change)="onFileSelected($event)" />
+                <!-- ====================================== -->
+                <!-- GUIA SUPERIOR -->
+                <!-- ====================================== -->
+
+                <div class="upload-guide">
+
+                  <div class="guide-wrapper">
+                    <!-- NINJA SOLO SI YA SUBIO -->
+
+                    <img *ngIf="uploadedFile?.name" class="guide-ninja" src="assets/img/ninja-guide.png"
+                      alt="Ninja Guide" />
+
+                    <!-- MENSAJE -->
+                    <div class="guide-box">
+
+                      <!-- SI YA SUBIO -->
+                      <ng-container *ngIf="uploadedFile?.name; else initialGuide">
+
+                        <div class="guide-title">
+                          Ya ves sobrino 😎
+                        </div>
+
+                        <div class="guide-highlight success">
+                          no era tan difícil, ¿no?
+                        </div>
+
+                      </ng-container>
+
+                      <!-- MENSAJE INICIAL -->
+                      <ng-template #initialGuide>
+
+                        <div class="guide-title">
+                          Sobrino, sube acá tu
+                        </div>
+
+                        <div class="guide-highlight">
+                          comprobante de pago,
+                        </div>
+
+                        <div class="guide-title">
+                          no seas malo ...
+                        </div>
+
+                      </ng-template>
+
+                    </div>
+
+                  </div>
+
+                  <!-- Flecha -->
+                  <div class="guide-arrow" *ngIf="!uploadedFile?.name">
+                    ↓
+                  </div>
+
+                </div>
+
+                <!-- ====================================== -->
+                <!-- INPUT REAL -->
+                <!-- ====================================== -->
+
+                <input #paymentInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+
+                <!-- ====================================== -->
+                <!-- INPUT CUSTOM -->
+                <!-- ====================================== -->
+
+                <div class="custom-upload-container" (click)="paymentInput.click()">
+
+                  <!-- BOTON -->
+                  <div class="custom-upload-button">
+
+                    <i class="fa fa-upload"></i>
+
+                    <span>
+                      Sube tu Comprobante Sobrino
+                    </span>
+
+                  </div>
+
+                  <!-- ARCHIVO -->
+                  <div class="custom-upload-filename">
+
+                    <ng-container *ngIf="uploadedFile?.name; else emptyState">
+
+                      ✅ {{ uploadedFile?.name }}
+
+                    </ng-container>
+
+                    <ng-template #emptyState>
+                      Ningún comprobante seleccionado
+                    </ng-template>
+
+                  </div>
+
                 </div>
 
                 <!-- Mayor de edad -->
@@ -382,7 +444,7 @@
                 </div>
 
                 <!-- Botón -->
-                <button class="btn btn-primary w-100" (click)="submit()"
+                <button class="btn btn-primary w-100" (click)="validateBeforeSubmit()"
                   [disabled]="isRegistrationExpired || !formState.isAdult || isLoadingImage">
                   {{ isLoadingImage ? "Subiendo imagen..." : "Guardar" }}
                 </button>
@@ -422,9 +484,10 @@
 
 
 
-  <section class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5">
+  <section id="mis-tickets"
+    class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5">
     <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
-      ¡Consulta tu Código de Usuario desde Aquí!
+      ¡Consulta tu Tickets Aquí!
     </h1>
 
     <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">
@@ -523,6 +586,114 @@
       Redirigiendo en {{ redirectCountdown }}s…
     </div>
   </div>
+</div>
+
+<!-- ================================= -->
+<!-- Modal confirmación imagen Firebase -->
+<!-- ================================= -->
+
+<div class="upload-preview-overlay" *ngIf="showImageConfirmModal">
+
+  <div class="upload-preview-modal">
+
+    <h3 class="preview-title">
+      Verifica tu comprobante
+    </h3>
+
+    <p class="preview-subtitle">
+      Asegúrate de que la imagen subida
+      sea correcta antes de continuar.
+    </p>
+
+    <!-- Imagen -->
+    <div class="preview-image-wrap">
+
+      <img [src]="uploadedImagePreview" alt="Comprobante" class="preview-image" />
+
+    </div>
+
+    <!-- Estado -->
+    <div class="preview-status">
+
+      <div class="status-dot"></div>
+
+      Imagen cargada correctamente
+
+    </div>
+
+    <!-- Countdown -->
+    <div class="preview-countdown" *ngIf="!canConfirmImage">
+      Podrás confirmar en
+      <strong>
+        {{ confirmCountdown }}s
+      </strong>
+    </div>
+
+    <!-- Actions -->
+    <div class="preview-actions">
+
+      <button type="button" class="btn-reupload" (click)="changeUploadedImage()">
+        Subir otra imagen
+      </button>
+
+      <button type="button" class="btn-confirm" [disabled]="!canConfirmImage" (click)="confirmUploadedImage()">
+        {{
+        canConfirmImage
+        ? 'Confirmar imagen'
+        : 'Espere...'
+        }}
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ====================================== -->
+<!-- MODAL SIN COMPROBANTE -->
+<!-- ====================================== -->
+
+<div class="voucher-warning-overlay" *ngIf="showNoVoucherModal">
+
+  <div class="voucher-warning-modal">
+
+    <!-- VIDEO -->
+    <video autoplay muted loop playsinline class="voucher-warning-video">
+
+      <source src="assets/video/ninja-warning.mp4" type="video/mp4">
+
+    </video>
+
+    <!-- TITULO -->
+    <div class="voucher-warning-title">
+
+      ¿Así que intentando comprar tu ticket
+      sin subir tu comprobante? 👀
+
+    </div>
+
+    <!-- MENSAJE -->
+    <div class="voucher-warning-text">
+
+      No seas hábil sobrino 😎
+
+    </div>
+
+    <!-- SUBTEXTO -->
+    <div class="voucher-warning-subtext">
+
+      Sube tu comprobante para continuar.
+
+    </div>
+
+    <!-- BOTON -->
+    <button class="voucher-warning-button" (click)="showNoVoucherModal = false">
+      Ya ya... lo subiré 😔
+    </button>
+
+  </div>
+
 </div>
 
 <app-footer></app-footer>

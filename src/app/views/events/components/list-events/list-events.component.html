@@ -14,17 +14,17 @@
         <th>Cupos Totales</th>
         <th>Disponibles</th>
         <th>Vendidos</th>
-        <th>Tickets x Cupo</th>
+<!--         <th>Tickets x Cupo</th> -->
         <th>Estado</th>
         <th>Evento con QR</th>
-        <th>Descripción</th>
+        <th>Descripción</th><!--  -->
         <th>Foto</th>
         <th class="text-center">Acciones</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let event of enrichedEvents">
-        <td>{{ event.eventCode }}</td>
+        <td>{{ event.id }}</td>
         <td>{{ event.name }}</td>
         <td>{{ event.startDate }}</td>
         <td>{{ event.endDate }}</td>
@@ -38,7 +38,7 @@
         >
           {{ event.vendidos ?? "—" }}
         </td>
-        <td>{{ event.ticketsPerSlot ?? "—" }}</td>
+<!--         <td>{{ event.ticketsPerSlot ?? "—" }}</td> -->
         <!-- Estado (switch personalizado) -->
         <td>
           <div>

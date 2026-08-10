@@ -20,34 +20,27 @@
 
     <tbody>
       <tr *ngFor="let sub of items; trackBy: trackById">
-        <td>{{ sub.Client?.firstName }} {{ sub.Client?.lastName }}</td>
-        <td>{{ sub.Client?.dni }}</td>
-        <td>{{ sub.Client?.phone }}</td>
-        <td>{{ sub.Plan?.name }}</td>
-        <td>S/{{ sub.Plan?.price }}</td>
+        <td>{{ sub.client?.firstName }} {{ sub.client?.lastName }}</td>
+        <td>{{ sub.client?.dni }}</td>
+        <td>{{ sub.client?.phone }}</td>
+        <td>{{ sub.plan?.name }}</td>
+        <td>S/{{ sub.plan?.price }}</td>
         <td>
           <span class="badge" [ngClass]="badgeClass(sub.status)">
             {{ sub.status }}
           </span>
         </td>
 
-        <td>{{ sub.startAt | date : "shortDate" }}</td>
-        <td>{{ sub.endAt | date : "shortDate" }}</td>
+        <td>{{ sub.startAt | date:'dd MMM yyyy' }}</td>
+        <td>{{ sub.endAt | date:'dd MMM yyyy' }}</td>
 
         <!-- SWITCH solo en pendientes -->
         <td *ngIf="showValidationCol">
           <div class="form-check form-switch mb-0">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              role="switch"
-              [checked]="sub.paymentValidated"
-              [disabled]="
+            <input class="form-check-input" type="checkbox" role="switch" [checked]="sub.paymentValidated" [disabled]="
                 sub.status !== 'pending_validation' ||
                 processingIds?.has(sub.id)
-              "
-              (change)="onTogglePayment(sub, $event)"
-            />
+              " (change)="onTogglePayment(sub, $event)" />
             <label class="form-check-label ms-2">
               {{ sub.paymentValidated ? "Validado" : "Pendiente" }}
             </label>
@@ -56,11 +49,7 @@
 
         <!-- Botón Ver foto → modal (pending y active) -->
         <td *ngIf="showReceiptCol">
-          <button
-            class="btn btn-link p-0"
-            (click)="onViewReceipt(sub)"
-            [disabled]="!sub.receiptImageUrl"
-          >
+          <button class="btn btn-link p-0" (click)="onViewReceipt(sub)" [disabled]="!sub.receiptImageUrl">
             Ver foto
           </button>
           <span *ngIf="!sub.receiptImageUrl"></span>

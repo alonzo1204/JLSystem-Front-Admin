@@ -1,192 +1,221 @@
-<!-- PENDIENTES -->
+<!-- =====================================================
+     SUSCRIPCIONES PENDIENTES
+====================================================== -->
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h4 class="card-title mb-0">
       Suscripciones Pendientes
-      <span class="badge bg-warning ms-2">{{ pendingSubscriptions.length }}</span>
+
+      <span class="badge bg-warning ms-2">
+        {{ pendingSubscriptions.length }}
+      </span>
     </h4>
-    <button class="btn btn-soft-secondary" (click)="openAdd()">
+
+    <button type="button" class="btn btn-soft-secondary" (click)="openAdd()">
       Agregar Suscripción
     </button>
   </div>
+
   <div class="card-body">
-    <!-- 🔎 Filtro de búsqueda -->
-    <div class="mb-3 row">
-      <label for="filter-pending" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+    <!-- Filtro -->
+    <div class="mb-3 row align-items-center">
+      <label for="filter-pending" class="col-sm-auto col-form-label">
+        Filtrar búsqueda
+      </label>
+
       <div class="col-sm-6 col-md-4 col-lg-3">
-        <input
-          id="filter-pending"
-          class="form-control"
-          type="text"
-          [(ngModel)]="filterPending"
-          (ngModelChange)="onSearchChange('pending')"
-          placeholder="Buscar por nombre, DNI..."
-        />
+        <input id="filter-pending" class="form-control" type="text" [(ngModel)]="filterPending"
+          (ngModelChange)="onSearchChange('pending')" placeholder="Buscar por nombre, DNI..." autocomplete="off" />
       </div>
     </div>
-    <app-list-subscribed-users
-      [items]="pendingSubscriptionsPaginated"
-      variant="pending"
-      [processingIds]="processing"
-      (togglePayment)="onTogglePayment($event)"
-      (edit)="openEdit($event)"
-      (viewReceipt)="openReceipt($event)"
-      (delete)="openDelete($event)"
-    >
+
+    <!-- Tabla -->
+    <app-list-subscribed-users *ngIf="pendingSubscriptionsPaginated.length > 0" [items]="pendingSubscriptionsPaginated"
+      variant="pending" [processingIds]="processing" (togglePayment)="onTogglePayment($event)" (edit)="openEdit($event)"
+      (viewReceipt)="openReceipt($event)" (delete)="openDelete($event)">
     </app-list-subscribed-users>
-    <ngb-pagination
-      class="d-flex justify-content-end mt-3"
-      [collectionSize]="pendingSubscriptions.length"
-      [pageSize]="itemsPerPage"
-      [(page)]="currentPagePending"
-      (pageChange)="onPageChangePending($event)"
-      [boundaryLinks]="true"
-      [maxSize]="5"
-      size="sm"
-    ></ngb-pagination>
+
+    <!-- Sin resultados -->
+    <div *ngIf="pendingSubscriptionsPaginated.length === 0" class="text-center text-muted py-4">
+      No se encontraron suscripciones pendientes.
+    </div>
+
+    <!-- Paginación -->
+    <ngb-pagination *ngIf="pendingSubscriptionsFiltered.length > itemsPerPage" class="d-flex justify-content-end mt-3"
+      [collectionSize]="pendingSubscriptionsFiltered.length" [pageSize]="itemsPerPage" [(page)]="currentPagePending"
+      (pageChange)="onPageChangePending($event)" [boundaryLinks]="true" [maxSize]="5" [rotate]="true" size="sm">
+    </ngb-pagination>
   </div>
 </div>
 
-<!-- ACTIVAS -->
+<!-- =====================================================
+     SUSCRIPCIONES ACTIVAS
+====================================================== -->
 <div class="card mt-4">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Suscripciones Activas
-      <span class="badge bg-success ms-2">{{ subscriptions.length }}</span>
+    <h4 class="card-title mb-0">
+      Suscripciones Activas
+
+      <span class="badge bg-success ms-2">
+        {{ subscriptions.length }}
+      </span>
     </h4>
-    <button class="btn btn-soft-secondary" (click)="openAdd()">
+
+    <button type="button" class="btn btn-soft-secondary" (click)="openAdd()">
       Agregar Suscripción
     </button>
   </div>
+
   <div class="card-body">
-    <!-- 🔎 Filtro Activas -->
-    <div class="mb-3 row">
-      <label for="filter-active" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+    <!-- Filtro -->
+    <div class="mb-3 row align-items-center">
+      <label for="filter-active" class="col-sm-auto col-form-label">
+        Filtrar búsqueda
+      </label>
+
       <div class="col-sm-6 col-md-4 col-lg-3">
-        <input
-          id="filter-active"
-          class="form-control"
-          type="text"
-          [(ngModel)]="filterActive"
-          (ngModelChange)="onSearchChange('active')"
-          placeholder="Buscar por nombre, DNI..."
-        />
+        <input id="filter-active" class="form-control" type="text" [(ngModel)]="filterActive"
+          (ngModelChange)="onSearchChange('active')" placeholder="Buscar por nombre, DNI..." autocomplete="off" />
       </div>
     </div>
 
-    <app-list-subscribed-users
-      [items]="subscriptionsPaginated"
-      variant="active"
-      (viewReceipt)="openReceipt($event)"
-      (edit)="openEdit($event)"
-      (delete)="openDelete($event)"
-    >
+    <!-- Tabla -->
+    <app-list-subscribed-users *ngIf="subscriptionsPaginated.length > 0" [items]="subscriptionsPaginated"
+      variant="active" [processingIds]="processing" (viewReceipt)="openReceipt($event)" (edit)="openEdit($event)"
+      (delete)="openDelete($event)">
     </app-list-subscribed-users>
-    <ngb-pagination
-      class="d-flex justify-content-end mt-3"
-      [collectionSize]="subscriptions.length"
-      [pageSize]="itemsPerPage"
-      [(page)]="currentPageActive"
-      (pageChange)="onPageChangeActive($event)"
-      [boundaryLinks]="true"
-      [maxSize]="5"
-      size="sm"
-    ></ngb-pagination>
+
+    <!-- Sin resultados -->
+    <div *ngIf="subscriptionsPaginated.length === 0" class="text-center text-muted py-4">
+      No se encontraron suscripciones activas.
+    </div>
+
+    <!-- Paginación -->
+    <ngb-pagination *ngIf="subscriptionsFiltered.length > itemsPerPage" class="d-flex justify-content-end mt-3"
+      [collectionSize]="subscriptionsFiltered.length" [pageSize]="itemsPerPage" [(page)]="currentPageActive"
+      (pageChange)="onPageChangeActive($event)" [boundaryLinks]="true" [maxSize]="5" [rotate]="true" size="sm">
+    </ngb-pagination>
   </div>
 </div>
 
-<!-- CANCELADAS -->
+<!-- =====================================================
+     SUSCRIPCIONES CANCELADAS
+====================================================== -->
 <div class="card mt-4">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h5 class="card-title mb-0">Suscripciones Canceladas
-      <span class="badge bg-danger ms-2">{{ canceledSubscriptions.length }}</span>
-    </h5>
+    <h4 class="card-title mb-0">
+      Suscripciones Canceladas
+
+      <span class="badge bg-danger ms-2">
+        {{ canceledSubscriptions.length }}
+      </span>
+    </h4>
   </div>
+
   <div class="card-body">
-    <!-- 🔎 Filtro Canceladas -->
-    <div class="mb-3 row">
-      <label for="filter-canceled" class="col-sm-auto col-form-label">Filtrar Búsqueda</label>
+    <!-- Filtro -->
+    <div class="mb-3 row align-items-center">
+      <label for="filter-canceled" class="col-sm-auto col-form-label">
+        Filtrar búsqueda
+      </label>
+
       <div class="col-sm-6 col-md-4 col-lg-3">
-        <input
-          id="filter-canceled"
-          class="form-control"
-          type="text"
-          [(ngModel)]="filterCanceled"
-          (ngModelChange)="onSearchChange('canceled')"
-          placeholder="Buscar por nombre, DNI..."
-        />
+        <input id="filter-canceled" class="form-control" type="text" [(ngModel)]="filterCanceled"
+          (ngModelChange)="onSearchChange('canceled')" placeholder="Buscar por nombre, DNI..." autocomplete="off" />
       </div>
     </div>
-    <app-list-subscribed-users
-      [items]="canceledSubscriptionsPaginated"
-      variant="canceled"
-      (edit)="openEdit($event)"
-      (delete)="openDelete($event)"
-    >
+
+    <!-- Tabla -->
+    <app-list-subscribed-users *ngIf="canceledSubscriptionsPaginated.length > 0"
+      [items]="canceledSubscriptionsPaginated" variant="canceled" [processingIds]="processing" (edit)="openEdit($event)"
+      (delete)="openDelete($event)">
     </app-list-subscribed-users>
-    <ngb-pagination
-      class="d-flex justify-content-end mt-3"
-      [collectionSize]="canceledSubscriptions.length"
-      [pageSize]="itemsPerPage"
-      [(page)]="currentPageCanceled"
-      (pageChange)="onPageChangeCanceled($event)"
-      [boundaryLinks]="true"
-      [maxSize]="5"
-      size="sm"
-    ></ngb-pagination>
+
+    <!-- Sin resultados -->
+    <div *ngIf="canceledSubscriptionsPaginated.length === 0" class="text-center text-muted py-4">
+      No se encontraron suscripciones canceladas.
+    </div>
+
+    <!-- Paginación -->
+    <ngb-pagination *ngIf="canceledSubscriptionsFiltered.length > itemsPerPage" class="d-flex justify-content-end mt-3"
+      [collectionSize]="canceledSubscriptionsFiltered.length" [pageSize]="itemsPerPage" [(page)]="currentPageCanceled"
+      (pageChange)="onPageChangeCanceled($event)" [boundaryLinks]="true" [maxSize]="5" [rotate]="true" size="sm">
+    </ngb-pagination>
   </div>
 </div>
 
-<!-- MODAL CONFIRM DELETE -->
-<ng-template #deleteConfirmModal let-modal>
+<!-- =====================================================
+     MODAL DE CONFIRMACIÓN DE ELIMINACIÓN
+====================================================== -->
+<ng-template #deleteConfirmModal>
   <div class="modal-filled bg-danger text-white">
     <div class="modal-header">
-      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
+      <h4 class="modal-title">
+        Confirmar eliminación
+      </h4>
+
+      <button type="button" class="btn-close btn-close-white" aria-label="Cerrar" (click)="cancelDelete()">
+      </button>
     </div>
+
     <div class="modal-body">
-      ¿Estás seguro de eliminar la suscripción de
-      <strong
-        >{{ subscriptionToDelete?.Client?.firstName }}
-        {{ subscriptionToDelete?.Client?.lastName }}</strong
-      >?
-      <div *ngIf="errorMessage" class="alert alert-light text-danger mt-2">
+      <p class="mb-0">
+        ¿Estás seguro de eliminar la suscripción de
+
+        <strong>
+          {{ subscriptionToDelete?.client?.firstName }}
+          {{ subscriptionToDelete?.client?.lastName }}
+        </strong>
+        ?
+      </p>
+
+      <div *ngIf="errorMessage" class="alert alert-light text-danger mt-3 mb-0">
         {{ errorMessage }}
       </div>
     </div>
+
     <div class="modal-footer">
-      <button class="btn btn-light" (click)="cancelDelete()">Cancelar</button>
-      <button class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+      <button type="button" class="btn btn-light" (click)="cancelDelete()">
+        Cancelar
+      </button>
+
+      <button type="button" class="btn btn-danger" [disabled]="
+          !subscriptionToDelete ||
+          processing.has(subscriptionToDelete.id)
+        " (click)="confirmDelete()">
+        {{
+        subscriptionToDelete &&
+        processing.has(subscriptionToDelete.id)
+        ? "Eliminando..."
+        : "Eliminar"
+        }}
+      </button>
     </div>
   </div>
 </ng-template>
 
-<!-- Modal de imagen -->
+<!-- =====================================================
+     MODAL DE COMPROBANTE
+====================================================== -->
 <ng-template #receiptModal let-modal>
   <div class="modal-header">
-    <h5 class="modal-title">Comprobante de pago</h5>
-    <button
-      type="button"
-      class="btn-close"
-      aria-label="Close"
-      (click)="modal.close()"
-    ></button>
+    <h5 class="modal-title">
+      Comprobante de pago
+    </h5>
+
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.close()">
+    </button>
   </div>
+
   <div class="modal-body p-0">
-    <div class="text-center p-2">
-      <img
-        *ngIf="selectedReceiptUrl; else noImg"
-        [src]="selectedReceiptUrl"
-        alt="Comprobante de pago"
-        class="img-fluid"
-        style="max-height: 75vh; object-fit: contain"
-      />
+    <div class="text-center p-3">
+      <img *ngIf="selectedReceiptUrl; else noImg" [src]="selectedReceiptUrl" alt="Comprobante de pago" class="img-fluid"
+        style="max-height: 75vh; object-fit: contain" />
+
       <ng-template #noImg>
-        <div class="text-muted">Sin comprobante disponible.</div>
+        <div class="text-muted py-4">
+          Sin comprobante disponible.
+        </div>
       </ng-template>
     </div>
   </div>

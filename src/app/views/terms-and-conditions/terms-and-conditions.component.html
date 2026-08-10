@@ -1,0 +1,972 @@
+<!-- =====================================================
+     HEADER
+====================================================== -->
+
+<app-header></app-header>
+
+
+<!-- =====================================================
+     PÁGINA LEGAL
+====================================================== -->
+
+<div class="terms-page">
+
+    <!-- =====================================================
+       HERO
+  ====================================================== -->
+
+    <section class="terms-hero">
+
+        <div class="terms-hero__glow"></div>
+
+        <div class="terms-container">
+
+            <a routerLink="/home" class="terms-back">
+                <i class="fas fa-arrow-left"></i>
+
+                Volver al inicio
+            </a>
+
+
+            <div class="terms-hero__content">
+
+                <div class="terms-hero__icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+
+
+                <span class="terms-eyebrow">
+                    Información legal
+                </span>
+
+
+                <h1>
+                    Términos y Condiciones
+                </h1>
+
+
+                <p class="terms-hero__description">
+                    Condiciones aplicables al registro, validación de pagos,
+                    asignación de tickets, suscripciones, realización de sorteos
+                    y entrega de premios organizados por JL.
+                </p>
+
+
+                <div class="terms-metadata">
+
+                    <span>
+                        <i class="fas fa-code-branch"></i>
+
+                        Versión {{ termsVersion }}
+                    </span>
+
+
+                    <span>
+                        <i class="fas fa-calendar-alt"></i>
+
+                        Actualizado el {{ lastUpdated }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+       AVISO PRINCIPAL
+  ====================================================== -->
+
+    <section class="terms-warning-section">
+
+        <div class="terms-container">
+
+            <div class="terms-warning">
+
+                <div class="terms-warning__icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+
+
+                <div>
+
+                    <h2>
+                        Información importante
+                    </h2>
+
+                    <p>
+                        Antes de registrarte, verifica cuidadosamente tu DNI,
+                        nombres, número de celular, evento seleccionado, monto
+                        pagado y comprobante enviado.
+                    </p>
+
+                    <p>
+                        Los errores cometidos por el participante pueden ocasionar
+                        que sus tickets sean asignados con información incorrecta
+                        y no generan automáticamente derecho a cambios, reclamos
+                        ni devoluciones.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+       CONTENIDO
+  ====================================================== -->
+
+    <main class="terms-main">
+
+        <div class="terms-container terms-layout">
+
+            <!-- =================================================
+           ÍNDICE
+      ================================================== -->
+
+            <aside class="terms-sidebar">
+
+                <div class="terms-sidebar__card">
+
+                    <div class="terms-sidebar__header">
+
+                        <i class="fas fa-list-ul"></i>
+
+                        <h2>
+                            Contenido
+                        </h2>
+
+                    </div>
+
+
+                    <nav class="terms-nav">
+
+                        <button type="button" class="terms-nav__item" *ngFor="let section of sections"
+                            (click)="scrollToSection(section.id)">
+                            <span>
+                                {{ section.number }}
+                            </span>
+
+                            {{ section.title }}
+                        </button>
+
+                    </nav>
+
+                </div>
+
+            </aside>
+
+
+            <!-- =================================================
+           DOCUMENTO
+      ================================================== -->
+
+            <article class="terms-document">
+
+                <!-- 01 -->
+
+                <section id="aceptacion" class="terms-section">
+
+                    <span class="terms-section__number">
+                        01
+                    </span>
+
+                    <h2>
+                        Aceptación de los términos
+                    </h2>
+
+                    <p>
+                        Al registrarse, efectuar un pago, enviar un comprobante,
+                        adquirir tickets, utilizar beneficios de una suscripción
+                        o participar en un evento organizado por JL, el participante
+                        declara haber leído, comprendido y aceptado íntegramente
+                        estos Términos y Condiciones.
+                    </p>
+
+                    <p>
+                        La participación supone la conformidad del usuario con la
+                        versión de los términos publicada y vigente para el evento
+                        correspondiente.
+                    </p>
+
+                </section>
+
+
+                <!-- 02 -->
+
+                <section id="participantes" class="terms-section">
+
+                    <span class="terms-section__number">
+                        02
+                    </span>
+
+                    <h2>
+                        Requisitos para participar
+                    </h2>
+
+                    <p>
+                        El participante deberá cumplir con los requisitos publicados
+                        para cada sorteo o evento.
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            Proporcionar información verdadera y verificable.
+                        </li>
+
+                        <li>
+                            Realizar el pago mediante los medios autorizados.
+                        </li>
+
+                        <li>
+                            Registrar correctamente su documento de identidad.
+                        </li>
+
+                        <li>
+                            Cumplir las condiciones particulares del evento.
+                        </li>
+
+                        <li>
+                            No encontrarse bloqueado o descalificado por fraude.
+                        </li>
+
+                    </ul>
+
+                    <div class="terms-note">
+
+                        <i class="fas fa-info-circle"></i>
+
+                        <p>
+                            La organización podrá solicitar documentación adicional
+                            cuando sea necesario validar la identidad o participación
+                            de una persona.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 03 -->
+
+                <section id="datos-personales" class="terms-section">
+
+                    <span class="terms-section__number">
+                        03
+                    </span>
+
+                    <h2>
+                        Datos proporcionados por el participante
+                    </h2>
+
+                    <p>
+                        El participante es el único responsable de ingresar
+                        correctamente sus datos.
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            El DNI debe corresponder al participante registrado.
+                        </li>
+
+                        <li>
+                            Los nombres y apellidos deben ser verdaderos.
+                        </li>
+
+                        <li>
+                            El número telefónico debe encontrarse activo.
+                        </li>
+
+                        <li>
+                            El correo electrónico, cuando sea solicitado, debe ser válido.
+                        </li>
+
+                        <li>
+                            El participante debe seleccionar correctamente el evento
+                            en el que desea participar.
+                        </li>
+
+                    </ul>
+
+                    <p>
+                        Si el participante escribe incorrectamente su DNI, nombre,
+                        celular, correo o cualquier otro dato, la organización no
+                        se encuentra obligada a modificar posteriormente la información
+                        ni a reasignar los tickets.
+                    </p>
+
+                </section>
+
+
+                <!-- 04 -->
+
+                <section id="pagos" class="terms-section">
+
+                    <span class="terms-section__number">
+                        04
+                    </span>
+
+                    <h2>
+                        Pagos y comprobantes
+                    </h2>
+
+                    <p>
+                        Todo pago estará sujeto a validación automática, manual o
+                        mediante los sistemas de verificación utilizados por la
+                        organización.
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            El monto pagado deberá coincidir con el valor de la compra.
+                        </li>
+
+                        <li>
+                            Un comprobante no podrá utilizarse para más de una compra.
+                        </li>
+
+                        <li>
+                            El comprobante debe ser legible y contener los datos
+                            necesarios para su validación.
+                        </li>
+
+                        <li>
+                            El pago deberá realizarse a las cuentas oficiales indicadas.
+                        </li>
+
+                        <li>
+                            La organización podrá solicitar información complementaria.
+                        </li>
+
+                    </ul>
+
+                    <p>
+                        El envío de una imagen o constancia de pago no significa que
+                        la operación haya sido aprobada.
+                    </p>
+
+                </section>
+
+
+                <!-- 05 -->
+
+                <section id="validacion" class="terms-section">
+
+                    <span class="terms-section__number">
+                        05
+                    </span>
+
+                    <h2>
+                        Validación del pago
+                    </h2>
+
+                    <p>
+                        La participación y los tickets serán válidos únicamente
+                        después de que el pago haya sido verificado y aprobado
+                        por el sistema o por la organización.
+                    </p>
+
+                    <p>
+                        La organización podrá rechazar una validación cuando:
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            El monto sea incorrecto.
+                        </li>
+
+                        <li>
+                            La operación no exista.
+                        </li>
+
+                        <li>
+                            El comprobante sea ilegible.
+                        </li>
+
+                        <li>
+                            El código de operación ya haya sido utilizado.
+                        </li>
+
+                        <li>
+                            Existan inconsistencias entre el pago y el registro.
+                        </li>
+
+                        <li>
+                            Exista sospecha de alteración, manipulación o fraude.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 06 -->
+
+                <section id="tickets" class="terms-section">
+
+                    <span class="terms-section__number">
+                        06
+                    </span>
+
+                    <h2>
+                        Generación y asignación de tickets
+                    </h2>
+
+                    <p>
+                        Los tickets y números de participación serán generados y
+                        asignados automáticamente por el sistema.
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            El participante no puede seleccionar números específicos.
+                        </li>
+
+                        <li>
+                            No se realizarán cambios por preferencias personales.
+                        </li>
+
+                        <li>
+                            Los tickets serán válidos cuando figuren asignados.
+                        </li>
+
+                        <li>
+                            La cantidad asignada dependerá de la compra validada.
+                        </li>
+
+                        <li>
+                            La numeración puede variar según la capacidad del evento.
+                        </li>
+
+                    </ul>
+
+                    <p>
+                        En caso de un error técnico evidente, la organización podrá
+                        corregir asignaciones duplicadas, inconsistentes o generadas
+                        incorrectamente, procurando no afectar los tickets válidamente
+                        adquiridos.
+                    </p>
+
+                </section>
+
+
+                <!-- 07 -->
+
+                <section id="suscripciones" class="terms-section">
+
+                    <span class="terms-section__number">
+                        07
+                    </span>
+
+                    <h2>
+                        Suscripciones y tickets adicionales
+                    </h2>
+
+                    <p>
+                        Los beneficios dependerán del plan de suscripción contratado
+                        y de que la suscripción se encuentre activa al momento de la
+                        validación del ticket principal.
+                    </p>
+
+                    <div class="terms-highlight">
+
+                        <i class="fas fa-ticket-alt"></i>
+
+                        <div>
+
+                            <h3>
+                                Plazo de duplicidad
+                            </h3>
+
+                            <p>
+                                Los tickets adicionales correspondientes a una suscripción
+                                vigente podrán ser asignados dentro de las 72 horas
+                                posteriores a la validación del ticket principal.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <ul>
+
+                        <li>
+                            La duplicidad no necesariamente será inmediata.
+                        </li>
+
+                        <li>
+                            Cada plan tendrá límites y beneficios distintos.
+                        </li>
+
+                        <li>
+                            El beneficio se aplicará de acuerdo con las reglas vigentes.
+                        </li>
+
+                        <li>
+                            Una suscripción vencida no genera beneficios retroactivos.
+                        </li>
+
+                        <li>
+                            Los tickets adicionales se identificarán como tickets bonus.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 08 -->
+
+                <section id="fraude" class="terms-section terms-section--danger">
+
+                    <span class="terms-section__number">
+                        08
+                    </span>
+
+                    <h2>
+                        Fraude, comprobantes falsos y descalificación
+                    </h2>
+
+                    <p>
+                        Está prohibido enviar comprobantes falsos, editados,
+                        manipulados, reutilizados, anulados o pertenecientes a
+                        operaciones inexistentes.
+                    </p>
+
+                    <p>
+                        También se considera conducta prohibida:
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            Utilizar datos falsos o identidades de terceros.
+                        </li>
+
+                        <li>
+                            Presentar el mismo pago en múltiples registros.
+                        </li>
+
+                        <li>
+                            Alterar montos, fechas o códigos de operación.
+                        </li>
+
+                        <li>
+                            Utilizar bots o automatizaciones no autorizadas.
+                        </li>
+
+                        <li>
+                            Manipular solicitudes, parámetros o respuestas del sistema.
+                        </li>
+
+                        <li>
+                            Intentar vulnerar la plataforma.
+                        </li>
+
+                        <li>
+                            Aprovechar errores evidentes del sistema.
+                        </li>
+
+                    </ul>
+
+                    <div class="terms-danger-box">
+
+                        <i class="fas fa-ban"></i>
+
+                        <div>
+
+                            <h3>
+                                Consecuencias
+                            </h3>
+
+                            <p>
+                                Estas acciones ocasionarán la anulación inmediata de los
+                                tickets, exclusión del sorteo, bloqueo de futuras
+                                participaciones y pérdida del derecho a reembolso, sin
+                                perjuicio de las acciones legales correspondientes.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 09 -->
+
+                <section id="errores" class="terms-section">
+
+                    <span class="terms-section__number">
+                        09
+                    </span>
+
+                    <h2>
+                        Errores del participante
+                    </h2>
+
+                    <p>
+                        La organización no será responsable por errores directamente
+                        atribuibles al participante, incluyendo:
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            DNI incorrectamente registrado.
+                        </li>
+
+                        <li>
+                            Número telefónico incorrecto.
+                        </li>
+
+                        <li>
+                            Correo electrónico incorrecto.
+                        </li>
+
+                        <li>
+                            Selección del evento equivocado.
+                        </li>
+
+                        <li>
+                            Pago enviado a una cuenta no autorizada.
+                        </li>
+
+                        <li>
+                            Pago por un monto incorrecto.
+                        </li>
+
+                        <li>
+                            Comprobante ilegible o incompleto.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 10 -->
+
+                <section id="reembolsos" class="terms-section">
+
+                    <span class="terms-section__number">
+                        10
+                    </span>
+
+                    <h2>
+                        Cambios, cancelaciones y reembolsos
+                    </h2>
+
+                    <p>
+                        Una vez validado el pago y asignados los tickets, no se
+                        realizarán devoluciones, cambios de evento, cambios de
+                        titularidad ni modificaciones originadas por errores del
+                        participante.
+                    </p>
+
+                    <p>
+                        Si una entidad financiera anula, desconoce, devuelve o
+                        revierte una operación, la organización podrá anular los
+                        tickets vinculados a dicho pago.
+                    </p>
+
+                </section>
+
+
+                <!-- 11 -->
+
+                <section id="sorteo" class="terms-section">
+
+                    <span class="terms-section__number">
+                        11
+                    </span>
+
+                    <h2>
+                        Realización del sorteo
+                    </h2>
+
+                    <p>
+                        El sorteo será realizado mediante el mecanismo anunciado
+                        por la organización.
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            La fecha será comunicada por los canales oficiales.
+                        </li>
+
+                        <li>
+                            El sorteo podrá ser transmitido en vivo.
+                        </li>
+
+                        <li>
+                            El resultado publicado por la organización será el oficial.
+                        </li>
+
+                        <li>
+                            Se utilizarán los tickets válidos registrados en el sistema.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 12 -->
+
+                <section id="ganador" class="terms-section">
+
+                    <span class="terms-section__number">
+                        12
+                    </span>
+
+                    <h2>
+                        Verificación del ganador
+                    </h2>
+
+                    <p>
+                        El ganador deberá acreditar su identidad mediante la
+                        documentación solicitada por la organización.
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            Los datos deben coincidir con el registro ganador.
+                        </li>
+
+                        <li>
+                            Se podrá solicitar DNI físico o digital.
+                        </li>
+
+                        <li>
+                            Se podrá solicitar una verificación adicional de identidad.
+                        </li>
+
+                        <li>
+                            El ticket ganador deberá encontrarse válido.
+                        </li>
+
+                        <li>
+                            El pago asociado no debe haber sido anulado o revertido.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 13 -->
+
+                <section id="premios" class="terms-section">
+
+                    <span class="terms-section__number">
+                        13
+                    </span>
+
+                    <h2>
+                        Entrega de premios
+                    </h2>
+
+                    <p>
+                        La entrega del premio estará sujeta a la verificación de la
+                        identidad del ganador y al cumplimiento de los requisitos
+                        publicados para el evento.
+                    </p>
+
+                    <p>
+                        Los premios no serán canjeables por dinero, salvo que la
+                        organización haya comunicado expresamente una modalidad
+                        diferente.
+                    </p>
+
+                    <p>
+                        El ganador deberá responder y completar el procedimiento
+                        dentro del plazo informado por la organización.
+                    </p>
+
+                </section>
+
+
+                <!-- 14 -->
+
+                <section id="tecnologia" class="terms-section">
+
+                    <span class="terms-section__number">
+                        14
+                    </span>
+
+                    <h2>
+                        Plataforma tecnológica
+                    </h2>
+
+                    <p>
+                        La organización emplea herramientas tecnológicas para el
+                        registro, validación, generación y asignación de tickets.
+                    </p>
+
+                    <p>
+                        En caso de errores técnicos, duplicaciones evidentes,
+                        inconsistencias o fallas temporales, la organización podrá
+                        revisar y corregir los registros afectados.
+                    </p>
+
+                    <p>
+                        Las interrupciones de internet, bancos, proveedores de pago,
+                        servidores o servicios de terceros no generan automáticamente
+                        derecho a indemnización.
+                    </p>
+
+                </section>
+
+
+                <!-- 15 -->
+
+                <section id="fuerza-mayor" class="terms-section">
+
+                    <span class="terms-section__number">
+                        15
+                    </span>
+
+                    <h2>
+                        Fuerza mayor y reprogramaciones
+                    </h2>
+
+                    <p>
+                        La organización podrá reprogramar, suspender o modificar una
+                        actividad cuando existan causas justificadas, entre ellas:
+                    </p>
+
+                    <ul>
+
+                        <li>
+                            Desastres naturales.
+                        </li>
+
+                        <li>
+                            Situaciones de seguridad.
+                        </li>
+
+                        <li>
+                            Disposiciones de autoridades.
+                        </li>
+
+                        <li>
+                            Fallas generalizadas de servicios bancarios.
+                        </li>
+
+                        <li>
+                            Interrupciones tecnológicas graves.
+                        </li>
+
+                        <li>
+                            Cualquier situación fuera del control razonable
+                            de la organización.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 16 -->
+
+                <section id="modificaciones" class="terms-section">
+
+                    <span class="terms-section__number">
+                        16
+                    </span>
+
+                    <h2>
+                        Modificaciones y vigencia
+                    </h2>
+
+                    <p>
+                        La organización podrá actualizar estos Términos y Condiciones
+                        cuando resulte necesario para mejorar la claridad, seguridad
+                        o funcionamiento de los eventos.
+                    </p>
+
+                    <p>
+                        Cada actualización relevante podrá identificarse mediante una
+                        nueva versión y fecha de publicación.
+                    </p>
+
+                    <p>
+                        Las situaciones no contempladas expresamente serán evaluadas
+                        por la organización respetando las condiciones del evento y
+                        la normativa aplicable.
+                    </p>
+
+                </section>
+
+
+                <!-- CIERRE -->
+
+                <div class="terms-final">
+
+                    <div class="terms-final__icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+
+
+                    <div>
+
+                        <h2>
+                            Participación responsable
+                        </h2>
+
+                        <p>
+                            Al continuar con tu participación, declaras haber leído
+                            y comprendido estas condiciones.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="terms-document__actions">
+
+                    <a routerLink="/home" class="terms-action terms-action--secondary">
+                        <i class="fas fa-arrow-left"></i>
+
+                        Volver al inicio
+                    </a>
+
+
+                    <button type="button" class="terms-action terms-action--primary" (click)="scrollToTop()">
+                        <i class="fas fa-arrow-up"></i>
+
+                        Volver arriba
+                    </button>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =====================================================
+     FOOTER
+====================================================== -->
+
+<app-footer></app-footer>

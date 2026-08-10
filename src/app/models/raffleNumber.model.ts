@@ -3,6 +3,7 @@ export interface RaffleNumber {
   code: string;
   dni: string;
   name: string;
+  emails: string[];
   userId?: number;
   eventId?: number;
   ticketIndex?: number;
@@ -38,6 +39,7 @@ export interface RaffleNumbersByDniResponse {
 export interface GroupedTickets {
   dni: string;
   name: string;
+  emails: string[];
   code: string;
   numbers: string[];
 }

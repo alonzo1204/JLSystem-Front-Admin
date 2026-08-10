@@ -2,37 +2,23 @@
   <div class="col-lg-12">
     <div class="card">
       <!-- Encabezado -->
-      <div
-        class="card-header border-bottom border-dashed d-flex justify-content-between align-items-center"
-      >
+      <div class="card-header border-bottom border-dashed d-flex justify-content-between align-items-center">
         <h4 class="card-title mb-0">Gestión de Usuarios</h4>
 
         <div class="d-flex align-items-center gap-2">
-          <select
-            class="form-select"
-            style="min-width: 200px"
-            [(ngModel)]="selectedEventCode"
-            (change)="onEventChange(selectedEventCode)"
-          >
+          <select class="form-select" style="min-width: 200px" [(ngModel)]="selectedEventCode"
+            (change)="onEventChange(selectedEventCode)">
             <option *ngFor="let event of events" [value]="event.eventCode">
               {{ event.name }}
             </option>
           </select>
 
-          <button
-            type="button"
-            class="btn btn-soft-secondary"
-            (click)="openAddModal()"
-          >
+          <button type="button" class="btn btn-soft-secondary" (click)="openAddModal()">
             Agregar
           </button>
 
-          <button
-            type="button"
-            class="btn btn-soft-primary"
-            (click)="downloadUserReport()"
-            [disabled]="!selectedEventCode"
-          >
+          <button type="button" class="btn btn-soft-primary" (click)="downloadUserReport()"
+            [disabled]="!selectedEventCode">
             Descargar Reporte de Usuarios
           </button>
         </div>
@@ -41,47 +27,25 @@
       <div class="card-body">
         <!-- Buscador -->
         <div class="mb-3 row">
-          <label
-            for="table-filtering-search"
-            class="col-sm-auto col-form-label"
-          >
+          <label for="table-filtering-search" class="col-sm-auto col-form-label">
             Filtrar Búsqueda
           </label>
           <div class="col-sm-6 col-md-4 col-lg-3">
-            <input
-              id="table-filtering-search"
-              class="form-control"
-              type="text"
-              [(ngModel)]="filter"
-              (ngModelChange)="onSearchChange()"
-              placeholder="Buscar por nombre, DNI, código..."
-            />
+            <input id="table-filtering-search" class="form-control" type="text" [(ngModel)]="filter"
+              (ngModelChange)="onSearchChange()" placeholder="Buscar por nombre, DNI, código..." />
           </div>
         </div>
 
         <!-- Tabla de usuarios -->
-        <app-list-users
-          [users]="paginatedUsers"
-          [displayedUsers]="filteredUsers"
-          [busyIds]="qrBusy"
-          (toggleStatus)="onToggleUserStatus($event)"
-          (edit)="openEditModal($event)"
-          (remove)="openDeleteModal($event)"
-          (openPhoto)="openPhotoModal($event)"
-          (viewQr)="openQrModal($event)"
-        ></app-list-users>
+        <app-list-users [users]="paginatedUsers" [displayedUsers]="filteredUsers" [busyIds]="qrBusy"
+          (toggleStatus)="onToggleUserStatus($event)" (edit)="openEditModal($event)" (remove)="openDeleteModal($event)"
+          (openPhoto)="openPhotoModal($event)" [qrEnabled]="selectedEvent?.qrEnabled"
+          (viewQr)="openQrModal($event)"></app-list-users>
 
         <!-- Paginación con ng-bootstrap -->
-        <ngb-pagination
-          class="d-flex justify-content-end mt-3"
-          [collectionSize]="collectionSize"
-          [pageSize]="itemsPerPage"
-          [(page)]="currentPage"
-          (pageChange)="onPageChange($event)"
-          [boundaryLinks]="true"
-          [maxSize]="5"
-          size="sm"
-        >
+        <ngb-pagination class="d-flex justify-content-end mt-3" [collectionSize]="collectionSize"
+          [pageSize]="itemsPerPage" [(page)]="currentPage" (pageChange)="onPageChange($event)" [boundaryLinks]="true"
+          [maxSize]="5" size="sm">
         </ngb-pagination>
       </div>
     </div>
@@ -90,20 +54,11 @@
 <ng-template #photoModal let-modal let-imgUrl="imgUrl">
   <div class="modal-header">
     <h4 class="modal-title">Foto del Evento</h4>
-    <button
-      type="button"
-      class="btn-close"
-      (click)="modal.dismiss()"
-      aria-label="Close"
-    ></button>
+    <button type="button" class="btn-close" (click)="modal.dismiss()" aria-label="Close"></button>
   </div>
   <div class="modal-body text-center">
-    <img
-      [src]="modalData.paymentImage"
-      alt="Foto del Evento"
-      class="img-fluid rounded"
-      *ngIf="modalData.paymentImage; else noImage"
-    />
+    <img [src]="modalData.paymentImage" alt="Foto del Evento" class="img-fluid rounded"
+      *ngIf="modalData.paymentImage; else noImage" />
     <ng-template #noImage>
       <p class="text-muted">No hay imagen disponible</p>
     </ng-template>
@@ -115,12 +70,7 @@
   <div class="modal-filled bg-danger text-white">
     <div class="modal-header">
       <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
     </div>
 
     <div class="modal-body">
@@ -134,11 +84,7 @@
       <button type="button" class="btn btn-light" (click)="modal.dismiss()">
         Cancelar
       </button>
-      <button
-        type="button"
-        class="btn btn-outline-light"
-        (click)="confirmDeleteUser(modal)"
-      >
+      <button type="button" class="btn btn-outline-light" (click)="confirmDeleteUser(modal)">
         Eliminar
       </button>
     </div>
@@ -163,19 +109,11 @@
 
     <!-- Vista previa PDF -->
     <div class="ratio ratio-4x3 border rounded">
-      <iframe
-        *ngIf="qrSafeUrl"
-        [src]="qrSafeUrl"
-        width="100%"
-        height="100%"
-        style="border: 0"
-      ></iframe>
+      <iframe *ngIf="qrSafeUrl" [src]="qrSafeUrl" width="100%" height="100%" style="border: 0"></iframe>
     </div>
 
     <div class="mt-2 text-center">
-      <a [href]="qrUrls[qrIndex]" target="_blank" rel="noopener"
-        >Abrir en pestaña nueva</a
-      >
+      <a [href]="qrUrls[qrIndex]" target="_blank" rel="noopener">Abrir en pestaña nueva</a>
     </div>
   </div>
   <div class="modal-footer">

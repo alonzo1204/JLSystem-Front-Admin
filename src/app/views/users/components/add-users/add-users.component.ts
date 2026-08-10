@@ -35,11 +35,13 @@ export class AddUserComponent implements OnInit {
     private userService: UserService,
     private modalService: NgbModal,
     public activeModal: NgbActiveModal
-  ) {}
+  ) { }
 
   ngOnInit(): void {
-    this.newUser.status = true;
+    this.newUser.status = false;
     this.newUser.eventId = this.preselectedEventId;
+    this.newUser.email = null as any;
+    this.newUser.location = 'Lima - Lima - Lima';
   }
 
   submit(): void {
@@ -47,20 +49,17 @@ export class AddUserComponent implements OnInit {
 
     const {
       firstName,
-      lastName,
       dni,
+      email,
       phone,
-      location,
       amountPaid,
       eventId
     } = this.newUser;
 
     if (
       !firstName?.trim() ||
-      !lastName?.trim() ||
       !dni?.trim() ||
       !phone?.trim() ||
-      !location?.trim() ||
       !eventId ||
       amountPaid == null ||
       amountPaid <= 0
@@ -68,6 +67,10 @@ export class AddUserComponent implements OnInit {
       return;
     }
 
+    this.newUser.email = this.newUser.email?.trim() || null;
+    this.newUser.firstName = this.newUser.firstName?.trim() || "";
+    this.newUser.lastName = this.newUser.firstName;
+    this.newUser.location = "Lima";
     this.userService.createUser(this.newUser).subscribe({
       next: () => {
         this.userAdded.emit();

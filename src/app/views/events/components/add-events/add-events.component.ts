@@ -41,6 +41,7 @@ export class AddEventComponent {
     imageUrl: "",
     status: false,
     qrEnabled: false, // 👈 switch QR
+    raffleMode: "INCREMENTAL_POOL",
     accessType: "public",
     autoEnrollAnchor: "event_start",
   } as any;
@@ -65,7 +66,7 @@ export class AddEventComponent {
     private modalService: NgbModal,
     private eventService: EventService,
     private firebaseStorage: FirebaseStorageService
-  ) {}
+  ) { }
 
   createEvent(): void {
     this.showValidation = true;
@@ -83,28 +84,42 @@ export class AddEventComponent {
       qrEnabled,
       description,
       status,
+      raffleMode,
     } = this.newEvent as any;
 
-    // Validaciones mínimas
     if (
       !name?.trim() ||
       !startDate ||
       !endDate ||
       price <= 0 ||
       ticketCount <= 0 ||
-      ticketsPerSlot <= 0
-    )
+      ticketsPerSlot <= 0 ||
+      !raffleMode
+    ) {
       return;
-    if (new Date(startDate) > new Date(endDate)) return;
+    }
+
+    if (!["LEGACY", "INCREMENTAL_POOL"].includes(raffleMode)) {
+      alert("El sistema de tickets seleccionado no es válido.");
+      return;
+    }
+
+    if (new Date(startDate) > new Date(endDate)) {
+      alert("La fecha de inicio no puede ser mayor que la fecha de fin.");
+      return;
+    }
+
     if (!imageUrl) {
       alert("Debes subir una imagen antes de crear el evento.");
       return;
     }
 
-    // Payload tal cual lo espera el back (incluyendo qrEnabled)
-    const payload: EventModel & { qrEnabled: boolean } = {
+    const payload: EventModel & {
+      qrEnabled: boolean;
+      raffleMode: "LEGACY" | "INCREMENTAL_POOL";
+    } = {
       name: String(name),
-      startDate: String(startDate), // YYYY-MM-DD
+      startDate: String(startDate),
       endDate: String(endDate),
       price: Number(price),
       ticketCount: Number(ticketCount),
@@ -112,17 +127,26 @@ export class AddEventComponent {
       description: description ?? "",
       imageUrl: String(imageUrl),
       status: !!status,
-      accessType: accessType as any, // "public" | "subs_and_public" | "subs_only"
+
+      accessType: accessType as any,
+
       autoEnrollAnchor: this.canAutoEnroll
         ? (autoEnrollAnchor as any)
         : "event_start",
-      qrEnabled: !!qrEnabled, // 👈 ahora sí viaja al backend
+
+      qrEnabled: !!qrEnabled,
+
+      raffleMode:
+        raffleMode as "LEGACY" | "INCREMENTAL_POOL",
     };
 
+    console.log("Payload enviado al backend:", payload);
+
     this.eventService.postEventList(payload as any).subscribe({
-      next: () => {
+      next: (response) => {
+        console.log("Evento creado:", response);
+
         this.created.emit();
-        // Cierra el modal principal y abre el de éxito (como ya lo tenías)
         this.modalRef?.close?.();
         this.openSuccessModal();
       },
@@ -132,7 +156,6 @@ export class AddEventComponent {
       },
     });
   }
-
   private resetForm(): void {
     this.newEvent = {
       name: "",
@@ -144,6 +167,7 @@ export class AddEventComponent {
       description: "",
       imageUrl: "",
       status: false,
+      raffleMode: "INCREMENTAL_POOL",
       qrEnabled: false, // 👈 se resetea también
       accessType: "public",
       autoEnrollAnchor: "event_start",

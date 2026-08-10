@@ -14,7 +14,6 @@
           Teléfono
         </th>
         
-        <th>Ubicación</th>
         <th>Monto Pagado</th>
         <!--         <th>Abono Parcial</th> -->
         <th>Cupos</th>
@@ -30,7 +29,7 @@
         [class.table-warning]="!!user?.amountPaid && !!user?.partialAmountPaid"
       >
         <td>{{ user.code }}</td>
-        <td>{{ user.firstName }} {{ user.lastName }}</td>
+        <td>{{ user.firstName }} </td>
         <td>{{ user.dni }}</td>
         <td>
           <a 
@@ -41,8 +40,7 @@
             {{ user.phone }}
           </a>
         </td>
-        
-        <td>{{ user.location }}</td>
+
         <td>S/ {{ user.amountPaid }}</td>
         <!--         <td>S/ {{ user.partialAmountPaid }}</td> -->
 

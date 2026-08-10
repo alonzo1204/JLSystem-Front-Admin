@@ -31,6 +31,7 @@ import type { Subscription } from "@/app/models/subscription.model";
 import {
   EntryPassService,
   EntryPass,
+  MyRaffleEvent,
 } from "../../core/services/entry-pass.service";
 
 type Gender = "M" | "F" | "Otro";
@@ -91,7 +92,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private entryPass = inject(EntryPassService);
   private sanitizer = inject(DomSanitizer);
 
-  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "recibos">("perfil");
+  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "qrs"| "recibos">("perfil");
 
   // State base
   loading = signal<boolean>(true);
@@ -143,11 +144,16 @@ export class ProfileComponent implements OnInit, OnDestroy {
   cancelSubError = signal<string | null>(null);
   cancelSubForm!: FormGroup;
 
+  //QR
+  qrLoading = signal<boolean>(false);
+  qrError = signal<string | null>(null);
+
   // Mis tickets
   ticketLoading = signal<boolean>(false);
   ticketError = signal<string | null>(null);
   myTickets = signal<EntryPassVM[]>([]);
-
+  myQrs = signal<EntryPassVM[]>([]);
+  myRaffleTickets = signal<MyRaffleEvent[]>([]);
   // ====== Previa PDF inline (por ticket) ======
   previewUrl: Record<string, SafeResourceUrl> = {}; // para <iframe [src]>
   previewBlobUrl: Record<string, string> = {};      // URL cruda para revocar
@@ -659,7 +665,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
   }
 
-  setTab(tab: "perfil" | "suscripcion" | "tickets" | "recibos") {
+  setTab(tab: "perfil" | "suscripcion" | "tickets" | "qrs"| "recibos") {
     (this as any)._activeTab?.set
       ? (this as any)._activeTab.set(tab)
       : ((this as any).activeTab = () => tab);
@@ -667,8 +673,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
     if (tab === "suscripcion" && !this.subLoading() && this.activeSub() === null) {
       this.loadActiveSubscription();
     }
-    if (tab === "recibos" && !this.ticketLoading()) {
-      this.loadMyTickets();
+    if (tab === "qrs" && !this.ticketLoading()) {
+      this.loadMyQrs();
+    }
+    if (tab === "tickets" && !this.ticketLoading()) {
+      this.loadMyRaffleTickets();
     }
   }
 
@@ -803,7 +812,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadMyTickets() {
+
+  private loadMyQrs() {
     this.ticketLoading.set(true);
     this.ticketError.set(null);
 
@@ -816,7 +826,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
             ...t,
             _open: false,
           }));
-          this.myTickets.set(list);
+          this.myQrs.set(list);
         },
         error: (err) => {
           this.ticketError.set(
@@ -826,6 +836,44 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
   }
 
+  private loadMyRaffleTickets() {
+
+  this.ticketLoading.set(true);
+  this.ticketError.set(null);
+
+  this.entryPass
+    .getMyRaffleTickets(this.profile.dni)
+    .pipe(
+      finalize(() => this.ticketLoading.set(false))
+    )
+    .subscribe({
+
+      next: (resp) => {
+
+        const list = (resp?.events || []).map((e) => ({
+          ...e,
+          _open: false,
+        }));
+
+        this.myRaffleTickets.set(list);
+      },
+
+      error: (err) => {
+
+        this.ticketError.set(
+          err?.error?.message ||
+          err?.message ||
+          "No se pudieron cargar los tickets."
+        );
+      },
+    });
+}
+
+
+  // private loadMyQrs() {
+  //   this.qrLoading.set(true);
+  //   this.qrError.set(null);
+  // }
   // Botones PDF
   onOpenMyTicketPdf(code: string) {
     this.entryPass.openMyTicketPdfWindow(code);
@@ -848,12 +896,25 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   toggleTicket(t: EntryPassVM) {
     t._open = !t._open;
-    this.myTickets.set(
-      this.myTickets().map((x) => (x.id === t.id ? { ...t } : x))
+    this.myQrs.set(
+      this.myQrs().map((x) => (x.id === t.id ? { ...t } : x))
     );
     if (t._open) this.ensureInlinePreview(t.code);
     else this.closePreview(t.code);
   }
+
+toggleRaffleEvent(event: MyRaffleEvent) {
+
+  event._open = !event._open;
+
+  this.myRaffleTickets.set(
+    this.myRaffleTickets().map((x) =>
+      x.event.id === event.event.id
+        ? { ...event }
+        : x
+    )
+  );
+}
 
   async onOpenMyTicketPreview(code: string) {
   await this.ensureInlinePreview(code);

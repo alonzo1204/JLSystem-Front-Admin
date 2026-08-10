@@ -33,6 +33,7 @@ import { RegisterClientComponent } from "@views/auth/registerClient/registerClie
 // Email verify
 import { VerifyEmailComponent } from "@components/verify-email/verify-email.component";
 import { ProfileComponent } from "@views/profile/profile.component";
+import { TermsAndConditionsComponent } from "@views/terms-and-conditions/terms-and-conditions.component";
 import { QrValidationComponent } from "@views/qr-validation/qr-validation.component";
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 
@@ -52,6 +53,7 @@ export const routes: Routes = [
   { path: "register", component: RegisterComponent },
   { path: "roulette", component: RouletteComponent },
   { path: "registerPlans", component: RegisterPlansComponent },
+  { path: "terms-and-conditions", component: TermsAndConditionsComponent },
   {
     path: 'forgot-password',
     component: ForgotPasswordComponent

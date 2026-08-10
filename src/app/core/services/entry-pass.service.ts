@@ -31,6 +31,35 @@ export interface EntryPass {
   _open?: boolean;
 }
 
+export interface MyRaffleTicket {
+  id: number;
+  number: string; // ← ESTE ES EL TICKET REAL
+  code: string;
+  createdAt?: string;
+}
+
+export interface MyRaffleEvent {
+  event: {
+    id: number;
+    eventCode?: string;
+    name?: string;
+    imageUrl?: string;
+    startDate?: string;
+    endDate?: string;
+  };
+
+  totalTickets: number;
+
+  tickets: MyRaffleTicket[];
+
+  _open?: boolean;
+}
+
+export interface MyRaffleTicketsResponse {
+  totalEvents: number;
+  events: MyRaffleEvent[];
+}
+
 @Injectable({ providedIn: "root" })
 export class EntryPassService {
   private http = inject(HttpClient);
@@ -210,6 +239,17 @@ export class EntryPassService {
 
     return u.toString();
   }
+
+
+// ================= Mis raffle tickets =================
+
+getMyRaffleTickets(dni: string) {
+
+  return this.http.get<MyRaffleTicketsResponse>(
+    `${this.base}/raffle-numbers/dni/${dni}`,
+    this.authHeaders()
+  );
+}
 
   // ================= Estado / canje =================
 

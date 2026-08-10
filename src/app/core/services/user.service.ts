@@ -5,9 +5,32 @@ import { environment } from '@environment/environments';
 import { SecurityAuthService } from '@core/services/auth.service';
 import { User } from '@/app/models/user.model';
 
+export interface EntryQrTicket {
+
+  number: string;
+
+  qrUrl: string;
+
+  pdfUrl?: string;
+}
+
+export interface SendEntryQrPayload {
+
+  email: string;
+
+  fullName: string;
+
+  eventName: string;
+
+  customMessage?: string;
+
+  tickets: EntryQrTicket[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
+
 export class UserService {
   private apiUrl = `${environment.apiUrl}/users`;
 
@@ -93,6 +116,38 @@ export class UserService {
     }).pipe(
       catchError(err => {
         console.error('Error al obtener usuarios por código de evento:', err);
+        return throwError(() => err);
+      })
+    );
+  }
+
+    // ==========================================
+  // Enviar correo con entradas QR
+  // ==========================================
+
+  sendEntryQrEmail(
+    payload: SendEntryQrPayload
+  ): Observable<any> {
+
+    return this.http.post(
+
+      `${this.apiUrl}/send-entry-qr`,
+
+      payload,
+
+      {
+        headers: this.getAuthHeaders()
+      }
+
+    ).pipe(
+
+      catchError(err => {
+
+        console.error(
+          'Error enviando correo QR:',
+          err
+        );
+
         return throwError(() => err);
       })
     );

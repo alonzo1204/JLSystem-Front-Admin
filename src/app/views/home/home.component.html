@@ -1,181 +1,690 @@
 <!-- Header -->
 <app-header></app-header>
 
+<!-- =====================================================
+     MODAL DE TÉRMINOS Y CONDICIONES
+====================================================== -->
+
+<div class="terms-overlay" *ngIf="showTermsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+  <div class="terms-modal">
+
+    <!-- ENCABEZADO -->
+    <header class="terms-modal__header">
+
+      <div class="terms-modal__icon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+
+      <div>
+        <span class="terms-modal__eyebrow">
+          Información obligatoria
+        </span>
+
+        <h2 id="termsModalTitle">
+          Antes de participar
+        </h2>
+
+        <p>
+          Lee cuidadosamente estas condiciones. Tu participación implica
+          la aceptación de los términos vigentes del evento.
+        </p>
+      </div>
+
+    </header>
+
+
+    <!-- CONTENIDO -->
+    <div class="terms-modal__body">
+
+      <div class="terms-alert">
+        <i class="fas fa-exclamation-triangle"></i>
+
+        <p>
+          Verifica correctamente tu DNI, nombres, número de celular,
+          evento seleccionado y datos del pago antes de enviar tu registro.
+        </p>
+      </div>
+
+
+      <div class="terms-key-points">
+
+        <!-- DNI -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            01
+          </span>
+
+          <div>
+            <h3>Datos correctos y responsabilidad del usuario</h3>
+
+            <p>
+              El participante es responsable de ingresar correctamente su
+              DNI y demás datos personales. Los errores cometidos por el
+              usuario no generarán derecho a reclamo, cambio de titularidad
+              ni devolución.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- COMPROBANTES FALSOS -->
+        <article class="terms-point terms-point--danger">
+
+          <span class="terms-point__number">
+            02
+          </span>
+
+          <div>
+            <h3>Comprobantes falsos o manipulados</h3>
+
+            <p>
+              El envío de capturas falsas, comprobantes editados,
+              reutilizados, anulados o manipulados ocasionará la
+              descalificación inmediata, la anulación de todos los tickets
+              y la exclusión del sorteo, sin derecho a reembolso.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- VALIDACIÓN -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            03
+          </span>
+
+          <div>
+            <h3>Validación obligatoria del pago</h3>
+
+            <p>
+              El registro o envío de un comprobante no garantiza la
+              participación. Los tickets serán válidos únicamente después
+              de que el pago haya sido verificado y aprobado.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- DUPLICIDAD -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            04
+          </span>
+
+          <div>
+            <h3>Duplicidad por suscripción</h3>
+
+            <p>
+              Los tickets adicionales correspondientes a una suscripción
+              vigente podrán asignarse dentro de las 72 horas posteriores
+              a la validación del ticket principal.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- REEMBOLSOS -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            05
+          </span>
+
+          <div>
+            <h3>Pagos validados y reembolsos</h3>
+
+            <p>
+              Una vez validado el pago y asignados los tickets, no se
+              realizarán devoluciones, cambios de evento, cambios de
+              titularidad ni modificaciones solicitadas por errores del
+              participante.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- ASIGNACIÓN -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            06
+          </span>
+
+          <div>
+            <h3>Asignación automática de tickets</h3>
+
+            <p>
+              Los números son generados y asignados automáticamente por el
+              sistema. El participante no puede escoger, reemplazar ni
+              solicitar números específicos.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- REVERSIÓN -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            07
+          </span>
+
+          <div>
+            <h3>Pagos anulados o revertidos</h3>
+
+            <p>
+              Si una entidad financiera anula, desconoce, devuelve o
+              revierte una operación, los tickets asociados podrán ser
+              anulados automáticamente.
+            </p>
+          </div>
+
+        </article>
+
+
+        <!-- GANADOR -->
+        <article class="terms-point">
+
+          <span class="terms-point__number">
+            08
+          </span>
+
+          <div>
+            <h3>Verificación del ganador</h3>
+
+            <p>
+              El ganador deberá acreditar su identidad y presentar la
+              información solicitada por la organización. Los datos deberán
+              coincidir con el registro participante.
+            </p>
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <!-- ENLACE A TÉRMINOS COMPLETOS -->
+      <a routerLink="/terms-and-conditions" class="terms-full-link" target="_blank" rel="noopener noreferrer">
+        <i class="fas fa-file-contract"></i>
+
+        Leer los Términos y Condiciones completos
+
+        <i class="fas fa-arrow-right"></i>
+      </a>
+
+
+      <!-- CHECKBOX -->
+      <label class="terms-acceptance">
+
+        <input type="checkbox" [(ngModel)]="termsAccepted" />
+
+        <span class="terms-checkbox"></span>
+
+        <span>
+          Declaro que he leído y comprendido los puntos importantes,
+          y acepto los
+
+          <a routerLink="/terms-and-conditions" target="_blank" rel="noopener noreferrer"
+            (click)="$event.stopPropagation()">
+            Términos y Condiciones
+          </a>
+
+          de participación.
+        </span>
+
+      </label>
+
+
+      <p class="terms-version">
+        Versión vigente: {{ termsVersion }}
+      </p>
+
+    </div>
+
+
+    <!-- ACCIONES -->
+    <footer class="terms-modal__footer">
+
+      <button type="button" class="terms-btn terms-btn--reject" (click)="rejectTerms()">
+        No participar
+      </button>
+
+      <button type="button" class="terms-btn terms-btn--accept" [disabled]="!termsAccepted" (click)="acceptTerms()">
+        <i class="fas fa-check-circle"></i>
+
+        Aceptar y continuar
+      </button>
+
+    </footer>
+
+  </div>
+</div>
+
+<!-- BOTÓN FLOTANTE -->
+<button type="button" class="floating-tickets-btn" aria-label="Ir al carrusel de eventos" (click)="scrollToEvents()">
+  <span class="floating-tickets-icon">
+    <i class="fas fa-ticket-alt"></i>
+  </span>
+
+  <span class="floating-tickets-text">
+    Ver mis Tickets
+  </span>
+</button>
+
 <!-- Contenido -->
 <div class="wrapper">
+
   <div class="page-header">
+
     <div class="banner-container">
+
       <!-- Imagen para pantallas grandes -->
       <img src="assets/img-webp/Flyer_1_JL_Home_horizontal.webp" alt="Banner JL"
         class="banner-image d-none d-md-block" />
 
-      <!-- Imagen para pantallas pequeñas (celulares) -->
+      <!-- Imagen para pantallas pequeñas -->
       <img src="assets/img-webp/Flyer_1_JL_Home_cuadrado.webp" alt="Banner JL móvil"
         class="banner-image d-block d-md-none" />
-    </div>
-  </div>
 
-  <!-- 📌 FLYER DEL EVENTO (responsive) -->
-  <div class="event-flyer-container">
-    <!-- Desktop -->
-    <img src="assets/img/flyer25.jpeg" class="banner-image d-none d-md-block" alt="Flyer del sorteo" />
-
-    <!-- Mobile -->
-    <img src="assets/img/flyer25.jpeg" class="banner-image d-block d-md-none" alt="Flyer móvil del sorteo" />
-  </div>
-
-  <!-- 📌 CONTADOR -->
-  <div class="countdown-container">
-    <h1 class="fw-bold mb-2 fs-4 mt-3 fs-5 fw-bold available-text">
-      {{ eventInfo?.name || "Sorteo" }}
-    </h1>
-
-    <div class="countdown-title">EMPIEZA EN:</div>
-
-    <div class="d-flex justify-content-center gap-2">
-      <div class="countdown-box">
-        <span class="number">{{ days }}</span>
-        <span class="label">Días</span>
-      </div>
-      <div class="countdown-box">
-        <span class="number">{{ hours }}</span>
-        <span class="label">Horas</span>
-      </div>
-      <div class="countdown-box">
-        <span class="number">{{ minutes }}</span>
-        <span class="label">Minutos</span>
-      </div>
-      <div class="countdown-box">
-        <span class="number">{{ seconds }}</span>
-        <span class="label">Segundos</span>
-      </div>
     </div>
 
-<!--     <p class="mt-3 fs-5 fw-bold available-text">
-      Tickets disponibles:
-      <strong>{{ animatedDisponibles }}</strong> /
-      {{ animatedTotal }}
-    </p> -->
-
-    <a *ngIf="eventInfo" [routerLink]="['/register']" [queryParams]="{ eventId: eventInfo?.id }"
-      class="mt-3 btn btn-lg btn-danger animate-fade delay-2" style="font-size: 1.1rem">
-      Adquiere tu Ticket desde aquí
-    </a>
   </div>
 
-    <!-- 📌 FLYER DEL EVENTO PROXIMO -->
-  <div class="event-flyer-container">
-    <!-- Desktop -->
-    <img src="assets/img/flyer_proximamente.png" class="banner-image d-none d-md-block" alt="Flyer del sorteo" />
 
-    <!-- Mobile -->
-    <img src="assets/img/flyer_proximamente_cuadrado.png" class="banner-image d-block d-md-none" alt="Flyer móvil del sorteo" />
+  <!-- =====================================================
+       CARRUSEL DE EVENTOS
+  ====================================================== -->
+
+  <div id="eventos-carousel" class="nrc-carousel">
+
+    <div class="nrc-carousel-track" [style.transform]="'translateX(-' + currentIndex * 100 + '%)'">
+
+      <div *ngFor="let event of events" class="nrc-carousel-item">
+
+        <div class="nrc-event-card">
+
+          <!-- FLYER -->
+          <img [src]="event.imageUrl" [alt]="event.name" class="nrc-flyer-img" />
+
+
+          <!-- CONTADOR -->
+          <div class="nrc-countdown-container">
+
+            <h2 class="nrc-event-title">
+              {{ event.name }}
+            </h2>
+
+
+            <div class="nrc-countdown-grid">
+
+              <div class="nrc-count-box">
+                <span class="nrc-number">
+                  {{ event.days }}
+                </span>
+
+                <span class="nrc-label">
+                  Días
+                </span>
+              </div>
+
+
+              <div class="nrc-count-box">
+                <span class="nrc-number">
+                  {{ event.hours }}
+                </span>
+
+                <span class="nrc-label">
+                  Horas
+                </span>
+              </div>
+
+
+              <div class="nrc-count-box">
+                <span class="nrc-number">
+                  {{ event.minutes }}
+                </span>
+
+                <span class="nrc-label">
+                  Min
+                </span>
+              </div>
+
+
+              <div class="nrc-count-box">
+                <span class="nrc-number">
+                  {{ event.seconds }}
+                </span>
+
+                <span class="nrc-label">
+                  Seg
+                </span>
+              </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 ACCIONES
+            ====================================================== -->
+
+            <div class="nrc-actions">
+
+              <!-- COMPRAR TICKET -->
+              <a [routerLink]="['/register']" [queryParams]="{
+                  eventId: event.id
+                }" class="nrc-btn-ticket">
+                Adquiere tu Ticket
+              </a>
+
+
+              <!-- VER MIS TICKETS -->
+              <a [routerLink]="['/register']" [queryParams]="{
+                  eventId: event.id
+                }" fragment="mis-tickets" class="nrc-btn-my-tickets">
+                <i class="fas fa-ticket-alt"></i>
+
+                Ver mis Tickets
+              </a>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- CONTROLES -->
+    <button class="nrc-nav prev" (click)="prev()" aria-label="Evento anterior">
+      ‹
+    </button>
+
+    <button class="nrc-nav next" (click)="next()" aria-label="Evento siguiente">
+      ›
+    </button>
+
   </div>
 
-  <!-- Carrusel responsive duplicado con hover -->
+
+  <!-- =====================================================
+       CARRUSEL RESPONSIVE
+  ====================================================== -->
+
   <div class="carousel-wrapper">
+
     <div class="carousel-track">
+
       <div class="slide" *ngFor="let img of images" (click)="openModal(img)">
+
         <img [src]="img" [alt]="img" />
+
       </div>
+
     </div>
+
   </div>
 
-  <!-- Sección: Nuevos planes JL (oscuro) -->
+
+  <!-- =====================================================
+       PLANES
+  ====================================================== -->
+
   <section class="subs-highlight" aria-label="Nuevos planes de suscripción JL">
+
     <div class="subs-highlight__wrap">
+
       <header class="subs-head">
+
         <h2 class="subs-title">
+
           Nuevos planes de suscripción JL
-          <span class="subs-badge">Nuevo ✨</span>
+
+          <span class="subs-badge">
+            Nuevo ✨
+          </span>
+
         </h2>
+
+
         <p class="subs-subtitle">
-          Más chances de ganar premios, acceso a exclusivas, descuentos y
-          sorpresas cada mes.
+          Más chances de ganar premios,
+          acceso a exclusivas,
+          descuentos y sorpresas cada mes.
         </p>
+
       </header>
 
-      <!-- Beneficios -->
+
+      <!-- BENEFICIOS -->
+
       <ul class="subs-benefits mt-4" role="list">
-        <li class="benefit">🏆 Premios y recompensas mensuales</li>
-        <li class="benefit">🎟️ Acceso anticipado a eventos y preventas</li>
-        <li class="benefit">🛍️ Descuentos en marcas aliadas</li>
-        <li class="benefit">🎁 Sorteos especiales por nivel</li>
-        <li class="benefit">👑 Comunidad VIP + contenido exclusivo</li>
-        <li class="benefit">🛡️ Bonos en SOAT y seguros</li>
-        <li class="benefit">🚀 Prioridad en lanzamientos y demos</li>
-        <li class="benefit">💬 Soporte prioritario</li>
-        <li class="benefit">🎥 Detrás de cámaras + aftermovies</li>
-        <li class="benefit">🎫 Invitaciones a meet & greet</li>
-        <li class="benefit">🧰 Talleres/clinics y masterclasses</li>
-        <li class="benefit">🎖️ Recompensas por antigüedad</li>
+
+        <li class="benefit">
+          🏆 Premios y recompensas mensuales
+        </li>
+
+        <li class="benefit">
+          🎟️ Acceso anticipado a eventos y preventas
+        </li>
+
+        <li class="benefit">
+          🛍️ Descuentos en marcas aliadas
+        </li>
+
+        <li class="benefit">
+          🎁 Sorteos especiales por nivel
+        </li>
+
+        <li class="benefit">
+          👑 Comunidad VIP + contenido exclusivo
+        </li>
+
+        <li class="benefit">
+          🛡️ Bonos en SOAT y seguros
+        </li>
+
+        <li class="benefit">
+          🚀 Prioridad en lanzamientos y demos
+        </li>
+
+        <li class="benefit">
+          💬 Soporte prioritario
+        </li>
+
+        <li class="benefit">
+          🎥 Detrás de cámaras + aftermovies
+        </li>
+
+        <li class="benefit">
+          🎫 Invitaciones a meet & greet
+        </li>
+
+        <li class="benefit">
+          🧰 Talleres/clinics y masterclasses
+        </li>
+
+        <li class="benefit">
+          🎖️ Recompensas por antigüedad
+        </li>
+
       </ul>
 
-      <!-- Resumen 4 planes -->
+
+      <!-- PLANES -->
+
       <div class="subs-tiers moto">
+
         <article class="tier tier--rider">
+
           <header class="tier__hdr">
-            <span class="tier__chip">125cc</span>
-            <h3 class="tier__name">Rider Esencial</h3>
+
+            <span class="tier__chip">
+              125cc
+            </span>
+
+            <h3 class="tier__name">
+              Rider Esencial
+            </h3>
+
           </header>
-          <p class="tier__tagline">Arranca la ruta. 🏁</p>
+
+          <p class="tier__tagline">
+            Arranca la ruta. 🏁
+          </p>
+
         </article>
+
 
         <article class="tier tier--street">
+
           <header class="tier__hdr">
-            <span class="tier__chip">300cc</span>
-            <h3 class="tier__name">Pro Street</h3>
+
+            <span class="tier__chip">
+              300cc
+            </span>
+
+            <h3 class="tier__name">
+              Pro Street
+            </h3>
+
           </header>
-          <p class="tier__tagline">Más torque en premios. ⚙️</p>
+
+          <p class="tier__tagline">
+            Más torque en premios. ⚙️
+          </p>
+
         </article>
+
 
         <article class="tier tier--touring">
+
           <header class="tier__hdr">
-            <span class="tier__chip">600cc</span>
-            <h3 class="tier__name">Élite Touring</h3>
+
+            <span class="tier__chip">
+              600cc
+            </span>
+
+            <h3 class="tier__name">
+              Élite Touring
+            </h3>
+
           </header>
-          <p class="tier__tagline">Kilómetros de exclusividad. 🛣️</p>
+
+          <p class="tier__tagline">
+            Kilómetros de exclusividad. 🛣️
+          </p>
+
         </article>
+
 
         <article class="tier tier--superbike">
+
           <header class="tier__hdr">
-            <span class="tier__chip">1000cc</span>
-            <h3 class="tier__name">Superbike</h3>
+
+            <span class="tier__chip">
+              1000cc
+            </span>
+
+            <h3 class="tier__name">
+              Superbike
+            </h3>
+
           </header>
-          <p class="tier__tagline">Velocidad máxima. ⚡️</p>
+
+          <p class="tier__tagline">
+            Velocidad máxima. ⚡️
+          </p>
+
         </article>
+
       </div>
 
 
-      <!-- CTA centrado -->
+      <!-- CTA -->
+
       <div class="subs-cta">
-        <a class="subs-btn" routerLink="/allplans">Ver planes</a>
+
+        <a class="subs-btn" routerLink="/allplans">
+          Ver planes
+        </a>
+
       </div>
+
     </div>
 
-    <!-- Fondo oscuro -->
+
     <div class="subs-highlight__bg" aria-hidden="true"></div>
+
   </section>
 
-  <!-- Modal de imagen ampliada -->
+
+  <!-- =====================================================
+       MODAL IMAGEN
+  ====================================================== -->
+
   <div class="image-modal" *ngIf="selectedImage" (click)="closeModal()">
+
     <img [src]="selectedImage" alt="Imagen ampliada" />
+
   </div>
 
-  <!-- Mensaje -->
+
+  <!-- =====================================================
+       REDES SOCIALES
+  ====================================================== -->
+
   <div class="custom-footer">
+
     <div class="social-banner">
-      <h2>¡SÉ PARTE DEL RIDE! DESCUBRE TODO LO NUEVO QUE TENEMOS PARA TI 🏍️</h2>
+
+      <h2>
+        ¡SÉ PARTE DEL RIDE! DESCUBRE TODO LO NUEVO
+        QUE TENEMOS PARA TI 🏍️
+      </h2>
+
+
       <div class="social-icons">
-        <a href="https://www.instagram.com/jl_vz28/" target="_blank"><i class="fab fa-instagram"></i></a>
-        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank"><i class="fab fa-tiktok"></i></a>
-        <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank"><i
-            class="fab fa-facebook"></i></a>
-        <a href="https://www.youtube.com/@jl_vz28" target="_blank"><i class="fab fa-youtube"></i></a>
+
+        <a href="https://www.instagram.com/jl_vz28/" target="_blank">
+          <i class="fab fa-instagram"></i>
+        </a>
+
+
+        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank">
+          <i class="fab fa-tiktok"></i>
+        </a>
+
+
+        <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank">
+          <i class="fab fa-facebook"></i>
+        </a>
+
+
+        <a href="https://www.youtube.com/@jl_vz28" target="_blank">
+          <i class="fab fa-youtube"></i>
+        </a>
+
       </div>
+
     </div>
+
   </div>
 
-  <!-- Footer-->
+
+  <!-- Footer -->
   <app-footer></app-footer>
+
 </div>

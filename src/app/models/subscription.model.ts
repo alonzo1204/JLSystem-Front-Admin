@@ -1,4 +1,5 @@
 // src/app/models/subscription.model.ts
+
 import { Plan } from "./plan.model";
 import { Client } from "./client.model";
 
@@ -9,8 +10,31 @@ export type SubscriptionStatus =
   | "canceled_grace"
   | "canceled_expired";
 
+export interface DuplicationLogItem {
+  usageNumber: number;
+
+  eventId: number;
+  eventName?: string | null;
+  eventCode?: string | null;
+
+  originalUserId: number;
+  bonusUserId: number;
+
+  ticketsDuplicated: number;
+
+  assignedTicketNumbers?: string[];
+  assignmentId?: string | null;
+
+  status: "APPLIED" | "REVERTED";
+
+  appliedAt: string | Date;
+  revertedAt?: string | Date | null;
+  revertedReason?: string | null;
+}
+
 export interface Subscription {
   id: number;
+
   clientId: number;
   planId: number;
 
@@ -19,17 +43,31 @@ export interface Subscription {
 
   startAt: string | Date;
   endAt: string | Date;
+
   autoRenew: boolean;
-  receiptImageUrl?: string;
-  canceledAt?: string | Date;
-  notes?: string;
+
+  receiptImageUrl?: string | null;
+  canceledAt?: string | Date | null;
+  notes?: string | null;
+
+  // ==========================================
+  // DUPLICIDAD POR SUSCRIPCIÓN
+  // ==========================================
+
+  duplicationLimit: number;
+  duplicationUsed: number;
+  duplicationLog: DuplicationLogItem[];
+  lastDuplicationAt?: string | Date | null;
 
   createdAt?: string | Date;
   updatedAt?: string | Date;
 
-  // Relaciones opcionales
-  Plan?: Plan;
-  Client?: Client;
+  // ==========================================
+  // RELACIONES DEVUELTAS POR EL BACKEND
+  // ==========================================
+
+  plan?: Plan;
+  client?: Client;
 }
 
 export interface SubscriptionListResponse {

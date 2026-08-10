@@ -1,127 +1,67 @@
 <div class="modal-header">
   <h5 class="modal-title">Agregar Usuario</h5>
-  <button
-    type="button"
-    class="btn-close"
-    (click)="activeModal.dismiss()"
-    aria-label="Close"
-  ></button>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()" aria-label="Close"></button>
 </div>
 
 <div class="modal-body">
   <form>
-    <!-- Nombre y Apellido -->
-    <div class="row mb-3">
-      <div class="col-md-6">
-        <label class="form-label">Nombre *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newUser.firstName"
-          name="firstName"
-          [class.is-invalid]="showValidation && !newUser.firstName?.trim()"
-        />
-        <div
-          *ngIf="showValidation && !newUser.firstName?.trim()"
-          class="invalid-feedback"
-        >
-          El nombre es obligatorio.
-        </div>
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Apellido *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newUser.lastName"
-          name="lastName"
-          [class.is-invalid]="showValidation && !newUser.lastName?.trim()"
-        />
-        <div
-          *ngIf="showValidation && !newUser.lastName?.trim()"
-          class="invalid-feedback"
-        >
-          El apellido es obligatorio.
-        </div>
+    <!-- Nombre Completo -->
+    <div class="mb-3">
+      <label class="form-label">Nombre Completo *</label>
+      <input type="text" class="form-control" [(ngModel)]="newUser.firstName" name="firstName"
+        [class.is-invalid]="showValidation && !newUser.firstName?.trim()" />
+
+      <div *ngIf="showValidation && !newUser.firstName?.trim()" class="invalid-feedback">
+        El nombre es obligatorio.
       </div>
     </div>
 
-    <!-- DNI y Teléfono -->
+    <!-- DNI, Email y Teléfono -->
     <div class="row mb-3">
-      <div class="col-md-6">
+      <div class="col-md-4">
         <label class="form-label">DNI *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newUser.dni"
-          name="dni"
-          [class.is-invalid]="showValidation && !newUser.dni?.trim()"
-        />
-        <div
-          *ngIf="showValidation && !newUser.dni?.trim()"
-          class="invalid-feedback"
-        >
+        <input type="text" class="form-control" [(ngModel)]="newUser.dni" name="dni"
+          [class.is-invalid]="showValidation && !newUser.dni?.trim()" />
+        <div *ngIf="showValidation && !newUser.dni?.trim()" class="invalid-feedback">
           El DNI es obligatorio.
         </div>
       </div>
-      <div class="col-md-6">
+
+      <div class="col-md-4" hidden>
+        <label class="form-label">Correo Electrónico *</label>
+        <input type="email" class="form-control" [(ngModel)]="newUser.email" name="email"
+          [class.is-invalid]="showValidation && !newUser.email?.trim()" />
+        <div *ngIf="showValidation && !newUser.email?.trim()" class="invalid-feedback">
+          El correo es obligatorio.
+        </div>
+      </div>
+
+      <div class="col-md-4">
         <label class="form-label">Teléfono *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newUser.phone"
-          name="phone"
-          [class.is-invalid]="showValidation && !newUser.phone?.trim()"
-        />
-        <div
-          *ngIf="showValidation && !newUser.phone?.trim()"
-          class="invalid-feedback"
-        >
+        <input type="text" class="form-control" [(ngModel)]="newUser.phone" name="phone"
+          [class.is-invalid]="showValidation && !newUser.phone?.trim()" />
+        <div *ngIf="showValidation && !newUser.phone?.trim()" class="invalid-feedback">
           El teléfono es obligatorio.
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Monto Pagado *</label>
+        <input type="number" class="form-control" [(ngModel)]="newUser.amountPaid" name="amountPaid" [class.is-invalid]="
+            showValidation &&
+            (newUser.amountPaid == null || newUser.amountPaid < 0)
+          " />
+        <div *ngIf="
+            showValidation &&
+            (newUser.amountPaid == null || newUser.amountPaid < 0)
+          " class="invalid-feedback">
+          El monto debe ser mayor a 0.
         </div>
       </div>
     </div>
 
     <!-- Ubicación y Monto -->
     <div class="row mb-3">
-      <div class="col-md-6">
-        <label class="form-label">Ubicación *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newUser.location"
-          name="location"
-          [class.is-invalid]="showValidation && !newUser.location?.trim()"
-        />
-        <div
-          *ngIf="showValidation && !newUser.location?.trim()"
-          class="invalid-feedback"
-        >
-          La ubicación es obligatoria.
-        </div>
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Monto Pagado *</label>
-        <input
-          type="number"
-          class="form-control"
-          [(ngModel)]="newUser.amountPaid"
-          name="amountPaid"
-          [class.is-invalid]="
-            showValidation &&
-            (newUser.amountPaid == null || newUser.amountPaid < 0)
-          "
-        />
-        <div
-          *ngIf="
-            showValidation &&
-            (newUser.amountPaid == null || newUser.amountPaid < 0)
-          "
-          class="invalid-feedback"
-        >
-          El monto debe ser mayor a 0.
-        </div>
-      </div>
+
     </div>
 
     <!-- Estado y URL del Comprobante -->
@@ -129,39 +69,25 @@
       <div class="col-md-6">
         <label class="form-label">Estado</label>
         <div class="form-check form-switch">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            id="statusSwitch"
-            [(ngModel)]="newUser.status"
-            name="status"
-          />
+          <input class="form-check-input" type="checkbox" id="statusSwitch" [(ngModel)]="newUser.status"
+            name="status" />
           <label class="form-check-label" for="statusSwitch">
             {{ newUser.status ? "Activo" : "Inactivo" }}
           </label>
         </div>
       </div>
 
-      <div class="col-md-6">
+      <div class="col-md-6" hidden>
         <label class="form-label">URL del Comprobante</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newUser.paymentImage"
-          name="paymentImage"
-        />
+        <input type="text" class="form-control" [(ngModel)]="newUser.paymentImage" name="paymentImage" />
       </div>
     </div>
 
     <!-- Evento -->
     <div class="mb-3">
       <label class="form-label">Evento *</label>
-      <select
-        class="form-select"
-        [(ngModel)]="newUser.eventId"
-        name="eventId"
-        [class.is-invalid]="showValidation && !newUser.eventId"
-      >
+      <select class="form-select" [(ngModel)]="newUser.eventId" name="eventId"
+        [class.is-invalid]="showValidation && !newUser.eventId">
         <option *ngFor="let e of events" [value]="e.id">{{ e.name }}</option>
       </select>
     </div>
@@ -169,11 +95,7 @@
 </div>
 
 <div class="modal-footer">
-  <button
-    type="button"
-    class="btn btn-secondary"
-    (click)="activeModal.dismiss()"
-  >
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">
     Cancelar
   </button>
   <button type="button" class="btn btn-primary" (click)="submit()">
@@ -185,12 +107,7 @@
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">
       <h4 class="modal-title">✔ Usuario agregado</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
     </div>
     <div class="modal-body">
       <p>El usuario fue registrado correctamente.</p>

@@ -1,11 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">Agregar Evento</h5>
-  <button
-    type="button"
-    class="btn-close"
-    (click)="close.emit()"
-    aria-label="Close"
-  ></button>
+  <button type="button" class="btn-close" (click)="close.emit()" aria-label="Close"></button>
 </div>
 
 <div class="modal-body">
@@ -14,14 +9,8 @@
     <div class="row mb-3">
       <div class="col-md-12">
         <label class="form-label">Nombre del Evento *</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="newEvent.name"
-          name="name"
-          required
-          [class.is-invalid]="showValidation && !newEvent.name"
-        />
+        <input type="text" class="form-control" [(ngModel)]="newEvent.name" name="name" required
+          [class.is-invalid]="showValidation && !newEvent.name" />
         <div *ngIf="showValidation && !newEvent.name" class="invalid-feedback">
           El nombre del evento es obligatorio.
         </div>
@@ -32,35 +21,17 @@
     <div class="row mb-3">
       <div class="col-md-6">
         <label class="form-label">Fecha de Inicio *</label>
-        <input
-          type="date"
-          class="form-control"
-          [(ngModel)]="newEvent.startDate"
-          name="startDate"
-          required
-          [class.is-invalid]="showValidation && !newEvent.startDate"
-        />
-        <div
-          *ngIf="showValidation && !newEvent.startDate"
-          class="invalid-feedback"
-        >
+        <input type="date" class="form-control" [(ngModel)]="newEvent.startDate" name="startDate" required
+          [class.is-invalid]="showValidation && !newEvent.startDate" />
+        <div *ngIf="showValidation && !newEvent.startDate" class="invalid-feedback">
           La fecha de inicio es obligatoria.
         </div>
       </div>
       <div class="col-md-6">
         <label class="form-label">Fecha de Fin *</label>
-        <input
-          type="date"
-          class="form-control"
-          [(ngModel)]="newEvent.endDate"
-          name="endDate"
-          required
-          [class.is-invalid]="showValidation && !newEvent.endDate"
-        />
-        <div
-          *ngIf="showValidation && !newEvent.endDate"
-          class="invalid-feedback"
-        >
+        <input type="date" class="form-control" [(ngModel)]="newEvent.endDate" name="endDate" required
+          [class.is-invalid]="showValidation && !newEvent.endDate" />
+        <div *ngIf="showValidation && !newEvent.endDate" class="invalid-feedback">
           La fecha de fin es obligatoria.
         </div>
       </div>
@@ -70,52 +41,25 @@
     <div class="row mb-3">
       <div class="col-md-4">
         <label class="form-label">Precio *</label>
-        <input
-          type="number"
-          class="form-control"
-          [(ngModel)]="newEvent.price"
-          name="price"
-          required
-          [class.is-invalid]="showValidation && newEvent.price == null"
-        />
-        <div
-          *ngIf="showValidation && newEvent.price == null"
-          class="invalid-feedback"
-        >
+        <input type="number" class="form-control" [(ngModel)]="newEvent.price" name="price" required
+          [class.is-invalid]="showValidation && newEvent.price == null" />
+        <div *ngIf="showValidation && newEvent.price == null" class="invalid-feedback">
           El precio es obligatorio.
         </div>
       </div>
       <div class="col-md-4">
         <label class="form-label">Cupos Totales *</label>
-        <input
-          type="number"
-          class="form-control"
-          [(ngModel)]="newEvent.ticketCount"
-          name="ticketCount"
-          required
-          [class.is-invalid]="showValidation && newEvent.ticketCount == null"
-        />
-        <div
-          *ngIf="showValidation && newEvent.ticketCount == null"
-          class="invalid-feedback"
-        >
+        <input type="number" class="form-control" [(ngModel)]="newEvent.ticketCount" name="ticketCount" required
+          [class.is-invalid]="showValidation && newEvent.ticketCount == null" />
+        <div *ngIf="showValidation && newEvent.ticketCount == null" class="invalid-feedback">
           La cantidad de tickets es obligatoria.
         </div>
       </div>
       <div class="col-md-4">
         <label class="form-label">Tickets por Cupo *</label>
-        <input
-          type="number"
-          class="form-control"
-          [(ngModel)]="newEvent.ticketsPerSlot"
-          name="ticketsPerSlot"
-          required
-          [class.is-invalid]="showValidation && newEvent.ticketsPerSlot == null"
-        />
-        <div
-          *ngIf="showValidation && newEvent.ticketsPerSlot == null"
-          class="invalid-feedback"
-        >
+        <input type="number" class="form-control" [(ngModel)]="newEvent.ticketsPerSlot" name="ticketsPerSlot" required
+          [class.is-invalid]="showValidation && newEvent.ticketsPerSlot == null" />
+        <div *ngIf="showValidation && newEvent.ticketsPerSlot == null" class="invalid-feedback">
           Este valor es obligatorio.
         </div>
       </div>
@@ -125,11 +69,7 @@
     <div class="row mb-3">
       <div class="col-md-6">
         <label class="form-label">Tipo de Acceso *</label>
-        <select
-          class="form-select"
-          [(ngModel)]="newEvent.accessType"
-          name="accessType"
-        >
+        <select class="form-select" [(ngModel)]="newEvent.accessType" name="accessType">
           <option value="public">Público</option>
           <option value="subs_and_public">Suscriptores y público</option>
           <option value="subs_only">Solo suscriptores</option>
@@ -138,12 +78,8 @@
 
       <div class="col-md-6">
         <label class="form-label">Ancla de Auto-Enrol</label>
-        <select
-          class="form-select"
-          [(ngModel)]="newEvent.autoEnrollAnchor"
-          name="autoEnrollAnchor"
-          [disabled]="!canAutoEnroll"
-        >
+        <select class="form-select" [(ngModel)]="newEvent.autoEnrollAnchor" name="autoEnrollAnchor"
+          [disabled]="!canAutoEnroll">
           <option value="event_start">Inicio del evento</option>
           <option value="now">Ahora</option>
         </select>
@@ -156,56 +92,57 @@
 
     <!-- QR habilitado -->
     <div class="form-check form-switch mt-2">
-      <input class="form-check-input" type="checkbox" id="qrEnabled"
-      name="qrEnabled"
-      [(ngModel)]="newEvent.qrEnabled" />
+      <input class="form-check-input" type="checkbox" id="qrEnabled" name="qrEnabled"
+        [(ngModel)]="newEvent.qrEnabled" />
       <label class="form-check-label" for="qrEnabled">Generacion de QR</label>
+    </div>
+
+    <div class="row mb-3 mt-3">
+      <div class="col-md-12">
+        <label class="form-label">
+          Sistema de Tickets *
+        </label>
+
+        <select class="form-select" [(ngModel)]="newEvent.raffleMode" name="raffleMode" required>
+          <option value="INCREMENTAL_POOL">
+            Sistema Automático de Tickets (Recomendado)
+          </option>
+
+          <option value="LEGACY">
+            Sistema Convencional de Tickets
+          </option>
+        </select>
+
+        <small class="text-muted">
+          El sistema automático asigna los tickets inmediatamente después de validar el pago.
+          El sistema convencional genera todos los tickets en una sola ejecución posterior.
+        </small>
+      </div>
     </div>
 
     <!-- Descripción -->
     <div class="mb-3">
       <label class="form-label">Descripción</label>
-      <textarea
-        class="form-control"
-        [(ngModel)]="newEvent.description"
-        name="description"
-        rows="3"
-      ></textarea>
+      <textarea class="form-control" [(ngModel)]="newEvent.description" name="description" rows="3"></textarea>
     </div>
 
     <!-- Subir Imagen del Evento -->
     <div class="mb-3">
       <label class="form-label">Imagen del Evento</label>
-      <input
-        type="file"
-        class="form-control"
-        accept="image/*"
-        (change)="onFileSelected($event)"
-      />
+      <input type="file" class="form-control" accept="image/*" (change)="onFileSelected($event)" />
     </div>
 
     <!-- Spinner de carga mientras se sube la imagen -->
-    <div
-      *ngIf="isLoadingImage"
-      class="d-flex align-items-center justify-content-center mt-2"
-    >
+    <div *ngIf="isLoadingImage" class="d-flex align-items-center justify-content-center mt-2">
       <strong>Cargando imagen...</strong>
-      <div
-        class="spinner-border ms-2 text-primary"
-        role="status"
-        aria-hidden="true"
-      ></div>
+      <div class="spinner-border ms-2 text-primary" role="status" aria-hidden="true"></div>
     </div>
 
     <!-- Vista previa de la imagen subida -->
     <div *ngIf="uploadedFile?.url" class="text-center mt-2">
       <p><strong>Vista previa:</strong></p>
-      <img
-        [src]="uploadedFile?.url"
-        alt="Vista previa"
-        class="img-thumbnail shadow-sm"
-        style="width: 120px; height: 120px; object-fit: contain"
-      />
+      <img [src]="uploadedFile?.url" alt="Vista previa" class="img-thumbnail shadow-sm"
+        style="width: 120px; height: 120px; object-fit: contain" />
     </div>
   </form>
 </div>
@@ -224,12 +161,7 @@
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">
       <h4 class="modal-title">✔ Evento creado</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
     </div>
     <div class="modal-body">
       <p>El evento fue creado exitosamente.</p>

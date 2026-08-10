@@ -18,6 +18,11 @@ import { firstValueFrom } from "rxjs";
 import { User } from "@/app/models/user.model";
 import { Event } from "@/app/models/event.model";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
+import { environment }
+  from "@environment/environments";
+import {
+  SendEntryQrPayload
+} from "@core/services/user.service";
 @Component({
   selector: "app-users",
   templateUrl: "./users.component.html",
@@ -29,7 +34,7 @@ export class UsersComponent implements OnInit {
   users: User[] = [];
   filteredUsers: User[] = [];
   paginatedUsers: User[] = [];
-
+  selectedEvent: any = null;
   events: Event[] = [];
   selectedEventCode: string = "";
 
@@ -61,7 +66,7 @@ export class UsersComponent implements OnInit {
     private entryPass: EntryPassService,
     private firebaseStorage: FirebaseStorageService,
     private sanitizer: DomSanitizer
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadEvents();
@@ -84,7 +89,14 @@ export class UsersComponent implements OnInit {
   loadUsersByEventCode(code: string): void {
     this.userService.getUsersByEventCode(code).subscribe({
       next: (data: User[]) => {
+
         this.users = data;
+
+        // 👇 AQUÍ
+        this.users.forEach((user) => {
+          this.checkImage(user);
+        });
+
         this.applyFilter();
       },
       error: (err) => console.error("Error al cargar usuarios:", err),
@@ -93,12 +105,108 @@ export class UsersComponent implements OnInit {
 
   onEventChange(code: string): void {
     this.selectedEventCode = code;
+
+    this.selectedEvent = this.events.find(
+      e => e.eventCode === code
+    );
+
     this.loadUsersByEventCode(code);
   }
 
   // ─────────────── Filtro + paginación ───────────────
   onSearchChange(): void {
     this.applyFilter();
+  }
+
+  checkImage(user: User): void {
+
+    if (!user.paymentImage) {
+      (user as any).imageStatus = "Img corrupta";
+      return;
+    }
+
+    const img = new Image();
+
+    img.crossOrigin = "anonymous";
+
+    img.onload = () => {
+
+      // Imagen inválida
+      if (
+        img.naturalWidth === 0 ||
+        img.naturalHeight === 0
+      ) {
+        (user as any).imageStatus = "Img corrupta";
+        return;
+      }
+
+      // Crear canvas
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) {
+        (user as any).imageStatus = "Img corrupta";
+        return;
+      }
+
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+
+      ctx.drawImage(img, 0, 0);
+
+      try {
+
+        const pixels = ctx.getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        ).data;
+
+        let nonWhitePixels = 0;
+
+        // Revisar pixels
+        for (let i = 0; i < pixels.length; i += 4) {
+
+          const r = pixels[i];
+          const g = pixels[i + 1];
+          const b = pixels[i + 2];
+          const a = pixels[i + 3];
+
+          // Detectar pixels NO blancos
+          if (
+            a > 0 &&
+            !(r > 245 && g > 245 && b > 245)
+          ) {
+            nonWhitePixels++;
+
+            // Apenas encontremos suficientes, ya es válida
+            if (nonWhitePixels > 100) {
+              break;
+            }
+          }
+        }
+
+        if (nonWhitePixels <= 100) {
+          (user as any).imageStatus = "Img corrupta";
+        } else {
+          (user as any).imageStatus = "Correcto";
+        }
+
+      } catch (error) {
+
+        console.error("Error leyendo pixels:", error);
+
+        // CORS o canvas bloqueado
+        (user as any).imageStatus = "No verificable";
+      }
+    };
+
+    img.onerror = () => {
+      (user as any).imageStatus = "Img corrupta";
+    };
+
+    img.src = user.paymentImage;
   }
 
   applyFilter(resetPage: boolean = true): void {
@@ -140,8 +248,11 @@ export class UsersComponent implements OnInit {
     this.modalService.open(this.photoModal, { centered: true });
   }
 
+
+
   // ─────────────── Switch de estado + emisión de QR ───────────────
   async onToggleUserStatus(user: User): Promise<void> {
+
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
       next: async () => {
         const idx = this.users.findIndex((u) => u.id === user.id);
@@ -176,26 +287,68 @@ export class UsersComponent implements OnInit {
           );
 
           const newUrls: string[] = [];
+          const emailTickets: any[] = [];
+
           for (const p of gen.passes) {
+
             try {
-              const pdfBlob = await firstValueFrom(
-                this.entryPass.getTicketPdfBlob(p.code)
-              );
+
+              const pdfBlob =
+                await firstValueFrom(
+                  this.entryPass.getTicketPdfBlob(
+                    p.code
+                  )
+                );
+
               const pdfFile = this.blobToFile(
                 pdfBlob,
                 `${p.code}.pdf`,
                 "application/pdf"
               );
-              const folder = `entry-passes/${ev.eventCode}/${user.id}`;
-              const url = await this.firebaseStorage.uploadPdf(
-                pdfFile,
-                folder,
-                `${p.code}.pdf`
+
+              const folder =
+                `entry-passes/${ev.eventCode}/${user.id}`;
+
+              const pdfUrl =
+                await this.firebaseStorage.uploadPdf(
+
+                  pdfFile,
+
+                  folder,
+
+                  `${p.code}.pdf`
+                );
+
+              await firstValueFrom(
+                this.entryPass.setQrUrl(
+                  p.code,
+                  pdfUrl
+                )
               );
-              await firstValueFrom(this.entryPass.setQrUrl(p.code, url));
-              newUrls.push(url);
+
+              newUrls.push(pdfUrl);
+
+              // ==========================
+              // Email tickets
+              // ==========================
+
+              emailTickets.push({
+
+                number: p.code,
+
+                qrUrl:
+                  `${environment.apiUrl}/entry-passes/${p.code}/qr.svg`,
+
+                pdfUrl,
+              });
+
             } catch (e) {
-              console.error("[QR] fallo procesando pase", p.code, e);
+
+              console.error(
+                "[QR] fallo procesando pase",
+                p.code,
+                e
+              );
             }
           }
 
@@ -208,11 +361,64 @@ export class UsersComponent implements OnInit {
           const imgQrString = merged.join(",");
 
           await firstValueFrom(
-            this.userService.updateUser(user.id!, {
-              imgQr: imgQrString,
-              statusQr: true,
-            })
+
+            this.userService.updateUser(
+              user.id!,
+              {
+                imgQr: imgQrString,
+                statusQr: true,
+              }
+            )
           );
+
+          // ===================================
+          // Payload correo
+          // ===================================
+
+          const payload = {
+
+            email:
+              user.email || "",
+
+            fullName:
+              `${user.firstName} ${user.lastName}`,
+
+            eventName:
+              ev.name || "Evento",
+
+            customMessage:
+              "Tus entradas ya están disponibles. Adjuntamos tus tickets QR para el acceso al evento.",
+
+            tickets:
+              emailTickets,
+          };
+
+          // ===================================
+          // Enviar correo
+          // ===================================
+
+          this.userService
+            .sendEntryQrEmail(payload)
+            .subscribe({
+
+              next: () => {
+
+                console.log(
+                  "Correo QR enviado"
+                );
+              },
+
+              error: (err) => {
+
+                console.error(
+                  "Error enviando correo",
+                  err
+                );
+              }
+            });
+
+          this.userService
+            .sendEntryQrEmail(payload)
 
           // Refresca en memoria
           const i = this.users.findIndex((u) => u.id === user.id);

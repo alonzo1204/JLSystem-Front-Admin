@@ -4,45 +4,21 @@
   <div class="profile-card">
     <!-- Tabs -->
     <nav class="tabs" role="tablist" aria-label="Perfil de usuario">
-      <a
-        class="tab"
-        role="tab"
-        href="javascript:void(0)"
-        (click)="setTab('perfil')"
-        [class.active]="activeTab() === 'perfil'"
-        [attr.aria-selected]="activeTab() === 'perfil'"
-        >Mi perfil</a
-      >
+      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('perfil')"
+        [class.active]="activeTab() === 'perfil'" [attr.aria-selected]="activeTab() === 'perfil'">Mi perfil</a>
 
-      <a
-        class="tab"
-        role="tab"
-        href="javascript:void(0)"
-        (click)="setTab('suscripcion')"
-        [class.active]="activeTab() === 'suscripcion'"
-        [attr.aria-selected]="activeTab() === 'suscripcion'"
-        >Mi suscripción</a
-      >
+      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('suscripcion')"
+        [class.active]="activeTab() === 'suscripcion'" [attr.aria-selected]="activeTab() === 'suscripcion'">Mi
+        suscripción</a>
 
-      <a
-        class="tab"
-        role="tab"
-        href="javascript:void(0)"
-        (click)="setTab('tickets')"
-        [class.active]="activeTab() === 'tickets'"
-        [attr.aria-selected]="activeTab() === 'tickets'"
-        >Mis Compras</a
-      >
+      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('recibos')"
+        [class.active]="activeTab() === 'recibos'" [attr.aria-selected]="activeTab() === 'recibos'">Mis Compras</a>
 
-      <a
-        class="tab"
-        role="tab"
-        href="javascript:void(0)"
-        (click)="setTab('recibos')"
-        [class.active]="activeTab() === 'recibos'"
-        [attr.aria-selected]="activeTab() === 'recibos'"
-        >Mis Tickets</a
-      >
+      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('qrs')" [class.active]="activeTab() === 'qrs'"
+        [attr.aria-selected]="activeTab() === 'qrs'">Mis Qr's</a>
+
+      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('tickets')"
+        [class.active]="activeTab() === 'tickets'" [attr.aria-selected]="activeTab() === 'tickets'">Mis Tickets</a>
     </nav>
 
     <!-- ====== PESTAÑA: MI PERFIL ====== -->
@@ -50,15 +26,8 @@
       <!-- HERO -->
       <section class="hero-card" *ngIf="profile">
         <div class="avatar">
-          <img
-            class="img"
-            [src]="'assets/img-webp/profile.webp'"
-            alt="Avatar"
-            loading="lazy"
-            decoding="async"
-            (error)="onAvatarError($event)"
-            (load)="onAvatarLoad($event)"
-          />
+          <img class="img" [src]="'assets/img-webp/profile.webp'" alt="Avatar" loading="lazy" decoding="async"
+            (error)="onAvatarError($event)" (load)="onAvatarLoad($event)" />
           <span class="badge">Cód: UJL00{{ profile.id }}2025</span>
         </div>
 
@@ -85,55 +54,32 @@
 
       <!-- EDITAR MIS DATOS -->
       <section class="section">
-        <h2
-          class="section-title"
-          style="text-align: center; margin-bottom: 3rem"
-        >
+        <h2 class="section-title" style="text-align: center; margin-bottom: 3rem">
           Editar mis datos
         </h2>
 
-        <form
-          [formGroup]="form"
-          (ngSubmit)="onSubmitProfile()"
-          class="form-grid"
-        >
+        <form [formGroup]="form" (ngSubmit)="onSubmitProfile()" class="form-grid">
           <div class="form-field">
             <label>Nombres</label>
             <input formControlName="firstName" type="text" placeholder="" />
-            <small
-              *ngIf="f['firstName'].touched && f['firstName'].invalid"
-              class="error"
-              >Requerido</small
-            >
+            <small *ngIf="f['firstName'].touched && f['firstName'].invalid" class="error">Requerido</small>
           </div>
 
           <div class="form-field">
             <label>Apellido paterno</label>
-            <input
-              formControlName="lastNameFather"
-              type="text"
-              placeholder=""
-            />
+            <input formControlName="lastNameFather" type="text" placeholder="" />
           </div>
 
           <div class="form-field">
             <label>Apellido materno</label>
-            <input
-              formControlName="lastNameMother"
-              type="text"
-              placeholder=""
-            />
+            <input formControlName="lastNameMother" type="text" placeholder="" />
           </div>
 
           <div class="form-field">
             <label>Número de teléfono *</label>
             <div class="phone-input">
               <span class="flag">🇵🇪 +51</span>
-              <input
-                formControlName="phone"
-                type="text"
-                placeholder="987 654 321"
-              />
+              <input formControlName="phone" type="text" placeholder="987 654 321" />
             </div>
           </div>
 
@@ -158,25 +104,14 @@
           </div>
 
           <div class="password-cta">
-            <button
-              class="btn btn-light btn-pill-shadow"
-              type="submit"
-              [disabled]="saving()"
-            >
-              <ng-container *ngIf="!saving(); else savingTpl"
-                >Actualizar Datos</ng-container
-              >
+            <button class="btn btn-light btn-pill-shadow" type="submit" [disabled]="saving()">
+              <ng-container *ngIf="!saving(); else savingTpl">Actualizar Datos</ng-container>
             </button>
-            <ng-template #savingTpl
-              ><span class="spinner btn-spinner"></span> Guardando…</ng-template
-            >
+            <ng-template #savingTpl><span class="spinner btn-spinner"></span> Guardando…</ng-template>
           </div>
 
           <div class="form-cta col-3">
-            <div
-              class="status-stack"
-              *ngIf="saving() || saved() || saveError()"
-            >
+            <div class="status-stack" *ngIf="saving() || saved() || saveError()">
               <div *ngIf="saving()" class="status saving">
                 <span class="dot"></span> Guardando cambios…
               </div>
@@ -195,10 +130,7 @@
 
       <!-- Mi contraseña -->
       <section class="section password-section">
-        <div
-          class="password-header"
-          style="text-align: center; margin-bottom: 3rem"
-        >
+        <div class="password-header" style="text-align: center; margin-bottom: 3rem">
           <h3 class="sub-title">Mi contraseña</h3>
           <p class="muted">
             Aquí podrás actualizar tu contraseña. Te llegará un correo con un
@@ -206,139 +138,79 @@
           </p>
         </div>
 
-        <form
-          [formGroup]="pwdForm"
-          (ngSubmit)="onChangePassword()"
-          class="password-form"
-        >
+        <form [formGroup]="pwdForm" (ngSubmit)="onChangePassword()" class="password-form">
           <div class="form-field">
             <label>Contraseña actual</label>
-            <input
-              type="password"
-              formControlName="currentPassword"
-              placeholder="••••••"
-              autocomplete="current-password"
-            />
-            <div
-              class="helper"
-              [class.error]="
+            <input type="password" formControlName="currentPassword" placeholder="••••••"
+              autocomplete="current-password" />
+            <div class="helper" [class.error]="
                 p['currentPassword'].touched &&
                 (p['currentPassword'].hasError('minlength') ||
                   p['currentPassword'].hasError('invalidCurrent'))
-              "
-            >
-              <ng-container
-                *ngIf="
+              ">
+              <ng-container *ngIf="
                   p['currentPassword'].touched &&
                   p['currentPassword'].hasError('invalidCurrent')
-                "
-                >La contraseña actual es incorrecta.</ng-container
-              >
-              <ng-container
-                *ngIf="
+                ">La contraseña actual es incorrecta.</ng-container>
+              <ng-container *ngIf="
                   p['currentPassword'].touched &&
                   !p['currentPassword'].hasError('invalidCurrent') &&
                   p['currentPassword'].hasError('minlength')
-                "
-                >Mínimo 6 caracteres</ng-container
-              >
-              <span
-                *ngIf="
+                ">Mínimo 6 caracteres</ng-container>
+              <span *ngIf="
                   !(p['currentPassword'].touched && p['currentPassword'].errors)
-                "
-                >&nbsp;</span
-              >
+                ">&nbsp;</span>
             </div>
           </div>
 
           <div class="form-field">
             <label>Nueva contraseña</label>
-            <input
-              type="password"
-              formControlName="newPassword"
-              placeholder="••••••"
-              autocomplete="new-password"
-            />
-            <div
-              class="helper"
-              [class.error]="
+            <input type="password" formControlName="newPassword" placeholder="••••••" autocomplete="new-password" />
+            <div class="helper" [class.error]="
                 p['newPassword'].touched &&
                 (p['newPassword'].hasError('pattern') ||
                   p['newPassword'].hasError('minlength'))
-              "
-            >
-              <ng-container
-                *ngIf="
+              ">
+              <ng-container *ngIf="
                   p['newPassword'].touched &&
                   (p['newPassword'].hasError('pattern') ||
                     p['newPassword'].hasError('minlength'))
-                "
-                >Debe tener al menos 6 caracteres, con letras y
-                números.</ng-container
-              >
-              <span
-                *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)"
-                >&nbsp;</span
-              >
+                ">Debe tener al menos 6 caracteres, con letras y
+                números.</ng-container>
+              <span *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)">&nbsp;</span>
             </div>
           </div>
 
           <div class="form-field">
             <label>Confirmar nueva contraseña</label>
-            <input
-              type="password"
-              formControlName="confirmPassword"
-              placeholder="••••••"
-              autocomplete="new-password"
-            />
-            <div
-              class="helper"
-              [class.error]="
+            <input type="password" formControlName="confirmPassword" placeholder="••••••" autocomplete="new-password" />
+            <div class="helper" [class.error]="
                 (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
                 pwdForm.hasError('mismatch')
-              "
-            >
-              <ng-container
-                *ngIf="
+              ">
+              <ng-container *ngIf="
                   (p['confirmPassword'].dirty ||
                     p['confirmPassword'].touched) &&
                   pwdForm.hasError('mismatch')
-                "
-                >Las contraseñas no coinciden.</ng-container
-              >
-              <span
-                *ngIf="
+                ">Las contraseñas no coinciden.</ng-container>
+              <span *ngIf="
                   !(
                     (p['confirmPassword'].dirty ||
                       p['confirmPassword'].touched) &&
                     pwdForm.hasError('mismatch')
                   )
-                "
-                >&nbsp;</span
-              >
+                ">&nbsp;</span>
             </div>
           </div>
 
           <div class="password-cta">
-            <button
-              class="btn btn-light btn-pill-shadow"
-              type="submit"
-              [disabled]="changing()"
-            >
-              <ng-container *ngIf="!changing(); else pwdSavingTpl"
-                >Actualizar contraseña</ng-container
-              >
+            <button class="btn btn-light btn-pill-shadow" type="submit" [disabled]="changing()">
+              <ng-container *ngIf="!changing(); else pwdSavingTpl">Actualizar contraseña</ng-container>
             </button>
-            <ng-template #pwdSavingTpl
-              ><span class="spinner btn-spinner"></span>
-              Actualizando…</ng-template
-            >
+            <ng-template #pwdSavingTpl><span class="spinner btn-spinner"></span>
+              Actualizando…</ng-template>
 
-            <div
-              class="status-stack"
-              *ngIf="pwdSaved() || pwdError()"
-              aria-live="polite"
-            >
+            <div class="status-stack" *ngIf="pwdSaved() || pwdError()" aria-live="polite">
               <div *ngIf="pwdSaved()" class="status success">
                 ✅ Contraseña actualizada correctamente.
               </div>
@@ -365,19 +237,12 @@
           </div>
 
           <div class="password-cta">
-            <button
-              class="btn btn-danger btn-pill-shadow"
-              type="button"
-              (click)="openDeactivateModal()"
-              [disabled]="deactivating()"
-            >
+            <button class="btn btn-danger btn-pill-shadow" type="button" (click)="openDeactivateModal()"
+              [disabled]="deactivating()">
               {{ deactivating() ? "Procesando…" : "Desactivar cuenta" }}
             </button>
 
-            <div
-              class="status-stack"
-              *ngIf="deactivateError() || deactivateDone()"
-            >
+            <div class="status-stack" *ngIf="deactivateError() || deactivateDone()">
               <div *ngIf="deactivateError()" class="status error">
                 ⚠️ {{ deactivateError() }}
               </div>
@@ -420,9 +285,7 @@
             <button type="button" class="subs-btn" (click)="goToProfile()">
               Ver planes y suscribirme
             </button>
-            <small class="no-sub-foot"
-              >Desde S/ 2 al mes. Cancela cuando quieras.</small
-            >
+            <small class="no-sub-foot">Desde S/ 2 al mes. Cancela cuando quieras.</small>
           </div>
         </div>
 
@@ -432,46 +295,43 @@
             <div class="sub-head">
               <div class="sub-plan">
                 <div class="label"></div>
-                <h3 class="sub-name">{{ sub.Plan?.name }}</h3>
-                <div class="muted">{{ sub.Plan?.code }}</div>
+                <h3 class="sub-name">{{ sub.plan?.name }}</h3>
+                <div class="muted">{{ sub.plan?.code }}</div>
               </div>
 
               <div class="sub-meta">
                 <div class="sub-chips">
-                  <span
-                    class="chip"
-                    [ngClass]="sub.status === 'active' ? 'success' : 'warn'"
-                  >
+                  <span class="chip" [ngClass]="sub.status === 'active' ? 'success' : 'warn'">
                     {{
-                      sub.status === "active"
-                        ? "Activa"
-                        : (sub.status | titlecase)
+                    sub.status === "active"
+                    ? "Activa"
+                    : (sub.status | titlecase)
                     }}
                   </span>
                 </div>
 
                 <div class="sub-price">
                   {{
-                    sub.Plan?.price
-                      | currency
-                        : sub.Plan?.currency || "S/"
-                        : "symbol"
-                        : "1.2-2"
+                  sub.plan?.price
+                  | currency
+                  : sub.plan?.currency || "S/"
+                  : "symbol"
+                  : "1.2-2"
                   }}
                   <small class="muted">
                     /
                     {{
-                      sub.Plan?.interval === "year"
-                        ? "anual"
-                        : sub.Plan?.interval === "month"
-                        ? sub.Plan?.intervalCount === 1
-                          ? "mensual"
-                          : sub.Plan?.intervalCount === 3
-                          ? "trimestral"
-                          : sub.Plan?.intervalCount === 6
-                          ? "semestral"
-                          : "mensual"
-                        : sub.Plan?.interval
+                    sub.plan?.interval === "year"
+                    ? "anual"
+                    : sub.plan?.interval === "month"
+                    ? sub.plan?.intervalCount === 1
+                    ? "mensual"
+                    : sub.plan?.intervalCount === 3
+                    ? "trimestral"
+                    : sub.plan?.intervalCount === 6
+                    ? "semestral"
+                    : "mensual"
+                    : sub.plan?.interval
                     }}
                   </small>
                 </div>
@@ -533,19 +393,13 @@
                 <h4 class="title no-mark">Administrar suscripción</h4>
                 <p class="hint">
                   Al cancelar, mantendrás acceso hasta
-                  <strong>{{ activeSub()?.endAt | date : "mediumDate" }}</strong
-                  >. Luego no se renovará automáticamente.
+                  <strong>{{ activeSub()?.endAt | date : "mediumDate" }}</strong>. Luego no se renovará automáticamente.
                 </p>
               </div>
 
-              <button
-                type="button"
-                class="btn btn-cancel-sub"
-                (click)="openCancelSubModal()"
-                [disabled]="
+              <button type="button" class="btn btn-cancel-sub" (click)="openCancelSubModal()" [disabled]="
                   !activeSub() || activeSub()?.status === 'canceled_grace'
-                "
-              >
+                ">
                 Cancelar suscripción
               </button>
             </div>
@@ -555,7 +409,7 @@
     </section>
 
     <!-- ====== PESTAÑA: MIS COMPRAS ====== -->
-    <section class="section tickets-section" *ngIf="activeTab() === 'tickets'">
+    <section class="section tickets-section" *ngIf="activeTab() === 'recibos'">
       <h2 class="section-title text-center">Mis compras</h2>
 
       <div *ngIf="loadingParts()" class="muted pv-8">Cargando…</div>
@@ -563,10 +417,7 @@
         ⚠️ {{ partsError }}
       </div>
 
-      <div
-        class="table-wrap"
-        *ngIf="!loadingParts() && (parts?.length || 0) > 0; else noParts"
-      >
+      <div class="table-wrap" *ngIf="!loadingParts() && (parts?.length || 0) > 0; else noParts">
         <table class="table clean tickets-table">
           <colgroup>
             <col style="width: 140px" />
@@ -599,12 +450,7 @@
 
                 <td class="td-event text-center">
                   <div class="event-cell">
-                    <img
-                      *ngIf="r.event?.imageUrl"
-                      [src]="r.event.imageUrl"
-                      class="thumb"
-                      alt=""
-                    />
+                    <img *ngIf="r.event?.imageUrl" [src]="r.event.imageUrl" class="thumb" alt="" />
                     <div class="event-text">
                       <span class="event-title" [title]="r.event?.name || ''">
                         {{ r.event?.name || "—" }}
@@ -632,11 +478,7 @@
 
                 <!-- ÚNICA acción: ver/ocultar detalle -->
                 <td class="text-center">
-                  <button
-                    class="btn btn-xs btn-toggle"
-                    type="button"
-                    (click)="r._open = !r._open"
-                  >
+                  <button class="btn btn-xs btn-toggle" type="button" (click)="r._open = !r._open">
                     {{ r._open ? "Ocultar" : "Ver" }}
                   </button>
                 </td>
@@ -674,10 +516,7 @@
                     <!-- Evento -->
                     <div class="card soft ticket-card ticket-card--event">
                       <div class="label text-center">Evento</div>
-                      <div
-                        class="value fw-600 event-name-2l"
-                        style="text-align: center"
-                      >
+                      <div class="value fw-600 event-name-2l" style="text-align: center">
                         {{ r.event?.name || "—" }}
                       </div>
 
@@ -692,9 +531,9 @@
                           <div class="label">Inicio</div>
                           <div class="value">
                             {{
-                              r.event?.startDate
-                                ? (r.event.startDate | date : "mediumDate")
-                                : "—"
+                            r.event?.startDate
+                            ? (r.event.startDate | date : "mediumDate")
+                            : "—"
                             }}
                           </div>
                         </div>
@@ -702,9 +541,9 @@
                           <div class="label">Fin</div>
                           <div class="value">
                             {{
-                              r.event?.endDate
-                                ? (r.event.endDate | date : "mediumDate")
-                                : "—"
+                            r.event?.endDate
+                            ? (r.event.endDate | date : "mediumDate")
+                            : "—"
                             }}
                           </div>
                         </div>
@@ -723,10 +562,7 @@
                         <div>
                           <div class="label">Estado evento</div>
                           <div class="value">
-                            <span
-                              class="chip"
-                              [ngClass]="r.event?.status ? 'success' : 'danger'"
-                            >
+                            <span class="chip" [ngClass]="r.event?.status ? 'success' : 'danger'">
                               {{ r.event?.status ? "Activo" : "Inactivo" }}
                             </span>
                           </div>
@@ -734,15 +570,11 @@
                       </div>
 
                       <div class="actions">
-                        <a
-                          *ngIf="r.event?.imageUrl"
-                          class="btn btn-xxs btn-outline btn-flyer"
-                          (click)="
+                        <a *ngIf="r.event?.imageUrl" class="btn btn-xxs btn-outline btn-flyer" (click)="
                             openFlyer(r.event?.imageUrl!, r.event?.name ?? '');
                             $event.preventDefault();
                             $event.stopPropagation()
-                          "
-                        >
+                          ">
                           Ver flyer
                         </a>
                       </div>
@@ -752,10 +584,7 @@
                     <div class="card soft ticket-card ticket-card--pay">
                       <div class="label text-center">Información de compra</div>
                       <div class="value fw-600 text-center">
-                        <span
-                          class="chip"
-                          [ngClass]="r.status ? 'success' : 'warn'"
-                        >
+                        <span class="chip" [ngClass]="r.status ? 'success' : 'warn'">
                           {{ r.status ? "Confirmado" : "En revisión" }}
                         </span>
                       </div>
@@ -769,10 +598,10 @@
                           <div class="label">Tickets</div>
                           <div class="value">
                             {{
-                              (r.ticketsBought ?? 0) *
-                                (r.event?.ticketsPerSlot ??
-                                  r.ticketsPerSlot ??
-                                  0)
+                            (r.ticketsBought ?? 0) *
+                            (r.event?.ticketsPerSlot ??
+                            r.ticketsPerSlot ??
+                            0)
                             }}
                           </div>
                         </div>
@@ -791,16 +620,12 @@
                       </div>
 
                       <div class="actions">
-                        <a
-                          *ngIf="r.paymentImage"
-                          (click)="
+                        <a *ngIf="r.paymentImage" (click)="
                             openImageModal(
                               r.paymentImage,
                               'Comprobante de pago'
                             )
-                          "
-                          class="btn btn-xxs btn-outline btn-flyer"
-                        >
+                          " class="btn btn-xxs btn-outline btn-flyer">
                           Ver comprobante
                         </a>
                       </div>
@@ -818,41 +643,34 @@
       </ng-template>
     </section>
 
-    <!-- ====== PESTAÑA: MIS TICKETS ====== -->
-    <section class="section" *ngIf="activeTab() === 'recibos'">
-      <h2 class="section-title center">Mis tickets</h2>
+    <!-- ====== PESTAÑA: MIS QRS ====== -->
+    <section class="section" *ngIf="activeTab() === 'qrs'">
+      <h2 class="section-title center">Mis Qr's</h2>
       <p class="muted center">
-        Aquí puedes ver, previsualizar y descargar los tickets generados para
+        Aquí puedes ver, previsualizar y descargar los QR'S generados para
         tus eventos.
       </p>
 
       <!-- Estados -->
-      <div *ngIf="ticketLoading()" class="muted center pv-8">Cargando…</div>
-      <div *ngIf="ticketError()" class="status error center max-w-720">
-        ⚠️ {{ ticketError() }}
+      <div *ngIf="qrLoading()" class="muted center pv-8">Cargando…</div>
+      <div *ngIf="qrError()" class="status error center max-w-720">
+        ⚠️ {{ qrError() }}
       </div>
 
-      <ng-container *ngIf="!ticketLoading() && !ticketError()">
+      <ng-container *ngIf="!qrLoading() && !qrError()">
         <!-- Vacío -->
-        <div
-          *ngIf="(myTickets()?.length || 0) === 0"
-          class="card soft"
-          style="
+        <div *ngIf="(myQrs()?.length || 0) === 0" class="card soft" style="
             padding: 1rem;
             border: 1px dashed #eae7fd;
             border-radius: 16px;
             text-align: center;
-          "
-        >
+          ">
           <div class="muted">Aún no tienes tickets generados.</div>
         </div>
 
         <!-- LISTA -->
-        <ul class="my-tickets-list" *ngIf="(myTickets()?.length || 0) > 0">
-          <li
-            class="ticket-row"
-            *ngFor="let t of myTickets(); trackBy: trackByTicket"
-          >
+        <ul class="my-tickets-list" *ngIf="(myQrs()?.length || 0) > 0">
+          <li class="ticket-row" *ngFor="let t of myQrs(); trackBy: trackByTicket">
             <!-- Cabecera compacta -->
             <div class="row-head">
               <div class="row-main">
@@ -868,33 +686,26 @@
                 <code class="mono code-trim" [title]="t.code">{{
                   t.code
                 }}</code>
-                <span
-                  class="chip"
-                  [ngClass]="
+                <span class="chip" [ngClass]="
                     t.status === 'USED'
                       ? 'danger'
                       : t.status === 'UNUSED'
                       ? 'success'
                       : 'warn'
-                  "
-                >
+                  ">
                   {{
-                    t.status === "USED"
-                      ? "Usado"
-                      : t.status === "UNUSED"
-                      ? "Sin usar"
-                      : "Anulado"
+                  t.status === "USED"
+                  ? "Usado"
+                  : t.status === "UNUSED"
+                  ? "Sin usar"
+                  : "Anulado"
                   }}
                 </span>
               </div>
 
               <div class="row-actions">
-                <button
-                  type="button"
-                  class="btn btn-xxs btn-outline"
-                  (click)="toggleTicket(t)"
-                  [attr.aria-expanded]="t._open ? 'true' : 'false'"
-                >
+                <button type="button" class="btn btn-xxs btn-outline" (click)="toggleTicket(t)"
+                  [attr.aria-expanded]="t._open ? 'true' : 'false'">
                   {{ t._open ? "Ocultar" : "Ver detalles" }}
                 </button>
               </div>
@@ -917,50 +728,29 @@
                     </div>
 
                     <!-- Botón para cargar la previa -->
-                    <button
-                      type="button"
-                      class="btn btn-xxs btn-light"
-                      *ngIf="
+                    <button type="button" class="btn btn-xxs btn-light" *ngIf="
                         !previewUrl[t.code] &&
                         !previewLoading[t.code] &&
                         !previewError[t.code]
-                      "
-                      (click)="onOpenMyTicketPreview(t.code)"
-                    >
+                      " (click)="onOpenMyTicketPreview(t.code)">
                       Ver vista previa
                     </button>
 
                     <!-- IFRAME con el Blob URL del PDF -->
                     <div class="pdf-frame-shell" *ngIf="previewUrl[t.code]">
-                      <iframe
-                        class="pdf-frame"
-                        [src]="previewUrl[t.code]"
-                        title="Vista previa de ticket"
-                        loading="lazy"
-                      ></iframe>
+                      <iframe class="pdf-frame" [src]="previewUrl[t.code]" title="Vista previa de ticket"
+                        loading="lazy"></iframe>
                     </div>
 
                     <!-- Acciones PDF -->
                     <div class="tdc-actions mt-3">
-                      <button
-                        type="button"
-                        class="btn btn-xxs btn-outline"
-                        (click)="onOpenMyTicketPdf(t.code)"
-                      >
+                      <button type="button" class="btn btn-xxs btn-outline" (click)="onOpenMyTicketPdf(t.code)">
                         Ver PDF
                       </button>
-                      <button
-                        type="button"
-                        class="btn btn-xxs btn-light"
-                        (click)="onDownloadMyTicketPdf(t.code)"
-                      >
+                      <button type="button" class="btn btn-xxs btn-light" (click)="onDownloadMyTicketPdf(t.code)">
                         Descargar
                       </button>
-                      <button
-                        type="button"
-                        class="btn btn-xxs btn-light"
-                        (click)="copyCode(t.code)"
-                      >
+                      <button type="button" class="btn btn-xxs btn-light" (click)="copyCode(t.code)">
                         Copiar código
                       </button>
                     </div>
@@ -979,9 +769,9 @@
                       <div class="label">Fecha</div>
                       <div class="value">
                         {{
-                          eventDate(t)
-                            ? (eventDate(t) | date : "mediumDate")
-                            : "—"
+                        eventDate(t)
+                        ? (eventDate(t) | date : "mediumDate")
+                        : "—"
                         }}
                       </div>
                     </div>
@@ -994,22 +784,19 @@
                     <div>
                       <div class="label">Estado</div>
                       <div class="value">
-                        <span
-                          class="chip"
-                          [ngClass]="
+                        <span class="chip" [ngClass]="
                             t.status === 'USED'
                               ? 'danger'
                               : t.status === 'UNUSED'
                               ? 'success'
                               : 'warn'
-                          "
-                        >
+                          ">
                           {{
-                            t.status === "USED"
-                              ? "Usado"
-                              : t.status === "UNUSED"
-                              ? "Sin usar"
-                              : "Anulado"
+                          t.status === "USED"
+                          ? "Usado"
+                          : t.status === "UNUSED"
+                          ? "Sin usar"
+                          : "Anulado"
                           }}
                         </span>
                       </div>
@@ -1018,11 +805,11 @@
                       <div class="label">Usado</div>
                       <div class="value">
                         {{
-                          t.status === "USED" && t.usedAt
-                            ? (t.usedAt | date : "short")
-                            : t.status === "USED"
-                            ? "—"
-                            : "No usado"
+                        t.status === "USED" && t.usedAt
+                        ? (t.usedAt | date : "short")
+                        : t.status === "USED"
+                        ? "—"
+                        : "No usado"
                         }}
                       </div>
                     </div>
@@ -1038,21 +825,144 @@
         </ul>
       </ng-container>
     </section>
+
+    <!-- ====== PESTAÑA: MIS TICKETS ====== -->
+    <section class="section" *ngIf="activeTab() === 'tickets'">
+
+      <h2 class="section-title center">
+        Mis Tickets
+      </h2>
+
+      <p class="muted center">
+        Aquí puedes visualizar todos tus tickets
+        agrupados por evento.
+      </p>
+
+      <!-- loading -->
+      <div *ngIf="ticketLoading()" class="muted center pv-8">
+        Cargando…
+      </div>
+
+      <!-- error -->
+      <div *ngIf="ticketError()" class="status error center max-w-720">
+        ⚠️ {{ ticketError() }}
+      </div>
+
+      <!-- vacío -->
+      <div *ngIf="
+      !ticketLoading() &&
+      (myRaffleTickets()?.length || 0) === 0
+    " class="card soft" style="
+      padding:1rem;
+      border-radius:18px;
+      text-align:center;
+    ">
+        <div class="muted">
+          Aún no tienes tickets generados.
+        </div>
+      </div>
+
+      <!-- eventos -->
+      <div class="raffle-events-grid" *ngIf="
+      !ticketLoading() &&
+      (myRaffleTickets()?.length || 0) > 0
+    ">
+
+        <div class="raffle-event-card" *ngFor="
+        let item of myRaffleTickets()
+      ">
+
+          <!-- HEADER -->
+          <div class="raffle-header">
+
+            <div class="raffle-left">
+
+              <img *ngIf="item.event?.imageUrl" [src]="item.event.imageUrl" class="raffle-thumb" />
+
+              <div class="raffle-info">
+
+                <div class="raffle-title">
+                  {{ item.event?.name }}
+                </div>
+
+                <div class="raffle-date muted">
+                  {{
+                  item.event?.endDate
+                  | date : "mediumDate"
+                  }}
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="raffle-right">
+
+              <div class="raffle-total">
+                {{ item.totalTickets }}
+              </div>
+
+              <div class="muted tiny">
+                Tickets
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- TICKETS -->
+          <div class="ticket-grid">
+
+            <div class="ticket-pill" *ngFor="
+            let ticket of item.tickets
+              | slice : 0 : (
+                  item._open
+                    ? item.tickets.length
+                    : 12
+                )
+          ">
+              {{ ticket.number }}
+            </div>
+
+          </div>
+
+          <!-- MÁS -->
+          <div class="more-tickets" *ngIf="
+          !item._open &&
+          item.tickets.length > 12
+        ">
+            +{{
+            item.tickets.length - 12
+            }}
+            tickets más
+          </div>
+
+          <!-- ACTION -->
+          <div class="raffle-actions">
+
+            <button class="btn btn-xs btn-toggle" type="button" (click)="toggleRaffleEvent(item)">
+              {{
+              item._open
+              ? 'Ocultar'
+              : 'Ver todos'
+              }}
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
   </div>
 </div>
 
 <!-- Danger Modal: Desactivar cuenta -->
-<div
-  class="jl-modal-backdrop"
-  *ngIf="showDeactivateModal()"
-  (click)="closeDeactivateModal()"
-  tabindex="-1"
-  (keydown.escape)="closeDeactivateModal()"
->
-  <div
-    class="jl-modal jl-modal--small jl-modal--danger"
-    (click)="$event.stopPropagation()"
-  >
+<div class="jl-modal-backdrop" *ngIf="showDeactivateModal()" (click)="closeDeactivateModal()" tabindex="-1"
+  (keydown.escape)="closeDeactivateModal()">
+  <div class="jl-modal jl-modal--small jl-modal--danger" (click)="$event.stopPropagation()">
     <h4 class="jl-modal__title">Desactivar cuenta</h4>
     <p class="muted">
       Tu cuenta quedará inactiva hasta que la reactives. Para confirmar, ingresa
@@ -1061,36 +971,16 @@
 
     <form [formGroup]="deactivateForm" (ngSubmit)="confirmDeactivate()">
       <label for="deactPwd">Contraseña actual <span class="req">*</span></label>
-      <input
-        id="deactPwd"
-        type="password"
-        formControlName="currentPassword"
-        placeholder="••••••"
-      />
-      <small
-        class="error"
-        *ngIf="deactivateForm.get('currentPassword')?.touched && deactivateForm.get('currentPassword')?.errors?.['required']"
-        >Requerido</small
-      >
-      <small
-        class="error"
-        *ngIf="deactivateForm.get('currentPassword')?.errors?.['minlength']"
-        >Mínimo 6 caracteres</small
-      >
-      <small
-        class="error"
-        *ngIf="deactivateForm.get('currentPassword')?.errors?.['invalidCurrent']"
-        >Contraseña incorrecta</small
-      >
+      <input id="deactPwd" type="password" formControlName="currentPassword" placeholder="••••••" />
+      <small class="error"
+        *ngIf="deactivateForm.get('currentPassword')?.touched && deactivateForm.get('currentPassword')?.errors?.['required']">Requerido</small>
+      <small class="error" *ngIf="deactivateForm.get('currentPassword')?.errors?.['minlength']">Mínimo 6
+        caracteres</small>
+      <small class="error" *ngIf="deactivateForm.get('currentPassword')?.errors?.['invalidCurrent']">Contraseña
+        incorrecta</small>
 
       <label for="deactReason">Motivo (opcional)</label>
-      <input
-        id="deactReason"
-        type="text"
-        formControlName="reason"
-        maxlength="200"
-        placeholder="Escribe un motivo…"
-      />
+      <input id="deactReason" type="text" formControlName="reason" maxlength="200" placeholder="Escribe un motivo…" />
 
       <div class="status-stack" *ngIf="deactivating() || deactivateError()">
         <div *ngIf="deactivating()" class="status saving">
@@ -1111,66 +1001,34 @@
       </div>
 
       <div class="jl-modal__actions" *ngIf="!redirecting()">
-        <button
-          type="button"
-          class="btn btn-light"
-          (click)="closeDeactivateModal()"
-          [disabled]="deactivating()"
-        >
+        <button type="button" class="btn btn-light" (click)="closeDeactivateModal()" [disabled]="deactivating()">
           Cancelar
         </button>
-        <button
-          type="submit"
-          class="btn btn-danger"
-          [disabled]="deactivating()"
-        >
-          <ng-container *ngIf="!deactivating(); else dvtLoad"
-            >Confirmar desactivación</ng-container
-          >
+        <button type="submit" class="btn btn-danger" [disabled]="deactivating()">
+          <ng-container *ngIf="!deactivating(); else dvtLoad">Confirmar desactivación</ng-container>
         </button>
-        <ng-template #dvtLoad
-          ><span class="spinner btn-spinner"></span> Desactivando…</ng-template
-        >
+        <ng-template #dvtLoad><span class="spinner btn-spinner"></span> Desactivando…</ng-template>
       </div>
     </form>
   </div>
 </div>
 <!-- Image Preview Modal -->
-<div
-  class="img-modal-backdrop"
-  *ngIf="showImgModal()"
-  (click)="closeImageModal()"
-  tabindex="-1"
-  (keydown.escape)="closeImageModal()"
->
+<div class="img-modal-backdrop" *ngIf="showImgModal()" (click)="closeImageModal()" tabindex="-1"
+  (keydown.escape)="closeImageModal()">
   <div class="img-modal" (click)="$event.stopPropagation()">
-    <button
-      type="button"
-      class="img-modal__close"
-      aria-label="Cerrar"
-      (click)="closeImageModal()"
-    >
+    <button type="button" class="img-modal__close" aria-label="Cerrar" (click)="closeImageModal()">
       ×
     </button>
 
     <figure class="img-modal__figure">
-      <img
-        [src]="imgModalUrl()!"
-        [alt]="imgModalAlt() || 'Imagen'"
-        loading="eager"
-        decoding="sync"
-      />
+      <img [src]="imgModalUrl()!" [alt]="imgModalAlt() || 'Imagen'" loading="eager" decoding="sync" />
       <figcaption class="img-modal__caption" *ngIf="imgModalAlt()">
         {{ imgModalAlt() }}
       </figcaption>
     </figure>
 
     <div class="img-modal__footer">
-      <button
-        type="button"
-        class="btn btn-xxs btn-light"
-        (click)="closeImageModal()"
-      >
+      <button type="button" class="btn btn-xxs btn-light" (click)="closeImageModal()">
         Cerrar
       </button>
     </div>
@@ -1178,33 +1036,16 @@
 </div>
 
 <!-- MODAL: Ver flyer -->
-<div
-  class="flyer-modal"
-  [class.is-open]="viewer.open"
-  (click)="closeFlyer()"
-  (keydown.escape)="closeFlyer()"
-  tabindex="-1"
-  aria-modal="true"
-  role="dialog"
->
+<div class="flyer-modal" [class.is-open]="viewer.open" (click)="closeFlyer()" (keydown.escape)="closeFlyer()"
+  tabindex="-1" aria-modal="true" role="dialog">
   <div class="flyer-modal__dialog" (click)="$event.stopPropagation()">
-    <button
-      type="button"
-      class="flyer-modal__close"
-      aria-label="Cerrar"
-      (click)="closeFlyer()"
-    >
+    <button type="button" class="flyer-modal__close" aria-label="Cerrar" (click)="closeFlyer()">
       ×
     </button>
 
     <div class="flyer-modal__media">
-      <img
-        class="flyer-modal__img"
-        [src]="viewer.url"
-        [alt]="viewer.title || 'Flyer'"
-        loading="eager"
-        decoding="async"
-      />
+      <img class="flyer-modal__img" [src]="viewer.url" [alt]="viewer.title || 'Flyer'" loading="eager"
+        decoding="async" />
     </div>
 
     <div class="flyer-modal__bar">
@@ -1213,11 +1054,7 @@
       </div>
 
       <div class="flyer-modal__actions">
-        <button
-          type="button"
-          class="btn btn-xxs btn-light"
-          (click)="closeFlyer()"
-        >
+        <button type="button" class="btn btn-xxs btn-light" (click)="closeFlyer()">
           Cerrar
         </button>
       </div>
@@ -1226,17 +1063,9 @@
 </div>
 
 <!-- Modal: Cancelar suscripción (con motivo) -->
-<div
-  class="jl-modal-backdrop"
-  *ngIf="showCancelSubModal()"
-  (click)="closeCancelSubModal()"
-  tabindex="-1"
-  (keydown.escape)="closeCancelSubModal()"
->
-  <div
-    class="jl-modal jl-modal--small jl-modal--danger"
-    (click)="$event.stopPropagation()"
-  >
+<div class="jl-modal-backdrop" *ngIf="showCancelSubModal()" (click)="closeCancelSubModal()" tabindex="-1"
+  (keydown.escape)="closeCancelSubModal()">
+  <div class="jl-modal jl-modal--small jl-modal--danger" (click)="$event.stopPropagation()">
     <h4 class="jl-modal__title">Cancelar suscripción</h4>
     <p class="muted">
       ¿Seguro que deseas cancelar tu suscripción? Mantendrás el acceso hasta la
@@ -1245,43 +1074,25 @@
 
     <form [formGroup]="cancelSubForm" (ngSubmit)="confirmCancelSub()">
       <label for="cancelReason">Motivo (opcional)</label>
-      <textarea
-        id="cancelReason"
-        rows="3"
-        formControlName="reason"
-        placeholder="Cuéntanos por qué cancelas…"
-      ></textarea>
+      <textarea id="cancelReason" rows="3" formControlName="reason"
+        placeholder="Cuéntanos por qué cancelas…"></textarea>
       <small class="muted">Máx. 500 caracteres.</small>
 
       <div class="status-stack" *ngIf="cancelSubLoading() || cancelSubError()">
         <div *ngIf="cancelSubLoading()" class="status saving">
           <span class="dot"></span> Cancelando…
         </div>
-        <div
-          *ngIf="!cancelSubLoading() && cancelSubError()"
-          class="status error"
-        >
+        <div *ngIf="!cancelSubLoading() && cancelSubError()" class="status error">
           ⚠️ {{ cancelSubError() }}
         </div>
       </div>
 
       <div class="jl-modal__actions">
-        <button
-          type="button"
-          class="btn btn-light"
-          (click)="closeCancelSubModal()"
-          [disabled]="cancelSubLoading()"
-        >
+        <button type="button" class="btn btn-light" (click)="closeCancelSubModal()" [disabled]="cancelSubLoading()">
           Volver
         </button>
-        <button
-          type="submit"
-          class="btn btn-danger"
-          [disabled]="cancelSubLoading()"
-        >
-          <ng-container *ngIf="!cancelSubLoading(); else cancelingTpl"
-            >Confirmar cancelación</ng-container
-          >
+        <button type="submit" class="btn btn-danger" [disabled]="cancelSubLoading()">
+          <ng-container *ngIf="!cancelSubLoading(); else cancelingTpl">Confirmar cancelación</ng-container>
         </button>
         <ng-template #cancelingTpl>
           <span class="spinner btn-spinner"></span> Cancelando…
