@@ -3,6 +3,7 @@ import { Injectable } from "@angular/core";
 import { Observable, catchError, throwError } from "rxjs";
 import { environment } from "@environment/environments";
 import { SecurityAuthService } from "@core/services/auth.service";
+import { Event as EventModel } from "@/app/models/event.model";
 
 @Injectable({
   providedIn: "root",
@@ -25,6 +26,14 @@ export class EventService {
         return throwError(() => error);
       })
     );
+  }
+
+  /** Detalle: a diferencia del listado, incluye qrOnly. */
+  getEventById(id: number): Observable<EventModel> {
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
+
+    return this.http.get<EventModel>(`${this.apiUrl}/${id}`, { headers });
   }
 
   updateEvent(id: number, data: any): Observable<any> {

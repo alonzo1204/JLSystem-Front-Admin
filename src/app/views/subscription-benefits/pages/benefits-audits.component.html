@@ -1,0 +1,72 @@
+<div class="card">
+  <div class="card-body">
+    <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault()">
+      <div class="col-md-4 col-xl-3">
+        <label class="form-label" for="a-action">Acción</label>
+        <select id="a-action" name="action" class="form-select" [(ngModel)]="filters['action']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todas</option>
+          @for (item of actions; track item[0]) { <option [ngValue]="item[0]">{{ item[1] }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <label class="form-label" for="a-target">Entidad</label>
+        <select id="a-target" name="targetType" class="form-select" [(ngModel)]="filters['targetType']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todas</option>
+          @for (item of targets; track item[0]) { <option [ngValue]="item[0]">{{ item[1] }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <label class="form-label" for="a-id">N.º de entidad</label>
+        <input id="a-id" name="targetId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['targetId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <label class="form-label" for="a-admin">N.º de administrador</label>
+        <input id="a-admin" name="adminId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['adminId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <label class="form-label" for="a-event">N.º de evento</label>
+        <input id="a-event" name="eventId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['eventId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-auto"><button type="button" class="btn btn-light" (click)="list.clearFilters()">Limpiar</button></div>
+    </form>
+
+    @if (list.rows.length) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Fecha</th><th>Acción</th><th>Administrador</th><th>Evento</th><th>Entidad</th><th>Motivo</th><th>Resultado</th><th></th></tr></thead>
+          <tbody>
+            @for (audit of list.rows; track audit.id) {
+              <tr>
+                <td class="text-nowrap">{{ audit.createdAt | limaDate }}</td>
+                <td>{{ action(audit.action) }}</td>
+                <td>{{ audit.adminId ? "#" + audit.adminId : "Sistema" }}</td>
+                <td>{{ audit.eventId ? "#" + audit.eventId : "—" }}</td>
+                <td>{{ target(audit.targetType) }} {{ audit.targetId ? "#" + audit.targetId : "" }}</td>
+                <td class="text-break" style="max-width: 300px">{{ audit.reason || "—" }}</td>
+                <td>{{ result(audit) }}</td>
+                <td><button type="button" class="btn btn-sm btn-light" (click)="openDetail(audit, detailModal)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <app-list-state [list]="list" empty="No hay acciones con estos filtros." />
+  </div>
+</div>
+
+<ng-template #detailModal let-modal>
+  @if (selected; as audit) {
+    <div class="modal-header">
+      <h5 class="modal-title">{{ action(audit.action) }} · #{{ audit.id }}</h5>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <p class="text-break">{{ audit.reason || "Sin motivo registrado." }}</p>
+      <pre class="small mb-0">{{ audit.details | json }}</pre>
+    </div>
+  }
+</ng-template>

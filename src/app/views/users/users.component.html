@@ -84,7 +84,7 @@
       <button type="button" class="btn btn-light" (click)="modal.dismiss()">
         Cancelar
       </button>
-      <button type="button" class="btn btn-outline-light" (click)="confirmDeleteUser(modal)">
+      <button *ngIf="!deleteBlocked" type="button" class="btn btn-outline-light" (click)="confirmDeleteUser(modal)">
         Eliminar
       </button>
     </div>

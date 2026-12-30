@@ -608,7 +608,9 @@
                 Editar
               </button>
 
-              <button class="btn btn-sm btn-soft-danger" (click)="remove.emit(user.id!)">
+              <button class="btn btn-sm btn-soft-danger" [disabled]="hasBonus(user)"
+                [title]="hasBonus(user) ? 'Esta compra tiene un bonus de suscripción y no se puede eliminar' : ''"
+                (click)="remove.emit(user.id!)">
                 Eliminar
               </button>
 

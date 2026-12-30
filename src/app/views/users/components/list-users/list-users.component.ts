@@ -46,6 +46,13 @@ export class ListUsersComponent {
      VALIDACIÓN PAGO
   ===================================================== */
 
+  /** El bonus llega como otra fila que apunta a su compra original. */
+  hasBonus(user: User): boolean {
+    return this.displayedUsers.some(
+      (other) => other.subscriptionBonusOfUserId === user.id
+    );
+  }
+
   onToggleStatus(user: User): void {
 
     const updatedUser = {

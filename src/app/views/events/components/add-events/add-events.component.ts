@@ -13,6 +13,7 @@ import {
   NgbModalRef,
   NgbModalModule,
 } from "@ng-bootstrap/ng-bootstrap";
+import { apiErrorMessage } from "@core/helper/api-error";
 import { EventService } from "@core/services/event.service";
 import { Event as EventModel } from "@/app/models/event.model";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
@@ -41,6 +42,7 @@ export class AddEventComponent {
     imageUrl: "",
     status: false,
     qrEnabled: false, // 👈 switch QR
+    qrOnly: false,
     raffleMode: "INCREMENTAL_POOL",
     accessType: "public",
     autoEnrollAnchor: "event_start",
@@ -135,6 +137,7 @@ export class AddEventComponent {
         : "event_start",
 
       qrEnabled: !!qrEnabled,
+      ...(this.newEvent.qrOnly && { qrOnly: true }),
 
       raffleMode:
         raffleMode as "LEGACY" | "INCREMENTAL_POOL",
@@ -152,7 +155,9 @@ export class AddEventComponent {
       },
       error: (err) => {
         console.error("Error al crear evento:", err);
-        alert("Error al crear el evento. Intente nuevamente.");
+        alert(
+          apiErrorMessage(err, "Error al crear el evento. Intente nuevamente.")
+        );
       },
     });
   }
@@ -169,6 +174,7 @@ export class AddEventComponent {
       status: false,
       raffleMode: "INCREMENTAL_POOL",
       qrEnabled: false, // 👈 se resetea también
+      qrOnly: false,
       accessType: "public",
       autoEnrollAnchor: "event_start",
     } as any;

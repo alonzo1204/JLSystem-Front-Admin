@@ -59,6 +59,13 @@ export const VIEWS_ROUTES: Route[] = [
     children: SUBSCRIBED_USERS_ROUTES,
   },
   {
+    path: "subscription-benefits",
+    loadChildren: () =>
+      import("@views/subscription-benefits/subscription-benefits.route").then(
+        (m) => m.SUBSCRIPTION_BENEFITS_ROUTES
+      ),
+  },
+  {
     path: "qr-validation",
     children: QR_VALIDATION_ROUTES,
   },

@@ -64,10 +64,21 @@
       <div *ngIf="errorMessage" class="alert alert-light text-danger mt-2">
         {{ errorMessage }}
       </div>
+      <div *ngIf="hasHistory && clientToDelete?.isActive !== false" class="mt-3">
+        <label class="form-label" for="deactivation-reason">
+          Puedes desactivar la cuenta: conserva su historial y no podrá iniciar sesión. Motivo:
+        </label>
+        <input id="deactivation-reason" name="deactivationReason" class="form-control" maxlength="255"
+          [(ngModel)]="deactivationReason" />
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-light" (click)="cancelDelete()">Cancelar</button>
-      <button class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+      <button *ngIf="!hasHistory" class="btn btn-danger" [disabled]="processing" (click)="confirmDelete()">Eliminar</button>
+      <button *ngIf="hasHistory && clientToDelete?.isActive !== false" class="btn btn-warning"
+        [disabled]="processing || !deactivationReason.trim()" (click)="deactivateClient()">
+        Desactivar cuenta
+      </button>
     </div>
   </div>
 </ng-template>

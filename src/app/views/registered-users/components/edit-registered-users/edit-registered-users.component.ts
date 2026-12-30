@@ -4,6 +4,7 @@ import {
 import { FormsModule } from "@angular/forms";
 import { NgbActiveModal, NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { NgIf, NgClass } from "@angular/common";
+import { apiErrorMessage } from "@core/helper/api-error";
 import { ClientService } from "@core/services/client.service";
 
 @Component({
@@ -116,8 +117,10 @@ export class EditRegisteredUsersComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage =
-          err?.error?.message || "Error al actualizar el usuario. Intente nuevamente.";
+        this.errorMessage = apiErrorMessage(
+          err,
+          "Error al actualizar el usuario. Intente nuevamente."
+        );
         console.error("Error updating client:", err);
       },
     });

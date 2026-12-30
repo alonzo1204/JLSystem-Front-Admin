@@ -1,0 +1,141 @@
+@if (notice) { <div class="alert alert-warning" role="alert">{{ notice }}</div> }
+@if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
+
+@if (current && !current.event) {
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <p class="text-muted">Para reprocesar hace falta un evento seleccionado.</p>
+      <a class="btn btn-primary" routerLink="../event">Elegir evento</a>
+    </div>
+  </div>
+}
+
+@if (current?.event; as event) {
+  <div class="card">
+    <div class="card-header"><h5 class="card-title mb-0">1. Simular</h5></div>
+    <div class="card-body">
+      <p>Evento: <strong>{{ event.name }}</strong> (#{{ event.id }})</p>
+      @if (current?.blockReason) {
+        <div class="alert alert-danger">{{ reason(current!.blockReason) }}. No se puede reprocesar.</div>
+      }
+      <form class="row g-2 align-items-end" (ngSubmit)="simulate()">
+        <div class="col-md-4 col-lg-3">
+          <label class="form-label" for="target-type">Qué reprocesar</label>
+          <select id="target-type" name="type" class="form-select" [(ngModel)]="targetType" (ngModelChange)="invalidate()">
+            @for (type of targetTypes; track type.value) { <option [value]="type.value">{{ type.label }}</option> }
+          </select>
+        </div>
+        <div class="col-md-4 col-lg-3">
+          <label class="form-label" for="target-value">{{ targetType === "dni" ? "DNI" : "Número" }}</label>
+          <input id="target-value" name="value" class="form-control" autocomplete="off"
+            [(ngModel)]="targetValue" (ngModelChange)="invalidate()" />
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary" [disabled]="!validTarget || simulating || !!current?.blockReason">
+            @if (simulating) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            Simular
+          </button>
+        </div>
+      </form>
+      <p class="form-text mb-0">La simulación no guarda nada, no reserva tickets y no garantiza el resultado.</p>
+    </div>
+  </div>
+}
+
+@if (preview; as shown) {
+  <div class="card">
+    <div class="card-header"><h5 class="card-title mb-0">2. Resultado de la simulación</h5></div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-8 col-md-4">Compras evaluadas</dt><dd class="col-4 col-md-2">{{ shown.summary.evaluated }}</dd>
+        <dt class="col-8 col-md-4">Recibirían bonus</dt><dd class="col-4 col-md-2">{{ shown.summary.eligible }}</dd>
+        <dt class="col-8 col-md-4">Ya tenían bonus</dt><dd class="col-4 col-md-2">{{ shown.summary.alreadyDuplicated }}</dd>
+        <dt class="col-8 col-md-4">Bloqueadas</dt><dd class="col-4 col-md-2">{{ shown.summary.blocked }}</dd>
+        <dt class="col-8 col-md-4">En revisión</dt><dd class="col-4 col-md-2">{{ shown.summary.review }}</dd>
+        <dt class="col-8 col-md-4">Sin validar</dt><dd class="col-4 col-md-2">{{ shown.summary.pendingValidation }}</dd>
+        <dt class="col-8 col-md-4">Tickets bonus</dt><dd class="col-4 col-md-2">{{ shown.summary.bonusTickets }}</dd>
+        <dt class="col-8 col-md-4">Usos nuevos</dt><dd class="col-4 col-md-2">{{ shown.summary.newUsages }}</dd>
+      </dl>
+      @if (shown.subscriptions.length) {
+        <div class="table-responsive mt-3">
+          <table class="table align-middle">
+            <thead><tr><th>Suscripción otorgante</th><th>Usos actuales</th><th>Usos después</th><th>Límite</th></tr></thead>
+            <tbody>
+              @for (item of shown.subscriptions; track item.subscriptionId) {
+                <tr><td>#{{ item.subscriptionId }}</td><td>{{ item.currentUsed }}</td><td>{{ item.projectedUsed }}</td><td>{{ item.duplicationLimit }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <ng-container [ngTemplateOutlet]="items" [ngTemplateOutletContext]="{ $implicit: shown.purchases }" />
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-success" [disabled]="!shown.summary.eligible" (click)="execute()">
+          Reprocesar…
+        </button>
+        @if (shown.nextAfterPurchaseId) {
+          <button type="button" class="btn btn-light" (click)="simulate(shown.nextAfterPurchaseId)">Simular el siguiente grupo</button>
+        }
+      </div>
+      @if (!shown.summary.eligible) { <p class="text-muted mt-2 mb-0">Ninguna compra recibiría bonus: no hay nada que reprocesar.</p> }
+      @if (shown.nextAfterPurchaseId) {
+        <p class="text-muted mt-2 mb-0">El cliente tiene más compras. Se procesan en grupos de 50 y cada grupo se confirma por separado.</p>
+      }
+    </div>
+  </div>
+}
+
+@if (result; as done) {
+  <div class="card">
+    <div class="card-header"><h5 class="card-title mb-0">Resultado del reproceso</h5></div>
+    <div class="card-body">
+      @if (done.summary.failed || done.stoppedBy) {
+        <div class="alert alert-warning" role="alert">
+          <strong>Resultado parcial.</strong>
+          @if (done.stoppedBy) { Se detuvo antes de terminar: {{ reason(done.stoppedBy) }}. }
+          @if (done.summary.failed) { {{ done.summary.failed }} compra(s) fallaron y se revirtieron: puedes volver a simularlas. }
+        </div>
+      } @else {
+        <div class="alert alert-success" role="status">Reproceso terminado.</div>
+      }
+      <p>
+        {{ done.summary.applied }} de {{ done.summary.evaluated }} compra(s) recibieron bonus:
+        {{ done.summary.bonusTickets }} tickets y {{ done.summary.newUsages }} uso(s) nuevo(s).
+        Auditoría #{{ done.auditId }}.
+      </p>
+      <ng-container [ngTemplateOutlet]="items" [ngTemplateOutletContext]="{ $implicit: done.purchases }" />
+      <div class="d-flex flex-wrap gap-2">
+        @if (done.nextAfterPurchaseId) {
+          <button type="button" class="btn btn-primary" (click)="simulate(done.nextAfterPurchaseId)">Simular el siguiente grupo</button>
+        }
+        <a class="btn btn-light" routerLink="../purchases">Ver compras</a>
+        <a class="btn btn-light" routerLink="../dashboard">Ver resumen</a>
+      </div>
+    </div>
+  </div>
+}
+
+<ng-template #items let-purchases>
+  @if (reviewReasons.length) {
+    <div class="alert alert-warning mt-3">
+      Requieren revisión:
+      @for (item of reviewReasons; track item.label) { <div>{{ item.label }}: {{ item.count }}</div> }
+    </div>
+  }
+  <div class="table-responsive mt-3">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Compra</th><th>Resultado</th><th>Motivo</th><th>Suscripción</th><th>Tickets bonus</th></tr></thead>
+      <tbody>
+        @for (item of asItems(purchases); track item.purchaseId) {
+          <tr>
+            <td>#{{ item.purchaseId }}</td>
+            <td><span class="badge" [class]="outcome(item.outcome).badge">{{ outcome(item.outcome).label }}</span></td>
+            <td>{{ reason(item.reviewReason ?? item.reason) }}</td>
+            <td>{{ item.subscriptionId ? "#" + item.subscriptionId : "—" }}</td>
+            <td>{{ item.bonusTickets }}</td>
+          </tr>
+        } @empty { <tr><td colspan="5" class="text-center text-muted">Sin compras en este evento.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+</ng-template>

@@ -16,6 +16,7 @@ import {
 
 import { finalize } from "rxjs";
 
+import { apiErrorMessage } from "@core/helper/api-error";
 import { SubscriptionService } from "@core/services/subscription.service";
 import { Subscription } from "@/app/models/subscription.model";
 
@@ -86,6 +87,8 @@ export class SubscribedUsersComponent implements OnInit {
   processing = new Set<number>();
 
   errorMessage: string | null = null;
+  /** Fuera de los modales, por ejemplo al validar un pago */
+  actionError: string | null = null;
   selectedReceiptUrl: string | null = null;
 
   subscriptionToDelete: Subscription | null = null;
@@ -319,9 +322,10 @@ export class SubscribedUsersComponent implements OnInit {
         error: (err) => {
           console.error("Delete error:", err);
 
-          this.errorMessage =
-            err?.error?.message ??
-            "Error al eliminar la suscripción.";
+          this.errorMessage = apiErrorMessage(
+            err,
+            "Error al eliminar la suscripción."
+          );
         },
       });
   }
@@ -344,7 +348,7 @@ export class SubscribedUsersComponent implements OnInit {
     }
 
     this.processing.add(sub.id);
-    this.errorMessage = null;
+    this.actionError = null;
 
     this.subscriptionService
       .validatePayment(sub.id)
@@ -359,8 +363,7 @@ export class SubscribedUsersComponent implements OnInit {
            * Recargamos las tres listas porque el backend puede:
            *
            * 1. Mover la suscripción de pendiente a activa.
-           * 2. Cancelar otra suscripción solapada.
-           * 3. Modificar estados relacionados.
+           * 2. Modificar estados relacionados.
            */
           this.loadAll();
         },
@@ -371,9 +374,10 @@ export class SubscribedUsersComponent implements OnInit {
             err
           );
 
-          this.errorMessage =
-            err?.error?.message ??
-            "No se pudo validar el pago.";
+          this.actionError = `Suscripción #${sub.id}: ${apiErrorMessage(
+            err,
+            "No se pudo validar el pago."
+          )}`;
 
           /*
            * Recarga para garantizar que la interfaz refleje

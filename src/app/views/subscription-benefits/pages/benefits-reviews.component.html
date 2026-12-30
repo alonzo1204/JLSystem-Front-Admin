@@ -1,0 +1,125 @@
+@if (notice) { <div class="alert alert-success" role="status">{{ notice }}</div> }
+@if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
+
+<div class="card">
+  <div class="card-body">
+    <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault()">
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="r-status">Estado</label>
+        <select id="r-status" name="status" class="form-select" [(ngModel)]="filters['status']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of statuses; track item[0]) { <option [ngValue]="item[0]">{{ item[1].label }}</option> }
+        </select>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="r-reason">Motivo</label>
+        <select id="r-reason" name="reason" class="form-select" [(ngModel)]="filters['reason']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of reasons; track item[0]) { <option [ngValue]="item[0]">{{ item[1] }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="r-purchase">N.º de compra</label>
+        <input id="r-purchase" name="purchaseId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['purchaseId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="r-dni">DNI</label>
+        <input id="r-dni" name="dni" class="form-control" autocomplete="off" placeholder="Exacto"
+          [(ngModel)]="filters['dni']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="r-recurred">Reapareció</label>
+        <select id="r-recurred" name="recurred" class="form-select" [(ngModel)]="filters['recurred']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todas</option>
+          <option ngValue="true">Sí</option>
+          <option ngValue="false">No</option>
+        </select>
+      </div>
+      <div class="col-auto"><button type="button" class="btn btn-light" (click)="list.clearFilters()">Limpiar</button></div>
+    </form>
+
+    @if (list.rows.length) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr><th>Revisión</th><th>Compra</th><th>Cliente</th><th>Motivo</th><th>Estado</th><th>Veces</th><th>Actualizada</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            @for (review of list.rows; track review.id) {
+              <tr>
+                <td>#{{ review.id }}</td>
+                <td>#{{ review.purchaseId }} @if (!review.purchase) { <div class="small text-muted">Ya no existe</div> }</td>
+                <td>
+                  @if (review.client; as client) { {{ client.firstName }} {{ client.lastName }}<div class="text-muted small">{{ client.dni }}</div> }
+                  @else { — }
+                </td>
+                <td>{{ reason(review.reason) }}</td>
+                <td>
+                  <span class="badge" [class]="status(review.status).badge">{{ status(review.status).label }}</span>
+                  @if (review.recurredAfterClosure) { <div class="small text-danger">Reapareció tras cerrarse</div> }
+                </td>
+                <td>{{ review.occurrences }}</td>
+                <td class="text-nowrap">{{ review.updatedAt | limaDate }}</td>
+                <td class="text-nowrap">
+                  <button type="button" class="btn btn-sm btn-light me-1" (click)="openDetail(review, detailModal)">Detalle</button>
+                  @if (review.status === "OPEN") {
+                    <button type="button" class="btn btn-sm btn-success me-1" (click)="close(review, 'RESOLVED')">Resolver</button>
+                    <button type="button" class="btn btn-sm btn-soft-secondary" (click)="close(review, 'DISMISSED')">Descartar</button>
+                  } @else {
+                    <button type="button" class="btn btn-sm btn-soft-secondary" (click)="reopen(review)">Reabrir</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <app-list-state [list]="list" empty="No hay revisiones con estos filtros." />
+  </div>
+</div>
+
+<ng-template #detailModal let-modal>
+  @if (detail; as review) {
+    <div class="modal-header">
+      <h5 class="modal-title">Revisión #{{ review.id }}</h5>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <dl class="row">
+        <dt class="col-sm-4">Motivo</dt>
+        <dd class="col-sm-8">{{ reason(review.reason) }}<div class="small text-muted">{{ review.reason }}</div></dd>
+        <dt class="col-sm-4">Origen</dt><dd class="col-sm-8">{{ source(review.source) }}</dd>
+        <dt class="col-sm-4">Suscripción</dt><dd class="col-sm-8">{{ review.subscriptionId ? "#" + review.subscriptionId : "—" }}</dd>
+        <dt class="col-sm-4">Evento</dt><dd class="col-sm-8">{{ review.eventId ? "#" + review.eventId : "—" }}</dd>
+        <dt class="col-sm-4">Primera vez</dt><dd class="col-sm-8">{{ review.createdAt | limaDate }}</dd>
+        @if (review.lastClosure; as closure) {
+          <dt class="col-sm-4">Último cierre</dt>
+          <dd class="col-sm-8 text-break">
+            {{ status(closure.status).label }} el {{ closure.resolvedAt | limaDate }}
+            @if (closure.adminId) { por el administrador #{{ closure.adminId }} }: {{ closure.note }}
+          </dd>
+        }
+      </dl>
+      @if (review.reason === unverified) {
+        <div class="alert alert-info">
+          El bonus se concedió, pero el aviso no se envió. Confirma el correo con el cliente, verifica su cuenta,
+          reenvía el aviso y resuelve esta revisión.
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            @if (review.client) {
+              <a class="btn btn-sm btn-light" routerLink="/registered-users" [queryParams]="{ q: review.client.dni }"
+                (click)="modal.close()">Ir al cliente</a>
+            }
+            <a class="btn btn-sm btn-light" routerLink="/subscription-benefits/notifications"
+              [queryParams]="{ purchaseId: review.purchaseId }" (click)="modal.close()">Ver el aviso</a>
+          </div>
+        </div>
+      } @else if (review.purchase) {
+        <a class="btn btn-sm btn-light" routerLink="/subscription-benefits/reprocess"
+          [queryParams]="{ purchaseId: review.purchaseId }" (click)="modal.close()">Simular la compra</a>
+      }
+      <app-audit-list [audits]="review.audits" />
+    </div>
+  }
+</ng-template>

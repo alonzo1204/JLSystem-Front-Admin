@@ -18,6 +18,9 @@ export interface Event {
 
   qrEnabled: boolean;
 
+  /** Solo entradas QR, sin sorteo ni bonus. No llega en el listado. */
+  qrOnly?: boolean;
+
   // ============================
   // SISTEMA DE RIFA
   // ============================
@@ -33,6 +36,9 @@ export interface Event {
   raffleBlockSize?: number;
 
   raffleCurrentCapacity?: number;
+
+  /** Números ya generados con el sistema convencional */
+  ticketsGenerated?: boolean;
 
   raffleMaxSuggested?: number;
 

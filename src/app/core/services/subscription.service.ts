@@ -5,6 +5,7 @@ import { environment } from "@environment/environments";
 import {
   Subscription,
   SubscriptionListResponse,
+  SubscriptionUpdate,
 } from "@/app/models/subscription.model";
 
 @Injectable({
@@ -99,7 +100,7 @@ export class SubscriptionService {
   }
 
   /** Actualiza suscripción */
-  update(id: number, body: any) {
+  update(id: number, body: SubscriptionUpdate) {
     return this.http.put<{ message: string; subscription: Subscription }>(
       `${this.apiUrl}/${id}`,
       body,

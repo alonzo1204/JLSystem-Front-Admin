@@ -35,7 +35,10 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
-      <button class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+      <button *ngIf="!hasSubscriptions" class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
+      <button *ngIf="hasSubscriptions && planToDelete?.isActive" class="btn btn-warning" (click)="deactivatePlan()">
+        Desactivar plan
+      </button>
     </div>
   </div>
 </ng-template>

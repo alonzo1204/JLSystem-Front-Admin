@@ -8,6 +8,16 @@
   ></button>
 </div>
 <div class="modal-body">
+  <div *ngIf="errorMsg" class="alert alert-danger" role="alert">
+    {{ errorMsg }}
+    <div *ngIf="overlap">
+      Suscripción #{{ overlap.id
+      }}<span *ngIf="overlap.startAt"
+        >, del {{ overlap.startAt | limaDate: "dd/MM/yyyy" }} al
+        {{ overlap.endAt | limaDate: "dd/MM/yyyy" }}</span
+      >. Ajusta las fechas o cancela tú la que no corresponda.
+    </div>
+  </div>
   <form>
     <div class="mb-3">
       <label class="form-label">Plan ID</label>
@@ -16,6 +26,7 @@
         class="form-control"
         [(ngModel)]="formData.planId"
         name="planId"
+        (ngModelChange)="onPlanChange()"
       />
     </div>
     <div class="mb-3">
@@ -47,11 +58,51 @@
       />
       <label class="form-check-label" for="autoRenew">Auto-Renovación</label>
     </div>
+
+    <div *ngIf="decision" class="border border-warning rounded p-3" role="alert">
+      <h6>Confirma cuántos usos debe tener la suscripción</h6>
+      <p>
+        Tiene usos compensados o consumidos por encima del plan nuevo. No se
+        guardó ningún cambio todavía.
+      </p>
+      <dl class="row mb-2">
+        <dt class="col-8">Límite actual</dt>
+        <dd class="col-4">{{ decision.currentLimit }}</dd>
+        <dt class="col-8">Límite del plan anterior</dt>
+        <dd class="col-4">{{ decision.previousPlanLimit }}</dd>
+        <dt class="col-8">Límite del plan nuevo</dt>
+        <dd class="col-4">{{ decision.newPlanLimit }}</dd>
+        <dt class="col-8">Compensación actual</dt>
+        <dd class="col-4">{{ decision.currentCompensation }}</dd>
+        <dt class="col-8">Usos consumidos</dt>
+        <dd class="col-4">{{ decision.duplicationUsed }}</dd>
+      </dl>
+      <label class="form-label" for="confirmedLimit">
+        Límite total final (de {{ decision.minLimit }} a
+        {{ decision.maxLimit }})
+      </label>
+      <input
+        id="confirmedLimit"
+        name="confirmedLimit"
+        type="number"
+        class="form-control"
+        [min]="decision.minLimit"
+        [max]="decision.maxLimit"
+        [(ngModel)]="confirmedLimit"
+        [class.is-invalid]="!validLimit"
+      />
+    </div>
   </form>
 </div>
 <div class="modal-footer">
   <button class="btn btn-light" (click)="activeModal.dismiss()">
     Cancelar
   </button>
-  <button class="btn btn-primary" (click)="save()">Guardar</button>
+  <button
+    class="btn btn-primary"
+    [disabled]="loading || !validLimit"
+    (click)="save()"
+  >
+    {{ decision ? "Confirmar límite y guardar" : "Guardar" }}
+  </button>
 </div>

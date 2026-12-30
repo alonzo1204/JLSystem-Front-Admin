@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { User } from '@/app/models/user.model';
 import { Event } from '@/app/models/event.model';
+import { apiErrorMessage } from '@core/helper/api-error';
 import { UserService } from '@core/services/user.service';
 import {NgbActiveModal, NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {FormsModule} from '@angular/forms';
@@ -71,7 +72,7 @@ export class EditUserComponent implements OnChanges {
       },
       error: err => {
         console.error('Error al actualizar usuario:', err);
-        alert('Error al actualizar el usuario. Intente nuevamente.');
+        alert(apiErrorMessage(err, 'Error al actualizar el usuario. Intente nuevamente.'));
       }
     });
   }
