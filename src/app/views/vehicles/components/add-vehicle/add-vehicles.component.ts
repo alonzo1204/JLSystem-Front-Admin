@@ -83,7 +83,6 @@ export class AddVehiclesComponent implements OnInit {
         this.brands = Array.from(new Set(names)).sort((a, b) =>
           a.localeCompare(b, "es", { sensitivity: "base" })
         );
-        console.log("marcas", this.brands)
       },
       error: (err) => {
         console.error("Error listando marcas:", err);

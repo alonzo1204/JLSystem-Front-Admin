@@ -21,6 +21,7 @@ export class AppComponent {
   @ViewChild(NgProgressComponent) progressBar!: NgProgressComponent
 
   private router = inject(Router)
+  private previousPath = ''
 
   constructor() {
     this.router.events.subscribe((event: Event) => {
@@ -35,7 +36,15 @@ export class AppComponent {
 
   checkRouteChange(routerEvent: Event) {
     if (routerEvent instanceof NavigationStart) {
+      this.previousPath = this.router.url.split(/[?#]/)[0]
       this.progressBar.start()
+    }
+    if (
+      routerEvent instanceof NavigationEnd &&
+      this.router.url.split(/[?#]/)[0] !== this.previousPath
+    ) {
+      // Antes de que la transición capture la vista nueva
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (
       routerEvent instanceof NavigationEnd ||
@@ -44,7 +53,6 @@ export class AppComponent {
     ) {
       setTimeout(() => {
         this.progressBar.complete()
-        window.scrollTo({ top: 0, behavior: 'auto' });
       }, 200)
     }
   }

@@ -55,7 +55,7 @@ export class ListProductsComponent implements OnInit {
   }
 
   loadProducts(): void {
-    this.productService.getPublicProductListJLO().subscribe((data) => {
+    this.productService.getAdminProductListJLO().subscribe((data) => {
       this.originalProducts = [...data];
       this.displayedProducts = data;
     });

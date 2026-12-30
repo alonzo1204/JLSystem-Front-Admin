@@ -134,10 +134,6 @@ export class SubscribedUsersComponent implements OnInit {
             ? res
             : [];
 
-          console.log(
-            "Total suscripciones activas:",
-            this.subscriptions.length
-          );
 
           this.currentPageActive = 1;
           this.applyActiveFilter();
@@ -169,10 +165,6 @@ export class SubscribedUsersComponent implements OnInit {
             ? res
             : [];
 
-          console.log(
-            "Total suscripciones pendientes:",
-            this.pendingSubscriptions.length
-          );
 
           this.currentPagePending = 1;
           this.applyPendingFilter();
@@ -204,10 +196,6 @@ export class SubscribedUsersComponent implements OnInit {
             ? res
             : [];
 
-          console.log(
-            "Total suscripciones canceladas:",
-            this.canceledSubscriptions.length
-          );
 
           this.currentPageCanceled = 1;
           this.applyCanceledFilter();

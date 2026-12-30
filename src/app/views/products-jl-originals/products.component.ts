@@ -8,6 +8,7 @@ import { ProductService } from "@core/services/product.service";
 import { ListProductsComponent } from "./components/list-product/list-products.component";
 import { EditProductsComponent } from "./components/edit-product/edit-products.component";
 import { AddProductsComponent } from "./components/add-product/add-products.component";
+import { ImportCatalogComponent } from "./components/import-catalog/import-catalog.component";
 
 @Component({
   selector: "app-products",
@@ -20,6 +21,7 @@ import { AddProductsComponent } from "./components/add-product/add-products.comp
     ListProductsComponent,
     EditProductsComponent,
     AddProductsComponent,
+    ImportCatalogComponent,
   ],
   templateUrl: "./products.component.html",
 })
@@ -42,6 +44,7 @@ export class ProductsComponent implements OnInit {
   @ViewChild("zoomModal") zoomModal!: TemplateRef<any>;
   @ViewChild("editModal") editModal!: TemplateRef<any>;
   @ViewChild("addModal") addModal!: TemplateRef<any>;
+  @ViewChild("importModal") importModal!: TemplateRef<any>;
   constructor(
     private productService: ProductService,
     private modal: NgbModal
@@ -52,7 +55,7 @@ export class ProductsComponent implements OnInit {
   }
 
   load(): void {
-    this.productService.getPublicProductListJLO().subscribe({
+    this.productService.getAdminProductListJLO().subscribe({
       next: (d) => {
         this.products = d;
         this.applyFilter();
@@ -88,6 +91,15 @@ export class ProductsComponent implements OnInit {
     this.modalRef = this.modal.open(this.addModal, {
       centered: true,
       size: "lg",
+    });
+  }
+
+  openImport(): void {
+    this.modal.open(this.importModal, {
+      size: "lg",
+      scrollable: true,
+      backdrop: "static",
+      keyboard: false,
     });
   }
 

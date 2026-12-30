@@ -38,7 +38,6 @@ export class BrandsService {
     return this.http.get<any>(this.baseUrl, { headers: this.getAuthHeaders() }).pipe(
       map((res) => {
         // Logs útiles si quieres ver formatos reales
-        console.log('[BrandsService] GET /brands raw:', res);
 
         // Acepta {brands: ...} o el propio array
         const payload = res?.brands ?? res;
@@ -57,7 +56,6 @@ export class BrandsService {
           a.localeCompare(b, 'es', { sensitivity: 'base' })
         );
 
-        console.log('[BrandsService] parsed brands:', uniqueSorted);
         return uniqueSorted;
       })
     );

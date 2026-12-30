@@ -53,12 +53,7 @@ export class AuthenticationEffects {
       this.actions$.pipe(
         ofType(logout),
         tap(() => {
-          localStorage.removeItem("token");
-          localStorage.removeItem("role");
-          localStorage.removeItem("email");
-          localStorage.removeItem("username");
-          localStorage.removeItem("clientData");
-          localStorage.removeItem("clientToken"); // compat viejo
+          this.authService.clearSession();
           this.router.navigate(["/admin"]);
         })
       ),

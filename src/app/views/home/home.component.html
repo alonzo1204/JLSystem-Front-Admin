@@ -327,7 +327,12 @@
             </h2>
 
 
-            <div class="nrc-countdown-grid">
+            <p *ngIf="event.ended" class="nrc-ended">
+              La venta de tickets terminó.
+            </p>
+
+
+            <div class="nrc-countdown-grid" *ngIf="!event.ended">
 
               <div class="nrc-count-box">
                 <span class="nrc-number">
@@ -381,7 +386,7 @@
               <a [routerLink]="['/register']" [queryParams]="{
                 eventId: event.id
               }" class="nrc-btn-ticket">
-                Adquiere tu Ticket
+                {{ event.ended ? 'Ver el evento' : 'Adquiere tu Ticket' }}
               </a>
 
 
@@ -424,9 +429,10 @@
 
     <div class="carousel-track">
 
-      <div class="slide" *ngFor="let img of content?.galleryImages; let i = index" (click)="openModal(img)">
+      <div class="slide" *ngFor="let img of galleryLoop; let i = index"
+        [attr.aria-hidden]="i >= galleryLoop.length / 2 ? true : null" (click)="openModal(img)">
 
-        <img [src]="img" [alt]="'Imagen ' + (i + 1) + ' de JL'" />
+        <img [src]="img" [alt]="'Imagen ' + (i + 1) + ' de JL'" loading="lazy" />
 
       </div>
 
@@ -450,7 +456,7 @@
           Nuevos planes de suscripción JL
 
           <span class="subs-badge">
-            Nuevo ✨
+            Nuevo
           </span>
 
         </h2>
@@ -470,51 +476,51 @@
       <ul class="subs-benefits mt-4" role="list">
 
         <li class="benefit">
-          🏆 Premios y recompensas mensuales
+          <i class="fas fa-trophy" aria-hidden="true"></i> Premios y recompensas mensuales
         </li>
 
         <li class="benefit">
-          🎟️ Acceso anticipado a eventos y preventas
+          <i class="fas fa-ticket-alt" aria-hidden="true"></i> Acceso anticipado a eventos y preventas
         </li>
 
         <li class="benefit">
-          🛍️ Descuentos en marcas aliadas
+          <i class="fas fa-tags" aria-hidden="true"></i> Descuentos en marcas aliadas
         </li>
 
         <li class="benefit">
-          🎁 Sorteos especiales por nivel
+          <i class="fas fa-gift" aria-hidden="true"></i> Sorteos especiales por nivel
         </li>
 
         <li class="benefit">
-          👑 Comunidad VIP + contenido exclusivo
+          <i class="fas fa-crown" aria-hidden="true"></i> Comunidad VIP + contenido exclusivo
         </li>
 
         <li class="benefit">
-          🛡️ Bonos en SOAT y seguros
+          <i class="fas fa-shield-alt" aria-hidden="true"></i> Bonos en SOAT y seguros
         </li>
 
         <li class="benefit">
-          🚀 Prioridad en lanzamientos y demos
+          <i class="fas fa-rocket" aria-hidden="true"></i> Prioridad en lanzamientos y demos
         </li>
 
         <li class="benefit">
-          💬 Soporte prioritario
+          <i class="fas fa-headset" aria-hidden="true"></i> Soporte prioritario
         </li>
 
         <li class="benefit">
-          🎥 Detrás de cámaras + aftermovies
+          <i class="fas fa-video" aria-hidden="true"></i> Detrás de cámaras + aftermovies
         </li>
 
         <li class="benefit">
-          🎫 Invitaciones a meet & greet
+          <i class="fas fa-handshake" aria-hidden="true"></i> Invitaciones a meet & greet
         </li>
 
         <li class="benefit">
-          🧰 Talleres/clinics y masterclasses
+          <i class="fas fa-tools" aria-hidden="true"></i> Talleres/clinics y masterclasses
         </li>
 
         <li class="benefit">
-          🎖️ Recompensas por antigüedad
+          <i class="fas fa-medal" aria-hidden="true"></i> Recompensas por antigüedad
         </li>
 
       </ul>
@@ -539,7 +545,7 @@
           </header>
 
           <p class="tier__tagline">
-            Arranca la ruta. 🏁
+            Arranca la ruta.
           </p>
 
         </article>
@@ -560,7 +566,7 @@
           </header>
 
           <p class="tier__tagline">
-            Más torque en premios. ⚙️
+            Más torque en premios.
           </p>
 
         </article>
@@ -581,7 +587,7 @@
           </header>
 
           <p class="tier__tagline">
-            Kilómetros de exclusividad. 🛣️
+            Kilómetros de exclusividad.
           </p>
 
         </article>
@@ -602,7 +608,7 @@
           </header>
 
           <p class="tier__tagline">
-            Velocidad máxima. ⚡️
+            Velocidad máxima.
           </p>
 
         </article>
@@ -648,29 +654,33 @@
     <div class="social-banner">
 
       <h2>
-        ¡SÉ PARTE DEL RIDE! DESCUBRE TODO LO NUEVO
-        QUE TENEMOS PARA TI 🏍️
+        Sé parte del ride. Descubre todo lo nuevo
+        que tenemos para ti
       </h2>
 
 
       <div class="social-icons">
 
-        <a href="https://www.instagram.com/jl_vz28/" target="_blank">
+        <a href="https://www.instagram.com/jl_vz28/" target="_blank" rel="noopener noreferrer"
+          aria-label="Instagram">
           <i class="fab fa-instagram"></i>
         </a>
 
 
-        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank">
+        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank" rel="noopener noreferrer"
+          aria-label="Tiktok">
           <i class="fab fa-tiktok"></i>
         </a>
 
 
-        <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank">
+        <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank" rel="noopener noreferrer"
+          aria-label="Facebook">
           <i class="fab fa-facebook"></i>
         </a>
 
 
-        <a href="https://www.youtube.com/@jl_vz28" target="_blank">
+        <a href="https://www.youtube.com/@jl_vz28" target="_blank" rel="noopener noreferrer"
+          aria-label="Youtube">
           <i class="fab fa-youtube"></i>
         </a>
 

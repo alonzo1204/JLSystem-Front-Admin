@@ -42,7 +42,7 @@ export class ProductComponentJLO implements OnInit, OnDestroy {
 
   showStaticModal = false;
   currentPage = 1;
-  pageSize = 6;
+  pageSize = 12;
   activeImageIndex = 0;
 
   constructor(
@@ -147,6 +147,17 @@ export class ProductComponentJLO implements OnInit, OnDestroy {
     this.searchText = "";
 
     this.applyFilters();
+  }
+
+  /* ====== Stock ====== */
+  // Sin dato de stock (null) no significa agotado: se consulta
+  isSoldOut(product: Product): boolean {
+    return product.stock != null && product.stock <= 0;
+  }
+
+  stockLabel(product: Product): string {
+    if (product.stock == null) return "Consultar stock";
+    return product.stock > 0 ? "Disponible" : "Agotado";
   }
 
   /* ====== Abrir modal ====== */

@@ -1,21 +1,18 @@
 <section class="login-hero">
   <div class="login-card">
-    <div class="login-badge">Bienvenido, Rider 🏁</div>
-    <h4 class="mb-1 title" style="text-align: center;">Inicia sesión</h4>
-    <p class="text-muted mb-3 subtitle" style="text-align: center;">Tus premios te esperan.</p>
+    <img src="assets/img/logoJL.webp" alt="JL Pasión por las Motos" class="auth-logo" width="104" height="104" />
+    <h1 class="auth-title">Bienvenido, rider</h1>
+    <p class="auth-subtitle">Inicia sesión para ver tus tickets y premios.</p>
 
-    <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
-      {{ errorMessage }}
-    </p>
+    <p *ngIf="errorMessage" class="alert alert-danger py-2 px-3 mb-3" role="alert">{{ errorMessage }}</p>
 
     <form [formGroup]="signInForm" (ngSubmit)="login()" novalidate>
-      <!-- Email -->
       <div class="mb-3">
-        <label class="form-label">Correo electrónico</label>
+        <label class="form-label" for="login-email">Correo electrónico</label>
         <div class="input-group input-group-neo">
-          <span class="input-group-text">📧</span>
-          <input formControlName="email" type="email" class="form-control" placeholder="tucorreo@ejemplo.com"
-            [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }" />
+          <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+          <input formControlName="email" type="email" id="login-email" class="form-control" autocomplete="username"
+            placeholder="tucorreo@ejemplo.com" [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }" />
         </div>
         <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback d-block">
           <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
@@ -23,16 +20,16 @@
         </div>
       </div>
 
-      <!-- Password -->
       <div class="mb-2">
-        <label class="form-label">Contraseña</label>
+        <label class="form-label" for="login-password">Contraseña</label>
         <div class="input-group input-group-neo">
-          <span class="input-group-text">🔒</span>
-          <input formControlName="password" [type]="passwordVisible ? 'text' : 'password'" class="form-control"
-            placeholder="••••••••" [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }" />
-          <button type="button" class="btn btn-outline-secondary toggle-eye"
-            (click)="passwordVisible = !passwordVisible">
-            {{ passwordVisible ? '🙈' : '👁️' }}
+          <span class="input-group-text"><i class="fas fa-lock"></i></span>
+          <input formControlName="password" [type]="passwordVisible ? 'text' : 'password'" id="login-password"
+            class="form-control" autocomplete="current-password" placeholder="Tu contraseña"
+            [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }" />
+          <button type="button" class="btn toggle-eye" (click)="passwordVisible = !passwordVisible"
+            [attr.aria-label]="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <i class="fas" [ngClass]="passwordVisible ? 'fa-eye-slash' : 'fa-eye'"></i>
           </button>
         </div>
         <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback d-block">
@@ -40,34 +37,19 @@
         </div>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <label class="form-check-label small text-muted d-flex align-items-center gap-2">
-          <input type="checkbox" class="form-check-input me-1" />
-          Recordarme
-        </label>
+      <p class="text-end mb-4">
         <a routerLink="/forgot-password" class="link-neo">¿Olvidaste tu contraseña?</a>
-      </div>
+      </p>
 
-      <button class="btn btn-neo w-100 mb-3" type="submit">
-        Entrar
+      <button class="btn btn-neo w-100" type="submit" [disabled]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ loading ? 'Entrando...' : 'Entrar' }}
       </button>
-
-      <div class="divider">
-        <span>o continúa con</span>
-      </div>
-
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-neo flex-fill" disabled>Google</button>
-        <button type="button" class="btn btn-outline-neo flex-fill" disabled>Apple</button>
-      </div>
     </form>
 
-    <p class="text-center mt-3 mb-0">
+    <p class="auth-foot">
       ¿No tienes cuenta?
-      <a routerLink="/signup" class="link-neo fw-semibold">Regístrate aquí</a>
+      <a routerLink="/signup" class="link-neo fw-semibold">Regístrate</a>
     </p>
   </div>
-
 </section>
-
-

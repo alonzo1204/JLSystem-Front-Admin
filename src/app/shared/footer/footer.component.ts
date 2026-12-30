@@ -14,7 +14,5 @@ import {CookiesModalComponent} from '@/app/shared/footer/modals/cookies-modal/co
   styleUrls: ['./footer.component.scss']
 })
 export class FooterComponent {
-  constructor() {}
-
-
+  readonly year = new Date().getFullYear();
 }

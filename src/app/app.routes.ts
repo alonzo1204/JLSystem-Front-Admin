@@ -86,10 +86,11 @@ export const routes: Routes = [
   /** Cliente (solo logueado como client) */
   { path: "profile", component: ProfileComponent, canActivate: [ClientGuard] },
 
-  /** App autenticada (cualquier rol) */
+  /** Panel: solo administradores */
   {
     path: "",
     component: LayoutComponent,
+    data: { roles: ["admin"] },
     canActivate: [AuthGuard],
     canActivateChild: [AuthGuard],
     children: [

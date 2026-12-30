@@ -1,0 +1,54 @@
+<div class="modal-header">
+  <div>
+    <h5 class="modal-title">Importar catálogo JL Originals 2026</h5>
+    <small class="text-muted">
+      Precio, descripción e imágenes salen del catálogo. El stock no figura en él: escríbelo aquí o déjalo vacío para
+      mostrar "Consultar stock".
+    </small>
+  </div>
+  <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="isRunning" (click)="close.emit()"></button>
+</div>
+
+<div class="modal-body">
+  <div *ngIf="loadError" class="alert alert-danger">No se pudo cargar el catálogo o la lista de productos. Cierra e inténtalo de nuevo.</div>
+
+  <ul class="list-group list-group-flush">
+    <li *ngFor="let row of rows; let i = index" class="list-group-item d-flex align-items-center gap-3 px-0">
+      <input type="checkbox" class="form-check-input m-0" [id]="'cat-' + i" [(ngModel)]="row.selected"
+        [disabled]="isRunning || row.state === 'done' || row.state === 'exists'" />
+
+      <img [src]="row.item.images[0]" alt="" width="48" height="60" class="rounded object-fit-cover" loading="lazy" />
+
+      <label class="flex-grow-1" [for]="'cat-' + i">
+        <span class="fw-semibold d-block">{{ row.item.name }}</span>
+        <small class="text-muted">{{ row.item.brand }} · {{ row.item.model }}</small>
+        <small *ngIf="row.state === 'error'" class="text-danger d-block">{{ row.error }}</small>
+      </label>
+
+      <span class="fw-semibold text-nowrap">S/ {{ row.item.price | number: '1.2-2' }}</span>
+
+      <input type="number" min="0" class="form-control form-control-sm" style="width: 84px" placeholder="Stock"
+        [attr.aria-label]="'Stock de ' + row.item.name" [(ngModel)]="row.stock"
+        [disabled]="isRunning || row.state === 'done' || row.state === 'exists'" />
+
+      <span class="text-end" style="width: 84px" [ngSwitch]="row.state">
+        <span *ngSwitchCase="'saving'" class="spinner-border spinner-border-sm text-primary" role="status">
+          <span class="visually-hidden">Creando</span>
+        </span>
+        <span *ngSwitchCase="'done'" class="badge bg-success">Creado</span>
+        <span *ngSwitchCase="'exists'" class="badge bg-secondary">Ya existe</span>
+        <span *ngSwitchCase="'error'" class="badge bg-danger">Error</span>
+      </span>
+    </li>
+  </ul>
+</div>
+
+<div class="modal-footer">
+  <span class="me-auto text-muted" role="status">
+    {{ count('done') }} creados · {{ count('exists') }} ya existían · {{ count('error') }} con error
+  </span>
+  <button type="button" class="btn btn-light" [disabled]="isRunning" (click)="close.emit()">Cerrar</button>
+  <button type="button" class="btn btn-primary" [disabled]="isRunning || !queue.length" (click)="run()">
+    {{ isRunning ? 'Importando...' : 'Importar ' + queue.length + ' productos' }}
+  </button>
+</div>

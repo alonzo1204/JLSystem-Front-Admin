@@ -19,7 +19,7 @@
   </div>
 
   <section class="eventos-section" style="margin-top: 5rem;">
-    <h2 class="text-center">Eventos Recientes</h2>
+    <h2 class="text-center">Sorteos y eventos</h2>
 
     <!-- SPINNER -->
     <div *ngIf="loadingEvents" class="text-center my-4">
@@ -37,14 +37,20 @@
     <div class="event-grid" *ngIf="!loadingEvents && visibleEvents.length > 0">
       <a class="event-card" *ngFor="let event of visibleEvents; index as i" [style.--i]="i" [routerLink]="['/register']"
         [queryParams]="{ eventId: event.id }">
-        <img [src]="event.imageUrl || 'assets/img-webp/placeholder.webp'" [alt]="event.name || 'Evento JL'" />
+        <div class="event-card__media">
+          <img [src]="event.imageUrl || 'assets/img-webp/logoJL.webp'" [alt]="event.name || 'Evento JL'" />
+        </div>
+        <div class="event-card__info">
+          <strong>{{ event.name }}</strong>
+          <span>Ver sorteo</span>
+        </div>
       </a>
     </div>
   </section>
 
   <section class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5">
     <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
-      ¡Consulta tu Código de Usuario desde Aquí!
+      Consulta tu código de usuario
     </h1>
   
     <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">

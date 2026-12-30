@@ -24,6 +24,8 @@ export class LoginComponent {
   submitted: boolean = false
   public router = inject(Router);
   errorMessage: string = ''
+  loading = false
+  passwordVisible = false
 
   public fb = inject(UntypedFormBuilder)
   public store = inject(Store)
@@ -49,6 +51,7 @@ export class LoginComponent {
 
     const { email, password } = this.signInForm.value;
 
+    this.loading = true;
     this.service.login(email, password).subscribe({
       next: (res) => {
         localStorage.setItem('token', res.token);
@@ -56,8 +59,8 @@ export class LoginComponent {
         this.router.navigate(['/events']);
       },
       error: (err) => {
-
-        this.errorMessage = err.error.message || 'Login failed. Please try again.';
+        this.loading = false;
+        this.errorMessage = err?.error?.message || err?.error?.error || 'No pudimos iniciar sesión. Inténtalo de nuevo.';
       }
     });
   }

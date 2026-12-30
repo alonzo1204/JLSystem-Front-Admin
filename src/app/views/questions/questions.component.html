@@ -17,9 +17,9 @@
     </p>
 
     <div *ngFor="let faq of faqs; let i = index" class="faq-item">
-      <button class="faq-question" (click)="toggle(i)">
+      <button type="button" class="faq-question" (click)="toggle(i)" [attr.aria-expanded]="!!faq.open">
         <span>{{ faq.q }}</span>
-        <span class="faq-icon" [class.rotate]="faq.open">▲</span>
+        <i class="fas fa-chevron-down faq-icon" [class.rotate]="faq.open" aria-hidden="true"></i>
       </button>
 
       <div class="faq-answer" [class.show]="faq.open">

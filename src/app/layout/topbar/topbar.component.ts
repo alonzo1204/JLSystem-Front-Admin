@@ -105,14 +105,6 @@ export class TopbarComponent implements OnInit {
     // dispara acción global (si tienes efectos)
     this.store.dispatch(logout());
 
-    // cleanup defensivo
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    localStorage.removeItem("email");
-    localStorage.removeItem("username");
-    localStorage.removeItem("clientData");
-    localStorage.removeItem("clientToken"); // compat viejo
-
     // redirige al login admin
     this.router.navigate(["/admin"]);
   }

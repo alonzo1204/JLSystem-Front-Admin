@@ -26,6 +26,7 @@ export class LoginClientComponent implements OnInit {
   submitted = false;
   errorMessage = '';
   passwordVisible = false;
+  loading = false;
 
   // Forgot password
   forgotForm!: FormGroup;
@@ -66,6 +67,8 @@ export class LoginClientComponent implements OnInit {
     this.submitted = true;
     if (this.signInForm.invalid) return;
 
+    this.loading = true;
+    this.errorMessage = '';
     this.clientService.login(this.signInForm.value).subscribe({
       next: (res) => {
         localStorage.setItem('token', res.token);
@@ -88,7 +91,8 @@ export class LoginClientComponent implements OnInit {
       },
 
       error: (err) => {
-        this.errorMessage = err?.error?.message || 'Error al iniciar sesión';
+        this.loading = false;
+        this.errorMessage = err?.error?.message || 'No pudimos iniciar sesión. Inténtalo de nuevo.';
       },
     });
   }

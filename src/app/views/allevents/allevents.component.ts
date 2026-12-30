@@ -150,8 +150,6 @@ export class AllEventsComponent implements OnInit {
               this.loadingEvents = false;
 
               // (Opcional) logs
-              console.log("[AllEvents] total:", this.allEvents.length);
-              console.log("[AllEvents] visibles:", this.visibleEvents.length);
             },
             error: () => {
               const accessFiltered = this.applyEventAccessFilter(
@@ -174,8 +172,6 @@ export class AllEventsComponent implements OnInit {
           this.loadingEvents = false;
 
           // (Opcional) logs
-          console.log("[AllEvents] total:", this.allEvents.length);
-          console.log("[AllEvents] visibles:", this.visibleEvents.length);
         }
       },
       error: (err) => {

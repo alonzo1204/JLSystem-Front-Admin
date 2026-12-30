@@ -51,7 +51,6 @@ export class PlansComponent implements OnInit {
     this.planService.togglePlan(plan.id!).subscribe({
       next: () => {
         plan.isActive = !plan.isActive;
-        console.log(`Plan ${plan.id} cambiado a: ${plan.isActive}`);
       },
       error: (err) => {
         console.error(`Error al cambiar estado del plan ${plan.id}`, err);

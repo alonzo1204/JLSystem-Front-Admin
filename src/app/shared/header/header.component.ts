@@ -12,6 +12,8 @@ import {
 
 import { CommonModule } from "@angular/common";
 
+import { SecurityAuthService } from "@core/services/auth.service";
+
 
 type ClientData = {
   id?: number;
@@ -69,7 +71,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
 
   constructor(
-    private router: Router
+    private router: Router,
+    private auth: SecurityAuthService
   ) { }
 
 
@@ -150,6 +153,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     this.isLoggedIn =
       !!token &&
+      !this.auth.isTokenExpired() &&
       (
         role === "client" ||
         role === "admin"
@@ -337,21 +341,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   logout(): void {
 
-    localStorage.removeItem(
-      "token"
-    );
-
-    localStorage.removeItem(
-      "role"
-    );
-
-    localStorage.removeItem(
-      "clientData"
-    );
-
-    localStorage.removeItem(
-      "clientToken"
-    );
+    this.auth.logout(false);
 
 
     this.isLoggedIn = false;

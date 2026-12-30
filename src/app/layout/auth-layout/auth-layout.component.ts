@@ -265,7 +265,7 @@ export class AuthLayoutComponent implements OnInit, OnDestroy {
   /** Imágenes */
   imageSrc = "assets/img-webp/login-flyer.webp"; // flyer
   imageAlt = "Login";
-  bgUrl = "assets/img-webp/login-fondo.webp"; // fondo del form
+  bgUrl = "assets/img/FLYER_FONDO.webp"; // fondo del form
 
   ngOnInit(): void {
     this.renderer.addClass(document.body, "h-100");
@@ -300,18 +300,18 @@ export class AuthLayoutComponent implements OnInit, OnDestroy {
 
     if (isRegister) {
       this.imageSrc = "assets/img-webp/register-flyer.webp";
-      this.bgUrl = "assets/img-webp/login-fondo.webp"; // cambia si tienes uno específico
-      this.showOriginalFlyer = false; // flyer rellena (cover)
+      this.bgUrl = "assets/img/FLYER_FONDO.webp"; // cambia si tienes uno específico
+      this.showOriginalFlyer = true; // el texto del flyer no se corta
       this.showOriginalForm = false; // fondo rellena (cover)
     } else if (isAdmin) {
       this.imageSrc = "assets/img-webp/FLYER_BN_ADMIN.webp"; // tu flyer admin
-      this.bgUrl = "assets/img-webp/login-fondo.webp";
+      this.bgUrl = "assets/img/FLYER_FONDO.webp";
       this.showOriginalFlyer = true; // ej. mostrar flyer completo
       this.showOriginalForm = false; // fondo como cover
     } else {
       // LOGIN default
       this.imageSrc = "assets/img-webp/login-flyer.webp";
-      this.bgUrl = "assets/img-webp/login-fondo.webp";
+      this.bgUrl = "assets/img/FLYER_FONDO.webp";
       this.showOriginalFlyer = true; // si quieres ver el flyer completo
       this.showOriginalForm = false; // fondo como cover
     }

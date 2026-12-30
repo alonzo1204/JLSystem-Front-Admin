@@ -75,8 +75,8 @@
         <td>{{ product.model || "—" }}</td>
         <td>S/ {{ product.price }}</td>
         <td>{{ product.discount ?? 0 }}</td>
-        <td>{{ product.stock ?? 0 }}</td>
-        <td>{{ product.warranty ?? "—" }} meses</td>
+        <td>{{ product.stock ?? "Consultar" }}</td>
+        <td>{{ product.warranty ? product.warranty + " meses" : "—" }}</td>
         <td>{{ productTypes[product.type ?? -1] || "Desconocido" }}</td>
 
         <td>

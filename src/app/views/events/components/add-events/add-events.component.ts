@@ -140,11 +140,9 @@ export class AddEventComponent {
         raffleMode as "LEGACY" | "INCREMENTAL_POOL",
     };
 
-    console.log("Payload enviado al backend:", payload);
 
     this.eventService.postEventList(payload as any).subscribe({
       next: (response) => {
-        console.log("Evento creado:", response);
 
         this.created.emit();
         this.modalRef?.close?.();

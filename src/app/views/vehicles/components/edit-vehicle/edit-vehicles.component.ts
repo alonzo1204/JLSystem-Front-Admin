@@ -105,10 +105,8 @@ export class EditVehiclesComponent implements OnInit {
   /* ========================= Marcas ========================= */
 
   private loadBrands(): void {
-    console.log("[EditBrands] Llamando brandsService.list()");
     this.brandsService.list().subscribe({
       next: (list) => {
-        console.log("[EditBrands] Respuesta backend:", list);
         const set = new Set(
           (list ?? []).map((s) => (s || "").trim()).filter(Boolean)
         );

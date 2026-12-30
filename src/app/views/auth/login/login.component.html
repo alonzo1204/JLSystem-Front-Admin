@@ -1,51 +1,46 @@
 <section class="admin-login">
   <div class="admin-card">
-    <div class="admin-badge">Bienvenido, Admin ⚙️</div>
+    <img src="assets/img/logoJL.webp" alt="JL Pasión por las Motos" class="auth-logo" width="104" height="104" />
+    <h1 class="auth-title">Panel de administración</h1>
+    <p class="auth-subtitle">Ingresa con tu cuenta de administrador.</p>
 
-    <h4 class="admin-title mb-1">Inicia sesión en tu cuenta</h4>
-    <p class="admin-subtitle text-muted mb-3">
-      Ingresa tu correo electrónico y contraseña para acceder al panel de administración.
-    </p>
+    <p *ngIf="errorMessage" class="alert alert-danger py-2 px-3 mb-3" role="alert">{{ errorMessage }}</p>
 
-    <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
-      {{ errorMessage }}
-    </p>
-
-    <form [formGroup]="signInForm" (ngSubmit)="login()" class="text-start mb-0" novalidate>
-      <!-- Email -->
+    <form [formGroup]="signInForm" (ngSubmit)="login()" novalidate>
       <div class="mb-3">
         <label class="form-label" for="admin-email">Correo electrónico</label>
-        <input
-          formControlName="email"
-          type="email"
-          id="admin-email"
-          class="form-control"
-          placeholder="tucorreo@ejemplo.com"
-          [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }"
-        />
+        <div class="input-group input-group-neo">
+          <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+          <input formControlName="email" type="email" id="admin-email" class="form-control" autocomplete="username"
+            placeholder="tucorreo@ejemplo.com" [ngClass]="{ 'is-invalid': submitted && formValues['email'].errors }" />
+        </div>
         <div *ngIf="submitted && formValues['email'].errors" class="invalid-feedback d-block">
           <div *ngIf="formValues['email'].errors?.['required']">Correo requerido.</div>
           <div *ngIf="formValues['email'].errors?.['email']">Formato de correo inválido.</div>
         </div>
       </div>
 
-      <!-- Password -->
-      <div class="mb-2">
+      <div class="mb-4">
         <label class="form-label" for="admin-password">Contraseña</label>
-        <input
-          formControlName="password"
-          type="password"
-          id="admin-password"
-          class="form-control"
-          placeholder="••••••••"
-          [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }"
-        />
+        <div class="input-group input-group-neo">
+          <span class="input-group-text"><i class="fas fa-lock"></i></span>
+          <input formControlName="password" [type]="passwordVisible ? 'text' : 'password'" id="admin-password"
+            class="form-control" autocomplete="current-password" placeholder="Tu contraseña"
+            [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }" />
+          <button type="button" class="btn toggle-eye" (click)="passwordVisible = !passwordVisible"
+            [attr.aria-label]="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <i class="fas" [ngClass]="passwordVisible ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
         <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback d-block">
           Contraseña requerida.
         </div>
       </div>
 
-      <button class="btn btn-primary w-100" type="submit">Iniciar sesión</button>
+      <button class="btn btn-neo w-100" type="submit" [disabled]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ loading ? 'Entrando...' : 'Entrar al panel' }}
+      </button>
     </form>
   </div>
 </section>

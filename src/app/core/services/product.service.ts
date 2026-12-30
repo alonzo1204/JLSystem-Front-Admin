@@ -28,6 +28,15 @@ export class ProductService {
     );
   }
 
+  /** JL Originals para el panel: incluye los inactivos. */
+  getAdminProductListJLO(): Observable<Product[]> {
+    return this.getProductList().pipe(
+      map((products: Product[]) =>
+        products.filter((product) => Number(product.type) === 7)
+      )
+    );
+  }
+
   updateProduct(id: number, data: any): Observable<any> {
     const token = this.authService.getToken();
     const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
@@ -86,6 +95,7 @@ export class ProductService {
     return this.http.get<Product[]>(
       `${this.apiUrl}/public-products-jlo`
     ).pipe(
+      map(products => products.filter(product => product.status)),
       catchError(error => {
         console.error("Error al obtener productos JLO:", error);
         return throwError(() => error);

@@ -66,6 +66,8 @@ import {
 ===================================================== */
 
 interface EventUI {
+  /** La fecha de cierre ya pasó. */
+  ended?: boolean;
   id: number;
   disponibles: number;
   totalTickets: number;
@@ -141,6 +143,9 @@ export class HomeComponent
   ====================================================== */
 
   content: HomeContent | null = null;
+
+  /** Galería repetida dos veces: la tira avanza 50% y vuelve sin salto. */
+  galleryLoop: string[] = [];
 
   private contentSubscription?: Subscription;
 
@@ -239,10 +244,12 @@ export class HomeComponent
      CARGAR EVENTOS DISPONIBLES
   ====================================================== */
 
-  loadAvailableTickets(): void {
+  loadAvailableTickets(
+    fallback?: number[]
+  ): void {
 
     const ids =
-      this.content?.eventIds ?? [];
+      fallback ?? this.content?.eventIds ?? [];
 
 
     /*
@@ -294,8 +301,31 @@ export class HomeComponent
 
           this.updateCountdown();
 
+          if (!this.events.length && !fallback) {
+            this.loadActiveEvents();
+          }
+
         }
       );
+  }
+
+
+  /**
+   * Si ningún evento configurado sigue disponible,
+   * se muestran los eventos públicos activos.
+   */
+  private loadActiveEvents(): void {
+
+    this.eventsSubscription =
+      this.eventService
+        .getPublicEventList()
+        .subscribe({
+          next: (events: { id: number }[]) =>
+            this.loadAvailableTickets(
+              events.slice(0, 5).map((event) => event.id)
+            ),
+          error: () => undefined,
+        });
   }
 
 
@@ -423,6 +453,11 @@ export class HomeComponent
 
     this.content = content;
 
+    this.galleryLoop = [
+      ...content.galleryImages,
+      ...content.galleryImages,
+    ];
+
     this.loadAvailableTickets();
   }
 
@@ -453,6 +488,7 @@ export class HomeComponent
           distance <= 0
         ) {
 
+          event.ended = true;
           event.days = 0;
           event.hours = 0;
           event.minutes = 0;

@@ -94,20 +94,8 @@ export class UsersComponent implements OnInit {
 
         next: (data: User[]) => {
 
-          console.log(
-            "USERS BACKEND:",
-            data
-          );
 
-          console.log(
-            "PRIMER USER:",
-            data[0]
-          );
 
-          console.log(
-            "SUBSCRIPTION SNAPSHOT:",
-            data[0]?.subscriptionSnapshot
-          );
 
           this.users = data;
 
@@ -428,9 +416,6 @@ export class UsersComponent implements OnInit {
 
               next: () => {
 
-                console.log(
-                  "Correo QR enviado"
-                );
               },
 
               error: (err) => {

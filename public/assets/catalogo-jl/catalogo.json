@@ -1,0 +1,404 @@
+[
+  {
+    "name": "Casco AGV Pista GP",
+    "brand": "AGV",
+    "model": "Pista GP",
+    "price": 5500,
+    "description": "Pure Performance.\nDesarrollado en MotoGP.\nUltraligero en fibra de carbono.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p03.webp"
+    ]
+  },
+  {
+    "name": "Casco Alpinestars Supertech R10 Team",
+    "brand": "Alpinestars",
+    "model": "Supertech R10 Team Helmet",
+    "price": 4099,
+    "description": "Certificación ECE06 / DOT / FIM.\nDiseño aerodinámico de alto rendimiento.\nLigero y resistente (fibra multicapa).\nAmplio campo de visión.\nVentilación avanzada.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p04.webp"
+    ]
+  },
+  {
+    "name": "Casco Nolan X-804 RS Ultra Carbon",
+    "brand": "Nolan",
+    "model": "X-804 RS Ultra Carbon",
+    "price": 2900,
+    "description": "Competición sin límites.\nUltra carbono: máxima ligereza y resistencia.\nAerodinámica de competición: diseño optimizado para alta velocidad.\nECE 22.06: homologación internacional.\nPantalla Ultra Wide: campo de visión superior.\nSistema de ventilación avanzado: mayor flujo de aire y confort.\nUltraligero: rendimiento de nivel profesional.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p05.webp"
+    ]
+  },
+  {
+    "name": "Casco Nolan X-804 RS Ultra Carbon Puro 324",
+    "brand": "Nolan",
+    "model": "X-804 RS Ultra Carbon Puro 324",
+    "price": 2700,
+    "description": "Carbono puro. Máximo nivel en cada ruta.\nUltra Carbon.\nVisor Dark Smoke.\nECE 22.06.\nFIM Racing Homologated.\nEstilo Racing Premium.",
+    "images": [
+      "assets/catalogo-jl/p06.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S Grazie Vale",
+    "brand": "AGV",
+    "model": "K1 S Grazie Vale",
+    "price": 1299,
+    "description": "Más que un casco, es una leyenda.\nCertificación ECE 22.06.\nCalota termoplástica de alta resistencia.\nVisor Ultravision panorámico.\nVentilación optimizada.\nInterior desmontable y lavable.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p07.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S Bezzecchi 2023",
+    "brand": "AGV",
+    "model": "K1 S Bezzecchi 2023",
+    "price": 1099,
+    "description": "No solo recorras el camino. Deja tu huella en cada curva.\nCertificación ECE 22.06.\nVisor Ultravision.\nAero spoiler.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p08.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S Soleluna 2017",
+    "brand": "AGV",
+    "model": "K1 S Soleluna 2017",
+    "price": 1099,
+    "description": "Naciste para rodar, destaca en cada curva.\nEstilo icónico y deportivo.\nVisión amplia y gran confort.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p09.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S Bang Matt Italy",
+    "brand": "AGV",
+    "model": "K1 S Bang Matt Italy",
+    "price": 1099,
+    "description": "Conquista cada curva con actitud y estilo.\nDiseñado para la adrenalina.\nEstilo deportivo y gran confort.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p10.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S Fastlap BLK",
+    "brand": "AGV",
+    "model": "K1 S Fastlap BLK",
+    "price": 1099,
+    "description": "Diseño agresivo, protección total.\nDesarrollado en MotoGP.\nUltraligero en fibra de carbono.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p11.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 Power",
+    "brand": "AGV",
+    "model": "K1 Power Matt Blue / Orange / White",
+    "price": 1099,
+    "description": "Domina cada ruta con estilo y seguridad.\nDiseñado para la adrenalina.\nEstilo deportivo y gran confort.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p12.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S Winter Test 2017",
+    "brand": "AGV",
+    "model": "K1 S Winter Test 2017",
+    "price": 1099,
+    "description": "Más estilo, más protección en cada ruta.\nDesarrollado en MotoGP.\nUltraligero en fibra de carbono.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p15.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K1 S White",
+    "brand": "AGV",
+    "model": "K1 S White (E2206)",
+    "price": 900,
+    "description": "Estrena seguridad, rueda con estilo hoy.\nDiseño deportivo y moderno.\nVisión amplia y gran confort.\nMáxima aerodinámica.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p16.webp"
+    ]
+  },
+  {
+    "name": "Casco AGV K3 Matt Black",
+    "brand": "AGV",
+    "model": "K3 Matt Black",
+    "price": 1299,
+    "description": "Elegancia agresiva, protección total.\nVisor solar integrado.\nConfort para todo el día.\nCertificación ECE 22.06.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p17.webp"
+    ]
+  },
+  {
+    "name": "Casaca Alpinestars Bogotá Pro Drystar",
+    "brand": "Alpinestars",
+    "model": "3207023-1100 (Negro / Negro)",
+    "price": 1550,
+    "description": "Domina cada ruta. Prepárate para cualquier aventura.\nMembrana Drystar impermeable y transpirable.\nForro Drystar desmontable.\nForro térmico desmontable.\nVentilación directa en pecho, espalda y brazos.\nProtectores Nucleon Flex Pro CE Nivel 2 en hombros y codos.\nCertificación CE EN 17092 - Clase AA.\nCompatible con sistema Tech-Air 3 y Tech-Air 5.\nCarcasa resistente 600D con refuerzos 450D.\nPuños ajustables y cierres de alta calidad.",
+    "images": [
+      "assets/catalogo-jl/p18.webp"
+    ]
+  },
+  {
+    "name": "Casaca Dainese Hydraflux 2 Air D-Dry",
+    "brand": "Dainese",
+    "model": "Hydraflux 2 Air D-Dry (Black / White)",
+    "price": 1499,
+    "description": "Lista para cualquier ruta. Ventilación, protección y versatilidad en una sola casaca.\nGran ventilación.\nMembrana D-Dry impermeable (extraíble).\nProtecciones en hombros y codos certificadas.",
+    "images": [
+      "assets/catalogo-jl/p19.webp"
+    ]
+  },
+  {
+    "name": "Casaca Alpinestars Cusco Drystar",
+    "brand": "Alpinestars",
+    "model": "3201126-1614 (Negro / Gris)",
+    "price": 1320,
+    "description": "Explora sin límites. Cada ruta comienza con la mejor protección.\nCertificación CE en 17092-3:2020 Clase AA.\nProtectores Nucleon Flex Pro CE Nivel 2.\nMembrana Drystar desmontable, impermeable y cortaviento.\nVentilación directa en pecho, espalda y brazos.\nRipstop reciclado y poliéster 600D.\nTech-Air Ready, compatible con Tech-Air 3 y 5.\nAjustes en mangas y cintura.\nForro desmontable.",
+    "images": [
+      "assets/catalogo-jl/p20.webp"
+    ]
+  },
+  {
+    "name": "Casaca Dainese Air Crono 2 Tex",
+    "brand": "Dainese",
+    "model": "Air Crono 2 Tex (Black / CH-GR)",
+    "price": 1099,
+    "description": "Máxima ventilación. Estilo en cada ruta.\nGran ventilación: ideal para climas cálidos.\nProtección certificada en hombros y codos.\nDiseño deportivo: confort y estilo en cada kilómetro.\nPaneles de malla: flujo de aire constante para mayor frescura.\nProtecciones Pro-Armor: seguridad sin sacrificar comodidad.\nDetalles premium: acabados de alta calidad y logo distintivo.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p21.webp"
+    ]
+  },
+  {
+    "name": "Casaca Dainese Air-Frame Tex",
+    "brand": "Dainese",
+    "model": "Air-Frame Tex (BLK / HI-R / YE)",
+    "price": 1099,
+    "description": "Ventilación y estilo para cada ruta.\nGran ventilación.\nProtecciones en hombros y codos.\nIdeal para ciudad y carretera.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p22.webp"
+    ]
+  },
+  {
+    "name": "Casaca Alpinestars T-Jaws V4",
+    "brand": "Alpinestars",
+    "model": "T-Jaws V4 (Negro / Rojo Fluo)",
+    "price": 920,
+    "description": "Estilo, protección y confort para tus mejores rutas.\nProtección y seguridad en cada ruta.\nPaneles de ventilación para mayor frescura.\nMaterial resistente y de alta durabilidad.\nDetalles reflectivos para mayor visibilidad.\nDiseño deportivo, ligero y ergonómico.",
+    "images": [
+      "assets/catalogo-jl/p23.webp"
+    ]
+  },
+  {
+    "name": "Casaca Alpinestars MM93 C-1 Air",
+    "brand": "Alpinestars",
+    "model": "3302226-3034 (Rojo / Negro)",
+    "price": 720,
+    "description": "Que cada ruta refleje tu pasión. Equípate para llegar más lejos.\nPolifabric 450D resistente y ligero.\nPaneles de malla técnica para alto flujo de aire.\nProtectores Nucleon Flex Plus Nivel 1 en hombros y codos.\nCertificación CE Clase A.\nAjuste de mangas con botones y cintura con velcro.\n2 bolsillos frontales con cierre.\nBolsillo interior impermeable.\nEnganches para unir con pantalón.\nTallas disponibles: M, L, XL.",
+    "images": [
+      "assets/catalogo-jl/p24.webp"
+    ]
+  },
+  {
+    "name": "Guantes Dainese MIG 3",
+    "brand": "Dainese",
+    "model": "MIG 3 (Black / Yellow)",
+    "price": 499,
+    "description": "Rendimiento y protección en cada ruta.\nProtección en nudillos: máxima seguridad en cada salida.\nVentilación avanzada: mayor frescura y comodidad.\nExcelente agarre: control total en la conducción.\nCompatible con pantallas táctiles (dedo índice).\nDiseño deportivo: estilo italiano que destaca.\nPalma reforzada: mayor durabilidad.\nAjuste seguro y cómodo.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p25.webp"
+    ]
+  },
+  {
+    "name": "Guantes Alpinestars PS-8 V3",
+    "brand": "Alpinestars",
+    "model": "PS-8 V3 (Negro / Gris)",
+    "price": 399,
+    "description": "Material: cuero de alta calidad con paneles de textil técnico.\nProtección: protector rígido de TPU en nudillos y refuerzos estratégicos.\nVentilación: paneles perforados que optimizan el flujo de aire.\nConfort: diseño ergonómico con excelente flexibilidad y ajuste.\nAjuste: cierre de velcro en la muñeca para máxima seguridad.\nTecnología: compatible con pantallas táctiles (smartphone / GPS).\nRefuerzos antideslizantes en la palma.",
+    "images": [
+      "assets/catalogo-jl/p26.webp",
+      "assets/catalogo-jl/p27.webp"
+    ]
+  },
+  {
+    "name": "Guantes Dainese Aerox",
+    "brand": "Dainese",
+    "model": "Aerox (Black / Fire-Blue)",
+    "price": 349,
+    "description": "Libertad para rodar, protección para llegar más lejos.\nProtección en nudillos: máxima seguridad en cada salida.\nDiseño ventilado: mayor frescura y comodidad.\nExcelente agarre: control total en la conducción.\nDiseño deportivo: estilo italiano que destaca.\nAjuste seguro y cómodo.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p28.webp"
+    ]
+  },
+  {
+    "name": "Guantes Dainese Intrepyd",
+    "brand": "Dainese",
+    "model": "Intrepyd (Black / Black)",
+    "price": 329,
+    "description": "Guantes de moto softshell. Protección discreta para llegar más lejos.\nProtección Comf-Tek integrada.\nTejido softshell repelente al agua.\nPalma reforzada: mayor durabilidad.\nÍndice compatible con pantallas táctiles.\nDiseño versátil: ideal para ciudad y ruta.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p29.webp"
+    ]
+  },
+  {
+    "name": "Guantes Alpinestars Reef V2 Rojo",
+    "brand": "Alpinestars",
+    "model": "Reef V2 (Negro / Rojo)",
+    "price": 190,
+    "description": "Los Reef V2 de Alpinestars son guantes ligeros, cómodos y versátiles, ideales para el uso diario y recorridos urbanos. Ofrecen un gran ajuste, buen agarre y ventilación, con el sello de calidad y diseño deportivo de Alpinestars.\nLigeros y cómodos.\nTejido transpirable.\nExcelente agarre.\nCompatibles con pantalla táctil.\nRefuerzos en la palma.\nCierre ajustable y seguro.",
+    "images": [
+      "assets/catalogo-jl/p31.webp"
+    ]
+  },
+  {
+    "name": "Guantes Alpinestars Reef V2 Negro",
+    "brand": "Alpinestars",
+    "model": "Reef V2 (Negro)",
+    "price": 190,
+    "description": "Los Reef V2 de Alpinestars son guantes ligeros, cómodos y versátiles, ideales para el uso diario y recorridos urbanos. Ofrecen un gran ajuste, buen agarre y ventilación, con el sello de calidad y diseño deportivo de Alpinestars.\nMaterial: tejido elástico, ligero y altamente resistente.\nProtección: refuerzos acolchados en puntos clave.\nVentilación: tejido de malla transpirable que mantiene la mano fresca.\nFuncionalidad: compatible con pantallas táctiles (smartphone y GPS).\nAjuste: cierre de velcro en la muñeca para un calce seguro y personalizado.\nPeso: ultraligeros, ideales para uso diario y recorridos urbanos.",
+    "images": [
+      "assets/catalogo-jl/p32.webp"
+    ]
+  },
+  {
+    "name": "Botas Alpinestars Supertech R",
+    "brand": "Alpinestars",
+    "model": "Supertech R (NG / BL)",
+    "price": 2200,
+    "description": "Protección, rendimiento y estilo en cada kilómetro.\nProtección de alto nivel en tobillo, talón y espinilla.\nCuero de alta resistencia y flexibilidad.\nExcelente ventilación y control de temperatura.\nDeslizadores de TPU reemplazables.\nSuela de goma antideslizante y de alta durabilidad.",
+    "images": [
+      "assets/catalogo-jl/p33.webp",
+      "assets/catalogo-jl/p34.webp"
+    ]
+  },
+  {
+    "name": "Zapatillas Alpinestars CR-X Drystar Naranja",
+    "brand": "Alpinestars",
+    "model": "2611820-1547 (NG / GS / NJ)",
+    "price": 799,
+    "description": "Diseño deportivo y funcional para el motociclista.\nMembrana Drystar impermeable y respirable.\nProtección y seguridad en cada ruta.\nLigeras y cómodas para uso urbano y touring.\nSuela de alto agarre y durabilidad.",
+    "images": [
+      "assets/catalogo-jl/p35.webp"
+    ]
+  },
+  {
+    "name": "Zapatillas Alpinestars CR-X Drystar Negro",
+    "brand": "Alpinestars",
+    "model": "CR-X Drystar (NG / NG)",
+    "price": 799,
+    "description": "Membrana Drystar impermeable y respirable.\nProtección y seguridad en cada ruta.\nLigeras y cómodas para uso urbano y touring.\nVentilación óptima.\nSuela de alto agarre y durabilidad.\nRefuerzos estratégicos.",
+    "images": [
+      "assets/catalogo-jl/p36.webp"
+    ]
+  },
+  {
+    "name": "Pantalón Alpinestars Cusco Drystar",
+    "brand": "Alpinestars",
+    "model": "3221026-10 (Negro)",
+    "price": 1010,
+    "description": "Explora sin límites. Protege cada kilómetro.\nMembrana Drystar desmontable, impermeable y cortaviento.\nVentilación en muslos con cierres y ajuste.\nProtectores Nucleon Flex Pro CE Nivel 2 en rodillas y Nucleon Flex Plus CE Nivel 1 en caderas.\nCertificación CE Clase AA.\nConstrucción en ripstop reciclado y polifabric 600D.\nPaneles softshell elásticos para mayor movilidad.\nRefuerzo en la cara interna de la pierna en tejido dobby.\nBolsillos cargo con cierre.",
+    "images": [
+      "assets/catalogo-jl/p37.webp"
+    ]
+  },
+  {
+    "name": "Rodilleras Dainese Knee V E1",
+    "brand": "Dainese",
+    "model": "Knee V E1 (Black)",
+    "price": 299,
+    "description": "Rodilleras / espinilleras para adulto. Protege tus rodillas. Sigue sumando kilómetros.\nProtección de rodillas y espinillas.\nCertificación EN 1621.1.\nPlacas ventiladas y correas ajustables.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p38.webp"
+    ]
+  },
+  {
+    "name": "Balaclava Dainese D-Core",
+    "brand": "Dainese",
+    "model": "D-Core Balaclava (Negro)",
+    "price": 169,
+    "description": "Más confort para disfrutar cada kilómetro.\nTejido transpirable: mantiene tu piel seca y fresca.\nAjuste ergonómico: máxima comodidad bajo el casco.\nPaneles de ventilación: mejor circulación de aire.\nCosturas planas: evita irritaciones en la piel.\nIdeal para uso diario: perfecta para ruta, ciudad y pista.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p39.webp"
+    ]
+  },
+  {
+    "name": "Candado Kryptonite Evolution Disc Lock",
+    "brand": "Kryptonite",
+    "model": "Evolution Disc Lock",
+    "price": 410,
+    "description": "Pequeño en tamaño, gigante en seguridad.\nMáxima seguridad: nivel 8/10.\nIdeal para frenos de disco: evita movimientos no autorizados.\nMaterial ultra resistente contra cortes, intentos de robo y condiciones extremas.\nCompacto y práctico: fácil de llevar y usar.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p40.webp"
+    ]
+  },
+  {
+    "name": "Candado Kryptonite KryptoLok 6A Alarm Disc Lock",
+    "brand": "Kryptonite",
+    "model": "KryptoLok 6A Alarm Disc Lock",
+    "price": 350,
+    "description": "Pequeño en tamaño, grande en seguridad.\nAlarma integrada.\nSeguridad 6/10.\nCompacto y práctico.\nIdeal para freno de disco.\n5% de descuento para suscriptores de JL Voz Pásala.",
+    "images": [
+      "assets/catalogo-jl/p41.webp"
+    ]
+  },
+  {
+    "name": "Cámara Insta360 X5",
+    "brand": "Insta360",
+    "model": "X5 8K 360 Action Camera",
+    "price": 2999,
+    "description": "Captura cada ruta desde otro nivel.\n8K 360 video: imágenes increíbles en cada dirección.\nEstabilización FlowState: videos ultra estables en cualquier terreno.\nResistente al agua: sumérgela hasta 15 metros.\nEdición con IA: crea contenido épico en segundos.\nBatería de larga duración: más tiempo para seguir explorando.\nSuscriptores de JL Voz Pásala: consultar precio.",
+    "images": [
+      "assets/catalogo-jl/p42.webp"
+    ]
+  },
+  {
+    "name": "Cámara Insta360 X4 Air",
+    "brand": "Insta360",
+    "model": "X4 Air 8K 360",
+    "price": 2300,
+    "description": "Captura cada ruta en 360°.\n8K 360 video: imágenes increíbles en cada dirección.\nEstabilización FlowState: videos ultra estables en cualquier terreno.\nIPX8 resistente al agua: sumérgela hasta 10 metros.\nPantalla táctil: control fácil e intuitivo.\nGran autonomía: más tiempo para seguir explorando.\nSuscriptores de JL Voz Pásala: consultar precio.",
+    "images": [
+      "assets/catalogo-jl/p43.webp"
+    ]
+  },
+  {
+    "name": "Intercomunicador Cardo Freecom 2X Dúo",
+    "brand": "Cardo",
+    "model": "Freecom 2X Duo",
+    "price": 1730,
+    "description": "Comunicación sin límites en cada viaje.\nLive Intercom: comunicación en tiempo real en movimiento.\nSound by JBL: audio premium con sonido nítido y potente.\nNatural Voice: control por voz para una experiencia más segura.\nBluetooth 5.2: conexión más estable y de mayor alcance.\nDoble unidad: incluye 2 intercoms para compartir cada ruta.\nSuscriptores de JL Voz Pásala: consultar precio.",
+    "images": [
+      "assets/catalogo-jl/p44.webp"
+    ]
+  },
+  {
+    "name": "Intercomunicador Cardo Spirit Dúo",
+    "brand": "Cardo",
+    "model": "Spirit Duo",
+    "price": 850,
+    "description": "Conectados en cada ruta. Más que un viaje, una conversación.\n2 riders: comunícate con tu compañero de ruta.\n400 m de alcance: mantente conectado hasta 400 metros.\nResistente al agua: diseñado para cualquier clima.\nMúsica y llamadas: disfruta tu música y realiza llamadas.\nBluetooth 5.2: conexión estable y de alto rendimiento.\nSuscriptores de JL Voz Pásala: consultar precio.",
+    "images": [
+      "assets/catalogo-jl/p45.webp"
+    ]
+  },
+  {
+    "name": "Intercomunicador Cardo Spirit HD",
+    "brand": "Cardo",
+    "model": "Spirit HD",
+    "price": 550,
+    "description": "Comunicación más clara en cada ruta.\nSonido HD: audio nítido y potente, incluso a alta velocidad.\nIntercom 2 vías: comunícate con tu compañero de ruta.\nIP67 resistente al agua: diseñado para todas las condiciones climáticas.\nBluetooth 5.2: conexión más estable y mayor alcance.\nListo para ruta: instalación rápida y todo lo que necesitas para salir.\nSuscriptores de JL Voz Pásala: consultar precio.",
+    "images": [
+      "assets/catalogo-jl/p46.webp"
+    ]
+  },
+  {
+    "name": "Intercomunicador Cardo Spirit",
+    "brand": "Cardo",
+    "model": "Spirit",
+    "price": 450,
+    "description": "Siempre conectado, rueda con libertad.\nAudio claro: sonido nítido y cristalino.\nResistente al agua: diseñado para toda condición.\n10 horas de uso: larga duración para rutas extensas.\nBluetooth 5.2: conexión estable y de alto rendimiento.\nFácil de usar: instalación simple e intuitiva.\nSuscriptores de JL Voz Pásala: consultar precio.",
+    "images": [
+      "assets/catalogo-jl/p47.webp"
+    ]
+  }
+]

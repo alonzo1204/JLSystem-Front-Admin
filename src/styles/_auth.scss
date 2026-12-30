@@ -1,0 +1,269 @@
+/* =========================================================
+   ACCESO: login, registro, admin y recuperar contraseña
+========================================================= */
+.auth-split {
+  font-family: "Poppins", sans-serif;
+  --au: #7057ff;
+  --au-2: #5636e8;
+  background: #060607;
+  color: #f4f4f6;
+
+  &.is-admin {
+    --au: #c4090f;
+    --au-2: #8a0006;
+  }
+
+  .pane--flyer {
+    view-transition-name: jl-auth-flyer;
+  }
+
+  .form-wrap {
+    view-transition-name: jl-auth-form;
+  }
+
+  /* El cuadro ocupa el alto disponible y hace scroll si no entra */
+  .pane--form {
+    overflow-y: auto;
+    max-height: 100dvh;
+  }
+
+  .form-wrap {
+    max-height: none;
+    overflow: visible;
+    margin-block: auto;
+    padding-block: 32px;
+  }
+
+  .login-host {
+    max-width: 420px !important;
+  }
+
+  .login-card,
+  .admin-card,
+  .auth-card {
+    max-width: none;
+    padding: clamp(24px, 3vw, 34px) !important;
+    background: rgba(12, 12, 17, 0.84) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 22px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .admin-login {
+    padding: 0;
+  }
+}
+
+.auth-logo {
+  display: block;
+  width: 104px;
+  height: auto;
+  margin: 0 auto 14px;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.auth-subtitle {
+  margin: 0 0 24px !important;
+  color: #b4b7c3;
+  font-size: 0.95rem !important;
+  text-align: center;
+}
+
+.auth-split {
+  .form-label {
+    color: #dcdee6;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .input-group-neo {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.06);
+    flex-wrap: nowrap;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus-within {
+      border-color: var(--au);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--au) 35%, transparent);
+    }
+
+    &:has(.is-invalid) {
+      border-color: #ff6b6f;
+    }
+
+    .input-group-text {
+      min-width: 44px;
+      background: none;
+      color: #9da1b0;
+    }
+
+    .form-control {
+      height: 46px !important;
+      padding-left: 2px !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: none;
+      color: #fff;
+      /* 16px evita el zoom automático en iPhone */
+      font-size: 16px;
+
+      &::placeholder {
+        color: #8d91a1;
+      }
+
+      &:-webkit-autofill {
+        -webkit-text-fill-color: #fff;
+        transition: background-color 99999s;
+      }
+    }
+
+    .toggle-eye {
+      height: 46px !important;
+      min-width: 46px;
+      border: 0;
+      background: none;
+      color: #b4b7c3;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+  }
+
+  .invalid-feedback {
+    color: #ff9a9d;
+  }
+
+  .alert {
+    font-size: 0.9rem;
+  }
+
+  .btn-neo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, var(--au), var(--au-2));
+    font-weight: 600 !important;
+    transition: filter 0.2s ease, transform 0.15s ease;
+
+    &:hover:not(:disabled) {
+      color: #fff;
+      filter: brightness(1.12);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    &:disabled {
+      color: #fff;
+      opacity: 0.65;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+  }
+
+  .link-neo {
+    color: #b3a5ff;
+  }
+
+  .auth-foot {
+    margin: 20px 0 0;
+    color: #b4b7c3;
+    text-align: center;
+  }
+
+  .local-modal {
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
+/* ---------- Cambio de pantalla (View Transitions) ---------- */
+@keyframes jl-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes jl-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+::view-transition-old(root) {
+  animation: jl-vt-out 0.14s ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: jl-vt-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Sin mezcla: los fundidos sobre fondo negro no deben aclararse */
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-group(jl-header) {
+  z-index: 10;
+}
+
+::view-transition-group(jl-auth-flyer),
+::view-transition-group(jl-auth-form) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Panel de administración: retoque ligero ---------- */
+.page-container {
+  .card {
+    border-radius: 14px;
+  }
+
+  .btn {
+    border-radius: 9px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  .form-control,
+  .form-select {
+    border-radius: 9px;
+  }
+
+  .table thead th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}

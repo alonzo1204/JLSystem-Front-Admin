@@ -80,11 +80,11 @@
           [attr.aria-label]="'Ver producto ' + product.name">
 
           <div class="jlo-product-image-container">
-            <img [src]="product.imgUrls?.[0] || 'assets/img-webp/placeholder.jpg'" [alt]="product.name"
+            <img [src]="product.imgUrls?.[0] || 'assets/img-webp/logoJL.webp'" [alt]="product.name"
               class="jlo-product-image" loading="lazy" />
 
-            <span class="jlo-stock-label" [class.jlo-out-of-stock]="(product.stock ?? 0) <= 0">
-              {{ (product.stock ?? 0) > 0 ? 'Disponible' : 'Agotado' }}
+            <span class="jlo-stock-label" [class.jlo-out-of-stock]="isSoldOut(product)">
+              {{ stockLabel(product) }}
             </span>
           </div>
 
@@ -166,7 +166,7 @@
       <div class="jlo-gallery">
 
         <div class="jlo-gallery-main">
-          <img [src]="selectedProduct.imgUrls?.[activeImageIndex] || 'assets/img-webp/placeholder.jpg'"
+          <img [src]="selectedProduct.imgUrls?.[activeImageIndex] || 'assets/img-webp/logoJL.webp'"
             [alt]="selectedProduct.name" class="jlo-gallery-image" />
 
           <ng-container *ngIf="(selectedProduct.imgUrls?.length ?? 0) > 1">
@@ -216,9 +216,9 @@
           </div>
         </div>
 
-        <div class="jlo-detail-availability" [class.jlo-detail-unavailable]="(selectedProduct.stock ?? 0) <= 0">
+        <div class="jlo-detail-availability" [class.jlo-detail-unavailable]="isSoldOut(selectedProduct)">
           <i class="ri-checkbox-circle-line"></i>
-          {{ (selectedProduct.stock ?? 0) > 0 ? 'Producto disponible' : 'Producto agotado' }}
+          {{ stockLabel(selectedProduct) }}
         </div>
 
         <!-- Características -->
@@ -233,9 +233,9 @@
             <strong>{{ selectedProduct.model || 'No especificado' }}</strong>
           </div>
 
-          <div class="jlo-spec-row">
+          <div class="jlo-spec-row" *ngIf="selectedProduct.warranty">
             <span>Garantía</span>
-            <strong>{{ selectedProduct.warranty ?? 0 }} meses</strong>
+            <strong>{{ selectedProduct.warranty }} meses</strong>
           </div>
 
           <div class="jlo-spec-row">
@@ -243,16 +243,16 @@
             <strong>{{ selectedProduct.distributor }}</strong>
           </div>
 
-          <div class="jlo-spec-row">
+          <div class="jlo-spec-row" *ngIf="selectedProduct.stock != null">
             <span>Stock</span>
-            <strong>{{ selectedProduct.stock ?? 0 }} unidades</strong>
+            <strong>{{ selectedProduct.stock }} unidades</strong>
           </div>
         </div>
 
         <!-- Descripción -->
         <div class="jlo-detail-description">
           <h4>Descripción</h4>
-          <p>
+          <p class="jlo-description-text">
             {{ selectedProduct.description || 'Sin descripción disponible.' }}
           </p>
         </div>

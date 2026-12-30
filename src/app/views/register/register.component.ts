@@ -335,7 +335,7 @@ export class RegisterComponent
       this.getEventById(
         this.user.eventId!
       )?.imageUrl ??
-      "assets/img-webp/placeholder.webp"
+      "assets/img-webp/logoJL.webp"
     );
   }
 

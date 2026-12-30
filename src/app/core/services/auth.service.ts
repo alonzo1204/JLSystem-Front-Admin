@@ -37,10 +37,24 @@ export class SecurityAuthService {
   }
 
   logout(redirect = true): void {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
+    this.clearSession();
     this.loggedIn.next(false);
     if (redirect) this.router.navigate(["/login"]);
+  }
+
+  /** Borra todo rastro de la sesión, también el token de administrador. */
+  clearSession(): void {
+    for (const key of [
+      "token",
+      "adminToken",
+      "clientToken",
+      "role",
+      "email",
+      "username",
+      "clientData",
+    ]) {
+      localStorage.removeItem(key);
+    }
   }
 
   /** ---------- Token utils ---------- */
@@ -61,14 +75,18 @@ export class SecurityAuthService {
     if (!token) return null;
     try {
       const [, payload] = token.split(".");
-      return JSON.parse(atob(payload)) as JwtPayload;
+      // El JWT usa base64url, que atob no entiende
+      const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(base64)) as JwtPayload;
     } catch {
       return null;
     }
   }
 
   isTokenExpired(): boolean {
-    const exp = this.decode()?.exp; // segundos epoch
+    const payload = this.decode();
+    if (!payload) return true; // token ilegible
+    const exp = payload.exp; // segundos epoch
     if (!exp) return false;
     const now = Math.floor(Date.now() / 1000);
     return exp < now;
@@ -76,7 +94,7 @@ export class SecurityAuthService {
 
   /** ---------- User info ---------- */
   getRole(): string | null {
-    return this.decode()?.role ?? localStorage.getItem("role");
+    return this.decode()?.role ?? null;
   }
 
   getUserRole(): string | null {
