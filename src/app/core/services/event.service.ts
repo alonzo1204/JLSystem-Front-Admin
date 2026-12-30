@@ -39,6 +39,18 @@ export class EventService {
     );
   }
 
+  /** Cambia solo el flyer, sin tocar el resto del evento. */
+  updateEventImage(id: number, imageUrl: string): Observable<any> {
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders().set("Authorization", `Bearer ${token}`);
+
+    return this.http.patch(
+      `${this.apiUrl}/${id}/image`,
+      { imageUrl },
+      { headers }
+    );
+  }
+
   postEventList(data: any): Observable<any> {
     const token = this.authService.getToken();
     const headers = new HttpHeaders()

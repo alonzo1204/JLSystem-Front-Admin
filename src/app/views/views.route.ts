@@ -11,6 +11,7 @@ import { PLANS_ROUTES } from "@views/plans/plans.route";
 import { REGISTERED_USERS_ROUTES } from "@views/registered-users/registered-users.route";
 import { SUBSCRIBED_USERS_ROUTES } from "@views/subscribed-users/subscribed-users.route";
 import { QR_VALIDATION_ROUTES } from "./qr-validation/qr-validation.route";
+import { HOME_CONTENT_ROUTES } from "@views/home-content/home-content.route";
 
 export const VIEWS_ROUTES: Route[] = [
   {
@@ -60,6 +61,10 @@ export const VIEWS_ROUTES: Route[] = [
   {
     path: "qr-validation",
     children: QR_VALIDATION_ROUTES,
+  },
+  {
+    path: "home-content",
+    children: HOME_CONTENT_ROUTES,
   },
 
 ];

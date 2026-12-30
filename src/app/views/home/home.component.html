@@ -286,14 +286,14 @@
 
   <div class="page-header">
 
-    <div class="banner-container">
+    <div class="banner-container" *ngIf="content">
 
       <!-- Imagen para pantallas grandes -->
-      <img src="assets/img-webp/Nuevo_Flyer_Home.jpeg" alt="Banner JL"
+      <img [src]="content.bannerDesktopUrl" alt="Banner JL"
         class="banner-image d-none d-md-block" />
 
       <!-- Imagen para pantallas pequeñas -->
-      <img src="assets/img-webp/Nuevo_Flyer_Home_cuadrado.png" alt="Banner JL móvil"
+      <img [src]="content.bannerMobileUrl" alt="Banner JL móvil"
         class="banner-image d-block d-md-none" />
 
     </div>
@@ -420,13 +420,13 @@
        CARRUSEL RESPONSIVE
   ====================================================== -->
 
-  <div class="carousel-wrapper">
+  <div class="carousel-wrapper" *ngIf="content?.galleryImages?.length">
 
     <div class="carousel-track">
 
-      <div class="slide" *ngFor="let img of images" (click)="openModal(img)">
+      <div class="slide" *ngFor="let img of content?.galleryImages; let i = index" (click)="openModal(img)">
 
-        <img [src]="img" [alt]="img" />
+        <img [src]="img" [alt]="'Imagen ' + (i + 1) + ' de JL'" />
 
       </div>
 

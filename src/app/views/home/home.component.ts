@@ -23,6 +23,16 @@ import {
   RouterLink,
 } from "@angular/router";
 
+import {
+  Observable,
+  Subscription,
+  catchError,
+  forkJoin,
+  map,
+  of,
+  timeout,
+} from "rxjs";
+
 import Chart from "chart.js/auto";
 
 import {
@@ -40,6 +50,15 @@ import {
 import {
   EventService,
 } from "@core/services/event.service";
+
+import {
+  HomeContentService,
+} from "@core/services/home-content.service";
+
+import {
+  DEFAULT_HOME_CONTENT,
+  HomeContent,
+} from "@/app/models/home.model";
 
 
 /* =====================================================
@@ -113,18 +132,17 @@ export class HomeComponent
 
   events: EventUI[] = [];
 
-  extendedEvents: EventUI[] = [];
+  private eventsSubscription?: Subscription;
 
 
   /* =====================================================
-     CARRUSEL DE IMÁGENES
+     CONTENIDO EDITABLE DESDE EL PANEL ADMIN
+     (banner, carrusel de imágenes y eventos visibles)
   ====================================================== */
 
-  images = [
-    "assets/img-webp/1.webp",
-    "assets/img-webp/2.webp",
-    "assets/img-webp/3.webp",
-  ];
+  content: HomeContent | null = null;
+
+  private contentSubscription?: Subscription;
 
 
   /* =====================================================
@@ -208,6 +226,8 @@ export class HomeComponent
   constructor(
     private readonly eventService: EventService,
 
+    private readonly homeContentService: HomeContentService,
+
     private readonly router: Router,
 
     @Inject(DOCUMENT)
@@ -221,118 +241,189 @@ export class HomeComponent
 
   loadAvailableTickets(): void {
 
-    /*
-     * IDs de eventos que se mostrarán
-     * en el carrusel.
-     */
-    const ids = [
-      45
-    ];
+    const ids =
+      this.content?.eventIds ?? [];
 
 
     /*
-     * Limpiamos los eventos antes
-     * de volver a cargarlos.
+     * Descarta una carga anterior
+     * que siga en curso.
      */
-    this.events = [];
+    this.eventsSubscription?.unsubscribe();
 
 
-    ids.forEach(
-      (id) => {
+    if (!ids.length) {
 
-        this.eventService
-          .getAvailableTickets(id)
-          .subscribe({
+      this.events = [];
+      this.currentIndex = 0;
 
-            next: (info) => {
-
-              const event: EventUI = {
-
-                ...info,
-
-                id:
-                  Number(
-                    info.id ?? id
-                  ),
-
-                targetDate:
-                  new Date(
-                    `${info.endDate}T00:00:00`
-                  ),
-
-                days: 0,
-                hours: 0,
-                minutes: 0,
-                seconds: 0,
-              };
+      return;
+    }
 
 
-              this.events.push(
-                event
+    /*
+     * forkJoin conserva el orden de ids.
+     */
+    this.eventsSubscription =
+      forkJoin(
+        ids.map(
+          (id) => this.loadEvent(id)
+        )
+      ).subscribe(
+        (events) => {
+
+          this.events =
+            events.filter(
+              (event): event is EventUI =>
+                event !== null
+            );
+
+
+          /*
+           * Evita que currentIndex
+           * quede fuera de rango.
+           */
+          if (
+            this.currentIndex >=
+            this.events.length
+          ) {
+
+            this.currentIndex = 0;
+          }
+
+
+          this.updateCountdown();
+
+        }
+      );
+  }
+
+
+  /**
+   * Un evento que falla no impide mostrar los demás.
+   * Si ya estaba en pantalla, se conserva salvo que
+   * haya sido eliminado (404).
+   */
+  private loadEvent(
+    id: number
+  ): Observable<EventUI | null> {
+
+    return this.eventService
+      .getAvailableTickets(id)
+      .pipe(
+
+        map(
+          (info): EventUI => ({
+
+            ...info,
+
+            id:
+              Number(
+                info.id ?? id
+              ),
+
+            targetDate:
+              new Date(
+                `${info.endDate}T00:00:00`
+              ),
+
+            days: 0,
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+          })
+        ),
+
+        catchError(
+          (err) => {
+
+            console.error(
+              `Error cargando evento ${id}:`,
+              err
+            );
+
+            const current =
+              this.events.find(
+                (event) => event.id === id
               );
 
+            return of(
+              err?.status === 404
+                ? null
+                : current ?? null
+            );
+          }
+        )
 
-              /*
-               * Mantiene el mismo orden
-               * definido en el arreglo ids.
-               */
-              this.events.sort(
-                (a, b) =>
-                  ids.indexOf(a.id) -
-                  ids.indexOf(b.id)
+      );
+  }
+
+
+  /* =====================================================
+     CARGAR CONTENIDO EDITABLE DEL HOME
+  ====================================================== */
+
+  private loadContent(): void {
+
+    /*
+     * Lo último visto en este navegador se muestra
+     * de inmediato y luego se actualiza.
+     */
+    const cached =
+      this.homeContentService.getCached();
+
+    if (cached) {
+      this.setContent(cached);
+    }
+
+
+    this.contentSubscription =
+      this.homeContentService
+        .getContent()
+        .pipe(
+          timeout(5000)
+        )
+        .subscribe({
+
+          next: (content) =>
+            this.setContent(content),
+
+          error: (err) => {
+
+            console.error(
+              "Error cargando el contenido del home:",
+              err
+            );
+
+            if (!this.content) {
+              this.setContent(
+                DEFAULT_HOME_CONTENT
               );
+            }
+          },
+
+        });
+  }
 
 
-              /*
-               * Actualiza inmediatamente
-               * el contador del evento.
-               */
-              this.updateCountdown();
+  private setContent(
+    content: HomeContent
+  ): void {
 
+    /*
+     * Sin cambios respecto a la caché:
+     * no se repiten las peticiones de eventos.
+     */
+    if (
+      JSON.stringify(content) ===
+      JSON.stringify(this.content)
+    ) {
+      return;
+    }
 
-              /*
-               * Cuando todos los eventos
-               * hayan cargado.
-               */
-              if (
-                this.events.length ===
-                ids.length
-              ) {
+    this.content = content;
 
-                this.extendedEvents = [
-                  ...this.events,
-                  ...this.events,
-                ];
-
-
-                /*
-                 * Evita que currentIndex
-                 * quede fuera de rango.
-                 */
-                if (
-                  this.currentIndex >=
-                  this.events.length
-                ) {
-
-                  this.currentIndex = 0;
-                }
-              }
-
-            },
-
-            error: (err) => {
-
-              console.error(
-                `Error cargando evento ${id}:`,
-                err
-              );
-
-            },
-
-          });
-
-      }
-    );
+    this.loadAvailableTickets();
   }
 
 
@@ -991,9 +1082,9 @@ export class HomeComponent
 
 
     /*
-     * Cargar eventos.
+     * Cargar banner, imágenes y eventos.
      */
-    this.loadAvailableTickets();
+    this.loadContent();
 
 
     /*
@@ -1035,6 +1126,10 @@ export class HomeComponent
   ====================================================== */
 
   ngOnDestroy(): void {
+
+    this.contentSubscription?.unsubscribe();
+    this.eventsSubscription?.unsubscribe();
+
 
     if (
       this.countdownInterval

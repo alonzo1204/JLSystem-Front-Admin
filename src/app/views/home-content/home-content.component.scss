@@ -1,0 +1,23 @@
+.preview {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+}
+
+.slide-preview {
+  width: 100%;
+  aspect-ratio: 32 / 45; // misma proporción que en el home
+  object-fit: cover;
+}
+
+.event-flyer {
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
