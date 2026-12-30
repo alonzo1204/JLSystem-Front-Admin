@@ -2,6 +2,7 @@
   <thead>
     <tr>
       <th>ID</th>
+      <th>Fecha</th>
       <th>Nombre</th>
       <th>DNI</th>
       <th>Email</th>
@@ -16,6 +17,7 @@
   <tbody>
     <tr *ngFor="let client of clients">
       <td>{{ client.id }}</td>
+      <td>{{ client.createdAt | date:'dd/MM/yyyy' }}</td>
       <td>{{ client.firstName }} {{ client.lastName }}</td>
       <td>{{ client.dni }}</td>
       <td>{{ client.email }}</td>
@@ -23,31 +25,17 @@
       <td>{{ client.notes || "—" }}</td>
 
       <td>
-        <span
-          class="badge"
-          [ngClass]="client.isVerified ? 'bg-success' : 'bg-danger'"
-        >
+        <span class="badge" [ngClass]="client.isVerified ? 'bg-success' : 'bg-danger'">
           {{ client.isVerified ? "Verificado" : "No verificado" }}
         </span>
       </td>
 
       <td class="align-middle">
         <div>
-          <input
-            type="checkbox"
-            #sw
-            [id]="'switch-' + client.id"
-            [checked]="client.isActive"
-            [disabled]="isToggling(client.id)"
-            (change)="onToggle(client, sw.checked)"
-            data-switch="success"
-          />
-          <label
-            class="mb-0 d-block"
-            [for]="'switch-' + client.id"
-            [attr.data-on-label]="'Sí'"
-            [attr.data-off-label]="'No'"
-          ></label>
+          <input type="checkbox" #sw [id]="'switch-' + client.id" [checked]="client.isActive"
+            [disabled]="isToggling(client.id)" (change)="onToggle(client, sw.checked)" data-switch="success" />
+          <label class="mb-0 d-block" [for]="'switch-' + client.id" [attr.data-on-label]="'Sí'"
+            [attr.data-off-label]="'No'"></label>
         </div>
       </td>
 

@@ -87,20 +87,45 @@ export class UsersComponent implements OnInit {
   }
 
   loadUsersByEventCode(code: string): void {
-    this.userService.getUsersByEventCode(code).subscribe({
-      next: (data: User[]) => {
 
-        this.users = data;
+    this.userService
+      .getUsersByEventCode(code)
+      .subscribe({
 
-        // 👇 AQUÍ
-        this.users.forEach((user) => {
-          this.checkImage(user);
-        });
+        next: (data: User[]) => {
 
-        this.applyFilter();
-      },
-      error: (err) => console.error("Error al cargar usuarios:", err),
-    });
+          console.log(
+            "USERS BACKEND:",
+            data
+          );
+
+          console.log(
+            "PRIMER USER:",
+            data[0]
+          );
+
+          console.log(
+            "SUBSCRIPTION SNAPSHOT:",
+            data[0]?.subscriptionSnapshot
+          );
+
+          this.users = data;
+
+          this.users.forEach(
+            user => {
+              this.checkImage(user);
+            }
+          );
+
+          this.applyFilter();
+        },
+
+        error: (err) =>
+          console.error(
+            "Error al cargar usuarios:",
+            err
+          ),
+      });
   }
 
   onEventChange(code: string): void {

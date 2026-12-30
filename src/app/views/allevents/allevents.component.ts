@@ -56,7 +56,7 @@ export class AllEventsComponent implements OnInit {
   visibleEvents: any[] = [];
 
   // IDs a ocultar SOLO en UI
-  private readonly EXCLUDED_IDS = new Set<number>([24]);
+  private readonly EXCLUDED_IDS = new Set<number>([41]);
   searchDocumentType: "DNI" | "CE" | null = null;
   showValidation = false;
   dniForm: FormGroup;

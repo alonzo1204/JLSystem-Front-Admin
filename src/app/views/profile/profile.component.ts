@@ -92,7 +92,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private entryPass = inject(EntryPassService);
   private sanitizer = inject(DomSanitizer);
 
-  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "qrs"| "recibos">("perfil");
+  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "qrs" | "recibos">("perfil");
 
   // State base
   loading = signal<boolean>(true);
@@ -167,9 +167,13 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   // ---------- Ciclo ----------
   ngOnInit(): void {
+
     const cached = this.readClientData();
+
     if (cached) {
+
       this.clientId = cached.id;
+
       this.profile = {
         id: cached.id,
         firstName: cached.firstName ?? "",
@@ -183,27 +187,89 @@ export class ProfileComponent implements OnInit, OnDestroy {
         address: (cached as any).address ?? "",
         birthday: (cached as any).birthday ?? "",
         notes: (cached as any).notes ?? null,
-        createdAt: (cached as any).createdAt ?? new Date().toISOString(),
-        updatedAt: (cached as any).updatedAt ?? new Date().toISOString(),
+        createdAt:
+          (cached as any).createdAt ??
+          new Date().toISOString(),
+        updatedAt:
+          (cached as any).updatedAt ??
+          new Date().toISOString(),
       } as Client;
+
     } else {
-      this.clientId = this.resolveClientId() ?? NaN;
+
+      this.clientId =
+        this.resolveClientId() ?? NaN;
+
     }
 
+
     this.buildForms();
-    if (this.profile) this.patchFormFromProfile(this.profile);
+
+
+    if (this.profile) {
+      this.patchFormFromProfile(
+        this.profile
+      );
+    }
+
+
     this.loadProfile();
 
-    this.cancelSubForm = this.fb.group({
-      reason: ["", [Validators.maxLength(500)]],
-    });
+
+    this.cancelSubForm =
+      this.fb.group({
+        reason: [
+          "",
+          [
+            Validators.maxLength(500)
+          ]
+        ],
+      });
+
+
+    /* ==========================================
+       ABRIR PESTAÑA DESDE QUERY PARAM
+    ========================================== */
+
+    this.route.queryParamMap.subscribe(
+      (params) => {
+
+        const tab =
+          params.get("tab");
+
+
+        const validTabs = [
+          "perfil",
+          "suscripcion",
+          "recibos",
+          "qrs",
+          "tickets"
+        ] as const;
+
+
+        if (
+          tab &&
+          validTabs.includes(
+            tab as typeof validTabs[number]
+          )
+        ) {
+
+          this.setTab(
+            tab as typeof validTabs[number]
+          );
+
+        }
+
+      }
+    );
+
   }
 
   ngOnDestroy() {
     if (this.redirectTimer) clearInterval(this.redirectTimer);
     // revoca todas las previews creadas
     Object.values(this.previewBlobUrl).forEach((u) => {
-      try { URL.revokeObjectURL(u); } catch {}
+      try { URL.revokeObjectURL(u); } catch { }
     });
     this.previewBlobUrl = {};
     this.previewUrl = {};
@@ -418,7 +484,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         error: (e) => {
           const msg = (e?.error?.message || e?.message || "").toLowerCase();
           if (e?.status === 400 || e?.status === 401 || e?.status === 403 ||
-              msg.includes("incorrect") || msg.includes("invalid") || msg.includes("actual")) {
+            msg.includes("incorrect") || msg.includes("invalid") || msg.includes("actual")) {
             this.p["currentPassword"].setErrors({ invalidCurrent: true });
           }
           this.pwdError.set(this.humanizePwdError(e));
@@ -487,7 +553,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private closePreview(code: string) {
     const raw = this.previewBlobUrl[code];
     if (raw) {
-      try { URL.revokeObjectURL(raw); } catch {}
+      try { URL.revokeObjectURL(raw); } catch { }
     }
     delete this.previewBlobUrl[code];
     delete this.previewUrl[code];
@@ -605,7 +671,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         const obj = JSON.parse(raw);
         const n = Number(obj?.id);
         if (Number.isFinite(n) && n > 0) return n;
-      } catch {}
+      } catch { }
     }
     return null;
   }
@@ -665,18 +731,31 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
   }
 
-  setTab(tab: "perfil" | "suscripcion" | "tickets" | "qrs"| "recibos") {
-    (this as any)._activeTab?.set
-      ? (this as any)._activeTab.set(tab)
-      : ((this as any).activeTab = () => tab);
+  setTab(
+    tab: "perfil" | "suscripcion" | "tickets" | "qrs" | "recibos"
+  ): void {
 
-    if (tab === "suscripcion" && !this.subLoading() && this.activeSub() === null) {
+    this.activeTab.set(tab);
+
+    if (
+      tab === "suscripcion" &&
+      !this.subLoading() &&
+      this.activeSub() === null
+    ) {
       this.loadActiveSubscription();
     }
-    if (tab === "qrs" && !this.ticketLoading()) {
+
+    if (
+      tab === "qrs" &&
+      !this.ticketLoading()
+    ) {
       this.loadMyQrs();
     }
-    if (tab === "tickets" && !this.ticketLoading()) {
+
+    if (
+      tab === "tickets" &&
+      !this.ticketLoading()
+    ) {
       this.loadMyRaffleTickets();
     }
   }
@@ -774,9 +853,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
             sub.autoRenew = false;
             sub.canceledAt = new Date().toISOString() as any;
             if (reason) {
-              sub.notes = `[Cancel ${new Date().toISOString()}] ${reason}${
-                sub.notes ? `\n${sub.notes}` : ""
-              }`;
+              sub.notes = `[Cancel ${new Date().toISOString()}] ${reason}${sub.notes ? `\n${sub.notes}` : ""
+                }`;
             }
             this.activeSub.set({ ...sub });
           }
@@ -838,36 +916,36 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private loadMyRaffleTickets() {
 
-  this.ticketLoading.set(true);
-  this.ticketError.set(null);
+    this.ticketLoading.set(true);
+    this.ticketError.set(null);
 
-  this.entryPass
-    .getMyRaffleTickets(this.profile.dni)
-    .pipe(
-      finalize(() => this.ticketLoading.set(false))
-    )
-    .subscribe({
+    this.entryPass
+      .getMyRaffleTickets(this.profile.dni)
+      .pipe(
+        finalize(() => this.ticketLoading.set(false))
+      )
+      .subscribe({
 
-      next: (resp) => {
+        next: (resp) => {
 
-        const list = (resp?.events || []).map((e) => ({
-          ...e,
-          _open: false,
-        }));
+          const list = (resp?.events || []).map((e) => ({
+            ...e,
+            _open: false,
+          }));
 
-        this.myRaffleTickets.set(list);
-      },
+          this.myRaffleTickets.set(list);
+        },
 
-      error: (err) => {
+        error: (err) => {
 
-        this.ticketError.set(
-          err?.error?.message ||
-          err?.message ||
-          "No se pudieron cargar los tickets."
-        );
-      },
-    });
-}
+          this.ticketError.set(
+            err?.error?.message ||
+            err?.message ||
+            "No se pudieron cargar los tickets."
+          );
+        },
+      });
+  }
 
 
   // private loadMyQrs() {
@@ -903,21 +981,21 @@ export class ProfileComponent implements OnInit, OnDestroy {
     else this.closePreview(t.code);
   }
 
-toggleRaffleEvent(event: MyRaffleEvent) {
+  toggleRaffleEvent(event: MyRaffleEvent) {
 
-  event._open = !event._open;
+    event._open = !event._open;
 
-  this.myRaffleTickets.set(
-    this.myRaffleTickets().map((x) =>
-      x.event.id === event.event.id
-        ? { ...event }
-        : x
-    )
-  );
-}
+    this.myRaffleTickets.set(
+      this.myRaffleTickets().map((x) =>
+        x.event.id === event.event.id
+          ? { ...event }
+          : x
+      )
+    );
+  }
 
   async onOpenMyTicketPreview(code: string) {
-  await this.ensureInlinePreview(code);
-}
+    await this.ensureInlinePreview(code);
+  }
 
 }

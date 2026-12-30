@@ -4,7 +4,7 @@ import { Observable, catchError, throwError } from "rxjs";
 import { environment } from "@environment/environments";
 import { SecurityAuthService } from "@core/services/auth.service";
 import { Product } from "@/app/models/product.model";
-
+import { map } from 'rxjs/operators';
 @Injectable({
   providedIn: "root",
 })
@@ -14,7 +14,7 @@ export class ProductService {
   constructor(
     private http: HttpClient,
     private authService: SecurityAuthService
-  ) {}
+  ) { }
 
   getProductList(): Observable<any> {
     const token = this.authService.getToken();
@@ -66,12 +66,32 @@ export class ProductService {
     );
   }
 
+
+
   getPublicProductList(): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.apiUrl}/public-products`).pipe(
-      catchError((error) => {
-        console.error("Error al obtener lista pública de productos:", error);
+    return this.http.get<Product[]>(
+      `${this.apiUrl}/public-products`
+    ).pipe(
+      map(products =>
+        products.filter(product => Number(product.type) !== 7)
+      ),
+      catchError(error => {
+        console.error("Error al obtener productos:", error);
         return throwError(() => error);
       })
     );
   }
+
+  getPublicProductListJLO(): Observable<Product[]> {
+    return this.http.get<Product[]>(
+      `${this.apiUrl}/public-products-jlo`
+    ).pipe(
+      catchError(error => {
+        console.error("Error al obtener productos JLO:", error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+
 }

@@ -70,6 +70,44 @@ export interface User {
     autoRenew?: boolean;
 
     paymentValidated?: boolean;
+
+    // ===============================================
+    // PLAN
+    // ===============================================
+
+    planName?: string | null;
+
+    planCode?: string | null;
+
+    // ===============================================
+    // DUPLICACIÓN
+    // ===============================================
+
+    duplicationLimit?: number;
+
+    duplicationUsed?: number;
+
+    duplicationRemaining?: number;
+
+    duplicationLog?: any[] | null;
+
+    lastDuplicationAt?: string | null;
+
+    /**
+     * true si el eventId actual ya se encuentra
+     * registrado dentro de duplicationLog.
+     */
+    usedInCurrentEvent?: boolean;
+
+    /**
+     * true si puede utilizar el beneficio.
+     *
+     * Puede ser true porque:
+     * - todavía tiene cupos disponibles
+     * - o porque el evento actual ya está registrado
+     */
+    canDuplicate?: boolean;
+
   } | null;
 
 

@@ -48,6 +48,12 @@ export const MENU_ITEMS: MenuItemType[] = [
     icon: "ri-shopping-bag-3-line",
   },
   {
+    key: "products-jlo",
+    label: "Productos JL Originals",
+    url: "/products-jl-originals",
+    icon: "ri-shopping-bag-3-line",
+  },
+  {
     key: "used-vehicles",
     label: "Anuncios Motos Usadas",
     url: "/used-vehicles",

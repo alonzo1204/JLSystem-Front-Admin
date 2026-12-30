@@ -93,7 +93,7 @@ export class RegisterComponent
      MODO MULTIEVENTO
   ====================================================== */
 
-  readonly multiEventIds = [29];
+  readonly multiEventIds = [40,41];
 
   subEvents: Array<{
     id: number;

@@ -1,1105 +1,2980 @@
 <app-header></app-header>
 
-<div class="profile-page" style="margin-top: 150px">
-  <div class="profile-card">
-    <!-- Tabs -->
-    <nav class="tabs" role="tablist" aria-label="Perfil de usuario">
-      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('perfil')"
-        [class.active]="activeTab() === 'perfil'" [attr.aria-selected]="activeTab() === 'perfil'">Mi perfil</a>
 
-      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('suscripcion')"
-        [class.active]="activeTab() === 'suscripcion'" [attr.aria-selected]="activeTab() === 'suscripcion'">Mi
-        suscripción</a>
+<!-- =========================================================
+     PROFILE
+========================================================= -->
 
-      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('recibos')"
-        [class.active]="activeTab() === 'recibos'" [attr.aria-selected]="activeTab() === 'recibos'">Mis Compras</a>
+<div class="jl-profile-page">
 
-      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('qrs')" [class.active]="activeTab() === 'qrs'"
-        [attr.aria-selected]="activeTab() === 'qrs'">Mis Qr's</a>
+  <div class="jl-profile-shell">
 
-      <a class="tab" role="tab" href="javascript:void(0)" (click)="setTab('tickets')"
-        [class.active]="activeTab() === 'tickets'" [attr.aria-selected]="activeTab() === 'tickets'">Mis Tickets</a>
-    </nav>
 
-    <!-- ====== PESTAÑA: MI PERFIL ====== -->
-    <ng-container *ngIf="activeTab() === 'perfil'">
-      <!-- HERO -->
-      <section class="hero-card" *ngIf="profile">
-        <div class="avatar">
-          <img class="img" [src]="'assets/img-webp/profile.webp'" alt="Avatar" loading="lazy" decoding="async"
+    <!-- =====================================================
+         CABECERA DEL PERFIL
+    ====================================================== -->
+
+    <header class="jl-profile-header" *ngIf="profile">
+
+      <div class="jl-profile-header-bg"></div>
+
+
+      <div class="jl-profile-header-content">
+
+        <!-- AVATAR -->
+        <div class="jl-profile-avatar-wrap">
+
+          <img class="jl-profile-avatar" [src]="avatarUrl" alt="Foto de perfil" loading="lazy" decoding="async"
             (error)="onAvatarError($event)" (load)="onAvatarLoad($event)" />
-          <span class="badge">Cód: UJL00{{ profile.id }}2025</span>
+
+
+          <div class="jl-profile-status" title="Cuenta activa"></div>
+
         </div>
 
-        <div class="hero-info">
-          <h3 class="title mb-4">Usuario JL</h3>
-          <div class="info-grid">
-            <div>
-              <span class="label">Tipo de documento</span>
-              <div class="value">DNI</div>
-            </div>
-            <div>
-              <span class="label">Número de documento</span>
-              <div class="value">{{ profile.dni }}</div>
-            </div>
-            <div>
-              <span class="label">Correo electrónico</span>
-              <div class="value">{{ profile.email }}</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <hr class="divider" />
+        <!-- IDENTIDAD -->
+        <div class="jl-profile-identity">
 
-      <!-- EDITAR MIS DATOS -->
-      <section class="section">
-        <h2 class="section-title" style="text-align: center; margin-bottom: 3rem">
-          Editar mis datos
-        </h2>
+          <span class="jl-profile-eyebrow">
+            MI CUENTA
+          </span>
 
-        <form [formGroup]="form" (ngSubmit)="onSubmitProfile()" class="form-grid">
-          <div class="form-field">
-            <label>Nombres</label>
-            <input formControlName="firstName" type="text" placeholder="" />
-            <small *ngIf="f['firstName'].touched && f['firstName'].invalid" class="error">Requerido</small>
-          </div>
 
-          <div class="form-field">
-            <label>Apellido paterno</label>
-            <input formControlName="lastNameFather" type="text" placeholder="" />
+          <h1 class="jl-profile-name">
+            {{ profile.firstName || "Usuario" }}
+            {{ profile.lastName || "JL" }}
+          </h1>
+
+
+          <div class="jl-profile-meta">
+
+            <span>
+              <i class="fas fa-id-card"></i>
+
+              UJL00{{ profile.id }}2025
+            </span>
+
+
+            <span *ngIf="profile.email">
+
+              <i class="fas fa-envelope"></i>
+
+              {{ profile.email }}
+
+            </span>
+
           </div>
 
-          <div class="form-field">
-            <label>Apellido materno</label>
-            <input formControlName="lastNameMother" type="text" placeholder="" />
-          </div>
-
-          <div class="form-field">
-            <label>Número de teléfono *</label>
-            <div class="phone-input">
-              <span class="flag">🇵🇪 +51</span>
-              <input formControlName="phone" type="text" placeholder="987 654 321" />
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label>Fecha de nacimiento</label>
-            <input formControlName="birthday" type="date" />
-          </div>
-
-          <div class="form-field">
-            <label>Género</label>
-            <select formControlName="gender">
-              <option value="" disabled>Selecciona</option>
-              <option value="M">Masculino</option>
-              <option value="F">Femenino</option>
-              <option value="Otro">Otro</option>
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label>Dirección</label>
-            <input formControlName="address" type="text" placeholder="" />
-          </div>
-
-          <div class="password-cta">
-            <button class="btn btn-light btn-pill-shadow" type="submit" [disabled]="saving()">
-              <ng-container *ngIf="!saving(); else savingTpl">Actualizar Datos</ng-container>
-            </button>
-            <ng-template #savingTpl><span class="spinner btn-spinner"></span> Guardando…</ng-template>
-          </div>
-
-          <div class="form-cta col-3">
-            <div class="status-stack" *ngIf="saving() || saved() || saveError()">
-              <div *ngIf="saving()" class="status saving">
-                <span class="dot"></span> Guardando cambios…
-              </div>
-              <div *ngIf="!saving() && saved()" class="status success">
-                ✅ Datos actualizados correctamente.
-              </div>
-              <div *ngIf="!saving() && saveError()" class="status error">
-                ⚠️ {{ saveError() }}
-              </div>
-            </div>
-          </div>
-        </form>
-      </section>
-
-      <hr class="divider" />
-
-      <!-- Mi contraseña -->
-      <section class="section password-section">
-        <div class="password-header" style="text-align: center; margin-bottom: 3rem">
-          <h3 class="sub-title">Mi contraseña</h3>
-          <p class="muted">
-            Aquí podrás actualizar tu contraseña. Te llegará un correo con un
-            código de validación.
-          </p>
         </div>
 
-        <form [formGroup]="pwdForm" (ngSubmit)="onChangePassword()" class="password-form">
-          <div class="form-field">
-            <label>Contraseña actual</label>
-            <input type="password" formControlName="currentPassword" placeholder="••••••"
-              autocomplete="current-password" />
-            <div class="helper" [class.error]="
-                p['currentPassword'].touched &&
-                (p['currentPassword'].hasError('minlength') ||
-                  p['currentPassword'].hasError('invalidCurrent'))
-              ">
-              <ng-container *ngIf="
-                  p['currentPassword'].touched &&
-                  p['currentPassword'].hasError('invalidCurrent')
-                ">La contraseña actual es incorrecta.</ng-container>
-              <ng-container *ngIf="
-                  p['currentPassword'].touched &&
-                  !p['currentPassword'].hasError('invalidCurrent') &&
-                  p['currentPassword'].hasError('minlength')
-                ">Mínimo 6 caracteres</ng-container>
-              <span *ngIf="
-                  !(p['currentPassword'].touched && p['currentPassword'].errors)
-                ">&nbsp;</span>
-            </div>
-          </div>
 
-          <div class="form-field">
-            <label>Nueva contraseña</label>
-            <input type="password" formControlName="newPassword" placeholder="••••••" autocomplete="new-password" />
-            <div class="helper" [class.error]="
-                p['newPassword'].touched &&
-                (p['newPassword'].hasError('pattern') ||
-                  p['newPassword'].hasError('minlength'))
-              ">
-              <ng-container *ngIf="
-                  p['newPassword'].touched &&
-                  (p['newPassword'].hasError('pattern') ||
-                    p['newPassword'].hasError('minlength'))
-                ">Debe tener al menos 6 caracteres, con letras y
-                números.</ng-container>
-              <span *ngIf="!(p['newPassword'].touched && p['newPassword'].errors)">&nbsp;</span>
-            </div>
-          </div>
+        <!-- ACCIÓN -->
+        <div class="jl-profile-header-actions">
 
-          <div class="form-field">
-            <label>Confirmar nueva contraseña</label>
-            <input type="password" formControlName="confirmPassword" placeholder="••••••" autocomplete="new-password" />
-            <div class="helper" [class.error]="
-                (p['confirmPassword'].dirty || p['confirmPassword'].touched) &&
-                pwdForm.hasError('mismatch')
-              ">
-              <ng-container *ngIf="
-                  (p['confirmPassword'].dirty ||
-                    p['confirmPassword'].touched) &&
-                  pwdForm.hasError('mismatch')
-                ">Las contraseñas no coinciden.</ng-container>
-              <span *ngIf="
-                  !(
-                    (p['confirmPassword'].dirty ||
-                      p['confirmPassword'].touched) &&
-                    pwdForm.hasError('mismatch')
-                  )
-                ">&nbsp;</span>
-            </div>
-          </div>
+          <button type="button" class="jl-profile-header-action" (click)="setTab('perfil')">
 
-          <div class="password-cta">
-            <button class="btn btn-light btn-pill-shadow" type="submit" [disabled]="changing()">
-              <ng-container *ngIf="!changing(); else pwdSavingTpl">Actualizar contraseña</ng-container>
-            </button>
-            <ng-template #pwdSavingTpl><span class="spinner btn-spinner"></span>
-              Actualizando…</ng-template>
+            <i class="fas fa-user-edit"></i>
 
-            <div class="status-stack" *ngIf="pwdSaved() || pwdError()" aria-live="polite">
-              <div *ngIf="pwdSaved()" class="status success">
-                ✅ Contraseña actualizada correctamente.
-              </div>
-              <div *ngIf="pwdError()" class="status error">
-                ⚠️ {{ pwdError() }}
-              </div>
-            </div>
-          </div>
-        </form>
-      </section>
+            Editar perfil
 
-      <hr class="divider" />
+          </button>
 
-      <!-- Gestión de mi cuenta -->
-      <section class="section account-section">
-        <div class="section-row">
-          <div class="section-text">
-            <h3 class="sub-title">Gestión de mi cuenta</h3>
-            <p class="muted">
-              Puedes desactivar tu cuenta. No se eliminarán tus datos y podrás
-              reactivarla más adelante contactando soporte o desde el login (si
-              implementas la reactivación).
-            </p>
-          </div>
-
-          <div class="password-cta">
-            <button class="btn btn-danger btn-pill-shadow" type="button" (click)="openDeactivateModal()"
-              [disabled]="deactivating()">
-              {{ deactivating() ? "Procesando…" : "Desactivar cuenta" }}
-            </button>
-
-            <div class="status-stack" *ngIf="deactivateError() || deactivateDone()">
-              <div *ngIf="deactivateError()" class="status error">
-                ⚠️ {{ deactivateError() }}
-              </div>
-              <div *ngIf="deactivateDone()" class="status success">
-                ✅ Cuenta desactivada
-              </div>
-            </div>
-          </div>
         </div>
-      </section>
-    </ng-container>
-    <!-- ====== FIN PESTAÑA PERFIL ====== -->
 
-    <!-- ====== PESTAÑA: MI SUSCRIPCIÓN ====== -->
-    <section class="section sub-section" *ngIf="activeTab() === 'suscripcion'">
-      <h2 class="section-title center">Mi suscripción</h2>
-
-      <div *ngIf="subLoading()" class="muted center mt-12">Cargando…</div>
-      <div *ngIf="subError()" class="status error center max-w-720">
-        ⚠️ {{ subError() }}
       </div>
 
-      <ng-container *ngIf="!subLoading() && !subError()">
-        <!-- SIN suscripción -->
-        <div *ngIf="activeSub() === null">
-          <div class="no-sub-card">
-            <span class="no-sub-pill">✨ Nuevo</span>
-            <h3 class="no-sub-title">
-              ¡Aún no eres parte de la comunidad de suscriptores!
-            </h3>
-            <p class="no-sub-lead">
-              Suscríbete y desbloquea beneficios exclusivos: sorteos especiales,
-              prioridad en eventos, descuentos y mucho más. ¡Es súper rápido!
-            </p>
-            <ul class="no-sub-perks">
-              <li>Acceso preferente y precios especiales</li>
-              <li>Participación en sorteos de suscriptores</li>
-              <li>Novedades y promociones antes que nadie</li>
-            </ul>
-            <button type="button" class="subs-btn" (click)="goToProfile()">
-              Ver planes y suscribirme
-            </button>
-            <small class="no-sub-foot">Desde S/ 2 al mes. Cancela cuando quieras.</small>
-          </div>
+    </header>
+
+
+
+    <!-- =====================================================
+         LAYOUT PRINCIPAL
+    ====================================================== -->
+
+    <div class="jl-profile-layout">
+
+
+      <!-- ===================================================
+           SIDEBAR DESKTOP
+      ==================================================== -->
+
+      <aside class="jl-profile-sidebar">
+
+
+        <!-- CUENTA -->
+        <div class="jl-profile-sidebar-label">
+          MI CUENTA
         </div>
 
-        <!-- CON suscripción -->
-        <div *ngIf="activeSub() as sub" class="sub-card max-w-900">
-          <div class="card sub-card__header">
-            <div class="sub-head">
-              <div class="sub-plan">
-                <div class="label"></div>
-                <h3 class="sub-name">{{ sub.plan?.name }}</h3>
-                <div class="muted">{{ sub.plan?.code }}</div>
-              </div>
 
-              <div class="sub-meta">
-                <div class="sub-chips">
-                  <span class="chip" [ngClass]="sub.status === 'active' ? 'success' : 'warn'">
-                    {{
-                    sub.status === "active"
-                    ? "Activa"
-                    : (sub.status | titlecase)
-                    }}
-                  </span>
-                </div>
+        <!-- PERFIL -->
+        <button type="button" class="jl-profile-menu-item" [class.active]="activeTab() === 'perfil'"
+          (click)="setTab('perfil')">
 
-                <div class="sub-price">
-                  {{
-                  sub.plan?.price
-                  | currency
-                  : sub.plan?.currency || "S/"
-                  : "symbol"
-                  : "1.2-2"
-                  }}
-                  <small class="muted">
-                    /
-                    {{
-                    sub.plan?.interval === "year"
-                    ? "anual"
-                    : sub.plan?.interval === "month"
-                    ? sub.plan?.intervalCount === 1
-                    ? "mensual"
-                    : sub.plan?.intervalCount === 3
-                    ? "trimestral"
-                    : sub.plan?.intervalCount === 6
-                    ? "semestral"
-                    : "mensual"
-                    : sub.plan?.interval
-                    }}
-                  </small>
-                </div>
-              </div>
+          <span class="jl-profile-menu-icon">
+            <i class="fas fa-user"></i>
+          </span>
+
+
+          <span class="jl-profile-menu-text">
+
+            <strong>
+              Mi Perfil
+            </strong>
+
+            <small>
+              Información personal
+            </small>
+
+          </span>
+
+
+          <i class="fas fa-chevron-right jl-profile-menu-arrow"></i>
+
+        </button>
+
+
+        <!-- SUSCRIPCIÓN -->
+        <button type="button" class="jl-profile-menu-item" [class.active]="activeTab() === 'suscripcion'"
+          (click)="setTab('suscripcion')">
+
+          <span class="jl-profile-menu-icon">
+            <i class="fas fa-crown"></i>
+          </span>
+
+
+          <span class="jl-profile-menu-text">
+
+            <strong>
+              Mi Suscripción
+            </strong>
+
+            <small>
+              Plan y beneficios
+            </small>
+
+          </span>
+
+
+          <i class="fas fa-chevron-right jl-profile-menu-arrow"></i>
+
+        </button>
+
+
+        <div class="jl-profile-sidebar-divider"></div>
+
+
+        <!-- ACTIVIDAD -->
+        <div class="jl-profile-sidebar-label">
+          ACTIVIDAD
+        </div>
+
+
+        <!-- COMPRAS -->
+        <button type="button" class="jl-profile-menu-item" [class.active]="activeTab() === 'recibos'"
+          (click)="setTab('recibos')">
+
+          <span class="jl-profile-menu-icon">
+            <i class="fas fa-shopping-bag"></i>
+          </span>
+
+
+          <span class="jl-profile-menu-text">
+
+            <strong>
+              Mis Compras
+            </strong>
+
+            <small>
+              Historial de compras
+            </small>
+
+          </span>
+
+
+          <i class="fas fa-chevron-right jl-profile-menu-arrow"></i>
+
+        </button>
+
+
+        <!-- ENTRADAS -->
+        <button type="button" class="jl-profile-menu-item" [class.active]="activeTab() === 'qrs'"
+          (click)="setTab('qrs')">
+
+          <span class="jl-profile-menu-icon">
+            <i class="fas fa-qrcode"></i>
+          </span>
+
+
+          <span class="jl-profile-menu-text">
+
+            <strong>
+              Mis Entradas
+            </strong>
+
+            <small>
+              QR para tus eventos
+            </small>
+
+          </span>
+
+
+          <i class="fas fa-chevron-right jl-profile-menu-arrow"></i>
+
+        </button>
+
+
+        <!-- TICKETS -->
+        <button type="button" class="jl-profile-menu-item" [class.active]="activeTab() === 'tickets'"
+          (click)="setTab('tickets')">
+
+          <span class="jl-profile-menu-icon">
+            <i class="fas fa-ticket-alt"></i>
+          </span>
+
+
+          <span class="jl-profile-menu-text">
+
+            <strong>
+              Mis Tickets
+            </strong>
+
+            <small>
+              Tickets de sorteos
+            </small>
+
+          </span>
+
+
+          <i class="fas fa-chevron-right jl-profile-menu-arrow"></i>
+
+        </button>
+
+      </aside>
+
+
+
+      <!-- ===================================================
+           NAVEGACIÓN RESPONSIVE
+      ==================================================== -->
+
+      <nav class="jl-profile-mobile-nav" aria-label="Secciones de mi cuenta">
+
+
+        <button type="button" class="jl-profile-mobile-tab" [class.active]="activeTab() === 'perfil'"
+          (click)="setTab('perfil')">
+
+          <i class="fas fa-user"></i>
+
+          <span>Perfil</span>
+
+        </button>
+
+
+        <button type="button" class="jl-profile-mobile-tab" [class.active]="activeTab() === 'suscripcion'"
+          (click)="setTab('suscripcion')">
+
+          <i class="fas fa-crown"></i>
+
+          <span>Plan</span>
+
+        </button>
+
+
+        <button type="button" class="jl-profile-mobile-tab" [class.active]="activeTab() === 'recibos'"
+          (click)="setTab('recibos')">
+
+          <i class="fas fa-shopping-bag"></i>
+
+          <span>Compras</span>
+
+        </button>
+
+
+        <button type="button" class="jl-profile-mobile-tab" [class.active]="activeTab() === 'qrs'"
+          (click)="setTab('qrs')">
+
+          <i class="fas fa-qrcode"></i>
+
+          <span>Entradas</span>
+
+        </button>
+
+
+        <button type="button" class="jl-profile-mobile-tab" [class.active]="activeTab() === 'tickets'"
+          (click)="setTab('tickets')">
+
+          <i class="fas fa-ticket-alt"></i>
+
+          <span>Tickets</span>
+
+        </button>
+
+      </nav>
+
+
+
+      <!-- ===================================================
+           CONTENIDO
+      ==================================================== -->
+
+      <main class="jl-profile-content">
+
+
+        <!-- =================================================
+             PESTAÑA: MI PERFIL
+        ================================================== -->
+
+        <ng-container *ngIf="activeTab() === 'perfil'">
+
+
+          <!-- TITULO -->
+          <div class="jl-profile-section-head">
+
+            <div>
+
+              <span class="jl-profile-section-kicker">
+                INFORMACIÓN PERSONAL
+              </span>
+
+
+              <h2>
+                Mi Perfil
+              </h2>
+
+
+              <p>
+                Administra tus datos personales y la seguridad de tu cuenta.
+              </p>
+
             </div>
+
           </div>
 
-          <div class="card sub-card__period">
-            <div class="info-grid cols-3">
-              <div>
-                <div class="label">Inicio</div>
-                <div class="value">{{ sub.startAt | date : "mediumDate" }}</div>
-              </div>
-              <div>
-                <div class="label">Fin</div>
-                <div class="value">{{ sub.endAt | date : "mediumDate" }}</div>
-              </div>
-              <div>
-                <div class="label">Días restantes</div>
-                <div class="value">
-                  {{ daysLeft() !== null ? daysLeft() + " días" : "—" }}
-                </div>
-              </div>
-            </div>
 
-            <div class="progress">
-              <div class="progress__bar" [style.width.%]="progressPct()"></div>
-            </div>
-            <div class="muted tiny mt-2">
-              Progreso del ciclo ({{ progressPct() }}%)
-            </div>
-          </div>
 
-          <div class="card sub-card__meta">
-            <div class="info-grid cols-3">
-              <div>
-                <div class="label">ID suscripción</div>
-                <div class="value">SJL00{{ sub.id }}2025</div>
-              </div>
-              <div>
-                <div class="label">Creada</div>
-                <div class="value">{{ sub.createdAt | date : "short" }}</div>
-              </div>
-              <div>
-                <div class="label">Actualizada</div>
-                <div class="value">{{ sub.updatedAt | date : "short" }}</div>
-              </div>
-            </div>
+          <!-- =================================================
+               DATOS PERSONALES
+          ================================================== -->
 
-            <div *ngIf="sub.notes" class="sub-notes">
-              <div class="label">Notas</div>
-              <div class="value">{{ sub.notes }}</div>
-            </div>
-          </div>
+          <section class="jl-profile-panel">
 
-          <section class="section card manage-sub-card manage-sub-card--center">
-            <div class="manage-sub-row">
-              <div class="manage-sub-text">
-                <h4 class="title no-mark">Administrar suscripción</h4>
-                <p class="hint">
-                  Al cancelar, mantendrás acceso hasta
-                  <strong>{{ activeSub()?.endAt | date : "mediumDate" }}</strong>. Luego no se renovará automáticamente.
+            <div class="jl-profile-panel-head">
+
+              <div class="jl-profile-panel-icon">
+                <i class="fas fa-user-edit"></i>
+              </div>
+
+
+              <div>
+
+                <h3>
+                  Datos personales
+                </h3>
+
+                <p>
+                  Mantén actualizada tu información de contacto.
                 </p>
+
               </div>
 
-              <button type="button" class="btn btn-cancel-sub" (click)="openCancelSubModal()" [disabled]="
-                  !activeSub() || activeSub()?.status === 'canceled_grace'
-                ">
-                Cancelar suscripción
-              </button>
             </div>
-          </section>
-        </div>
-      </ng-container>
-    </section>
 
-    <!-- ====== PESTAÑA: MIS COMPRAS ====== -->
-    <section class="section tickets-section" *ngIf="activeTab() === 'recibos'">
-      <h2 class="section-title text-center">Mis compras</h2>
 
-      <div *ngIf="loadingParts()" class="muted pv-8">Cargando…</div>
-      <div *ngIf="partsError" class="status error maxw-800">
-        ⚠️ {{ partsError }}
-      </div>
 
-      <div class="table-wrap" *ngIf="!loadingParts() && (parts?.length || 0) > 0; else noParts">
-        <table class="table clean tickets-table">
-          <colgroup>
-            <col style="width: 140px" />
-            <!-- Fecha -->
-            <col style="width: 450px" />
-            <!-- Evento (flexible) -->
-            <!-- Cupos -->
-            <col style="width: 120px" />
-            <!-- Monto -->
-            <col style="width: 120px" />
-            <!-- Estado -->
-            <col style="width: 120px" />
-            <!-- Detalles -->
-          </colgroup>
-          <thead>
-            <tr style="text-align: center">
-              <th>Fecha</th>
-              <th>Evento</th>
-              <th>Cupos</th>
-              <th>Monto</th>
-              <th>Estado</th>
-              <th>Detalles</th>
-            </tr>
-          </thead>
+            <form [formGroup]="form" (ngSubmit)="onSubmitProfile()" class="jl-profile-form">
 
-          <tbody>
-            <ng-container *ngFor="let r of parts">
-              <tr>
-                <td class="td-code">{{ r.createdAt | date : "short" }}</td>
 
-                <td class="td-event text-center">
-                  <div class="event-cell">
-                    <img *ngIf="r.event?.imageUrl" [src]="r.event.imageUrl" class="thumb" alt="" />
-                    <div class="event-text">
-                      <span class="event-title" [title]="r.event?.name || ''">
-                        {{ r.event?.name || "—" }}
-                      </span>
-                    </div>
-                  </div>
-                </td>
+              <!-- NOMBRES -->
+              <div class="jl-profile-field">
 
-                <td class="td-num text-center">
-                  {{ r.ticketsBought ?? 0 | number : "1.0-0" }}
-                </td>
+                <label>
+                  Nombres
+                </label>
 
-                <td class="td-money nowrap text-center">
-                  S/{{ r.amountPaid | number : "1.2-2" }}
-                  <small *ngIf="r.partialAmountPaid">
-                    (+ {{ r.partialAmountPaid | number : "1.2-2" }} parcial)
-                  </small>
-                </td>
 
-                <td class="nowrap text-center">
-                  <span class="chip" [ngClass]="r.status ? 'success' : 'warn'">
-                    {{ r.status ? "Confirmado" : "En revisión" }}
-                  </span>
-                </td>
+                <div class="jl-profile-input-wrap">
 
-                <!-- ÚNICA acción: ver/ocultar detalle -->
-                <td class="text-center">
-                  <button class="btn btn-xs btn-toggle" type="button" (click)="r._open = !r._open">
-                    {{ r._open ? "Ocultar" : "Ver" }}
-                  </button>
-                </td>
-              </tr>
+                  <i class="fas fa-user"></i>
 
-              <tr *ngIf="r._open" class="row-details">
-                <!-- OJO: ahora el thead tiene 6 columnas -->
-                <td colspan="6">
-                  <div class="details-grid">
-                    <!-- Comprador -->
-                    <div class="card soft ticket-card ticket-card--buyer">
-                      <div class="label mt-2 text-center">Comprador</div>
-                      <div class="value fw-600 mb-2 text-center">
-                        {{ r.firstName }} {{ r.lastName }}
-                      </div>
 
-                      <div class="mini-grid">
-                        <div>
-                          <div class="label">DNI</div>
-                          <div class="value">{{ r.dni }}</div>
-                        </div>
-                        <div>
-                          <div class="label">Teléfono</div>
-                          <div class="value">{{ r.phone || "—" }}</div>
-                        </div>
-                        <div>
-                          <div class="label">Ubicación</div>
-                          <div class="value value--location">
-                            {{ r.location || "—" }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                  <input formControlName="firstName" type="text" autocomplete="given-name" placeholder="Nombres" />
 
-                    <!-- Evento -->
-                    <div class="card soft ticket-card ticket-card--event">
-                      <div class="label text-center">Evento</div>
-                      <div class="value fw-600 event-name-2l" style="text-align: center">
-                        {{ r.event?.name || "—" }}
-                      </div>
-
-                      <div class="mini-grid">
-                        <div>
-                          <div class="label">Código</div>
-                          <div class="value">
-                            {{ r.event?.eventCode || "—" }}
-                          </div>
-                        </div>
-                        <div>
-                          <div class="label">Inicio</div>
-                          <div class="value">
-                            {{
-                            r.event?.startDate
-                            ? (r.event.startDate | date : "mediumDate")
-                            : "—"
-                            }}
-                          </div>
-                        </div>
-                        <div>
-                          <div class="label">Fin</div>
-                          <div class="value">
-                            {{
-                            r.event?.endDate
-                            ? (r.event.endDate | date : "mediumDate")
-                            : "—"
-                            }}
-                          </div>
-                        </div>
-                        <div>
-                          <div class="label">Precio cupo</div>
-                          <div class="value">
-                            S/{{ r.event?.price | number : "1.2-2" }}
-                          </div>
-                        </div>
-                        <div>
-                          <div class="label">Tickets x cupo</div>
-                          <div class="value">
-                            {{ r.event?.ticketsPerSlot || "—" }}
-                          </div>
-                        </div>
-                        <div>
-                          <div class="label">Estado evento</div>
-                          <div class="value">
-                            <span class="chip" [ngClass]="r.event?.status ? 'success' : 'danger'">
-                              {{ r.event?.status ? "Activo" : "Inactivo" }}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="actions">
-                        <a *ngIf="r.event?.imageUrl" class="btn btn-xxs btn-outline btn-flyer" (click)="
-                            openFlyer(r.event?.imageUrl!, r.event?.name ?? '');
-                            $event.preventDefault();
-                            $event.stopPropagation()
-                          ">
-                          Ver flyer
-                        </a>
-                      </div>
-                    </div>
-
-                    <!-- Pago -->
-                    <div class="card soft ticket-card ticket-card--pay">
-                      <div class="label text-center">Información de compra</div>
-                      <div class="value fw-600 text-center">
-                        <span class="chip" [ngClass]="r.status ? 'success' : 'warn'">
-                          {{ r.status ? "Confirmado" : "En revisión" }}
-                        </span>
-                      </div>
-
-                      <div class="mini-grid">
-                        <div>
-                          <div class="label">Cupos</div>
-                          <div class="value">{{ r.ticketsBought }}</div>
-                        </div>
-                        <div>
-                          <div class="label">Tickets</div>
-                          <div class="value">
-                            {{
-                            (r.ticketsBought ?? 0) *
-                            (r.event?.ticketsPerSlot ??
-                            r.ticketsPerSlot ??
-                            0)
-                            }}
-                          </div>
-                        </div>
-                        <div>
-                          <div class="label">Monto total</div>
-                          <div class="value">
-                            S/{{ r.amountPaid | number : "1.2-2" }}
-                          </div>
-                        </div>
-                        <div *ngIf="r.partialAmountPaid">
-                          <div class="label">Monto parcial</div>
-                          <div class="value">
-                            {{ r.partialAmountPaid | number : "1.2-2" }}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="actions">
-                        <a *ngIf="r.paymentImage" (click)="
-                            openImageModal(
-                              r.paymentImage,
-                              'Comprobante de pago'
-                            )
-                          " class="btn btn-xxs btn-outline btn-flyer">
-                          Ver comprobante
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </ng-container>
-          </tbody>
-        </table>
-      </div>
-
-      <ng-template #noParts>
-        <p class="muted">Aún no registras compras.</p>
-      </ng-template>
-    </section>
-
-    <!-- ====== PESTAÑA: MIS QRS ====== -->
-    <section class="section" *ngIf="activeTab() === 'qrs'">
-      <h2 class="section-title center">Mis Qr's</h2>
-      <p class="muted center">
-        Aquí puedes ver, previsualizar y descargar los QR'S generados para
-        tus eventos.
-      </p>
-
-      <!-- Estados -->
-      <div *ngIf="qrLoading()" class="muted center pv-8">Cargando…</div>
-      <div *ngIf="qrError()" class="status error center max-w-720">
-        ⚠️ {{ qrError() }}
-      </div>
-
-      <ng-container *ngIf="!qrLoading() && !qrError()">
-        <!-- Vacío -->
-        <div *ngIf="(myQrs()?.length || 0) === 0" class="card soft" style="
-            padding: 1rem;
-            border: 1px dashed #eae7fd;
-            border-radius: 16px;
-            text-align: center;
-          ">
-          <div class="muted">Aún no tienes tickets generados.</div>
-        </div>
-
-        <!-- LISTA -->
-        <ul class="my-tickets-list" *ngIf="(myQrs()?.length || 0) > 0">
-          <li class="ticket-row" *ngFor="let t of myQrs(); trackBy: trackByTicket">
-            <!-- Cabecera compacta -->
-            <div class="row-head">
-              <div class="row-main">
-                <div class="event-title" [title]="eventName(t)">
-                  {{ eventName(t) }}
                 </div>
-                <div class="event-date muted">
-                  {{ eventDate(t) | date : "mediumDate" }}
-                </div>
-              </div>
 
-              <div class="row-meta">
-                <code class="mono code-trim" [title]="t.code">{{
-                  t.code
-                }}</code>
-                <span class="chip" [ngClass]="
-                    t.status === 'USED'
-                      ? 'danger'
-                      : t.status === 'UNUSED'
-                      ? 'success'
-                      : 'warn'
+
+                <small class="jl-profile-field-error" *ngIf="
+                    f['firstName'].touched &&
+                    f['firstName'].invalid
                   ">
-                  {{
-                  t.status === "USED"
-                  ? "Usado"
-                  : t.status === "UNUSED"
-                  ? "Sin usar"
-                  : "Anulado"
-                  }}
-                </span>
+                  Ingresa tus nombres.
+                </small>
+
               </div>
 
-              <div class="row-actions">
-                <button type="button" class="btn btn-xxs btn-outline" (click)="toggleTicket(t)"
-                  [attr.aria-expanded]="t._open ? 'true' : 'false'">
-                  {{ t._open ? "Ocultar" : "Ver detalles" }}
-                </button>
+
+
+              <!-- APELLIDO PATERNO -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Apellido paterno
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-user"></i>
+
+
+                  <input formControlName="lastNameFather" type="text" autocomplete="family-name"
+                    placeholder="Apellido paterno" />
+
+                </div>
+
               </div>
+
+
+
+              <!-- APELLIDO MATERNO -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Apellido materno
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-user"></i>
+
+
+                  <input formControlName="lastNameMother" type="text" placeholder="Apellido materno" />
+
+                </div>
+
+              </div>
+
+
+
+              <!-- TELÉFONO -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Número de teléfono
+                </label>
+
+
+                <div class="jl-profile-phone">
+
+                  <span class="jl-profile-country">
+
+                    🇵🇪
+
+                    <strong>
+                      +51
+                    </strong>
+
+                  </span>
+
+
+                  <div class="jl-profile-input-wrap">
+
+                    <i class="fas fa-phone"></i>
+
+
+                    <input formControlName="phone" type="text" autocomplete="tel" placeholder="987 654 321" />
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- NACIMIENTO -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Fecha de nacimiento
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-calendar-alt"></i>
+
+
+                  <input formControlName="birthday" type="date" />
+
+                </div>
+
+              </div>
+
+
+
+              <!-- GÉNERO -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Género
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-venus-mars"></i>
+
+
+                  <select formControlName="gender">
+
+                    <option value="" disabled>
+                      Selecciona una opción
+                    </option>
+
+                    <option value="M">
+                      Masculino
+                    </option>
+
+                    <option value="F">
+                      Femenino
+                    </option>
+
+                    <option value="Otro">
+                      Otro
+                    </option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- DIRECCIÓN -->
+              <div class="jl-profile-field jl-profile-field-wide">
+
+                <label>
+                  Dirección
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-map-marker-alt"></i>
+
+
+                  <input formControlName="address" type="text" autocomplete="street-address" placeholder="Dirección" />
+
+                </div>
+
+              </div>
+
+
+
+              <!-- FOOTER FORM -->
+              <div class="jl-profile-form-footer">
+
+
+                <div class="jl-profile-save-status" *ngIf="
+                    saving() ||
+                    saved() ||
+                    saveError()
+                  ">
+
+
+                  <span class="jl-profile-status-message loading" *ngIf="saving()">
+
+                    <i class="fas fa-circle-notch fa-spin"></i>
+
+                    Guardando cambios...
+
+                  </span>
+
+
+
+                  <span class="jl-profile-status-message success" *ngIf="!saving() && saved()">
+
+                    <i class="fas fa-check-circle"></i>
+
+                    Datos actualizados correctamente.
+
+                  </span>
+
+
+
+                  <span class="jl-profile-status-message error" *ngIf="!saving() && saveError()">
+
+                    <i class="fas fa-exclamation-circle"></i>
+
+                    {{ saveError() }}
+
+                  </span>
+
+                </div>
+
+
+
+                <button type="submit" class="jl-profile-primary-btn" [disabled]="saving()">
+
+                  <i class="fas" [ngClass]="
+                      saving()
+                        ? 'fa-circle-notch fa-spin'
+                        : 'fa-save'
+                    "></i>
+
+
+                  {{
+                  saving()
+                  ? "Guardando..."
+                  : "Guardar cambios"
+                  }}
+
+                </button>
+
+              </div>
+
+            </form>
+
+          </section>
+
+
+
+          <!-- =================================================
+               SEGURIDAD
+          ================================================== -->
+
+          <section class="jl-profile-panel">
+
+            <div class="jl-profile-panel-head">
+
+              <div class="jl-profile-panel-icon">
+
+                <i class="fas fa-lock"></i>
+
+              </div>
+
+
+              <div>
+
+                <h3>
+                  Seguridad
+                </h3>
+
+                <p>
+                  Actualiza tu contraseña para mantener protegida tu cuenta.
+                </p>
+
+              </div>
+
             </div>
 
-            <!-- Detalle expandible -->
-            <div class="row-detail" *ngIf="t._open">
-              <div class="ticket-detail-card">
-                <div class="tdc-left">
-                  <!-- PREVIA PDF INLINE -->
-                  <div class="pdf-preview-wrap">
-                    <!-- Estado de carga -->
-                    <div class="muted tiny" *ngIf="previewLoading[t.code]">
-                      Generando vista previa…
+
+
+            <form [formGroup]="pwdForm" (ngSubmit)="onChangePassword()" class="jl-profile-password-grid">
+
+
+              <!-- CONTRASEÑA ACTUAL -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Contraseña actual
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-key"></i>
+
+
+                  <input type="password" formControlName="currentPassword" placeholder="••••••"
+                    autocomplete="current-password" />
+
+                </div>
+
+
+                <small class="jl-profile-field-error" *ngIf="
+                    p['currentPassword'].touched &&
+                    p['currentPassword'].hasError(
+                      'invalidCurrent'
+                    )
+                  ">
+                  La contraseña actual es incorrecta.
+                </small>
+
+
+                <small class="jl-profile-field-error" *ngIf="
+                    p['currentPassword'].touched &&
+                    !p['currentPassword'].hasError(
+                      'invalidCurrent'
+                    ) &&
+                    p['currentPassword'].hasError(
+                      'minlength'
+                    )
+                  ">
+                  Mínimo 6 caracteres.
+                </small>
+
+              </div>
+
+
+
+              <!-- NUEVA CONTRASEÑA -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Nueva contraseña
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-lock"></i>
+
+
+                  <input type="password" formControlName="newPassword" placeholder="••••••"
+                    autocomplete="new-password" />
+
+                </div>
+
+
+                <small class="jl-profile-field-error" *ngIf="
+                    p['newPassword'].touched &&
+                    (
+                      p['newPassword'].hasError('pattern') ||
+                      p['newPassword'].hasError('minlength')
+                    )
+                  ">
+                  Usa mínimo 6 caracteres, incluyendo letras y números.
+                </small>
+
+              </div>
+
+
+
+              <!-- CONFIRMAR CONTRASEÑA -->
+              <div class="jl-profile-field">
+
+                <label>
+                  Confirmar contraseña
+                </label>
+
+
+                <div class="jl-profile-input-wrap">
+
+                  <i class="fas fa-shield-alt"></i>
+
+
+                  <input type="password" formControlName="confirmPassword" placeholder="••••••"
+                    autocomplete="new-password" />
+
+                </div>
+
+
+                <small class="jl-profile-field-error" *ngIf="
+                    (
+                      p['confirmPassword'].dirty ||
+                      p['confirmPassword'].touched
+                    ) &&
+                    pwdForm.hasError('mismatch')
+                  ">
+                  Las contraseñas no coinciden.
+                </small>
+
+              </div>
+
+
+
+              <!-- FOOTER PASSWORD -->
+              <div class="jl-profile-form-footer">
+
+
+                <div class="jl-profile-save-status" *ngIf="
+                    pwdSaved() ||
+                    pwdError()
+                  ">
+
+
+                  <span class="jl-profile-status-message success" *ngIf="pwdSaved()">
+
+                    <i class="fas fa-check-circle"></i>
+
+                    Contraseña actualizada correctamente.
+
+                  </span>
+
+
+
+                  <span class="jl-profile-status-message error" *ngIf="pwdError()">
+
+                    <i class="fas fa-exclamation-circle"></i>
+
+                    {{ pwdError() }}
+
+                  </span>
+
+                </div>
+
+
+
+                <button type="submit" class="jl-profile-secondary-btn" [disabled]="changing()">
+
+                  <i class="fas" [ngClass]="
+                      changing()
+                        ? 'fa-circle-notch fa-spin'
+                        : 'fa-lock'
+                    "></i>
+
+
+                  {{
+                  changing()
+                  ? "Actualizando..."
+                  : "Actualizar contraseña"
+                  }}
+
+                </button>
+
+              </div>
+
+            </form>
+
+          </section>
+
+
+
+          <!-- =================================================
+               GESTIÓN DE CUENTA
+          ================================================== -->
+
+          <section class="jl-profile-danger-panel">
+
+            <div class="jl-profile-danger-content">
+
+              <div class="jl-profile-danger-icon">
+
+                <i class="fas fa-exclamation-triangle"></i>
+
+              </div>
+
+
+              <div class="jl-profile-danger-text">
+
+                <span>
+                  GESTIÓN DE CUENTA
+                </span>
+
+
+                <h3>
+                  Desactivar mi cuenta
+                </h3>
+
+
+                <p>
+                  Tu información será conservada y podrás solicitar
+                  la reactivación posteriormente.
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <button type="button" class="jl-profile-danger-btn" (click)="openDeactivateModal()"
+              [disabled]="deactivating()">
+
+              {{
+              deactivating()
+              ? "Procesando..."
+              : "Desactivar cuenta"
+              }}
+
+            </button>
+
+          </section>
+
+        </ng-container>
+
+
+
+        <!-- =================================================
+             PESTAÑA: MI SUSCRIPCIÓN
+        ================================================== -->
+
+        <section class="section sub-section" *ngIf="activeTab() === 'suscripcion'">
+
+          <div class="jl-profile-section-head">
+
+            <span class="jl-profile-section-kicker">
+              MEMBRESÍA JL
+            </span>
+
+            <h2>
+              Mi Suscripción
+            </h2>
+
+            <p>
+              Consulta tu plan actual, vigencia y beneficios.
+            </p>
+
+          </div>
+
+
+
+          <!-- CARGANDO -->
+          <div *ngIf="subLoading()" class="muted center mt-12">
+            Cargando…
+          </div>
+
+
+          <!-- ERROR -->
+          <div *ngIf="subError()" class="status error center max-w-720">
+            ⚠️ {{ subError() }}
+          </div>
+
+
+
+          <ng-container *ngIf="
+              !subLoading() &&
+              !subError()
+            ">
+
+
+            <!-- =============================================
+                 SIN SUSCRIPCIÓN
+            ============================================== -->
+
+            <div *ngIf="activeSub() === null">
+
+              <div class="no-sub-card">
+
+                <span class="no-sub-pill">
+                  ✨ Nuevo
+                </span>
+
+
+                <h3 class="no-sub-title">
+                  ¡Aún no eres parte de la comunidad de suscriptores!
+                </h3>
+
+
+                <p class="no-sub-lead">
+                  Suscríbete y desbloquea beneficios exclusivos:
+                  sorteos especiales, prioridad en eventos,
+                  descuentos y mucho más.
+                </p>
+
+
+                <ul class="no-sub-perks">
+
+                  <li>
+                    Acceso preferente y precios especiales
+                  </li>
+
+                  <li>
+                    Participación en sorteos de suscriptores
+                  </li>
+
+                  <li>
+                    Novedades y promociones antes que nadie
+                  </li>
+
+                </ul>
+
+
+                <button type="button" class="subs-btn" (click)="goToProfile()">
+                  Ver planes y suscribirme
+                </button>
+
+
+                <small class="no-sub-foot">
+                  Desde S/ 2 al mes. Cancela cuando quieras.
+                </small>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- =============================================
+                 CON SUSCRIPCIÓN
+            ============================================== -->
+
+            <div *ngIf="activeSub() as sub" class="sub-card max-w-900">
+
+
+              <!-- HEADER -->
+              <div class="card sub-card__header">
+
+                <div class="sub-head">
+
+                  <div class="sub-plan">
+
+                    <div class="label">
+                      Plan
                     </div>
 
-                    <!-- Error -->
-                    <div class="status error tiny" *ngIf="previewError[t.code]">
-                      ⚠️ {{ previewError[t.code] }}
+
+                    <h3 class="sub-name">
+                      {{ sub.plan?.name }}
+                    </h3>
+
+
+                    <div class="muted">
+                      {{ sub.plan?.code }}
                     </div>
 
-                    <!-- Botón para cargar la previa -->
-                    <button type="button" class="btn btn-xxs btn-light" *ngIf="
-                        !previewUrl[t.code] &&
-                        !previewLoading[t.code] &&
-                        !previewError[t.code]
-                      " (click)="onOpenMyTicketPreview(t.code)">
-                      Ver vista previa
+                  </div>
+
+
+
+                  <div class="sub-meta">
+
+                    <div class="sub-chips">
+
+                      <span class="chip" [ngClass]="
+                          sub.status === 'active'
+                            ? 'success'
+                            : 'warn'
+                        ">
+
+                        {{
+                        sub.status === "active"
+                        ? "Activa"
+                        : (sub.status | titlecase)
+                        }}
+
+                      </span>
+
+                    </div>
+
+
+
+                    <div class="sub-price">
+
+                      {{
+                      sub.plan?.price
+                      | currency
+                      : sub.plan?.currency || "S/"
+                      : "symbol"
+                      : "1.2-2"
+                      }}
+
+
+                      <small class="muted">
+
+                        /
+
+                        {{
+                        sub.plan?.interval === "year"
+                        ? "anual"
+                        : sub.plan?.interval === "month"
+                        ? sub.plan?.intervalCount === 1
+                        ? "mensual"
+                        : sub.plan?.intervalCount === 3
+                        ? "trimestral"
+                        : sub.plan?.intervalCount === 6
+                        ? "semestral"
+                        : "mensual"
+                        : sub.plan?.interval
+                        }}
+
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- PERIODO -->
+              <div class="card sub-card__period">
+
+                <div class="info-grid cols-3">
+
+                  <div>
+
+                    <div class="label">
+                      Inicio
+                    </div>
+
+                    <div class="value">
+                      {{ sub.startAt | date : "mediumDate" }}
+                    </div>
+
+                  </div>
+
+
+                  <div>
+
+                    <div class="label">
+                      Fin
+                    </div>
+
+                    <div class="value">
+                      {{ sub.endAt | date : "mediumDate" }}
+                    </div>
+
+                  </div>
+
+
+                  <div>
+
+                    <div class="label">
+                      Días restantes
+                    </div>
+
+                    <div class="value">
+
+                      {{
+                      daysLeft() !== null
+                      ? daysLeft() + " días"
+                      : "—"
+                      }}
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+
+                <div class="progress">
+
+                  <div class="progress__bar" [style.width.%]="progressPct()"></div>
+
+                </div>
+
+
+                <div class="muted tiny mt-2">
+                  Progreso del ciclo ({{ progressPct() }}%)
+                </div>
+
+              </div>
+
+
+
+              <!-- META -->
+              <div class="card sub-card__meta">
+
+                <div class="info-grid cols-3">
+
+                  <div>
+
+                    <div class="label">
+                      ID suscripción
+                    </div>
+
+                    <div class="value">
+                      SJL00{{ sub.id }}2025
+                    </div>
+
+                  </div>
+
+
+                  <div>
+
+                    <div class="label">
+                      Creada
+                    </div>
+
+                    <div class="value">
+                      {{ sub.createdAt | date : "short" }}
+                    </div>
+
+                  </div>
+
+
+                  <div>
+
+                    <div class="label">
+                      Actualizada
+                    </div>
+
+                    <div class="value">
+                      {{ sub.updatedAt | date : "short" }}
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <div *ngIf="sub.notes" class="sub-notes">
+
+                  <div class="label">
+                    Notas
+                  </div>
+
+                  <div class="value">
+                    {{ sub.notes }}
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- ADMINISTRAR -->
+              <section class="
+                  section
+                  card
+                  manage-sub-card
+                  manage-sub-card--center
+                ">
+
+                <div class="manage-sub-row">
+
+                  <div class="manage-sub-text">
+
+                    <h4 class="title no-mark">
+                      Administrar suscripción
+                    </h4>
+
+
+                    <p class="hint">
+
+                      Al cancelar, mantendrás acceso hasta
+
+                      <strong>
+                        {{
+                        activeSub()?.endAt
+                        | date : "mediumDate"
+                        }}
+                      </strong>.
+
+                      Luego no se renovará automáticamente.
+
+                    </p>
+
+                  </div>
+
+
+
+                  <button type="button" class="btn btn-cancel-sub" (click)="openCancelSubModal()" [disabled]="
+                      !activeSub() ||
+                      activeSub()?.status === 'canceled_grace'
+                    ">
+                    Cancelar suscripción
+                  </button>
+
+                </div>
+
+              </section>
+
+            </div>
+
+          </ng-container>
+
+        </section>
+
+
+
+        <!-- =================================================
+             PESTAÑA: MIS COMPRAS
+        ================================================== -->
+
+        <section class="section tickets-section" *ngIf="activeTab() === 'recibos'">
+
+          <div class="jl-profile-section-head">
+
+            <span class="jl-profile-section-kicker">
+              HISTORIAL
+            </span>
+
+            <h2>
+              Mis Compras
+            </h2>
+
+            <p>
+              Consulta tus compras, pagos y participaciones.
+            </p>
+
+          </div>
+
+
+
+          <!-- LOADING -->
+          <div *ngIf="loadingParts()" class="muted pv-8">
+            Cargando…
+          </div>
+
+
+          <!-- ERROR -->
+          <div *ngIf="partsError" class="status error maxw-800">
+            ⚠️ {{ partsError }}
+          </div>
+
+
+
+          <!-- TABLA -->
+          <div class="table-wrap" *ngIf="
+              !loadingParts() &&
+              (parts.length || 0) > 0;
+              else noParts
+            ">
+
+            <table class="table clean tickets-table">
+
+              <colgroup>
+
+                <col style="width: 140px" />
+
+                <col style="width: 450px" />
+
+                <col style="width: 120px" />
+
+                <col style="width: 120px" />
+
+                <col style="width: 120px" />
+
+                <col style="width: 120px" />
+
+              </colgroup>
+
+
+
+              <thead>
+
+                <tr style="text-align: center">
+
+                  <th>
+                    Fecha
+                  </th>
+
+                  <th>
+                    Evento
+                  </th>
+
+                  <th>
+                    Cupos
+                  </th>
+
+                  <th>
+                    Monto
+                  </th>
+
+                  <th>
+                    Estado
+                  </th>
+
+                  <th>
+                    Detalles
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+
+              <tbody>
+
+                <ng-container *ngFor="let r of parts">
+
+                  <tr>
+
+                    <!-- FECHA -->
+                    <td class="td-code">
+
+                      {{
+                      r.createdAt
+                      | date : "short"
+                      }}
+
+                    </td>
+
+
+
+                    <!-- EVENTO -->
+                    <td class="td-event text-center">
+
+                      <div class="event-cell">
+
+                        <img *ngIf="r.event?.imageUrl" [src]="r.event.imageUrl" class="thumb"
+                          [alt]="r.event?.name || 'Evento'" />
+
+
+                        <div class="event-text">
+
+                          <span class="event-title" [title]="r.event?.name || ''">
+
+                            {{
+                            r.event?.name ||
+                            "—"
+                            }}
+
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                    </td>
+
+
+
+                    <!-- CUPOS -->
+                    <td class="td-num text-center">
+
+                      {{
+                      r.ticketsBought ??
+                      0
+                      | number : "1.0-0"
+                      }}
+
+                    </td>
+
+
+
+                    <!-- MONTO -->
+                    <td class="td-money nowrap text-center">
+
+                      S/{{
+                      r.amountPaid
+                      | number : "1.2-2"
+                      }}
+
+
+                      <small *ngIf="r.partialAmountPaid">
+
+                        (+
+                        {{
+                        r.partialAmountPaid
+                        | number : "1.2-2"
+                        }}
+                        parcial)
+
+                      </small>
+
+                    </td>
+
+
+
+                    <!-- ESTADO -->
+                    <td class="nowrap text-center">
+
+                      <span class="chip" [ngClass]="
+                          r.status
+                            ? 'success'
+                            : 'warn'
+                        ">
+
+                        {{
+                        r.status
+                        ? "Confirmado"
+                        : "En revisión"
+                        }}
+
+                      </span>
+
+                    </td>
+
+
+
+                    <!-- ACCIÓN -->
+                    <td class="text-center">
+
+                      <button class="btn btn-xs btn-toggle" type="button" (click)="r._open = !r._open"
+                        [attr.aria-expanded]="r._open">
+
+                        {{
+                        r._open
+                        ? "Ocultar"
+                        : "Ver"
+                        }}
+
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+
+
+                  <!-- =======================================
+                       DETALLE
+                  ======================================== -->
+
+                  <tr *ngIf="r._open" class="row-details">
+
+                    <td colspan="6">
+
+                      <div class="details-grid">
+
+
+                        <!-- COMPRADOR -->
+                        <div class="
+                            card
+                            soft
+                            ticket-card
+                            ticket-card--buyer
+                          ">
+
+                          <div class="label mt-2 text-center">
+                            Comprador
+                          </div>
+
+
+                          <div class="
+                              value
+                              fw-600
+                              mb-2
+                              text-center
+                            ">
+                            {{ r.firstName }}
+                            {{ r.lastName }}
+                          </div>
+
+
+
+                          <div class="mini-grid">
+
+
+                            <div>
+
+                              <div class="label">
+                                DNI
+                              </div>
+
+                              <div class="value">
+                                {{ r.dni }}
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Teléfono
+                              </div>
+
+                              <div class="value">
+                                {{ r.phone || "—" }}
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Ubicación
+                              </div>
+
+                              <div class="value value--location">
+                                {{ r.location || "—" }}
+                              </div>
+
+                            </div>
+
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- EVENTO -->
+                        <div class="
+                            card
+                            soft
+                            ticket-card
+                            ticket-card--event
+                          ">
+
+                          <div class="label text-center">
+                            Evento
+                          </div>
+
+
+                          <div class="
+                              value
+                              fw-600
+                              event-name-2l
+                            " style="text-align: center">
+                            {{
+                            r.event?.name ||
+                            "—"
+                            }}
+                          </div>
+
+
+
+                          <div class="mini-grid">
+
+
+                            <div>
+
+                              <div class="label">
+                                Código
+                              </div>
+
+                              <div class="value">
+
+                                {{
+                                r.event?.eventCode ||
+                                "—"
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Inicio
+                              </div>
+
+                              <div class="value">
+
+                                {{
+                                r.event?.startDate
+                                ? (
+                                r.event.startDate
+                                | date : "mediumDate"
+                                )
+                                : "—"
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Fin
+                              </div>
+
+                              <div class="value">
+
+                                {{
+                                r.event?.endDate
+                                ? (
+                                r.event.endDate
+                                | date : "mediumDate"
+                                )
+                                : "—"
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Precio cupo
+                              </div>
+
+                              <div class="value">
+
+                                S/{{
+                                r.event?.price
+                                | number : "1.2-2"
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Tickets x cupo
+                              </div>
+
+                              <div class="value">
+
+                                {{
+                                r.event?.ticketsPerSlot ||
+                                "—"
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Estado evento
+                              </div>
+
+                              <div class="value">
+
+                                <span class="chip" [ngClass]="
+                                    r.event?.status
+                                      ? 'success'
+                                      : 'danger'
+                                  ">
+
+                                  {{
+                                  r.event?.status
+                                  ? "Activo"
+                                  : "Inactivo"
+                                  }}
+
+                                </span>
+
+                              </div>
+
+                            </div>
+
+                          </div>
+
+
+
+                          <div class="actions">
+
+                            <a *ngIf="r.event?.imageUrl" class="
+                                btn
+                                btn-xxs
+                                btn-outline
+                                btn-flyer
+                              " (click)="
+                                openFlyer(
+                                  r.event?.imageUrl!,
+                                  r.event?.name ?? ''
+                                );
+
+                                $event.preventDefault();
+                                $event.stopPropagation()
+                              ">
+                              Ver flyer
+                            </a>
+
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- PAGO -->
+                        <div class="
+                            card
+                            soft
+                            ticket-card
+                            ticket-card--pay
+                          ">
+
+                          <div class="label text-center">
+                            Información de compra
+                          </div>
+
+
+                          <div class="value fw-600 text-center">
+
+                            <span class="chip" [ngClass]="
+                                r.status
+                                  ? 'success'
+                                  : 'warn'
+                              ">
+
+                              {{
+                              r.status
+                              ? "Confirmado"
+                              : "En revisión"
+                              }}
+
+                            </span>
+
+                          </div>
+
+
+
+                          <div class="mini-grid">
+
+
+                            <div>
+
+                              <div class="label">
+                                Cupos
+                              </div>
+
+                              <div class="value">
+                                {{ r.ticketsBought }}
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Tickets
+                              </div>
+
+                              <div class="value">
+
+                                {{
+                                (r.ticketsBought ?? 0) *
+                                (
+                                r.event?.ticketsPerSlot ??
+                                r.ticketsPerSlot ??
+                                0
+                                )
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div>
+
+                              <div class="label">
+                                Monto total
+                              </div>
+
+                              <div class="value">
+
+                                S/{{
+                                r.amountPaid
+                                | number : "1.2-2"
+                                }}
+
+                              </div>
+
+                            </div>
+
+
+
+                            <div *ngIf="r.partialAmountPaid">
+
+                              <div class="label">
+                                Monto parcial
+                              </div>
+
+                              <div class="value">
+
+                                {{
+                                r.partialAmountPaid
+                                | number : "1.2-2"
+                                }}
+
+                              </div>
+
+                            </div>
+
+                          </div>
+
+
+
+                          <div class="actions">
+
+                            <a *ngIf="r.paymentImage" class="
+                                btn
+                                btn-xxs
+                                btn-outline
+                                btn-flyer
+                              " (click)="
+                                openImageModal(
+                                  r.paymentImage,
+                                  'Comprobante de pago'
+                                )
+                              ">
+                              Ver comprobante
+                            </a>
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                </ng-container>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+
+
+          <!-- SIN COMPRAS -->
+          <ng-template #noParts>
+
+            <div class="card soft">
+
+              <p class="muted center">
+                Aún no registras compras.
+              </p>
+
+            </div>
+
+          </ng-template>
+
+        </section>
+
+
+
+        <!-- =================================================
+             PESTAÑA: MIS ENTRADAS
+             qrs
+        ================================================== -->
+
+        <section class="section" *ngIf="activeTab() === 'qrs'">
+
+          <div class="jl-profile-section-head">
+
+            <span class="jl-profile-section-kicker">
+              ACCESO A EVENTOS
+            </span>
+
+
+            <h2>
+              Mis Entradas
+            </h2>
+
+
+            <p>
+              Visualiza, descarga y administra las entradas
+              generadas para tus eventos.
+            </p>
+
+          </div>
+
+
+
+          <!-- LOADING -->
+          <div *ngIf="qrLoading()" class="muted center pv-8">
+            Cargando…
+          </div>
+
+
+          <!-- ERROR -->
+          <div *ngIf="qrError()" class="status error center max-w-720">
+            ⚠️ {{ qrError() }}
+          </div>
+
+
+
+          <ng-container *ngIf="
+              !qrLoading() &&
+              !qrError()
+            ">
+
+
+            <!-- VACÍO -->
+            <div *ngIf="
+                (myQrs()?.length || 0) === 0
+              " class="card soft" style="
+                padding: 1.5rem;
+                border: 1px dashed #dedede;
+                border-radius: 16px;
+                text-align: center;
+              ">
+
+              <div class="muted">
+                Aún no tienes entradas generadas.
+              </div>
+
+            </div>
+
+
+
+            <!-- LISTA -->
+            <ul class="my-tickets-list" *ngIf="
+                (myQrs()?.length || 0) > 0
+              ">
+
+              <li class="ticket-row" *ngFor="
+                  let t of myQrs();
+                  trackBy: trackByTicket
+                ">
+
+
+                <!-- CABECERA -->
+                <div class="row-head">
+
+                  <div class="row-main">
+
+                    <div class="event-title" [title]="eventName(t)">
+                      {{ eventName(t) }}
+                    </div>
+
+
+                    <div class="event-date muted">
+
+                      {{
+                      eventDate(t)
+                      | date : "mediumDate"
+                      }}
+
+                    </div>
+
+                  </div>
+
+
+
+                  <div class="row-meta">
+
+                    <code class="mono code-trim" [title]="t.code">
+                      {{ t.code }}
+                    </code>
+
+
+                    <span class="chip" [ngClass]="
+                        t.status === 'USED'
+                          ? 'danger'
+                          : t.status === 'UNUSED'
+                          ? 'success'
+                          : 'warn'
+                      ">
+
+                      {{
+                      t.status === "USED"
+                      ? "Usado"
+                      : t.status === "UNUSED"
+                      ? "Sin usar"
+                      : "Anulado"
+                      }}
+
+                    </span>
+
+                  </div>
+
+
+
+                  <div class="row-actions">
+
+                    <button type="button" class="
+                        btn
+                        btn-xxs
+                        btn-outline
+                      " (click)="toggleTicket(t)" [attr.aria-expanded]="
+                        t._open
+                          ? 'true'
+                          : 'false'
+                      ">
+
+                      {{
+                      t._open
+                      ? "Ocultar"
+                      : "Ver detalles"
+                      }}
+
                     </button>
 
-                    <!-- IFRAME con el Blob URL del PDF -->
-                    <div class="pdf-frame-shell" *ngIf="previewUrl[t.code]">
-                      <iframe class="pdf-frame" [src]="previewUrl[t.code]" title="Vista previa de ticket"
-                        loading="lazy"></iframe>
-                    </div>
-
-                    <!-- Acciones PDF -->
-                    <div class="tdc-actions mt-3">
-                      <button type="button" class="btn btn-xxs btn-outline" (click)="onOpenMyTicketPdf(t.code)">
-                        Ver PDF
-                      </button>
-                      <button type="button" class="btn btn-xxs btn-light" (click)="onDownloadMyTicketPdf(t.code)">
-                        Descargar
-                      </button>
-                      <button type="button" class="btn btn-xxs btn-light" (click)="copyCode(t.code)">
-                        Copiar código
-                      </button>
-                    </div>
                   </div>
+
                 </div>
 
-                <div class="tdc-right">
-                  <div class="meta-grid">
-                    <div>
-                      <div class="label">Evento</div>
-                      <div class="value fw-600 ellipsis">
-                        {{ eventName(t) || "—" }}
-                      </div>
-                    </div>
-                    <div>
-                      <div class="label">Fecha</div>
-                      <div class="value">
-                        {{
-                        eventDate(t)
-                        ? (eventDate(t) | date : "mediumDate")
-                        : "—"
-                        }}
-                      </div>
-                    </div>
-                    <div>
-                      <div class="label">Creado</div>
-                      <div class="value">
-                        {{ t.createdAt ? (t.createdAt | date : "short") : "—" }}
-                      </div>
-                    </div>
-                    <div>
-                      <div class="label">Estado</div>
-                      <div class="value">
-                        <span class="chip" [ngClass]="
-                            t.status === 'USED'
-                              ? 'danger'
-                              : t.status === 'UNUSED'
-                              ? 'success'
-                              : 'warn'
+
+
+                <!-- =======================================
+                     DETALLE
+                ======================================== -->
+
+                <div class="row-detail" *ngIf="t._open">
+
+                  <div class="ticket-detail-card">
+
+
+                    <!-- PDF -->
+                    <div class="tdc-left">
+
+                      <div class="pdf-preview-wrap">
+
+
+                        <!-- LOADING PREVIEW -->
+                        <div class="muted tiny" *ngIf="
+                            previewLoading[t.code]
                           ">
+                          Generando vista previa…
+                        </div>
+
+
+
+                        <!-- ERROR PREVIEW -->
+                        <div class="status error tiny" *ngIf="
+                            previewError[t.code]
+                          ">
+
+                          ⚠️
                           {{
-                          t.status === "USED"
-                          ? "Usado"
-                          : t.status === "UNUSED"
-                          ? "Sin usar"
-                          : "Anulado"
+                          previewError[t.code]
                           }}
-                        </span>
+
+                        </div>
+
+
+
+                        <!-- GENERAR PREVIEW -->
+                        <button type="button" class="
+                            btn
+                            btn-xxs
+                            btn-light
+                          " *ngIf="
+                            !previewUrl[t.code] &&
+                            !previewLoading[t.code] &&
+                            !previewError[t.code]
+                          " (click)="
+                            onOpenMyTicketPreview(
+                              t.code
+                            )
+                          ">
+                          Ver vista previa
+                        </button>
+
+
+
+                        <!-- IFRAME -->
+                        <div class="pdf-frame-shell" *ngIf="
+                            previewUrl[t.code]
+                          ">
+
+                          <iframe class="pdf-frame" [src]="previewUrl[t.code]" title="Vista previa de entrada"
+                            loading="lazy"></iframe>
+
+                        </div>
+
+
+
+                        <!-- ACCIONES -->
+                        <div class="tdc-actions mt-3">
+
+                          <button type="button" class="
+                              btn
+                              btn-xxs
+                              btn-outline
+                            " (click)="
+                              onOpenMyTicketPdf(
+                                t.code
+                              )
+                            ">
+                            Ver PDF
+                          </button>
+
+
+                          <button type="button" class="
+                              btn
+                              btn-xxs
+                              btn-light
+                            " (click)="
+                              onDownloadMyTicketPdf(
+                                t.code
+                              )
+                            ">
+                            Descargar
+                          </button>
+
+
+                          <button type="button" class="
+                              btn
+                              btn-xxs
+                              btn-light
+                            " (click)="
+                              copyCode(
+                                t.code
+                              )
+                            ">
+                            Copiar código
+                          </button>
+
+                        </div>
+
                       </div>
+
                     </div>
-                    <div>
-                      <div class="label">Usado</div>
-                      <div class="value">
-                        {{
-                        t.status === "USED" && t.usedAt
-                        ? (t.usedAt | date : "short")
-                        : t.status === "USED"
-                        ? "—"
-                        : "No usado"
-                        }}
+
+
+
+                    <!-- DATOS -->
+                    <div class="tdc-right">
+
+                      <div class="meta-grid">
+
+
+                        <!-- EVENTO -->
+                        <div>
+
+                          <div class="label">
+                            Evento
+                          </div>
+
+                          <div class="
+                              value
+                              fw-600
+                              ellipsis
+                            ">
+                            {{
+                            eventName(t) ||
+                            "—"
+                            }}
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- FECHA -->
+                        <div>
+
+                          <div class="label">
+                            Fecha
+                          </div>
+
+                          <div class="value">
+
+                            {{
+                            eventDate(t)
+                            ? (
+                            eventDate(t)
+                            | date : "mediumDate"
+                            )
+                            : "—"
+                            }}
+
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- CREADO -->
+                        <div>
+
+                          <div class="label">
+                            Creado
+                          </div>
+
+                          <div class="value">
+
+                            {{
+                            t.createdAt
+                            ? (
+                            t.createdAt
+                            | date : "short"
+                            )
+                            : "—"
+                            }}
+
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- ESTADO -->
+                        <div>
+
+                          <div class="label">
+                            Estado
+                          </div>
+
+
+                          <div class="value">
+
+                            <span class="chip" [ngClass]="
+                                t.status === 'USED'
+                                  ? 'danger'
+                                  : t.status === 'UNUSED'
+                                  ? 'success'
+                                  : 'warn'
+                              ">
+
+                              {{
+                              t.status === "USED"
+                              ? "Usado"
+                              : t.status === "UNUSED"
+                              ? "Sin usar"
+                              : "Anulado"
+                              }}
+
+                            </span>
+
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- USADO -->
+                        <div>
+
+                          <div class="label">
+                            Usado
+                          </div>
+
+
+                          <div class="value">
+
+                            {{
+                            t.status === "USED" &&
+                            t.usedAt
+                            ? (
+                            t.usedAt
+                            | date : "short"
+                            )
+                            : t.status === "USED"
+                            ? "—"
+                            : "No usado"
+                            }}
+
+                          </div>
+
+                        </div>
+
+
+
+                        <!-- CÓDIGO -->
+                        <div>
+
+                          <div class="label">
+                            Código
+                          </div>
+
+
+                          <div class="value mono">
+                            {{ t.code }}
+                          </div>
+
+                        </div>
+
                       </div>
+
                     </div>
-                    <div>
-                      <div class="label">Código</div>
-                      <div class="value mono">{{ t.code }}</div>
-                    </div>
+
                   </div>
+
                 </div>
-              </div>
+
+              </li>
+
+            </ul>
+
+          </ng-container>
+
+        </section>
+
+
+
+        <!-- =================================================
+             PESTAÑA: MIS TICKETS
+        ================================================== -->
+
+        <section class="section" *ngIf="activeTab() === 'tickets'">
+
+          <div class="jl-profile-section-head">
+
+            <span class="jl-profile-section-kicker">
+              SORTEOS
+            </span>
+
+
+            <h2>
+              Mis Tickets
+            </h2>
+
+
+            <p>
+              Visualiza todos tus números de participación
+              agrupados por evento.
+            </p>
+
+          </div>
+
+
+
+          <!-- LOADING -->
+          <div *ngIf="ticketLoading()" class="muted center pv-8">
+            Cargando…
+          </div>
+
+
+
+          <!-- ERROR -->
+          <div *ngIf="ticketError()" class="status error center max-w-720">
+            ⚠️ {{ ticketError() }}
+          </div>
+
+
+
+          <!-- VACÍO -->
+          <div *ngIf="
+              !ticketLoading() &&
+              (myRaffleTickets()?.length || 0) === 0
+            " class="card soft" style="
+              padding: 1.5rem;
+              border-radius: 18px;
+              text-align: center;
+            ">
+
+            <div class="muted">
+              Aún no tienes tickets generados.
             </div>
-          </li>
-        </ul>
-      </ng-container>
-    </section>
 
-    <!-- ====== PESTAÑA: MIS TICKETS ====== -->
-    <section class="section" *ngIf="activeTab() === 'tickets'">
+          </div>
 
-      <h2 class="section-title center">
-        Mis Tickets
-      </h2>
 
-      <p class="muted center">
-        Aquí puedes visualizar todos tus tickets
-        agrupados por evento.
-      </p>
 
-      <!-- loading -->
-      <div *ngIf="ticketLoading()" class="muted center pv-8">
-        Cargando…
-      </div>
+          <!-- EVENTOS -->
+          <div class="raffle-events-grid" *ngIf="
+              !ticketLoading() &&
+              (myRaffleTickets()?.length || 0) > 0
+            ">
 
-      <!-- error -->
-      <div *ngIf="ticketError()" class="status error center max-w-720">
-        ⚠️ {{ ticketError() }}
-      </div>
 
-      <!-- vacío -->
-      <div *ngIf="
-      !ticketLoading() &&
-      (myRaffleTickets()?.length || 0) === 0
-    " class="card soft" style="
-      padding:1rem;
-      border-radius:18px;
-      text-align:center;
-    ">
-        <div class="muted">
-          Aún no tienes tickets generados.
-        </div>
-      </div>
+            <div class="raffle-event-card" *ngFor="
+                let item of myRaffleTickets()
+              ">
 
-      <!-- eventos -->
-      <div class="raffle-events-grid" *ngIf="
-      !ticketLoading() &&
-      (myRaffleTickets()?.length || 0) > 0
-    ">
 
-        <div class="raffle-event-card" *ngFor="
-        let item of myRaffleTickets()
-      ">
+              <!-- HEADER -->
+              <div class="raffle-header">
 
-          <!-- HEADER -->
-          <div class="raffle-header">
 
-            <div class="raffle-left">
+                <div class="raffle-left">
 
-              <img *ngIf="item.event?.imageUrl" [src]="item.event.imageUrl" class="raffle-thumb" />
+                  <img *ngIf="item.event?.imageUrl" [src]="item.event.imageUrl" class="raffle-thumb"
+                    [alt]="item.event?.name || 'Evento'" />
 
-              <div class="raffle-info">
 
-                <div class="raffle-title">
-                  {{ item.event?.name }}
+                  <div class="raffle-info">
+
+                    <div class="raffle-title">
+
+                      {{
+                      item.event?.name
+                      }}
+
+                    </div>
+
+
+                    <div class="raffle-date muted">
+
+                      {{
+                      item.event?.endDate
+                      | date : "mediumDate"
+                      }}
+
+                    </div>
+
+                  </div>
+
                 </div>
 
-                <div class="raffle-date muted">
+
+
+                <div class="raffle-right">
+
+                  <div class="raffle-total">
+                    {{ item.totalTickets }}
+                  </div>
+
+
+                  <div class="muted tiny">
+                    Tickets
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- =========================================
+                   NUMEROS
+              ========================================== -->
+
+              <div class="ticket-grid">
+
+                <div class="ticket-pill" *ngFor="
+                    let ticket of item.tickets
+                      | slice
+                        : 0
+                        : (
+                            item._open
+                              ? item.tickets.length
+                              : 12
+                          )
+                  ">
+
+                  {{ ticket.number }}
+
+                </div>
+
+              </div>
+
+
+
+              <!-- MÁS -->
+              <div class="more-tickets" *ngIf="
+                  !item._open &&
+                  item.tickets.length > 12
+                ">
+
+                +{{
+                item.tickets.length - 12
+                }}
+
+                tickets más
+
+              </div>
+
+
+
+              <!-- ACCIÓN -->
+              <div class="raffle-actions">
+
+                <button class="btn btn-xs btn-toggle" type="button" (click)="
+                    toggleRaffleEvent(item)
+                  " [attr.aria-expanded]="
+                    item._open
+                      ? 'true'
+                      : 'false'
+                  ">
+
                   {{
-                  item.event?.endDate
-                  | date : "mediumDate"
-                  }}
-                </div>
-
-              </div>
-
-            </div>
-
-            <div class="raffle-right">
-
-              <div class="raffle-total">
-                {{ item.totalTickets }}
-              </div>
-
-              <div class="muted tiny">
-                Tickets
-              </div>
-
-            </div>
-
-          </div>
-
-          <!-- TICKETS -->
-          <div class="ticket-grid">
-
-            <div class="ticket-pill" *ngFor="
-            let ticket of item.tickets
-              | slice : 0 : (
                   item._open
-                    ? item.tickets.length
-                    : 12
-                )
-          ">
-              {{ ticket.number }}
+                  ? "Ocultar"
+                  : "Ver todos"
+                  }}
+
+                </button>
+
+              </div>
+
             </div>
 
           </div>
 
-          <!-- MÁS -->
-          <div class="more-tickets" *ngIf="
-          !item._open &&
-          item.tickets.length > 12
-        ">
-            +{{
-            item.tickets.length - 12
-            }}
-            tickets más
-          </div>
+        </section>
 
-          <!-- ACTION -->
-          <div class="raffle-actions">
 
-            <button class="btn btn-xs btn-toggle" type="button" (click)="toggleRaffleEvent(item)">
-              {{
-              item._open
-              ? 'Ocultar'
-              : 'Ver todos'
-              }}
-            </button>
+      </main>
 
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
+    </div>
 
   </div>
+
 </div>
 
-<!-- Danger Modal: Desactivar cuenta -->
+
+
+<!-- =========================================================
+     MODAL: DESACTIVAR CUENTA
+========================================================= -->
+
 <div class="jl-modal-backdrop" *ngIf="showDeactivateModal()" (click)="closeDeactivateModal()" tabindex="-1"
   (keydown.escape)="closeDeactivateModal()">
-  <div class="jl-modal jl-modal--small jl-modal--danger" (click)="$event.stopPropagation()">
-    <h4 class="jl-modal__title">Desactivar cuenta</h4>
+
+  <div class="
+      jl-modal
+      jl-modal--small
+      jl-modal--danger
+    " (click)="$event.stopPropagation()">
+
+    <h4 class="jl-modal__title">
+      Desactivar cuenta
+    </h4>
+
+
     <p class="muted">
-      Tu cuenta quedará inactiva hasta que la reactives. Para confirmar, ingresa
-      tu contraseña actual.
+
+      Tu cuenta quedará inactiva hasta que la reactives.
+
+      Para confirmar, ingresa tu contraseña actual.
+
     </p>
 
-    <form [formGroup]="deactivateForm" (ngSubmit)="confirmDeactivate()">
-      <label for="deactPwd">Contraseña actual <span class="req">*</span></label>
-      <input id="deactPwd" type="password" formControlName="currentPassword" placeholder="••••••" />
-      <small class="error"
-        *ngIf="deactivateForm.get('currentPassword')?.touched && deactivateForm.get('currentPassword')?.errors?.['required']">Requerido</small>
-      <small class="error" *ngIf="deactivateForm.get('currentPassword')?.errors?.['minlength']">Mínimo 6
-        caracteres</small>
-      <small class="error" *ngIf="deactivateForm.get('currentPassword')?.errors?.['invalidCurrent']">Contraseña
-        incorrecta</small>
 
-      <label for="deactReason">Motivo (opcional)</label>
+
+    <form [formGroup]="deactivateForm" (ngSubmit)="confirmDeactivate()">
+
+
+      <!-- PASSWORD -->
+      <label for="deactPwd">
+
+        Contraseña actual
+
+        <span class="req">
+          *
+        </span>
+
+      </label>
+
+
+      <input id="deactPwd" type="password" formControlName="currentPassword" placeholder="••••••"
+        autocomplete="current-password" />
+
+
+      <small class="error" *ngIf="
+          deactivateForm
+            .get('currentPassword')
+            ?.touched &&
+          deactivateForm
+            .get('currentPassword')
+            ?.errors?.['required']
+        ">
+        Requerido
+      </small>
+
+
+      <small class="error" *ngIf="
+          deactivateForm
+            .get('currentPassword')
+            ?.errors?.['minlength']
+        ">
+        Mínimo 6 caracteres
+      </small>
+
+
+      <small class="error" *ngIf="
+          deactivateForm
+            .get('currentPassword')
+            ?.errors?.['invalidCurrent']
+        ">
+        Contraseña incorrecta
+      </small>
+
+
+
+      <!-- MOTIVO -->
+      <label for="deactReason">
+        Motivo (opcional)
+      </label>
+
+
       <input id="deactReason" type="text" formControlName="reason" maxlength="200" placeholder="Escribe un motivo…" />
 
-      <div class="status-stack" *ngIf="deactivating() || deactivateError()">
+
+
+      <!-- ESTADOS -->
+      <div class="status-stack" *ngIf="
+          deactivating() ||
+          deactivateError()
+        ">
+
         <div *ngIf="deactivating()" class="status saving">
-          <span class="dot"></span> Desactivando…
+
+          <span class="dot"></span>
+
+          Desactivando…
+
         </div>
-        <div *ngIf="!deactivating() && deactivateError()" class="status error">
+
+
+        <div *ngIf="
+            !deactivating() &&
+            deactivateError()
+          " class="status error">
           ⚠️ {{ deactivateError() }}
         </div>
+
       </div>
 
+
+
       <div class="status-stack">
+
         <div *ngIf="deactivateDone()" class="status success">
           ✅ Cuenta desactivada.
         </div>
+
+
         <div *ngIf="redirecting()" class="status info">
-          <span class="dot"></span> Redirigiendo al inicio en {{ countdown }}…
+
+          <span class="dot"></span>
+
+          Redirigiendo al inicio en
+          {{ countdown() }}…
+
         </div>
+
       </div>
 
+
+
+      <!-- ACCIONES -->
       <div class="jl-modal__actions" *ngIf="!redirecting()">
+
         <button type="button" class="btn btn-light" (click)="closeDeactivateModal()" [disabled]="deactivating()">
           Cancelar
         </button>
+
+
         <button type="submit" class="btn btn-danger" [disabled]="deactivating()">
-          <ng-container *ngIf="!deactivating(); else dvtLoad">Confirmar desactivación</ng-container>
+
+          <ng-container *ngIf="
+              !deactivating();
+              else dvtLoad
+            ">
+            Confirmar desactivación
+          </ng-container>
+
         </button>
-        <ng-template #dvtLoad><span class="spinner btn-spinner"></span> Desactivando…</ng-template>
+
+
+        <ng-template #dvtLoad>
+
+          <span class="spinner btn-spinner"></span>
+
+          Desactivando…
+
+        </ng-template>
+
       </div>
+
     </form>
+
   </div>
+
 </div>
-<!-- Image Preview Modal -->
+
+
+
+<!-- =========================================================
+     MODAL: IMAGEN
+========================================================= -->
+
 <div class="img-modal-backdrop" *ngIf="showImgModal()" (click)="closeImageModal()" tabindex="-1"
   (keydown.escape)="closeImageModal()">
+
   <div class="img-modal" (click)="$event.stopPropagation()">
+
     <button type="button" class="img-modal__close" aria-label="Cerrar" (click)="closeImageModal()">
       ×
     </button>
 
+
+
     <figure class="img-modal__figure">
-      <img [src]="imgModalUrl()!" [alt]="imgModalAlt() || 'Imagen'" loading="eager" decoding="sync" />
+
+      <img [src]="imgModalUrl()!" [alt]="
+          imgModalAlt() ||
+          'Imagen'
+        " loading="eager" decoding="sync" />
+
+
       <figcaption class="img-modal__caption" *ngIf="imgModalAlt()">
         {{ imgModalAlt() }}
       </figcaption>
+
     </figure>
 
+
+
     <div class="img-modal__footer">
-      <button type="button" class="btn btn-xxs btn-light" (click)="closeImageModal()">
+
+      <button type="button" class="
+          btn
+          btn-xxs
+          btn-light
+        " (click)="closeImageModal()">
         Cerrar
       </button>
+
     </div>
+
   </div>
+
 </div>
 
-<!-- MODAL: Ver flyer -->
+
+
+<!-- =========================================================
+     MODAL: VER FLYER
+========================================================= -->
+
 <div class="flyer-modal" [class.is-open]="viewer.open" (click)="closeFlyer()" (keydown.escape)="closeFlyer()"
   tabindex="-1" aria-modal="true" role="dialog">
+
   <div class="flyer-modal__dialog" (click)="$event.stopPropagation()">
+
     <button type="button" class="flyer-modal__close" aria-label="Cerrar" (click)="closeFlyer()">
       ×
     </button>
 
+
+
     <div class="flyer-modal__media">
-      <img class="flyer-modal__img" [src]="viewer.url" [alt]="viewer.title || 'Flyer'" loading="eager"
-        decoding="async" />
+
+      <img class="flyer-modal__img" [src]="viewer.url" [alt]="
+          viewer.title ||
+          'Flyer'
+        " loading="eager" decoding="async" />
+
     </div>
+
+
 
     <div class="flyer-modal__bar">
+
       <div class="flyer-modal__title" [title]="viewer.title || ''">
-        {{ viewer.title || "—" }}
+
+        {{
+        viewer.title ||
+        "—"
+        }}
+
       </div>
+
 
       <div class="flyer-modal__actions">
-        <button type="button" class="btn btn-xxs btn-light" (click)="closeFlyer()">
+
+        <button type="button" class="
+            btn
+            btn-xxs
+            btn-light
+          " (click)="closeFlyer()">
           Cerrar
         </button>
+
       </div>
+
     </div>
+
   </div>
+
 </div>
 
-<!-- Modal: Cancelar suscripción (con motivo) -->
+
+
+<!-- =========================================================
+     MODAL: CANCELAR SUSCRIPCIÓN
+========================================================= -->
+
 <div class="jl-modal-backdrop" *ngIf="showCancelSubModal()" (click)="closeCancelSubModal()" tabindex="-1"
   (keydown.escape)="closeCancelSubModal()">
-  <div class="jl-modal jl-modal--small jl-modal--danger" (click)="$event.stopPropagation()">
-    <h4 class="jl-modal__title">Cancelar suscripción</h4>
+
+  <div class="
+      jl-modal
+      jl-modal--small
+      jl-modal--danger
+    " (click)="$event.stopPropagation()">
+
+    <h4 class="jl-modal__title">
+      Cancelar suscripción
+    </h4>
+
+
     <p class="muted">
-      ¿Seguro que deseas cancelar tu suscripción? Mantendrás el acceso hasta la
-      fecha de fin del ciclo actual; luego no se renovará automáticamente.
+
+      ¿Seguro que deseas cancelar tu suscripción?
+
+      Mantendrás el acceso hasta la fecha de fin del ciclo actual;
+      luego no se renovará automáticamente.
+
     </p>
 
-    <form [formGroup]="cancelSubForm" (ngSubmit)="confirmCancelSub()">
-      <label for="cancelReason">Motivo (opcional)</label>
-      <textarea id="cancelReason" rows="3" formControlName="reason"
-        placeholder="Cuéntanos por qué cancelas…"></textarea>
-      <small class="muted">Máx. 500 caracteres.</small>
 
-      <div class="status-stack" *ngIf="cancelSubLoading() || cancelSubError()">
+
+    <form [formGroup]="cancelSubForm" (ngSubmit)="confirmCancelSub()">
+
+      <label for="cancelReason">
+        Motivo (opcional)
+      </label>
+
+
+      <textarea id="cancelReason" rows="3" formControlName="reason" maxlength="500"
+        placeholder="Cuéntanos por qué cancelas…"></textarea>
+
+
+      <small class="muted">
+        Máx. 500 caracteres.
+      </small>
+
+
+
+      <!-- ESTADO -->
+      <div class="status-stack" *ngIf="
+          cancelSubLoading() ||
+          cancelSubError()
+        ">
+
         <div *ngIf="cancelSubLoading()" class="status saving">
-          <span class="dot"></span> Cancelando…
+
+          <span class="dot"></span>
+
+          Cancelando…
+
         </div>
-        <div *ngIf="!cancelSubLoading() && cancelSubError()" class="status error">
+
+
+        <div *ngIf="
+            !cancelSubLoading() &&
+            cancelSubError()
+          " class="status error">
           ⚠️ {{ cancelSubError() }}
         </div>
+
       </div>
 
+
+
+      <!-- ACCIONES -->
       <div class="jl-modal__actions">
+
         <button type="button" class="btn btn-light" (click)="closeCancelSubModal()" [disabled]="cancelSubLoading()">
           Volver
         </button>
+
+
         <button type="submit" class="btn btn-danger" [disabled]="cancelSubLoading()">
-          <ng-container *ngIf="!cancelSubLoading(); else cancelingTpl">Confirmar cancelación</ng-container>
+
+          <ng-container *ngIf="
+              !cancelSubLoading();
+              else cancelingTpl
+            ">
+            Confirmar cancelación
+          </ng-container>
+
         </button>
+
+
         <ng-template #cancelingTpl>
-          <span class="spinner btn-spinner"></span> Cancelando…
+
+          <span class="spinner btn-spinner"></span>
+
+          Cancelando…
+
         </ng-template>
+
       </div>
+
     </form>
+
   </div>
+
 </div>
+
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
 
 <app-footer></app-footer>

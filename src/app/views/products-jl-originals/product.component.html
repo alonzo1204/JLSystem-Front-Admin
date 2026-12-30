@@ -1,0 +1,273 @@
+<app-header></app-header>
+
+<main class="jlo-page">
+
+
+  <!-- Banner JL Originals -->
+  <section class="jlo-banner">
+    <picture class="jlo-banner-picture">
+      <!-- Imagen para móviles -->
+      <source media="(max-width: 767px)" srcset="assets/img-webp/jl-originals-medio.jpeg" />
+
+      <!-- Imagen para escritorio -->
+      <img src="assets/img-webp/jl-originals.png" alt="JL Originals - Premium Motorcycle Store" class="jlo-banner-image"
+        fetchpriority="high" />
+    </picture>
+  </section>
+
+
+  <!-- Catálogo -->
+  <section class="jlo-catalog">
+    <div class="container">
+
+      <!-- Encabezado -->
+      <div class="jlo-section-header">
+        <div>
+          <span class="jlo-eyebrow">JL ORIGINALS</span>
+          <h1 class="jlo-section-title">Productos en Venta</h1>
+          <p class="jlo-section-subtitle">
+            Explora nuestros productos disponibles.
+          </p>
+        </div>
+
+        <span class="jlo-results-count">
+          {{ filteredProducts.length }} productos
+        </span>
+      </div>
+
+      <!-- Filtros -->
+      <div class="jlo-filters">
+
+        <div class="jlo-filter-field jlo-search-field">
+          <label for="jloSearch">Buscar producto</label>
+          <div class="jlo-input-wrapper">
+            <i class="ri-search-line"></i>
+            <input id="jloSearch" type="text" class="jlo-input" placeholder="Nombre, marca o modelo..."
+              [(ngModel)]="searchText" (ngModelChange)="applyFilters()" />
+          </div>
+        </div>
+
+        <div class="jlo-filter-field">
+          <label for="jloBrand">Marca</label>
+          <select id="jloBrand" class="jlo-select" [(ngModel)]="selectedBrand" (ngModelChange)="applyFilters()">
+            <option value="">Todas las marcas</option>
+            <option *ngFor="let brand of brands" [value]="brand">
+              {{ brand }}
+            </option>
+          </select>
+        </div>
+
+        <div class="jlo-filter-field">
+          <label for="jloOrder">Ordenar por</label>
+          <select id="jloOrder" class="jlo-select" [(ngModel)]="selectedOrder" (ngModelChange)="applyFilters()">
+            <option value="recommended">Recomendados</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+          </select>
+        </div>
+
+        <button type="button" class="jlo-reset-button" (click)="resetFilters()">
+          <i class="ri-refresh-line"></i>
+          Limpiar
+        </button>
+      </div>
+
+      <!-- Productos -->
+      <div class="jlo-product-grid" *ngIf="paginatedProducts.length > 0">
+
+        <article class="jlo-product-card" *ngFor="let product of paginatedProducts" (click)="openProductModal(product)"
+          (keydown.enter)="openProductModal(product)" tabindex="0" role="button"
+          [attr.aria-label]="'Ver producto ' + product.name">
+
+          <div class="jlo-product-image-container">
+            <img [src]="product.imgUrls?.[0] || 'assets/img-webp/placeholder.jpg'" [alt]="product.name"
+              class="jlo-product-image" loading="lazy" />
+
+            <span class="jlo-stock-label" [class.jlo-out-of-stock]="(product.stock ?? 0) <= 0">
+              {{ (product.stock ?? 0) > 0 ? 'Disponible' : 'Agotado' }}
+            </span>
+          </div>
+
+          <div class="jlo-product-content">
+            <span class="jlo-product-brand">
+              {{ product.brand }}
+            </span>
+
+            <h3 class="jlo-product-name">
+              {{ product.name }}
+            </h3>
+
+            <p class="jlo-product-model">
+              {{ product.model }}
+            </p>
+
+            <div class="jlo-product-bottom">
+              <div class="jlo-product-price">
+                <span>Precio</span>
+                <strong>
+                  S/ {{ product.price ?? 0 | number:'1.2-2' }}
+                </strong>
+              </div>
+
+              <span class="jlo-product-view">
+                <i class="ri-arrow-right-up-line"></i>
+              </span>
+            </div>
+          </div>
+
+        </article>
+      </div>
+
+      <!-- Sin resultados -->
+      <div class="jlo-empty-state" *ngIf="filteredProducts.length === 0">
+        <i class="ri-search-eye-line"></i>
+        <h3>No encontramos productos</h3>
+        <p>Prueba cambiando los filtros de búsqueda.</p>
+        <button type="button" (click)="resetFilters()">
+          Ver todos los productos
+        </button>
+      </div>
+
+      <!-- Paginación -->
+      <div class="jlo-pagination" *ngIf="filteredProducts.length > pageSize">
+        <ngb-pagination [(page)]="currentPage" [pageSize]="pageSize" [collectionSize]="filteredProducts.length"
+          [maxSize]="5" [rotate]="true" [ellipses]="false"></ngb-pagination>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div class="jlo-modal-backdrop" *ngIf="showStaticModal" (click)="closeStaticModal()"></div>
+
+<div class="jlo-modal-overlay" *ngIf="showStaticModal && selectedProduct" role="dialog" aria-modal="true"
+  aria-labelledby="jloModalTitle" (click)="closeStaticModal()">
+  <div class="jlo-modal-container" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="jlo-modal-header">
+      <div class="jlo-modal-heading">
+        <span class="jlo-eyebrow">DETALLE DEL PRODUCTO</span>
+        <h2 id="jloModalTitle">
+          {{ selectedProduct.name }}
+        </h2>
+      </div>
+
+      <button type="button" class="jlo-modal-close" (click)="closeStaticModal()" aria-label="Cerrar">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="jlo-modal-body">
+
+      <!-- Galería -->
+      <div class="jlo-gallery">
+
+        <div class="jlo-gallery-main">
+          <img [src]="selectedProduct.imgUrls?.[activeImageIndex] || 'assets/img-webp/placeholder.jpg'"
+            [alt]="selectedProduct.name" class="jlo-gallery-image" />
+
+          <ng-container *ngIf="(selectedProduct.imgUrls?.length ?? 0) > 1">
+            <button type="button" class="jlo-gallery-arrow jlo-gallery-prev" (click)="prevImage()"
+              aria-label="Imagen anterior">
+              <i class="ri-arrow-left-s-line"></i>
+            </button>
+
+            <button type="button" class="jlo-gallery-arrow jlo-gallery-next" (click)="nextImage()"
+              aria-label="Imagen siguiente">
+              <i class="ri-arrow-right-s-line"></i>
+            </button>
+          </ng-container>
+
+          <span class="jlo-gallery-counter" *ngIf="selectedProduct.imgUrls?.length">
+            {{ activeImageIndex + 1 }} /
+            {{ selectedProduct.imgUrls?.length }}
+          </span>
+        </div>
+
+        <!-- Miniaturas -->
+        <div class="jlo-gallery-thumbnails" *ngIf="(selectedProduct.imgUrls?.length ?? 0) > 1">
+          <button type="button" class="jlo-thumbnail" *ngFor="let img of selectedProduct.imgUrls; let i = index"
+            [class.jlo-thumbnail-active]="i === activeImageIndex" (click)="activeImageIndex = i"
+            [attr.aria-label]="'Ver imagen ' + (i + 1)">
+            <img [src]="img" [alt]="'Vista ' + (i + 1)" />
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Información -->
+      <div class="jlo-product-detail">
+
+        <div class="jlo-detail-brand">
+          {{ selectedProduct.brand }}
+        </div>
+
+        <h3 class="jlo-detail-title">
+          {{ selectedProduct.name }}
+        </h3>
+
+        <div class="jlo-detail-price-block">
+          <span class="jlo-price-caption">Precio de venta</span>
+          <div class="jlo-detail-price">
+            S/ {{ selectedProduct.price ?? 0 | number:'1.2-2' }}
+          </div>
+        </div>
+
+        <div class="jlo-detail-availability" [class.jlo-detail-unavailable]="(selectedProduct.stock ?? 0) <= 0">
+          <i class="ri-checkbox-circle-line"></i>
+          {{ (selectedProduct.stock ?? 0) > 0 ? 'Producto disponible' : 'Producto agotado' }}
+        </div>
+
+        <!-- Características -->
+        <div class="jlo-detail-specs">
+          <div class="jlo-spec-row">
+            <span>Marca</span>
+            <strong>{{ selectedProduct.brand }}</strong>
+          </div>
+
+          <div class="jlo-spec-row">
+            <span>Modelo</span>
+            <strong>{{ selectedProduct.model || 'No especificado' }}</strong>
+          </div>
+
+          <div class="jlo-spec-row">
+            <span>Garantía</span>
+            <strong>{{ selectedProduct.warranty ?? 0 }} meses</strong>
+          </div>
+
+          <div class="jlo-spec-row">
+            <span>Distribuidor</span>
+            <strong>{{ selectedProduct.distributor }}</strong>
+          </div>
+
+          <div class="jlo-spec-row">
+            <span>Stock</span>
+            <strong>{{ selectedProduct.stock ?? 0 }} unidades</strong>
+          </div>
+        </div>
+
+        <!-- Descripción -->
+        <div class="jlo-detail-description">
+          <h4>Descripción</h4>
+          <p>
+            {{ selectedProduct.description || 'Sin descripción disponible.' }}
+          </p>
+        </div>
+
+        <!-- WhatsApp -->
+        <a class="jlo-whatsapp-button" [href]="getWhatsAppUrl()" target="_blank" rel="noopener noreferrer">
+          <i class="ri-whatsapp-line"></i>
+          Consultar por WhatsApp
+          <i class="ri-arrow-right-up-line"></i>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-footer></app-footer>

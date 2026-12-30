@@ -19,6 +19,7 @@ import { RegisterComponent } from "@views/register/register.component";
 import { SoatComponent } from "@views/soat/soat.component";
 import { QuestionsComponent } from "@views/questions/questions.component";
 import { ProductComponent } from "@views/products/product.component";
+import { ProductComponentJLO } from "@views/products-jl-originals/product.component";
 import { VehicleComponent } from "@views/vehicles/vehicle.component";
 import { NewVehicleComponent } from "@views/new-vehicles/new-vehicle.component";
 import { RouletteComponent } from "@views/roulette/roulette.component";
@@ -48,6 +49,7 @@ export const routes: Routes = [
   { path: "soat", component: SoatComponent },
   { path: "questions", component: QuestionsComponent },
   { path: "product", component: ProductComponent },
+  { path: "jl-originals", component: ProductComponentJLO },
   { path: "used-motorcycles", component: VehicleComponent },
   { path: "new-motorcycles", component: NewVehicleComponent },
   { path: "register", component: RegisterComponent },

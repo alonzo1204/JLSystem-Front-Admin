@@ -1,7 +1,17 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { NgbCollapseModule, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit
+} from "@angular/core";
+
+import {
+  Router,
+  RouterModule
+} from "@angular/router";
+
+import { CommonModule } from "@angular/common";
+
 
 type ClientData = {
   id?: number;
@@ -9,106 +19,381 @@ type ClientData = {
   lastName?: string;
   email?: string;
   imageUrl?: string;
-  [k: string]: any;
+
+  [key: string]: any;
 };
 
+
 @Component({
-  selector: 'app-header',
+  selector: "app-header",
+
   standalone: true,
-  imports: [RouterModule, CommonModule, NgbCollapseModule, NgbDropdownModule],
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
+
+  imports: [
+    CommonModule,
+    RouterModule
+  ],
+
+  templateUrl: "./header.component.html",
+
+  styleUrls: [
+    "./header.component.scss"
+  ]
 })
 export class HeaderComponent implements OnInit, OnDestroy {
-  isScrolled = false;
-  isCollapsed = true;
-  dropdownOpen = false;
 
-  isLoggedIn = false;
-  clientData: ClientData = {};
+
+  /* =====================================================
+     HEADER
+  ===================================================== */
+
+  isScrolled = false;
+
+
+  /* =====================================================
+     DROPDOWNS
+  ===================================================== */
+
+  servicesDropdownOpen = false;
 
   userDropdownOpen = false;
 
+
+  /* =====================================================
+     AUTH
+  ===================================================== */
+
+  isLoggedIn = false;
+
+  clientData: ClientData = {};
+
+
+  constructor(
+    private router: Router
+  ) { }
+
+
+  /* =====================================================
+     INIT
+  ===================================================== */
+
   ngOnInit(): void {
+
     this.syncAuthState();
-    // Actualiza si otro tab hace login/logout
-    window.addEventListener('storage', this.onStorage);
-    // Ajusta estado de navbar al entrar
-    this.onWindowScroll();
+
+    window.addEventListener(
+      "storage",
+      this.onStorage
+    );
+
+    this.updateScrollState();
+
   }
+
+
+  /* =====================================================
+     DESTROY
+  ===================================================== */
 
   ngOnDestroy(): void {
-    window.removeEventListener('storage', this.onStorage);
+
+    window.removeEventListener(
+      "storage",
+      this.onStorage
+    );
+
   }
 
-  private onStorage = (e: StorageEvent) => {
-    if (!e.key || ['token', 'role', 'clientData'].includes(e.key)) {
+
+  /* =====================================================
+     STORAGE
+  ===================================================== */
+
+  private onStorage = (
+    event: StorageEvent
+  ): void => {
+
+    if (
+      !event.key ||
+      [
+        "token",
+        "role",
+        "clientData",
+        "clientToken"
+      ].includes(event.key)
+    ) {
+
       this.syncAuthState();
+
     }
+
   };
 
-  private syncAuthState(): void {
-    // token unificado + compatibilidad con clientToken viejo
-    const token = localStorage.getItem('token') || localStorage.getItem('clientToken');
-    const role = (localStorage.getItem('role') || '').toLowerCase();
 
-    this.isLoggedIn = !!token && (role === 'client' || role === 'admin');
+  /* =====================================================
+     AUTH
+  ===================================================== */
+
+  private syncAuthState(): void {
+
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("clientToken");
+
+
+    const role =
+      (
+        localStorage.getItem("role") ||
+        ""
+      ).toLowerCase();
+
+
+    this.isLoggedIn =
+      !!token &&
+      (
+        role === "client" ||
+        role === "admin"
+      );
+
 
     try {
-      this.clientData = JSON.parse(localStorage.getItem('clientData') || '{}') || {};
+
+      this.clientData =
+        JSON.parse(
+          localStorage.getItem(
+            "clientData"
+          ) || "{}"
+        ) || {};
+
     } catch {
+
       this.clientData = {};
+
     }
+
   }
 
-  @HostListener('window:scroll', [])
+
+  /* =====================================================
+     SCROLL
+  ===================================================== */
+
+  @HostListener(
+    "window:scroll",
+    []
+  )
   onWindowScroll(): void {
-    const nav = document.getElementById('navbar-top');
-    const offset = window.pageYOffset || document.documentElement.scrollTop;
 
-    if (offset > 50) {
-      nav?.classList.add('scrolled');
-      nav?.classList.remove('navbar-transparent');
-    } else {
-      nav?.classList.remove('scrolled');
-      nav?.classList.add('navbar-transparent');
+    this.updateScrollState();
+
+  }
+
+
+  private updateScrollState(): void {
+
+    const offset =
+      window.pageYOffset ||
+      document.documentElement.scrollTop ||
+      0;
+
+
+    this.isScrolled =
+      offset > 40;
+
+  }
+
+
+  /* =====================================================
+     CLICK FUERA
+  ===================================================== */
+
+  @HostListener(
+    "document:click",
+    ["$event"]
+  )
+  onDocumentClick(
+    event: MouseEvent
+  ): void {
+
+    const target =
+      event.target as HTMLElement;
+
+
+    if (
+      !target.closest(
+        ".jl-header-dropdown"
+      )
+    ) {
+
+      this.servicesDropdownOpen = false;
+
     }
+
+
+    if (
+      !target.closest(
+        ".jl-header-user-wrapper"
+      )
+    ) {
+
+      this.userDropdownOpen = false;
+
+    }
+
   }
 
-  onCloseButtonClick(event: Event): void {
-    event.stopPropagation();
-    this.isCollapsed = true;
+
+  /* =====================================================
+     SERVICIOS
+  ===================================================== */
+
+  toggleServicesDropdown(): void {
+
+    this.servicesDropdownOpen =
+      !this.servicesDropdownOpen;
+
+
+    if (
+      this.servicesDropdownOpen
+    ) {
+
+      this.userDropdownOpen = false;
+
+    }
+
   }
 
-  openMenu(): void {
-    if (!this.isCollapsed) return;
-    this.isCollapsed = false;
+
+  /* =====================================================
+     USUARIO
+  ===================================================== */
+
+  toggleUserDropdown(): void {
+
+    this.userDropdownOpen =
+      !this.userDropdownOpen;
+
+
+    if (
+      this.userDropdownOpen
+    ) {
+
+      this.servicesDropdownOpen = false;
+
+    }
+
   }
 
-  toggleDropdown(): void {
-    this.dropdownOpen = !this.dropdownOpen;
+
+  /* =====================================================
+     CERRAR MENUS
+  ===================================================== */
+
+  closeDropdowns(): void {
+
+    this.servicesDropdownOpen = false;
+
+    this.userDropdownOpen = false;
+
   }
+
+
+  /* =====================================================
+     PROFILE TAB ACTIVA
+  ===================================================== */
+
+  isProfileTab(
+    tab: "qrs" | "tickets"
+  ): boolean {
+
+    const tree =
+      this.router.parseUrl(
+        this.router.url
+      );
+
+
+    const path =
+      tree.root.children["primary"]
+        ?.segments
+        .map(segment => segment.path)
+        .join("/") || "";
+
+
+    const currentTab =
+      tree.queryParams["tab"];
+
+
+    return (
+      path === "profile" &&
+      currentTab === tab
+    );
+
+  }
+
+
+  /* =====================================================
+     LOGOUT
+  ===================================================== */
 
   logout(): void {
 
-    localStorage.removeItem('token');
-    localStorage.removeItem('role');
-    localStorage.removeItem('clientData');
-    localStorage.removeItem('clientToken');
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "role"
+    );
+
+    localStorage.removeItem(
+      "clientData"
+    );
+
+    localStorage.removeItem(
+      "clientToken"
+    );
+
 
     this.isLoggedIn = false;
+
     this.clientData = {};
 
-    this.router.navigate(['/home']);
+
+    this.closeDropdowns();
+
+
+    this.router.navigate([
+      "/home"
+    ]);
+
   }
+
+
+  /* =====================================================
+     NOMBRE
+  ===================================================== */
 
   get firstNameOnly(): string {
-    return (this.clientData.firstName || '').split(' ')[0] || '';
+
+    return (
+      this.clientData.firstName ||
+      ""
+    )
+      .split(" ")[0] ||
+      "";
+
   }
+
 
   get lastNameOnly(): string {
-    return (this.clientData.lastName || '').split(' ')[0] || '';
+
+    return (
+      this.clientData.lastName ||
+      ""
+    )
+      .split(" ")[0] ||
+      "";
+
   }
 
-  constructor(private router: Router) { }
 }

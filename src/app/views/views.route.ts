@@ -4,6 +4,7 @@ import { USERS_ROUTES } from "@views/users/users.route";
 import { UNVALIDATED_USERS_ROUTES } from "@views/unvalidated-users/users.route";
 import { TICKET_GENERATOR_ROUTE } from "@views/ticketGenerator/ticketGenerator.route";
 import { PRODUCTS_ROUTES } from "@views/products/product.route";
+import { PRODUCTS_ROUTES_JLO } from "@views/products-jl-originals/product.route";
 import { USED_VEHICLES_ROUTES } from "@views/vehicles/vehicles.route";
 import { NEW_VEHICLES_ROUTES } from "./new-vehicles/new-vehicles.route";
 import { PLANS_ROUTES } from "@views/plans/plans.route";
@@ -33,6 +34,10 @@ export const VIEWS_ROUTES: Route[] = [
     children: PRODUCTS_ROUTES,
   },
   {
+    path: "products-jl-originals",
+    children: PRODUCTS_ROUTES_JLO,
+  },
+  {
     path: "used-vehicles",
     children: USED_VEHICLES_ROUTES,
   },
@@ -52,7 +57,7 @@ export const VIEWS_ROUTES: Route[] = [
     path: "subscribed-users",
     children: SUBSCRIBED_USERS_ROUTES,
   },
-    {
+  {
     path: "qr-validation",
     children: QR_VALIDATION_ROUTES,
   },

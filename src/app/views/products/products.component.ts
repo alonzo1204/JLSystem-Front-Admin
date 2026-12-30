@@ -52,7 +52,7 @@ export class ProductsComponent implements OnInit {
   }
 
   load(): void {
-    this.productService.getProductList().subscribe({
+    this.productService.getPublicProductList().subscribe({
       next: (d) => {
         this.products = d;
         this.applyFilter();

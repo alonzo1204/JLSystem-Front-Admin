@@ -1,121 +1,499 @@
 <div class="modal-header">
-  <h5 class="modal-title">Agregar Usuario</h5>
-  <button type="button" class="btn-close" (click)="activeModal.dismiss()" aria-label="Close"></button>
+  <div>
+    <h5 class="modal-title mb-1">
+      Agregar Transacción
+    </h5>
+
+    <small class="text-muted">
+      Registra una compra manual para el evento seleccionado.
+    </small>
+  </div>
+
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()" aria-label="Close">
+  </button>
 </div>
 
 <div class="modal-body">
-  <form>
-    <!-- Nombre Completo -->
-    <div class="mb-3">
-      <label class="form-label">Nombre Completo *</label>
-      <input type="text" class="form-control" [(ngModel)]="newUser.firstName" name="firstName"
-        [class.is-invalid]="showValidation && !newUser.firstName?.trim()" />
 
-      <div *ngIf="showValidation && !newUser.firstName?.trim()" class="invalid-feedback">
-        El nombre es obligatorio.
+  <form>
+
+    <!-- =====================================================
+         TIPO DE TRANSACCIÓN
+    ====================================================== -->
+
+    <div class="mb-4">
+
+      <label class="form-label fw-semibold mb-2">
+        Tipo de transacción *
+      </label>
+
+      <div class="row g-2">
+
+        <!-- SIN BENEFICIO -->
+        <div class="col-md-6">
+
+          <button type="button" class="transaction-mode-card" [class.active]="benefitMode === 'NONE'"
+            (click)="setBenefitMode('NONE')">
+
+            <div class="mode-icon">
+              <i class="ti ti-receipt"></i>
+            </div>
+
+            <div class="mode-content">
+              <strong>
+                Transacción normal
+              </strong>
+
+              <span>
+                Registra la compra sin duplicidad.
+              </span>
+            </div>
+
+            <div class="mode-check" *ngIf="benefitMode === 'NONE'">
+              ✓
+            </div>
+
+          </button>
+
+        </div>
+
+        <!-- CON BENEFICIO -->
+        <div class="col-md-6">
+
+          <button type="button" class="transaction-mode-card benefit" [class.active]="benefitMode === 'FORCE'"
+            (click)="setBenefitMode('FORCE')">
+
+            <div class="mode-icon">
+              🎁
+            </div>
+
+            <div class="mode-content">
+              <strong>
+                Con beneficio
+              </strong>
+
+              <span>
+                Compra + bonus por suscripción.
+              </span>
+            </div>
+
+            <div class="mode-check" *ngIf="benefitMode === 'FORCE'">
+              ✓
+            </div>
+
+          </button>
+
+        </div>
+
       </div>
+
     </div>
 
-    <!-- DNI, Email y Teléfono -->
+
+    <!-- =====================================================
+         AVISO DEL MODO
+    ====================================================== -->
+
+    <div *ngIf="benefitMode === 'NONE'" class="alert alert-light border mb-4">
+
+      <div class="d-flex align-items-start gap-2">
+
+        <div style="font-size: 20px;">
+          🧾
+        </div>
+
+        <div>
+          <strong>
+            Transacción sin beneficio
+          </strong>
+
+          <div class="small text-muted mt-1">
+            Aunque el DNI tenga una suscripción activa,
+            esta compra no generará tickets bonus.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div *ngIf="benefitMode === 'FORCE'" class="benefit-alert mb-4">
+
+      <div class="d-flex align-items-start gap-2">
+
+        <div class="benefit-alert-icon">
+          🎁
+        </div>
+
+        <div>
+
+          <strong>
+            Beneficio de suscripción
+          </strong>
+
+          <div class="small mt-1">
+            Esta compra intentará aplicar el beneficio de
+            duplicidad correspondiente al DNI.
+          </div>
+
+          <div class="small mt-2">
+            Cada compra genera su propio bonus.
+            El evento solo consume un uso de la suscripción.
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NOMBRE
+    ====================================================== -->
+
+    <div class="mb-3">
+
+      <label class="form-label">
+        Nombre Completo *
+      </label>
+
+      <input type="text" class="form-control" [(ngModel)]="newUser.firstName" name="firstName"
+        placeholder="Nombre del usuario" [class.is-invalid]="
+          showValidation &&
+          !newUser.firstName?.trim()
+        " />
+
+      <div *ngIf="
+          showValidation &&
+          !newUser.firstName?.trim()
+        " class="invalid-feedback">
+
+        El nombre es obligatorio.
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DNI - TELÉFONO - MONTO
+    ====================================================== -->
+
     <div class="row mb-3">
-      <div class="col-md-4">
-        <label class="form-label">DNI *</label>
-        <input type="text" class="form-control" [(ngModel)]="newUser.dni" name="dni"
-          [class.is-invalid]="showValidation && !newUser.dni?.trim()" />
-        <div *ngIf="showValidation && !newUser.dni?.trim()" class="invalid-feedback">
-          El DNI es obligatorio.
-        </div>
-      </div>
 
-      <div class="col-md-4" hidden>
-        <label class="form-label">Correo Electrónico *</label>
-        <input type="email" class="form-control" [(ngModel)]="newUser.email" name="email"
-          [class.is-invalid]="showValidation && !newUser.email?.trim()" />
-        <div *ngIf="showValidation && !newUser.email?.trim()" class="invalid-feedback">
-          El correo es obligatorio.
-        </div>
-      </div>
+      <!-- DNI -->
+      <div class="col-md-4">
 
-      <div class="col-md-4">
-        <label class="form-label">Teléfono *</label>
-        <input type="text" class="form-control" [(ngModel)]="newUser.phone" name="phone"
-          [class.is-invalid]="showValidation && !newUser.phone?.trim()" />
-        <div *ngIf="showValidation && !newUser.phone?.trim()" class="invalid-feedback">
-          El teléfono es obligatorio.
-        </div>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label">Monto Pagado *</label>
-        <input type="number" class="form-control" [(ngModel)]="newUser.amountPaid" name="amountPaid" [class.is-invalid]="
+        <label class="form-label">
+          DNI *
+        </label>
+
+        <input type="text" class="form-control" [(ngModel)]="newUser.dni" name="dni" placeholder="DNI"
+          [class.is-invalid]="
             showValidation &&
-            (newUser.amountPaid == null || newUser.amountPaid < 0)
+            !newUser.dni?.trim()
           " />
+
         <div *ngIf="
             showValidation &&
-            (newUser.amountPaid == null || newUser.amountPaid < 0)
+            !newUser.dni?.trim()
           " class="invalid-feedback">
-          El monto debe ser mayor a 0.
+
+          El DNI es obligatorio.
+
         </div>
+
       </div>
+
+
+      <!-- EMAIL OCULTO -->
+      <div class="col-md-4" hidden>
+
+        <label class="form-label">
+          Correo Electrónico
+        </label>
+
+        <input type="email" class="form-control" [(ngModel)]="newUser.email" name="email" />
+
+      </div>
+
+
+      <!-- TELÉFONO -->
+      <div class="col-md-4">
+
+        <label class="form-label">
+          Teléfono *
+        </label>
+
+        <input type="text" class="form-control" [(ngModel)]="newUser.phone" name="phone" placeholder="Teléfono"
+          [class.is-invalid]="
+            showValidation &&
+            !newUser.phone?.trim()
+          " />
+
+        <div *ngIf="
+            showValidation &&
+            !newUser.phone?.trim()
+          " class="invalid-feedback">
+
+          El teléfono es obligatorio.
+
+        </div>
+
+      </div>
+
+
+      <!-- MONTO -->
+      <div class="col-md-4">
+
+        <label class="form-label">
+          Monto Pagado *
+        </label>
+
+        <div class="input-group">
+
+          <span class="input-group-text">
+            S/
+          </span>
+
+          <input type="number" class="form-control" [(ngModel)]="newUser.amountPaid" name="amountPaid" min="0"
+            [class.is-invalid]="
+              showValidation &&
+              (
+                newUser.amountPaid == null ||
+                newUser.amountPaid <= 0
+              )
+            " />
+
+        </div>
+
+        <div *ngIf="
+            showValidation &&
+            (
+              newUser.amountPaid == null ||
+              newUser.amountPaid <= 0
+            )
+          " class="text-danger small mt-1">
+
+          El monto debe ser mayor a 0.
+
+        </div>
+
+      </div>
+
     </div>
 
-    <!-- Ubicación y Monto -->
-    <div class="row mb-3">
+
+    <!-- =====================================================
+         PREVISUALIZACIÓN BENEFICIO
+    ====================================================== -->
+
+    <div *ngIf="
+        benefitMode === 'FORCE' &&
+        newUser.amountPaid &&
+        newUser.amountPaid > 0
+      " class="bonus-preview mb-4">
+
+      <div class="bonus-preview-header">
+        <span>
+          🎁 Beneficio solicitado
+        </span>
+
+        <span class="bonus-badge">
+          DUPLICIDAD
+        </span>
+      </div>
+
+      <div class="bonus-preview-body">
+
+        <div>
+          La cantidad exacta de tickets bonus se calculará
+          usando el precio configurado en el evento.
+        </div>
+
+        <small>
+          El backend validará la suscripción y sus usos
+          antes de aplicar el beneficio.
+        </small>
+
+      </div>
 
     </div>
 
-    <!-- Estado y URL del Comprobante -->
+
+    <!-- =====================================================
+         ESTADO
+    ====================================================== -->
+
     <div class="row mb-3">
+
       <div class="col-md-6">
-        <label class="form-label">Estado</label>
+
+        <label class="form-label">
+          Estado
+        </label>
+
         <div class="form-check form-switch">
+
           <input class="form-check-input" type="checkbox" id="statusSwitch" [(ngModel)]="newUser.status"
             name="status" />
+
           <label class="form-check-label" for="statusSwitch">
-            {{ newUser.status ? "Activo" : "Inactivo" }}
+
+            {{
+            newUser.status
+            ? "Activo"
+            : "Inactivo"
+            }}
+
           </label>
+
         </div>
+
       </div>
+
 
       <div class="col-md-6" hidden>
-        <label class="form-label">URL del Comprobante</label>
+
+        <label class="form-label">
+          URL del Comprobante
+        </label>
+
         <input type="text" class="form-control" [(ngModel)]="newUser.paymentImage" name="paymentImage" />
+
       </div>
+
     </div>
 
-    <!-- Evento -->
+
+    <!-- =====================================================
+         EVENTO
+    ====================================================== -->
+
     <div class="mb-3">
-      <label class="form-label">Evento *</label>
-      <select class="form-select" [(ngModel)]="newUser.eventId" name="eventId"
-        [class.is-invalid]="showValidation && !newUser.eventId">
-        <option *ngFor="let e of events" [value]="e.id">{{ e.name }}</option>
+
+      <label class="form-label">
+        Evento *
+      </label>
+
+      <select class="form-select" [(ngModel)]="newUser.eventId" name="eventId" [class.is-invalid]="
+          showValidation &&
+          !newUser.eventId
+        ">
+
+        <option *ngFor="let e of events" [ngValue]="e.id">
+
+          {{ e.name }}
+
+        </option>
+
       </select>
+
+      <div *ngIf="
+          showValidation &&
+          !newUser.eventId
+        " class="invalid-feedback">
+
+        Debes seleccionar un evento.
+
+      </div>
+
     </div>
+
   </form>
+
 </div>
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">
+
+  <button type="button" class="btn btn-secondary" [disabled]="saving" (click)="activeModal.dismiss()">
+
     Cancelar
+
   </button>
-  <button type="button" class="btn btn-primary" (click)="submit()">
-    Guardar
+
+
+  <!-- NORMAL -->
+  <button *ngIf="benefitMode === 'NONE'" type="button" class="btn btn-primary" [disabled]="saving" (click)="submit()">
+
+    <span *ngIf="!saving">
+      Guardar transacción
+    </span>
+
+    <span *ngIf="saving">
+      Guardando...
+    </span>
+
   </button>
+
+
+  <!-- BENEFICIO -->
+  <button *ngIf="benefitMode === 'FORCE'" type="button" class="btn btn-success" [disabled]="saving" (click)="submit()">
+
+    <span *ngIf="!saving">
+      🎁 Guardar con beneficio
+    </span>
+
+    <span *ngIf="saving">
+      Procesando...
+    </span>
+
+  </button>
+
 </div>
 
+
+<!-- =========================================================
+     SUCCESS
+========================================================= -->
+
 <ng-template #addSuccessModal let-modal>
+
   <div class="modal-filled bg-success text-white">
+
     <div class="modal-header">
-      <h4 class="modal-title">✔ Usuario agregado</h4>
-      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
-    </div>
-    <div class="modal-body">
-      <p>El usuario fue registrado correctamente.</p>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-light" (click)="modal.dismiss()">
-        Cerrar
+
+      <h4 class="modal-title">
+        ✔ Transacción agregada
+      </h4>
+
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close">
       </button>
+
     </div>
+
+    <div class="modal-body">
+
+      <p class="mb-1">
+        La transacción fue registrada correctamente.
+      </p>
+
+      <p *ngIf="lastSubmittedBenefitMode === 'FORCE'" class="mb-0">
+
+        Se solicitó aplicar el beneficio de
+        duplicidad por suscripción.
+
+      </p>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">
+
+        Cerrar
+
+      </button>
+
+    </div>
+
   </div>
+
 </ng-template>

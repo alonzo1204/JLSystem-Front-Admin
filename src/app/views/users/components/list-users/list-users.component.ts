@@ -26,11 +26,8 @@ export class ListUsersComponent {
   ===================================================== */
 
   @Input() displayedUsers: User[] = [];
-
   @Input() users: User[] = [];
-
   @Input() busyIds: Set<number> = new Set<number>();
-
   @Input() qrEnabled = false;
 
 
@@ -39,18 +36,14 @@ export class ListUsersComponent {
   ===================================================== */
 
   @Output() viewQr = new EventEmitter<User>();
-
   @Output() edit = new EventEmitter<User>();
-
   @Output() remove = new EventEmitter<number>();
-
   @Output() toggleStatus = new EventEmitter<User>();
-
   @Output() openPhoto = new EventEmitter<string>();
 
 
   /* =====================================================
-     CAMBIAR VALIDACIÓN DEL PAGO
+     VALIDACIÓN PAGO
   ===================================================== */
 
   onToggleStatus(user: User): void {
@@ -65,18 +58,176 @@ export class ListUsersComponent {
 
 
   /* =====================================================
+   SUSCRIPCIÓN
+===================================================== */
+
+  getSubscription(user: User) {
+    return user.subscriptionSnapshot ?? null;
+  }
+
+
+  hasSubscription(user: User): boolean {
+    return !!user.subscriptionSnapshot?.id;
+  }
+
+
+  getPlanName(user: User): string {
+
+    const subscription =
+      this.getSubscription(user);
+
+    if (!subscription) {
+      return "No";
+    }
+
+    return (
+      subscription.planName ||
+      subscription.planCode ||
+      "Suscripción"
+    );
+  }
+
+
+  getDuplicationLimit(user: User): number {
+
+    return Number(
+      user.subscriptionSnapshot
+        ?.duplicationLimit ?? 0
+    );
+  }
+
+
+  getDuplicationUsed(user: User): number {
+
+    return Number(
+      user.subscriptionSnapshot
+        ?.duplicationUsed ?? 0
+    );
+  }
+
+
+  getDuplicationRemaining(user: User): number {
+
+    const subscription =
+      this.getSubscription(user);
+
+    if (!subscription) {
+      return 0;
+    }
+
+    if (
+      subscription.duplicationRemaining !== undefined &&
+      subscription.duplicationRemaining !== null
+    ) {
+
+      return Math.max(
+        0,
+        Number(
+          subscription.duplicationRemaining
+        )
+      );
+    }
+
+    const limit =
+      this.getDuplicationLimit(user);
+
+    const used =
+      this.getDuplicationUsed(user);
+
+    return Math.max(
+      0,
+      limit - used
+    );
+  }
+
+
+  usedInCurrentEvent(user: User): boolean {
+
+    return Boolean(
+      user.subscriptionSnapshot
+        ?.usedInCurrentEvent
+    );
+  }
+
+
+  canDuplicate(user: User): boolean {
+
+    const subscription =
+      this.getSubscription(user);
+
+    if (!subscription) {
+      return false;
+    }
+
+    if (
+      subscription.canDuplicate !== undefined &&
+      subscription.canDuplicate !== null
+    ) {
+
+      return Boolean(
+        subscription.canDuplicate
+      );
+    }
+
+    return (
+      this.usedInCurrentEvent(user) ||
+      this.getDuplicationRemaining(user) > 0
+    );
+  }
+
+
+  getDuplicationStatus(user: User): string {
+
+    if (!this.hasSubscription(user)) {
+      return "SIN PLAN";
+    }
+
+    if (this.usedInCurrentEvent(user)) {
+      return "USADO EN ESTE EVENTO";
+    }
+
+    if (
+      this.getDuplicationRemaining(user) <= 0
+    ) {
+      return "AGOTADA";
+    }
+
+    return "DISPONIBLE";
+  }
+
+
+  getDuplicationStatusClass(
+    user: User
+  ): string {
+
+    if (!this.hasSubscription(user)) {
+      return "badge bg-secondary";
+    }
+
+    if (this.usedInCurrentEvent(user)) {
+      return "badge bg-info";
+    }
+
+    if (
+      this.getDuplicationRemaining(user) <= 0
+    ) {
+      return "badge bg-danger";
+    }
+
+    return "badge bg-success";
+  }
+
+  /* =====================================================
      ESTADÍSTICAS
   ===================================================== */
 
-  /**
-   * Total de usuarios del evento
-   */
   get totalUsuarios(): number {
     return this.displayedUsers.length;
   }
 
 
   get totalTicketsComprados(): number {
+
     return this.displayedUsers.reduce(
       (total, user) =>
         total + Number(user.ticketsBought ?? 0),
@@ -86,6 +237,7 @@ export class ListUsersComponent {
 
 
   get totalTicketsValidados(): number {
+
     return this.displayedUsers.reduce(
       (total, user) => {
 
@@ -93,7 +245,8 @@ export class ListUsersComponent {
           return total;
         }
 
-        return total + Number(user.ticketsBought ?? 0);
+        return total +
+          Number(user.ticketsBought ?? 0);
       },
       0
     );
@@ -101,6 +254,7 @@ export class ListUsersComponent {
 
 
   get totalTicketsNoValidados(): number {
+
     return this.displayedUsers.reduce(
       (total, user) => {
 
@@ -108,7 +262,8 @@ export class ListUsersComponent {
           return total;
         }
 
-        return total + Number(user.ticketsBought ?? 0);
+        return total +
+          Number(user.ticketsBought ?? 0);
       },
       0
     );
@@ -116,6 +271,7 @@ export class ListUsersComponent {
 
 
   get totalUsuariosValidados(): number {
+
     return this.displayedUsers.filter(
       user => user.status
     ).length;
@@ -123,6 +279,7 @@ export class ListUsersComponent {
 
 
   get totalUsuariosNoValidados(): number {
+
     return this.displayedUsers.filter(
       user => !user.status
     ).length;
@@ -130,11 +287,11 @@ export class ListUsersComponent {
 
 
   get totalesCorrectos(): boolean {
+
     return (
       this.totalTicketsComprados ===
       this.totalTicketsValidados +
       this.totalTicketsNoValidados
     );
   }
-
 }

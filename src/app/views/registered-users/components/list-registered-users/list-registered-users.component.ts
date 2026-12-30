@@ -2,24 +2,24 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import { ClientWithUsersAndEvents } from '@/app/models/client.model';
 import { ClientService } from '@core/services/client.service';
-
+import { DatePipe } from '@angular/common';
 @Component({
   selector: 'app-list-registered-users',
   standalone: true,
   templateUrl: './list-registered-users.component.html',
   styleUrls: ['./list-registered-users.component.scss'],
-  imports: [NgClass, NgFor, NgIf],
+  imports: [NgClass, NgFor, NgIf, DatePipe],
 })
 export class ListRegisteredUsersComponent {
   @Input() clients: ClientWithUsersAndEvents[] = [];
 
-  @Output() edit   = new EventEmitter<ClientWithUsersAndEvents>();
+  @Output() edit = new EventEmitter<ClientWithUsersAndEvents>();
   @Output() delete = new EventEmitter<ClientWithUsersAndEvents>();
 
   /** ids que están en proceso de toggle para deshabilitar el switch */
   private togglingIds = new Set<number>();
 
-  constructor(private clientService: ClientService) {}
+  constructor(private clientService: ClientService) { }
 
   isToggling(id?: number): boolean {
     return !!id && this.togglingIds.has(id);

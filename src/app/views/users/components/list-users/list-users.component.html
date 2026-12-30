@@ -209,9 +209,10 @@
           </th>
 
           <!-- NUEVO -->
-          <th>
-            Suscripción
-          </th>
+          <th>Plan</th>
+          <th>Duplicidad</th>
+          <th>Uso</th>
+          <th>Restantes</th>
 
           <th>
             Comprobante
@@ -315,34 +316,98 @@
           </td>
 
 
-          <!-- =====================================================
-     SUSCRIPCIÓN
-====================================================== -->
+          <!-- ==============================
+     PLAN
+================================ -->
 
-          <td class="text-nowrap">
+          <td>
+            <ng-container *ngIf="hasSubscription(user); else noSubscription">
 
-            <span *ngIf="user.isSubscriptionBonus" class="badge bg-primary">
-              <i class="fas fa-gift me-1"></i>
-              Bonus x2
-            </span>
+              <span class="badge bg-primary">
+                {{ getPlanName(user) }}
+              </span>
 
-            <span *ngIf="
-      !user.isSubscriptionBonus &&
-      user.hadActiveSubscriptionAtPurchase
-    " class="badge bg-success">
-              <i class="fas fa-check-circle me-1"></i>
-              Sí
-            </span>
+            </ng-container>
 
-            <span *ngIf="
-      !user.isSubscriptionBonus &&
-      !user.hadActiveSubscriptionAtPurchase
-    " class="badge bg-secondary">
-              No
+            <ng-template #noSubscription>
+
+              <span class="badge bg-secondary">
+                No
+              </span>
+
+            </ng-template>
+          </td>
+
+
+          <!-- ==============================
+     ESTADO DUPLICIDAD
+================================ -->
+
+          <td>
+
+            <span [class]="getDuplicationStatusClass(user)">
+              {{ getDuplicationStatus(user) }}
             </span>
 
           </td>
 
+
+          <!-- ==============================
+     USADAS / LÍMITE
+================================ -->
+
+          <td>
+
+            <ng-container *ngIf="hasSubscription(user); else noDuplication">
+
+              <strong>
+                {{ getDuplicationUsed(user) }}
+              </strong>
+
+              <span class="text-muted">
+                /
+                {{ getDuplicationLimit(user) }}
+              </span>
+
+            </ng-container>
+
+            <ng-template #noDuplication>
+
+              <span class="text-muted">
+                0 / 0
+              </span>
+
+            </ng-template>
+
+          </td>
+
+
+          <!-- ==============================
+     DUPLICACIONES RESTANTES
+================================ -->
+
+          <td>
+
+            <ng-container *ngIf="hasSubscription(user); else zeroRemaining">
+
+              <span class="badge" [class.bg-success]="getDuplicationRemaining(user) > 0"
+                [class.bg-danger]="getDuplicationRemaining(user) === 0">
+
+                {{ getDuplicationRemaining(user) }}
+
+              </span>
+
+            </ng-container>
+
+            <ng-template #zeroRemaining>
+
+              <span class="badge bg-secondary">
+                0
+              </span>
+
+            </ng-template>
+
+          </td>
           <!-- =====================================================
                VER COMPROBANTE
           ====================================================== -->

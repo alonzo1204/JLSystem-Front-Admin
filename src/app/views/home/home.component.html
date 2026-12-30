@@ -289,11 +289,11 @@
     <div class="banner-container">
 
       <!-- Imagen para pantallas grandes -->
-      <img src="assets/img-webp/Flyer_1_JL_Home_horizontal.webp" alt="Banner JL"
+      <img src="assets/img-webp/Nuevo_Flyer_Home.jpeg" alt="Banner JL"
         class="banner-image d-none d-md-block" />
 
       <!-- Imagen para pantallas pequeñas -->
-      <img src="assets/img-webp/Flyer_1_JL_Home_cuadrado.webp" alt="Banner JL móvil"
+      <img src="assets/img-webp/Nuevo_Flyer_Home_cuadrado.png" alt="Banner JL móvil"
         class="banner-image d-block d-md-none" />
 
     </div>
@@ -302,19 +302,21 @@
 
 
   <!-- =====================================================
-       CARRUSEL DE EVENTOS
-  ====================================================== -->
+     CARRUSEL DE EVENTOS
+====================================================== -->
 
   <div id="eventos-carousel" class="nrc-carousel">
 
-    <div class="nrc-carousel-track" [style.transform]="'translateX(-' + currentIndex * 100 + '%)'">
+    <div class="nrc-carousel-track" [style.transform]="'translate3d(-' + currentIndex * 100 + '%, 0, 0)'">
 
       <div *ngFor="let event of events" class="nrc-carousel-item">
 
-        <div class="nrc-event-card">
+        <article class="nrc-event-card">
 
           <!-- FLYER -->
-          <img [src]="event.imageUrl" [alt]="event.name" class="nrc-flyer-img" />
+          <div class="nrc-flyer-wrapper">
+            <img [src]="event.imageUrl" [alt]="event.name" class="nrc-flyer-img" />
+          </div>
 
 
           <!-- CONTADOR -->
@@ -373,26 +375,20 @@
             </div>
 
 
-            <!-- =====================================================
-                 ACCIONES
-            ====================================================== -->
-
+            <!-- ACCIONES -->
             <div class="nrc-actions">
 
-              <!-- COMPRAR TICKET -->
               <a [routerLink]="['/register']" [queryParams]="{
-                  eventId: event.id
-                }" class="nrc-btn-ticket">
+                eventId: event.id
+              }" class="nrc-btn-ticket">
                 Adquiere tu Ticket
               </a>
 
 
-              <!-- VER MIS TICKETS -->
               <a [routerLink]="['/register']" [queryParams]="{
-                  eventId: event.id
-                }" fragment="mis-tickets" class="nrc-btn-my-tickets">
+                eventId: event.id
+              }" fragment="mis-tickets" class="nrc-btn-my-tickets">
                 <i class="fas fa-ticket-alt"></i>
-
                 Ver mis Tickets
               </a>
 
@@ -400,7 +396,7 @@
 
           </div>
 
-        </div>
+        </article>
 
       </div>
 
@@ -408,16 +404,17 @@
 
 
     <!-- CONTROLES -->
-    <button class="nrc-nav prev" (click)="prev()" aria-label="Evento anterior">
+    <button *ngIf="(events?.length ?? 0) > 1" type="button" class="nrc-nav prev" (click)="prev()"
+      aria-label="Evento anterior">
       ‹
     </button>
 
-    <button class="nrc-nav next" (click)="next()" aria-label="Evento siguiente">
+    <button *ngIf="(events?.length ?? 0) > 1" type="button" class="nrc-nav next" (click)="next()"
+      aria-label="Evento siguiente">
       ›
     </button>
 
   </div>
-
 
   <!-- =====================================================
        CARRUSEL RESPONSIVE

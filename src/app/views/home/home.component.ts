@@ -226,7 +226,7 @@ export class HomeComponent
      * en el carrusel.
      */
     const ids = [
-      39,31,29
+      45
     ];
 
 
