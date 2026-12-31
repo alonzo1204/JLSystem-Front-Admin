@@ -206,7 +206,7 @@ export class HomeContentComponent implements OnInit {
   private async uploadFrom(
     event: Event,
     limit: number,
-    folder = "home"
+    folder = "JL"
   ): Promise<string[]> {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);

@@ -1,0 +1,66 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Se abre cada archivo por su URL, pero nadie puede listar las carpetas:
+    // contienen DNI, comprobantes y entradas
+    match /public/{path=**} {
+      allow get;
+    }
+
+    // "resource == null": se puede subir, no reemplazar lo ya publicado.
+    // Subidas permitidas por carpetas específicas bajo /public
+    match /public/users/{userId}/{fileName} {
+      allow create: if resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /public/events/{fileName} {
+      allow create: if resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /public/JL/{fileName} {
+      allow create: if resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /public/used-vehicles/{fileName} {
+      allow create: if resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /public/new-vehicles/{fileName} {
+      allow create: if resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /public/products/{fileName} {
+      allow create: if resource == null && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // 👇 AQUI permitimos subcarpetas (eventCode/userId/archivo.svg|webp...)
+    match /public/entry-passes/{path=**} {
+      // Al regenerar una entrada se reemplaza su PDF
+      allow create, update: if request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*') ||
+          request.resource.contentType == 'application/pdf'
+        );
+      allow get;
+    }
+
+    // Bloquear todo lo que no esté mencionado arriba
+    match /{allOtherPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
