@@ -99,9 +99,10 @@
     z-index: -1;
     inset: 0 2px;
     background: #1a2a8f;
-    transform: skewX(-28deg) scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.25s var(--jl-ease);
+    /* Gira sobre su centro: así queda centrado detrás del texto */
+    transform: skewX(-28deg);
+    clip-path: inset(100% 0 0);
+    transition: clip-path 0.25s var(--jl-ease);
   }
 
   &:hover,
@@ -112,12 +113,12 @@
 
   &.is-active::before,
   &[aria-expanded="true"]::before {
-    transform: skewX(-28deg) scaleY(1);
+    clip-path: inset(0);
   }
 
   @media (hover: hover) {
     &:hover::before {
-      transform: skewX(-28deg) scaleY(1);
+      clip-path: inset(0);
     }
   }
 }
