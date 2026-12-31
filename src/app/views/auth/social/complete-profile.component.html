@@ -1,80 +1,79 @@
-@if (verifyEmail()) {
-  <div class="center">
-    <i class="fas fa-envelope-open-text" aria-hidden="true"></i>
-    <h1 class="auth-title">Confirma tu correo</h1>
-    <p class="auth-subtitle">
-      Te enviamos un enlace a <b>{{ account().profile.email }}</b>. Ábrelo y ya podrás entrar.
-      Si no lo ves, revisa la carpeta de spam.
-    </p>
-    <button type="button" class="btn btn-neo w-100" (click)="cancel()">Entendido</button>
-  </div>
-} @else {
-  <div class="who">
-    @if (account().profile.imageUrl; as photo) {
-      <img [src]="photo" alt="" width="64" height="64" referrerpolicy="no-referrer" />
-    } @else {
-      <span aria-hidden="true">{{ account().profile.firstName.charAt(0) || "J" }}</span>
-    }
-    <div>
-      <h1>Hola{{ account().profile.firstName ? ", " + account().profile.firstName : "" }}</h1>
-      <p>{{ account().profile.email }}</p>
-    </div>
-  </div>
-  <p class="lead">Falta un paso: ingresa tu DNI para crear tu cuenta.</p>
-
-  @if (error()) {
-    <p class="alert alert-danger py-2 px-3 mb-3" role="alert">{{ error() }}</p>
+<div class="who">
+  @if (account().profile.imageUrl; as photo) {
+    <img [src]="photo" alt="" width="64" height="64" referrerpolicy="no-referrer" />
+  } @else {
+    <span aria-hidden="true">{{ account().profile.firstName.charAt(0) || "J" }}</span>
   }
-  @if (exists()) {
-    <p class="alert alert-danger py-2 px-3 mb-3" role="alert">
-      Ese DNI o correo ya tiene una cuenta.
-      <a routerLink="/login" (click)="cancel()">Entra con tu correo y contraseña</a> o
-      <a routerLink="/forgot-password" (click)="cancel()">recupera tu contraseña</a>.
-    </p>
-  }
+  <div>
+    <h1>Hola{{ account().profile.firstName ? ", " + account().profile.firstName : "" }}</h1>
+    <p>{{ account().profile.email || "Cuenta de " + providerName() }}</p>
+  </div>
+</div>
+<p class="lead">Falta un paso: ingresa tu DNI para crear tu cuenta.</p>
 
-  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-    <app-dni-input formControlName="dni" inputId="social-dni" [invalid]="invalid('dni')">
-      {{ invalid("dni")
-        ? "Escribe los 8 dígitos de tu DNI. Sin él no podemos crear tu cuenta."
-        : "Con tu DNI identificamos tus tickets y entregamos los premios. Después no se puede cambiar." }}
-    </app-dni-input>
-
-    <div class="pair">
-      <div>
-        <label class="form-label" for="social-first">Nombre</label>
-        <div class="input-group input-group-neo">
-          <input id="social-first" class="form-control" formControlName="firstName" autocomplete="given-name"
-            [class.is-invalid]="invalid('firstName')" />
-        </div>
-        @if (invalid("firstName")) { <p class="invalid-feedback d-block">Escribe tu nombre.</p> }
-      </div>
-      <div>
-        <label class="form-label" for="social-last">Apellido</label>
-        <div class="input-group input-group-neo">
-          <input id="social-last" class="form-control" formControlName="lastName" autocomplete="family-name"
-            [class.is-invalid]="invalid('lastName')" />
-        </div>
-        @if (invalid("lastName")) { <p class="invalid-feedback d-block">Escribe tu apellido.</p> }
-      </div>
-    </div>
-
-    <div class="mb-4">
-      <label class="form-label" for="social-phone">Teléfono</label>
-      <div class="input-group input-group-neo">
-        <input id="social-phone" class="form-control" formControlName="phone" type="tel" inputmode="numeric"
-          autocomplete="tel-national" placeholder="9 dígitos" (input)="digits($event)"
-          [class.is-invalid]="invalid('phone')" />
-      </div>
-      @if (invalid("phone")) { <p class="invalid-feedback d-block">Debe tener 9 dígitos.</p> }
-    </div>
-
-    <button type="submit" class="btn btn-neo w-100" [disabled]="saving()">
-      {{ saving() ? "Creando tu cuenta…" : "Crear mi cuenta" }}
-    </button>
-  </form>
-
-  <p class="auth-foot">
-    <button type="button" class="other link-neo" [disabled]="saving()" (click)="cancel()">Elegir otra cuenta</button>
+@if (error()) {
+  <p class="alert alert-danger py-2 px-3 mb-3" role="alert">{{ error() }}</p>
+}
+@if (exists()) {
+  <p class="alert alert-danger py-2 px-3 mb-3" role="alert">
+    Ese DNI o correo ya tiene una cuenta.
+    <a routerLink="/login" (click)="cancel()">Entra con tu contraseña</a>{{ account().provider === "facebook" ? " o con Google" : "" }}, o
+    <a routerLink="/forgot-password" (click)="cancel()">recupera tu contraseña</a>.
   </p>
 }
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <app-dni-input formControlName="dni" inputId="social-dni" [invalid]="invalid('dni')">
+    {{ invalid("dni")
+      ? "Escribe los 8 dígitos de tu DNI. Sin él no podemos crear tu cuenta."
+      : "Con tu DNI identificamos tus tickets y entregamos los premios. Después no se puede cambiar." }}
+  </app-dni-input>
+
+  <div class="pair">
+    <div>
+      <label class="form-label" for="social-first">Nombre</label>
+      <div class="input-group input-group-neo">
+        <input id="social-first" class="form-control" formControlName="firstName" autocomplete="given-name"
+          [class.is-invalid]="invalid('firstName')" />
+      </div>
+      @if (invalid("firstName")) { <p class="invalid-feedback d-block">Escribe tu nombre.</p> }
+    </div>
+    <div>
+      <label class="form-label" for="social-last">Apellido</label>
+      <div class="input-group input-group-neo">
+        <input id="social-last" class="form-control" formControlName="lastName" autocomplete="family-name"
+          [class.is-invalid]="invalid('lastName')" />
+      </div>
+      @if (invalid("lastName")) { <p class="invalid-feedback d-block">Escribe tu apellido.</p> }
+    </div>
+  </div>
+
+  @if (!account().profile.email) {
+    <div class="mb-3">
+      <label class="form-label" for="social-email">Correo electrónico</label>
+      <div class="input-group input-group-neo">
+        <input id="social-email" class="form-control" formControlName="email" type="email" autocomplete="email"
+          [class.is-invalid]="invalid('email')" />
+      </div>
+      @if (invalid("email")) { <p class="invalid-feedback d-block">Escribe un correo válido.</p> }
+    </div>
+  }
+
+  <div class="mb-4">
+    <label class="form-label" for="social-phone">Teléfono</label>
+    <div class="input-group input-group-neo">
+      <input id="social-phone" class="form-control" formControlName="phone" type="tel" inputmode="numeric"
+        autocomplete="tel-national" placeholder="9 dígitos" (input)="digits($event)"
+        [class.is-invalid]="invalid('phone')" />
+    </div>
+    @if (invalid("phone")) { <p class="invalid-feedback d-block">Debe tener 9 dígitos.</p> }
+  </div>
+
+  <button type="submit" class="btn btn-neo w-100" [disabled]="saving()">
+    {{ saving() ? "Creando tu cuenta…" : "Crear mi cuenta" }}
+  </button>
+</form>
+
+<p class="auth-foot">
+  <button type="button" class="other link-neo" [disabled]="saving()" (click)="cancel()">Elegir otra cuenta</button>
+</p>

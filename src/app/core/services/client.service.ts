@@ -87,6 +87,7 @@ export class ClientService {
     data: {
       idToken: string;
       dni: string;
+      email?: string;
       firstName: string;
       lastName: string;
       phone: string;

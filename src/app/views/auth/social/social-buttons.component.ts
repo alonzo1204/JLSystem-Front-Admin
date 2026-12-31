@@ -65,9 +65,10 @@ export class SocialButtonsComponent implements OnInit {
     if (this.busy()) return;
     this.busy.set(provider);
     this.failed.emit("");
+    let idToken = "";
 
     try {
-      const idToken = await this.social.signIn(provider);
+      idToken = await this.social.signIn(provider);
       const result = await firstValueFrom(this.clients.socialLogin(provider, idToken));
       if ("needsProfile" in result) {
         this.social.pending.set({ provider, idToken, profile: result.profile });
@@ -79,9 +80,23 @@ export class SocialButtonsComponent implements OnInit {
         this.route.snapshot.queryParamMap.get("returnUrl")
       );
     } catch (error) {
+      if (error instanceof HttpErrorResponse && error.error?.code === "EMAIL_NOT_VERIFIED") {
+        this.social.unconfirmedEmail.set(this.emailIn(idToken));
+        return;
+      }
       if (!(error instanceof SocialCancelledError)) this.failed.emit(this.messageOf(error));
     } finally {
       this.busy.set(null);
+    }
+  }
+
+  /** Solo para rellenar el campo; quien valida el token es el servidor */
+  private emailIn(idToken: string): string {
+    try {
+      const payload = idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(payload)).email ?? "";
+    } catch {
+      return "";
     }
   }
 

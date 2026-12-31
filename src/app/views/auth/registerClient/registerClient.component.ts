@@ -19,12 +19,13 @@ import { Router, RouterLink } from "@angular/router";
 import { NgClass, NgIf } from "@angular/common";
 import { Subject } from "rxjs";
 import { takeUntil, finalize } from "rxjs/operators";
+import { ConfirmEmailComponent } from "../social/confirm-email.component";
 
 @Component({
   selector: "app-register-client",
   standalone: true,
   templateUrl: "./registerClient.component.html",
-  imports: [ReactiveFormsModule, NgClass, NgIf, RouterLink, DniInputComponent, SocialButtonsComponent, CompleteProfileComponent],
+  imports: [ReactiveFormsModule, NgClass, NgIf, RouterLink, DniInputComponent, SocialButtonsComponent, CompleteProfileComponent, ConfirmEmailComponent],
   styleUrls: ["./registerClient.component.scss"],
 })
 export class RegisterClientComponent implements OnInit, OnDestroy {

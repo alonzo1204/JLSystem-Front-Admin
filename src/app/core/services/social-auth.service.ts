@@ -5,7 +5,8 @@ import { environment } from "../../../environments/environments";
 export type SocialProvider = "google" | "facebook";
 
 export interface SocialProfile {
-  email: string;
+  /** Facebook puede no entregarlo: entonces se pide */
+  email: string | null;
   firstName: string;
   lastName: string;
   imageUrl: string | null;
@@ -38,6 +39,9 @@ export class SocialAuthService {
 
   /** Solo en memoria: al recargar o salir no queda nada a medias */
   readonly pending = signal<PendingSocialAccount | null>(null);
+
+  /** Correo por confirmar; "" si no se conoce y null si no hay nada pendiente */
+  readonly unconfirmedEmail = signal<string | null>(null);
 
   /** Se llama al abrir la pantalla: si el SDK carga tras el clic, el navegador bloquea la ventana */
   preload(): void {
@@ -105,7 +109,7 @@ export class SocialAuthService {
         );
       case "auth/account-exists-with-different-credential":
         return new Error(
-          "Ese correo ya entró antes con otra opción. Usa la misma de la vez pasada."
+          "Ese correo ya tiene una cuenta. Entra con tu contraseña o con la opción que usaste antes."
         );
       case "auth/network-request-failed":
         return new Error("No hay conexión. Revisa tu internet e inténtalo de nuevo.");

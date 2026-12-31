@@ -2,6 +2,8 @@
   <div class="login-card">
     @if (social.pending(); as account) {
     <app-complete-profile [account]="account" />
+    } @else if (social.unconfirmedEmail() !== null) {
+    <app-confirm-email [email]="social.unconfirmedEmail()!" />
     } @else {
     <img src="assets/img/logoJL.webp" alt="JL Pasión por las Motos" class="auth-logo" width="104" height="104" />
     <h1 class="auth-title">Bienvenido, rider</h1>

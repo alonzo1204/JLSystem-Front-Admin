@@ -13,11 +13,12 @@ import { SocialAuthService } from '@core/services/social-auth.service';
 import { NgClass, NgIf } from '@angular/common';
 import { SocialButtonsComponent } from '../social/social-buttons.component';
 import { CompleteProfileComponent } from '../social/complete-profile.component';
+import { ConfirmEmailComponent } from '../social/confirm-email.component';
 
 @Component({
   selector: 'app-login-client',
   standalone: true,
-  imports: [NgClass, FormsModule, ReactiveFormsModule, NgIf, RouterLink, SocialButtonsComponent, CompleteProfileComponent],
+  imports: [NgClass, FormsModule, ReactiveFormsModule, NgIf, RouterLink, SocialButtonsComponent, CompleteProfileComponent, ConfirmEmailComponent],
   templateUrl: './loginClient.component.html',
 })
 export class LoginClientComponent implements OnInit {

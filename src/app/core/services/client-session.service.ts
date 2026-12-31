@@ -4,6 +4,9 @@ import { WelcomeKind, WelcomeService } from "@/app/shared/welcome/welcome.servic
 
 export interface ClientSession {
   token: string;
+  /** Cuenta creada sin sesión: falta confirmar el correo */
+  needsVerification?: boolean;
+  email?: string;
   client?: { firstName?: string; [key: string]: unknown };
 }
 

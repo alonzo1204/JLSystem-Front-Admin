@@ -5,6 +5,8 @@
 >
   @if (social.pending(); as account) {
   <app-complete-profile [account]="account" />
+  } @else if (social.unconfirmedEmail() !== null) {
+  <app-confirm-email [email]="social.unconfirmedEmail()!" />
   } @else {
   <h1 class="auth-title">Crea tu cuenta</h1>
   <p class="auth-subtitle">Ten tu DNI a la mano: es obligatorio.</p>

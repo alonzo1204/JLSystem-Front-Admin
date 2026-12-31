@@ -35,10 +35,9 @@ export class CompleteProfileComponent implements OnInit, AfterViewInit {
   readonly error = signal("");
   /** El documento o el correo ya tienen cuenta */
   readonly exists = signal(false);
-  /** Cuenta creada, a la espera de confirmar el correo */
-  readonly verifyEmail = signal(false);
 
   readonly form = this.fb.nonNullable.group({
+    email: ["", [Validators.required, Validators.email]],
     dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
     firstName: ["", [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
     lastName: ["", [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
@@ -46,8 +45,8 @@ export class CompleteProfileComponent implements OnInit, AfterViewInit {
   });
 
   ngOnInit(): void {
-    const { firstName, lastName } = this.account().profile;
-    this.form.patchValue({ firstName, lastName });
+    const { email, firstName, lastName } = this.account().profile;
+    this.form.patchValue({ email: email ?? "", firstName, lastName });
   }
 
   ngAfterViewInit(): void {
@@ -83,7 +82,8 @@ export class CompleteProfileComponent implements OnInit, AfterViewInit {
       .subscribe({
         next: async (session) => {
           if (!session.token) {
-            this.verifyEmail.set(true);
+            this.social.unconfirmedEmail.set(session.email ?? this.form.controls.email.value);
+            this.social.pending.set(null);
             return;
           }
           await this.session.start(
