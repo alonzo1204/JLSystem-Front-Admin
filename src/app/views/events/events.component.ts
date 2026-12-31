@@ -1,4 +1,5 @@
 import {Component, OnInit, TemplateRef, ViewChild} from '@angular/core';
+import { apiErrorMessage } from '@core/helper/api-error';
 import { EventService } from '@core/services/event.service';
 import { Event } from '@/app/models/event.model';
 import {NgIf} from '@angular/common';
@@ -64,7 +65,7 @@ export class EventsComponent implements OnInit {
         this.loadEvents(); // Refrescar lista
       },
       error: (err) => {
-        this.errorMessage = 'Error al eliminar el evento. Intenta nuevamente.';
+        this.errorMessage = apiErrorMessage(err, 'Error al eliminar el evento. Intenta nuevamente.');
         console.error('Error al eliminar evento:', err);
       }
     });

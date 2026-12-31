@@ -91,6 +91,13 @@ export const MENU_ITEMS: MenuItemType[] = [
     icon: "ri-user-star-line",
   },
   {
+    key: "subscription-benefits",
+    label: "Beneficios de suscripciones",
+    url: "/subscription-benefits",
+    icon: "ri-gift-line",
+    roles: ["admin"],
+  },
+  {
     key: "qr-validation",
     label: "Validacion de QR",
     url: "/qr-validation",

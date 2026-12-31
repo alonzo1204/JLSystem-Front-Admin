@@ -1,5 +1,6 @@
 import {Component, OnInit, TemplateRef, ViewChild} from '@angular/core';
 import { Plan } from "@/app/models/plan.model";
+import { apiErrorCode, apiErrorMessage } from "@core/helper/api-error";
 import { PlanService } from "@core/services/plan.service";
 import {ListPlansComponent} from '@views/plans/components/list-plans/list-plans.component';
 import {AddPlansComponent} from '@views/plans/components/add-plans/add-plans.component';
@@ -20,6 +21,8 @@ export class PlansComponent implements OnInit {
   plans: Plan[] = [];
   planToDelete: Plan | null = null;
   errorMessage: string | null = null;
+  /** Tiene suscripciones: solo se puede desactivar */
+  hasSubscriptions = false;
   @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;
   private modalRef!: NgbModalRef;
 
@@ -83,6 +86,7 @@ export class PlansComponent implements OnInit {
   openDeleteConfirm(plan: Plan) {
     this.planToDelete = plan;
     this.errorMessage = null;
+    this.hasSubscriptions = false;
     this.modalRef = this.modalService.open(this.deleteConfirmModal, { centered: true });
   }
 
@@ -96,7 +100,25 @@ export class PlansComponent implements OnInit {
         this.getPlans();
       },
       error: (err) => {
-        this.errorMessage = 'Error al eliminar el plan: ' + (err.message || 'Error desconocido');
+        this.hasSubscriptions = apiErrorCode(err) === 'PLAN_HAS_SUBSCRIPTIONS';
+        this.errorMessage = apiErrorMessage(err, 'Error al eliminar el plan.');
+      }
+    });
+  }
+
+  deactivatePlan() {
+    const plan = this.planToDelete;
+    // El backend alterna el estado: solo se llama si está activo
+    if (!plan?.isActive) return;
+
+    this.planService.togglePlan(plan.id!).subscribe({
+      next: () => {
+        this.modalRef.close();
+        this.planToDelete = null;
+        this.getPlans();
+      },
+      error: (err) => {
+        this.errorMessage = apiErrorMessage(err, 'No se pudo desactivar el plan.');
       }
     });
   }

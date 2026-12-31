@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { NgForOf, NgIf } from "@angular/common";
 import { NgbModal, NgbPagination } from "@ng-bootstrap/ng-bootstrap";
 
+import { apiErrorCode, apiErrorMessage } from "@core/helper/api-error";
 import { UserService } from "@core/services/user.service";
 import { EventService } from "@core/services/event.service";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
@@ -23,6 +24,13 @@ import { environment }
 import {
   SendEntryQrPayload
 } from "@core/services/user.service";
+/** Compras que el backend nunca deja eliminar: reintentar no sirve */
+const PROTECTED_PURCHASE = new Set([
+  "PURCHASE_HAS_BONUS",
+  "SUBSCRIPTION_BONUS_PROTECTED",
+  "PURCHASE_HAS_ASSIGNED_NUMBERS",
+]);
+
 @Component({
   selector: "app-users",
   templateUrl: "./users.component.html",
@@ -47,6 +55,7 @@ export class UsersComponent implements OnInit {
   modalRef: any;
   userIdToDelete: number | null = null;
   errorMessage: string = "";
+  deleteBlocked = false;
 
   // Modal QR
   qrUrls: string[] = [];
@@ -273,6 +282,7 @@ export class UsersComponent implements OnInit {
         this.applyFilter(false);
 
         if (!user.status) return; // sólo cuando se activa
+        if (user.isSubscriptionBonus) return; // un bonus no da entrada
         if (this.qrBusy.has(user.id!)) return;
         this.qrBusy.add(user.id!);
 
@@ -439,13 +449,19 @@ export class UsersComponent implements OnInit {
           }
         } catch (err) {
           console.error("Error generando QR:", err);
-          alert("Error generando los QR del usuario.");
+          alert(apiErrorMessage(err, "Error generando los QR del usuario."));
         } finally {
           this.qrBusy.delete(user.id!);
         }
       },
       error: (err) => {
-        alert("Error al actualizar el estado del usuario.");
+        // Fila nueva: el interruptor vuelve al estado guardado
+        const idx = this.users.findIndex((u) => u.id === user.id);
+        if (idx !== -1) this.users[idx] = { ...this.users[idx] };
+        this.applyFilter(false);
+        alert(
+          apiErrorMessage(err, "Error al actualizar el estado del usuario.")
+        );
         console.error(err);
       },
     });
@@ -480,6 +496,7 @@ export class UsersComponent implements OnInit {
   openDeleteModal(userId: number): void {
     this.userIdToDelete = userId;
     this.errorMessage = "";
+    this.deleteBlocked = false;
     this.modalService.open(this.deleteModal, { centered: true });
   }
 
@@ -493,8 +510,11 @@ export class UsersComponent implements OnInit {
       },
       error: (err) => {
         console.error("Error al eliminar usuario:", err);
-        this.errorMessage =
-          "No se pudo eliminar el usuario. Intente nuevamente.";
+        this.deleteBlocked = PROTECTED_PURCHASE.has(apiErrorCode(err) ?? "");
+        this.errorMessage = apiErrorMessage(
+          err,
+          "No se pudo eliminar el usuario. Intente nuevamente."
+        );
       },
     });
   }

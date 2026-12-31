@@ -1,0 +1,156 @@
+<div class="card">
+  <div class="card-body">
+    <form class="row g-2 align-items-end" (submit)="$event.preventDefault()">
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-dni">DNI</label>
+        <input id="f-dni" name="dni" class="form-control" autocomplete="off" placeholder="Exacto"
+          [(ngModel)]="filters['dni']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-purchase">N.º de compra</label>
+        <input id="f-purchase" name="purchaseId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['purchaseId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-sub">N.º de suscripción</label>
+        <input id="f-sub" name="subscriptionId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['subscriptionId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-status">Estado</label>
+        <select id="f-status" name="benefitStatus" class="form-select"
+          [(ngModel)]="filters['benefitStatus']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of statuses; track item[0]) { <option [ngValue]="item[0]">{{ item[1].label }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-valid">Validación</label>
+        <select id="f-valid" name="validated" class="form-select"
+          [(ngModel)]="filters['validated']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todas</option>
+          <option ngValue="true">Validadas</option>
+          <option ngValue="false">Sin validar</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-review">Requiere revisión</label>
+        <select id="f-review" name="requiresReview" class="form-select"
+          [(ngModel)]="filters['requiresReview']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todas</option>
+          <option ngValue="true">Sí</option>
+          <option ngValue="false">No</option>
+        </select>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="f-reason">Motivo</label>
+        <select id="f-reason" name="reason" class="form-select"
+          [(ngModel)]="filters['reason']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of reasons; track item[0]) { <option [ngValue]="item[0]">{{ item[1] }}</option> }
+        </select>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="f-diagnosis">Diagnóstico</label>
+        <select id="f-diagnosis" name="diagnosis" class="form-select"
+          [(ngModel)]="filters['diagnosis']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of diagnoses; track item[0]) { <option [ngValue]="item[0]">{{ item[1] }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-from">Desde</label>
+        <input id="f-from" name="from" type="date" class="form-control"
+          [(ngModel)]="filters['from']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="f-to">Hasta</label>
+        <input id="f-to" name="to" type="date" class="form-control"
+          [(ngModel)]="filters['to']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-auto">
+        <button type="button" class="btn btn-light" (click)="list.clearFilters()">Limpiar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    @if (list.rows.length) {
+      <p class="text-muted">{{ list.count }} compras. El estado es una estimación: la simulación da la respuesta exacta.</p>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Compra</th><th>Cliente</th><th>Fecha</th><th>Tickets</th><th>Bonus</th><th>Estado</th>
+              <th>Suscripción</th><th>Origen</th><th>Consumo</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of list.rows; track row.purchaseId) {
+              <tr>
+                <td>#{{ row.purchaseId }}</td>
+                <td>{{ row.client.firstName }} {{ row.client.lastName }}<div class="text-muted small">{{ row.client.dni }}</div></td>
+                <td class="text-nowrap">{{ row.purchasedAt | limaDate }}</td>
+                <td>{{ row.originalTickets }}</td>
+                <td>{{ row.bonusTickets }}</td>
+                <td>
+                  <span class="badge" [class]="status(row.benefitStatus).badge" [title]="status(row.benefitStatus).help ?? ''">
+                    {{ status(row.benefitStatus).label }}
+                  </span>
+                  @if (row.blockReason) { <div class="small text-muted">{{ reason(row.blockReason) }}</div> }
+                  @if (row.diagnosis) { <div class="small text-muted">{{ diagnosis(row.diagnosis) }}</div> }
+                </td>
+                <td>{{ row.grantingSubscriptionId ? "#" + row.grantingSubscriptionId : "—" }}</td>
+                <td>{{ source(row.source) }}</td>
+                <td>{{ usage(row.usage) }}</td>
+                <td class="text-nowrap">
+                  <button type="button" class="btn btn-sm btn-light me-1" (click)="openDetail(row, detail)">Detalle</button>
+                  @if (canReprocess(row)) {
+                    <a class="btn btn-sm btn-primary" routerLink="../reprocess" [queryParams]="{ purchaseId: row.purchaseId }">Simular</a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <app-list-state [list]="list" empty="Ninguna compra coincide con los filtros." />
+  </div>
+</div>
+
+<ng-template #detail let-modal>
+  @if (selected; as row) {
+    <div class="modal-header">
+      <h5 class="modal-title">Compra #{{ row.purchaseId }}</h5>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <p>
+        <span class="badge" [class]="status(row.benefitStatus).badge">{{ status(row.benefitStatus).label }}</span>
+        {{ status(row.benefitStatus).help }}
+      </p>
+      <dl class="row">
+        <dt class="col-sm-4">Cliente</dt>
+        <dd class="col-sm-8">{{ row.client.firstName }} {{ row.client.lastName }} @if (!row.client.id) { (sin cuenta) }</dd>
+        <dt class="col-sm-4">Pago</dt><dd class="col-sm-8">{{ row.validated ? "Validado" : "Sin validar" }}</dd>
+        <dt class="col-sm-4">Motivo</dt><dd class="col-sm-8">{{ reason(row.blockReason) }}</dd>
+        <dt class="col-sm-4">Bonus concedido</dt><dd class="col-sm-8">{{ row.appliedAt | limaDate }}</dd>
+      </dl>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-sm btn-light" routerLink="/subscription-benefits/reprocess"
+          [queryParams]="{ dni: row.client.dni }" (click)="modal.close()">Simular todas las del cliente</a>
+        <a class="btn btn-sm btn-light" routerLink="/subscription-benefits/reviews"
+          [queryParams]="{ purchaseId: row.purchaseId }" (click)="modal.close()">Revisiones</a>
+        <a class="btn btn-sm btn-light" routerLink="/subscription-benefits/notifications"
+          [queryParams]="{ purchaseId: row.purchaseId }" (click)="modal.close()">Avisos</a>
+      </div>
+      <details>
+        <summary>Datos técnicos</summary>
+        <pre class="small mt-2 mb-0">{{ row | json }}</pre>
+      </details>
+    </div>
+  }
+</ng-template>

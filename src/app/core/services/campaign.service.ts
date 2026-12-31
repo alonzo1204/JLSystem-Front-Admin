@@ -1,7 +1,8 @@
 import { Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { environment } from '@environment/environments';
+import { SecurityAuthService } from "@core/services/auth.service";
 import { CampaignResponse } from "@/app/models/campaign.model";
 
 @Injectable({
@@ -12,8 +13,19 @@ export class CampaignService {
     private api = `${environment.apiUrl}/campaign`;
 
     constructor(
-        private http: HttpClient
+        private http: HttpClient,
+        private authService: SecurityAuthService
     ) { }
+
+    /** Las rutas de campaña exigen sesión de administrador */
+    private options() {
+        return {
+            headers: new HttpHeaders().set(
+                "Authorization",
+                `Bearer ${this.authService.getToken()}`
+            ),
+        };
+    }
 
     /**
      * Iniciar campaña
@@ -24,7 +36,8 @@ export class CampaignService {
             `${this.api}/start`,
             {
                 eventId
-            }
+            },
+            this.options()
         );
 
     }
@@ -35,7 +48,8 @@ export class CampaignService {
     getProgress(): Observable<CampaignResponse> {
 
         return this.http.get<CampaignResponse>(
-            `${this.api}/progress`
+            `${this.api}/progress`,
+            this.options()
         );
 
     }
@@ -47,7 +61,8 @@ export class CampaignService {
 
         return this.http.post(
             `${this.api}/pause`,
-            {}
+            {},
+            this.options()
         );
 
     }
@@ -59,7 +74,8 @@ export class CampaignService {
 
         return this.http.post(
             `${this.api}/resume`,
-            {}
+            {},
+            this.options()
         );
 
     }
@@ -71,7 +87,8 @@ export class CampaignService {
 
         return this.http.post(
             `${this.api}/cancel`,
-            {}
+            {},
+            this.options()
         );
 
     }

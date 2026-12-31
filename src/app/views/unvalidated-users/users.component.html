@@ -126,6 +126,7 @@
         Cancelar
       </button>
       <button
+        *ngIf="!deleteBlocked"
         type="button"
         class="btn btn-outline-light"
         (click)="confirmDeleteUser(modal)"

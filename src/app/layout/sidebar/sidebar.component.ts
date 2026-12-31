@@ -8,6 +8,7 @@ import {basePath} from '@common/constants'
 import {findAllParent, findMenuItem} from '@core/helper/utils'
 import {LogoBoxComponent} from '@components/logo-box.component'
 import {Store} from '@ngrx/store'
+import {SecurityAuthService} from '@core/services/auth.service'
 import {logout} from '@/store/authentication/authentication.actions'
 import {getSidebarsize} from '@/store/layout/layout-selector'
 import {changesidebarsize} from '@/store/layout/layout-action'
@@ -37,6 +38,7 @@ export class SidebarComponent {
   )
 
   store = inject(Store);
+  private auth = inject(SecurityAuthService)
 
   constructor() {
     this.router.events.forEach((event) => {
@@ -58,17 +60,7 @@ export class SidebarComponent {
   }
 
   initMenu(): void {
-    const token = localStorage.getItem('token')
-    let role = 'guest'
-
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]))
-        role = payload.role
-      } catch (e) {
-        console.error('Error leyendo token', e)
-      }
-    }
+    const role = this.auth.getRole() ?? 'guest'
 
     this.menuItems = MENU_ITEMS.filter(item => {
       return !item.roles || item.roles.includes(role)

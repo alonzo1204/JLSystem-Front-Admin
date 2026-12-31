@@ -70,6 +70,28 @@ export interface Subscription {
   client?: Client;
 }
 
+/** Cambios que admite PUT /subscriptions/:id */
+export interface SubscriptionUpdate {
+  planId?: number;
+  startAt?: string;
+  recalcEnd?: boolean;
+  status?: SubscriptionStatus;
+  autoRenew?: boolean;
+  /** Límite total; solo si el backend pidió decidirlo */
+  confirmedDuplicationLimit?: number;
+}
+
+/** Datos del 409 DUPLICATION_COMPENSATION_DECISION_REQUIRED */
+export interface CompensationDecision {
+  currentLimit: number;
+  previousPlanLimit: number;
+  newPlanLimit: number;
+  currentCompensation: number;
+  duplicationUsed: number;
+  minLimit: number;
+  maxLimit: number;
+}
+
 export interface SubscriptionListResponse {
   count: number;
   rows: Subscription[];

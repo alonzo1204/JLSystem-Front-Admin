@@ -1,0 +1,114 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <span class="text-muted small" aria-live="polite">
+    @if (updatedAt) { Actualizado: {{ updatedAt | limaDate: "HH:mm:ss" }} }
+  </span>
+  <button type="button" class="btn btn-soft-secondary" [disabled]="loading" (click)="refresh()">
+    @if (loading) { <span class="spinner-border spinner-border-sm me-1"></span> }
+    Actualizar
+  </button>
+</div>
+
+@if (error) {
+  <div class="alert alert-danger" role="alert">
+    {{ error }} @if (data) { Se muestran los últimos datos recibidos. }
+  </div>
+}
+
+@if (data && state) {
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between gap-3">
+        <div>
+          <div class="text-muted small">Evento seleccionado</div>
+          @if (data.event) {
+            <h5 class="mb-0">{{ data.event.name }}</h5>
+            <span class="text-muted">#{{ data.event.id }} · {{ data.event.eventCode }}</span>
+          } @else {
+            <h5 class="mb-0">Ninguno</h5>
+          }
+        </div>
+        <div>
+          <span class="badge fs-6" [class]="state.badge">{{ state.label }}</span>
+          <p class="mb-0 mt-1 text-muted">{{ state.help }}</p>
+        </div>
+      </div>
+      <hr />
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Automatización</dt>
+        <dd class="col-sm-9">{{ data.automation.automationEnabled ? "Habilitada" : "Deshabilitada" }}</dd>
+        <dt class="col-sm-3">Esquema</dt>
+        <dd class="col-sm-9">
+          {{ data.automation.schemaReady && data.automation.adminSchemaReady !== false ? "Preparado" : "No preparado" }}
+        </dd>
+        <dt class="col-sm-3">Conceden beneficios automáticos</dt>
+        <dd class="col-sm-9 mb-0">{{ data.automation.operational ? "Sí" : "No" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  @for (group of groups; track group.title) {
+    <h5 class="mt-4">{{ group.title }}</h5>
+    <div class="row g-3">
+      @for (metric of group.metrics; track metric.label) {
+        <div class="col-6 col-lg-4 col-xxl-2">
+          <div class="card h-100 mb-0" [class.border-warning]="metric.attention && metric.value > 0">
+            <div class="card-body">
+              <div class="fs-3 fw-semibold">{{ metric.value }}</div>
+              @if (metric.link) {
+                <a [routerLink]="metric.link" [queryParams]="metric.query">{{ metric.label }}</a>
+              } @else {
+                <span class="text-muted">{{ metric.label }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @empty {
+    @if (!data.event) {
+      <div class="card">
+        <div class="card-body text-center py-5">
+          <p class="text-muted">No hay un evento seleccionado, así que todavía no hay datos que mostrar.</p>
+          <a class="btn btn-primary" routerLink="../event">Elegir evento</a>
+        </div>
+      </div>
+    }
+  }
+
+  @if (diagnoses.length) {
+    <div class="card mt-4">
+      <div class="card-header"><h5 class="card-title mb-0">Por qué faltan bonus</h5></div>
+      <ul class="list-group list-group-flush">
+        @for (item of diagnoses; track item.label) {
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ item.label }}</span><strong>{{ item.count }}</strong>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (data.blockReasons.length) {
+    <div class="card mt-4">
+      <div class="card-header"><h5 class="card-title mb-0">Motivos sin bonus</h5></div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Motivo</th><th>Estado</th><th class="text-end">Compras</th></tr></thead>
+          <tbody>
+            @for (item of data.blockReasons; track item.status + item.reason) {
+              <tr>
+                <td>{{ reason(item.reason) }}</td>
+                <td><span class="badge" [class]="purchaseStatus(item.status).badge">{{ purchaseStatus(item.status).label }}</span></td>
+                <td class="text-end">{{ item.count }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+} @else if (loading) {
+  <div class="text-center text-muted py-5">
+    <span class="spinner-border spinner-border-sm me-2"></span>Cargando…
+  </div>
+}

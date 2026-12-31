@@ -97,6 +97,17 @@
       <label class="form-check-label" for="qrEnabled">Generacion de QR</label>
     </div>
 
+    <!-- Modalidad solo QR -->
+    <div class="form-check form-switch mt-2">
+      <input class="form-check-input" type="checkbox" id="qrOnly" name="qrOnly" aria-describedby="qrOnly-help"
+        [(ngModel)]="newEvent.qrOnly" />
+      <label class="form-check-label" for="qrOnly">Evento solo QR (sin sorteo)</label>
+      <div id="qrOnly-help" class="form-text">
+        No asigna números de sorteo ni concede bonus de suscripción. Es distinto de «Generacion de QR», que solo emite
+        entradas y admite sorteo.
+      </div>
+    </div>
+
     <div class="row mb-3 mt-3">
       <div class="col-md-12">
         <label class="form-label">

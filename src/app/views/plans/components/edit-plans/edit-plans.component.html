@@ -4,6 +4,9 @@
 </div>
 
 <div class="modal-body">
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+  </div>
   <form (ngSubmit)="updatePlan()" novalidate>
     <!-- Código y Nombre -->
     <div class="row mb-3">

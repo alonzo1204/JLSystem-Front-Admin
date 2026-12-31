@@ -1,0 +1,115 @@
+@if (current && !current.automationEnabled) {
+  <div class="alert alert-warning">La automatización está deshabilitada: las tareas en cola esperan sin ejecutarse.</div>
+}
+@if (notice) { <div class="alert alert-success" role="status">{{ notice }}</div> }
+@if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
+@if (blockedByReviews; as task) {
+  <div class="alert alert-warning" role="alert">
+    La tarea #{{ task.id }} tiene revisiones abiertas. Resuélvelas antes de reintentarla.
+    @if (task.client) {
+      <a routerLink="../reviews" [queryParams]="{ status: 'OPEN', dni: task.client.dni }">Ver revisiones</a>
+    }
+  </div>
+}
+
+<div class="card">
+  <div class="card-body">
+    <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault()">
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="t-status">Estado</label>
+        <select id="t-status" name="status" class="form-select" [(ngModel)]="filters['status']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of statuses; track item[0]) { <option [ngValue]="item[0]">{{ item[1].label }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="t-dni">DNI</label>
+        <input id="t-dni" name="dni" class="form-control" autocomplete="off" placeholder="Exacto"
+          [(ngModel)]="filters['dni']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="t-sub">N.º de suscripción</label>
+        <input id="t-sub" name="subscriptionId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['subscriptionId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="t-event">N.º de evento</label>
+        <input id="t-event" name="eventId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['eventId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-auto"><button type="button" class="btn btn-light" (click)="list.clearFilters()">Limpiar</button></div>
+      <div class="col-auto"><button type="button" class="btn btn-soft-secondary" (click)="list.reload()">Actualizar</button></div>
+    </form>
+
+    @if (list.rows.length) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Tarea</th><th>Suscripción</th><th>Cliente</th><th>Evento</th><th>Estado</th><th>Intentos</th>
+              <th>Próxima ejecución</th><th>Evaluadas / aplicadas / fallidas</th><th>Último error</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (task of list.rows; track task.id) {
+              <tr>
+                <td>#{{ task.id }}</td>
+                <td>#{{ task.subscriptionId }}</td>
+                <td>
+                  @if (task.client; as client) { {{ client.firstName }} {{ client.lastName }}<div class="text-muted small">{{ client.dni }}</div> }
+                  @else { — }
+                </td>
+                <td>{{ task.eventId ? "#" + task.eventId : "—" }}</td>
+                <td>
+                  <span class="badge" [class]="status(task.status).badge">{{ status(task.status).label }}</span>
+                  @if (task.outcome) { <div class="small text-muted">{{ reason(task.outcome) }}</div> }
+                </td>
+                <td>{{ task.attempts }}</td>
+                <td class="text-nowrap">{{ task.status === "PENDING" ? (task.runAt | limaDate) : "—" }}</td>
+                <td>{{ task.evaluated ?? "—" }} / {{ task.applied ?? "—" }} / {{ task.failed ?? "—" }}</td>
+                <td class="text-break" style="max-width: 260px">{{ task.lastError || "—" }}</td>
+                <td class="text-nowrap">
+                  <button type="button" class="btn btn-sm btn-light me-1" (click)="openDetail(task, detailModal)">Detalle</button>
+                  @if (canRetry(task)) {
+                    <button type="button" class="btn btn-sm btn-primary" (click)="retry(task)">Reintentar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <app-list-state [list]="list" empty="No hay tareas con estos filtros." />
+  </div>
+</div>
+
+<ng-template #detailModal let-modal>
+  @if (detail; as task) {
+    <div class="modal-header">
+      <h5 class="modal-title">Tarea #{{ task.id }}</h5>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <dl class="row">
+        <dt class="col-sm-4">Origen</dt><dd class="col-sm-8">{{ source(task.source) }}</dd>
+        <dt class="col-sm-4">Suscripción efectiva desde</dt><dd class="col-sm-8">{{ task.effectiveAt | limaDate }}</dd>
+        <dt class="col-sm-4">Terminó</dt><dd class="col-sm-8">{{ task.finishedAt | limaDate }}</dd>
+        <dt class="col-sm-4">Reintento autorizado</dt>
+        <dd class="col-sm-8">
+          @if (task.authorizedAt) { {{ task.authorizedAt | limaDate }}, evento #{{ task.authorizedEventId }} } @else { No }
+        </dd>
+        <dt class="col-sm-4">Último error</dt><dd class="col-sm-8 text-break">{{ task.lastError || "—" }}</dd>
+      </dl>
+      @if (task.client) {
+        <a class="btn btn-sm btn-light mb-3" routerLink="/subscription-benefits/reviews"
+          [queryParams]="{ status: 'OPEN', dni: task.client.dni }" (click)="modal.close()">Revisiones abiertas del cliente</a>
+      }
+      <details>
+        <summary>Resultados por compra ({{ task.results.length }})</summary>
+        <pre class="small mt-2">{{ task.results | json }}</pre>
+      </details>
+      <app-audit-list [audits]="task.audits" />
+    </div>
+  }
+</ng-template>

@@ -51,8 +51,13 @@
         class="form-control"
         [(ngModel)]="editClient.dni"
         name="dni"
+        readonly
+        aria-describedby="dni-help"
         [class.is-invalid]="showValidation && !editClient.dni"
       />
+      <div id="dni-help" class="form-text">
+        El DNI vincula al cliente con sus compras y no se puede cambiar.
+      </div>
       <div class="invalid-feedback">El DNI es obligatorio.</div>
     </div>
 

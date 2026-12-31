@@ -1,14 +1,15 @@
 import {Component, EventEmitter, Input, Output, OnInit, ViewChild, TemplateRef} from '@angular/core';
+import { apiErrorMessage } from '@core/helper/api-error';
 import { PlanService } from '@core/services/plan.service';
 import {NgbActiveModal, NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import { FormsModule } from '@angular/forms';
-import { NgClass } from '@angular/common';
+import { NgClass, NgIf } from '@angular/common';
 import { Plan } from '@/app/models/plan.model';
 
 @Component({
   selector: 'app-edit-plans',
   templateUrl: './edit-plans.component.html',
-  imports: [FormsModule, NgClass],
+  imports: [FormsModule, NgClass, NgIf],
   styleUrls: ['./edit-plans.component.scss'],
 })
 export class EditPlansComponent implements OnInit {
@@ -28,6 +29,7 @@ export class EditPlansComponent implements OnInit {
 
   showValidation = false;
   isLoading = false;
+  errorMessage: string | null = null;
 
   constructor(private planService: PlanService, public activeModal: NgbActiveModal, private modalService: NgbModal) {}
 
@@ -58,6 +60,7 @@ export class EditPlansComponent implements OnInit {
     }
 
     this.isLoading = true;
+    this.errorMessage = null;
 
     this.planService.updatePlan(this.plan.id!, this.editPlan).subscribe({
       next: () => {
@@ -75,7 +78,7 @@ export class EditPlansComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        console.error('Error al actualizar plan:', err);
+        this.errorMessage = apiErrorMessage(err, 'Error al actualizar el plan.');
       },
     });
   }

@@ -2,6 +2,8 @@ import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import {NgbModal, NgbModalRef, NgbPagination} from '@ng-bootstrap/ng-bootstrap';
 
+import { ActivatedRoute } from '@angular/router';
+import { apiErrorCode, apiErrorMessage } from '@core/helper/api-error';
 import { ClientService } from '@core/services/client.service';
 import { ClientWithUsersAndEvents } from '@/app/models/client.model';
 
@@ -28,6 +30,10 @@ export class RegisteredUsersComponent implements OnInit {
   clientsPaginated: ClientWithUsersAndEvents[] = [];
   clientToDelete: ClientWithUsersAndEvents | null = null;
   errorMessage: string | null = null;
+  /** Tiene historial: solo se puede desactivar */
+  hasHistory = false;
+  deactivationReason = '';
+  processing = false;
 
   searchTerm: string = '';
 
@@ -40,10 +46,12 @@ export class RegisteredUsersComponent implements OnInit {
 
   constructor(
     private clientService: ClientService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit() {
+    this.searchTerm = this.route.snapshot.queryParamMap.get('q') ?? '';
     this.loadClients();
   }
 
@@ -73,20 +81,45 @@ export class RegisteredUsersComponent implements OnInit {
   openDelete(client: ClientWithUsersAndEvents) {
     this.clientToDelete = client;
     this.errorMessage = null;
+    this.hasHistory = false;
+    this.deactivationReason = '';
     this.modalRef = this.modalService.open(this.deleteConfirmModal, { centered: true });
   }
 
   confirmDelete() {
-    if (!this.clientToDelete) return;
+    if (!this.clientToDelete || this.processing) return;
 
+    this.processing = true;
     this.clientService.deleteClient(this.clientToDelete.id!).subscribe({
       next: () => {
+        this.processing = false;
         this.modalRef.close();
         this.loadClients();
       },
       error: (err) => {
-        this.errorMessage = 'Error al eliminar el usuario.';
+        this.processing = false;
+        this.hasHistory = apiErrorCode(err) === 'CLIENT_HAS_HISTORY';
+        this.errorMessage = apiErrorMessage(err, 'Error al eliminar el usuario.');
         console.error('Delete error:', err);
+      },
+    });
+  }
+
+  deactivateClient() {
+    const client = this.clientToDelete;
+    const reason = this.deactivationReason.trim();
+    if (!client || !reason || this.processing) return;
+
+    this.processing = true;
+    this.clientService.deactivateAccount(client.id, { reason }, 'admin').subscribe({
+      next: () => {
+        this.processing = false;
+        this.modalRef.close();
+        this.loadClients();
+      },
+      error: (err) => {
+        this.processing = false;
+        this.errorMessage = apiErrorMessage(err, 'No se pudo desactivar la cuenta.');
       },
     });
   }

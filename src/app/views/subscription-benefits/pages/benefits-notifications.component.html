@@ -1,0 +1,54 @@
+@if (notice) { <div class="alert alert-success" role="status">{{ notice }}</div> }
+@if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
+
+<div class="card">
+  <div class="card-body">
+    <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault()">
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="n-status">Estado</label>
+        <select id="n-status" name="status" class="form-select" [(ngModel)]="filters['status']" (ngModelChange)="list.filterChanged()">
+          <option [ngValue]="null">Todos</option>
+          @for (item of statuses; track item[0]) { <option [ngValue]="item[0]">{{ item[1].label }}</option> }
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="n-purchase">N.º de compra</label>
+        <input id="n-purchase" name="purchaseId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['purchaseId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label" for="n-client">N.º de cliente</label>
+        <input id="n-client" name="clientId" class="form-control" inputmode="numeric" autocomplete="off"
+          [(ngModel)]="filters['clientId']" (ngModelChange)="list.filterChanged()" />
+      </div>
+      <div class="col-auto"><button type="button" class="btn btn-light" (click)="list.clearFilters()">Limpiar</button></div>
+      <div class="col-auto"><button type="button" class="btn btn-soft-secondary" (click)="list.reload()">Actualizar</button></div>
+    </form>
+
+    @if (list.rows.length) {
+      <p class="text-muted">Hay un aviso por bonus. Los de un mismo cliente y evento salen en un solo correo.</p>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Aviso</th><th>Compra</th><th>Cliente</th><th>Estado</th><th>Intentos</th><th>Enviado</th><th>Último error</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (row of list.rows; track row.id) {
+              <tr>
+                <td>#{{ row.id }}</td>
+                <td><a routerLink="../purchases" [queryParams]="{ purchaseId: row.purchaseId }">#{{ row.purchaseId }}</a></td>
+                <td>#{{ row.clientId }}</td>
+                <td><span class="badge" [class]="status(row.status).badge" [title]="status(row.status).help ?? ''">{{ status(row.status).label }}</span></td>
+                <td>{{ row.attempts }}</td>
+                <td class="text-nowrap">{{ row.sentAt | limaDate }}</td>
+                <td class="text-break" style="max-width: 300px">{{ lastError(row) }}</td>
+                <td>
+                  @if (canRetry(row)) { <button type="button" class="btn btn-sm btn-primary" (click)="retry(row)">Reenviar</button> }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <app-list-state [list]="list" empty="No hay avisos con estos filtros." />
+  </div>
+</div>

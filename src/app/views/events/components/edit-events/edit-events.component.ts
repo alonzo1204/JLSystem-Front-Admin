@@ -12,6 +12,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 
+import { apiErrorMessage } from "@core/helper/api-error";
 import { EventService } from "@core/services/event.service";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
 import { Event as EventModel } from "@/app/models/event.model";
@@ -38,6 +39,10 @@ export class EditEventComponent implements OnChanges {
   showValidation = false;
   isSaving = false;
   errorMessage: string | null = null;
+
+  /** null mientras no se conoce: el listado no lo incluye */
+  qrOnly: boolean | null = null;
+  private savedQrOnly: boolean | null = null;
 
   // Vista previa de nueva imagen
   uploadedFile: {
@@ -73,6 +78,36 @@ export class EditEventComponent implements OnChanges {
     ) {
       this.selectedEvent.qrEnabled = false;
     }
+    if (changes["selectedEvent"] && this.selectedEvent?.id) {
+      this.loadModality(this.selectedEvent.id);
+    }
+  }
+
+  private loadModality(id: number): void {
+    this.qrOnly = this.savedQrOnly = null;
+    this.eventService.getEventById(id).subscribe({
+      next: (event) => {
+        if (this.selectedEvent.id !== id) return;
+        this.qrOnly = this.savedQrOnly = event.qrOnly === true;
+      },
+      error: (err) => {
+        this.errorMessage = apiErrorMessage(
+          err,
+          "No se pudo consultar si el evento es solo QR. Esa opción no se podrá cambiar."
+        );
+      },
+    });
+  }
+
+  get modalityChanged(): boolean {
+    return this.qrOnly !== this.savedQrOnly;
+  }
+
+  get hasRaffleNumbers(): boolean {
+    return (
+      !!this.selectedEvent.ticketsGenerated ||
+      Number(this.selectedEvent.raffleCurrentCapacity) > 0
+    );
   }
 
   get canAutoEnroll(): boolean {
@@ -146,6 +181,7 @@ export class EditEventComponent implements OnChanges {
         ? (this.selectedEvent.autoEnrollAnchor as any)
         : "event_start",
       qrEnabled: !!this.selectedEvent.qrEnabled, // 👈 incluir siempre el boolean
+      ...(this.modalityChanged && { qrOnly: !!this.qrOnly }),
     };
 
     this.isSaving = true;
@@ -166,9 +202,10 @@ export class EditEventComponent implements OnChanges {
       },
       error: (err) => {
         this.isSaving = false;
-        this.errorMessage =
-          err?.error?.message ||
-          "Error al actualizar el evento. Intente nuevamente.";
+        this.errorMessage = apiErrorMessage(
+          err,
+          "Error al actualizar el evento. Intente nuevamente."
+        );
         console.error("Error al actualizar evento:", err);
       },
     });
