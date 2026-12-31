@@ -459,7 +459,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
       .changePassword(this.clientId, body)
       .pipe(finalize(() => this.changing.set(false)))
       .subscribe({
-        next: () => {
+        next: (res) => {
+          // El cambio cierra las sesiones abiertas; esta sigue con el token nuevo
+          if (res?.token) localStorage.setItem("token", res.token);
           this.pwdSaved.set(true);
           setTimeout(() => this.pwdSaved.set(false), 2500);
           this.pwdForm.reset();
@@ -940,6 +942,22 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
   }
 
+
+  /** Compras de sorteos vigentes que todavía no tienen números. */
+  get awaitingNumbers(): PurchaseRow[] {
+    const shown = new Set(this.myRaffleTickets().map((x) => x.event.id));
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+    return this.parts.filter((p) => {
+      const id = p.event.id;
+      if (!id || shown.has(id) || String(p.event.endDate ?? "").slice(0, 10) < today) return false;
+      shown.add(id);
+      return true;
+    });
+  }
+
+  isEventConfirmed(eventId?: number): boolean {
+    return this.parts.some((p) => p.event.id === eventId && p.status);
+  }
 
   // Botones PDF
   onOpenMyTicketPdf(code: string) {

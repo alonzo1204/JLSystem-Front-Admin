@@ -320,13 +320,27 @@
         <div class="jlp-skeleton" *ngIf="ticketLoading()" role="status" aria-label="Cargando"></div>
         <p class="jlp-alert" role="alert" *ngIf="ticketError()">{{ ticketError() }}</p>
 
-        <div class="jlp-empty" *ngIf="!ticketLoading() && !ticketError() && !myRaffleTickets().length">
+        <div class="jlp-empty" *ngIf="!ticketLoading() && !ticketError() && !loadingParts() && !myRaffleTickets().length && !awaitingNumbers.length">
           <h3>Aún no tienes tickets</h3>
           <p>Participa en un sorteo y verás tus números aquí.</p>
           <a routerLink="/allevents" class="jlp-btn jlp-btn-main">Ver sorteos</a>
         </div>
 
         <ng-container *ngIf="!ticketLoading()">
+          <article class="jlp-item" *ngFor="let p of awaitingNumbers">
+            <div class="jlp-item-row">
+              <img *ngIf="p.event.imageUrl" class="jlp-thumb" [src]="p.event.imageUrl" alt="" loading="lazy" />
+              <div class="jlp-item-main">
+                <h3>{{ p.event.name || "Compra" }}</h3>
+                <p>{{ isEventConfirmed(p.event.id)
+                  ? "Tu pago está confirmado. Si el evento tiene sorteo, tus números aparecerán aquí."
+                  : "Estamos validando tu pago. Tus números aparecerán aquí cuando se asignen." }}</p>
+              </div>
+              <span class="jlp-chip" [ngClass]="isEventConfirmed(p.event.id) ? 'is-ok' : 'is-warn'">
+                {{ isEventConfirmed(p.event.id) ? "Confirmado" : "En revisión" }}
+              </span>
+            </div>
+          </article>
           <article class="jlp-item" *ngFor="let item of myRaffleTickets()">
             <div class="jlp-item-row">
               <img *ngIf="item.event.imageUrl; else noFlyer" class="jlp-thumb" [src]="item.event.imageUrl" alt=""

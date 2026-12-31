@@ -14,7 +14,6 @@ import { ClientGuard } from "./guards/client.guard";
 // Públicas
 import { HomeComponent } from "@views/home/home.component";
 import { AllEventsComponent } from "@views/allevents/allevents.component";
-import { CodeByDniComponent } from "@views/codebydni/codebydni.component";
 import { RegisterComponent } from "@views/register/register.component";
 import { SoatComponent } from "@views/soat/soat.component";
 import { QuestionsComponent } from "@views/questions/questions.component";
@@ -45,7 +44,8 @@ export const routes: Routes = [
   { path: "home", component: HomeComponent },
   { path: "allevents", component: AllEventsComponent },
   { path: "allplans", component: AllPlansComponent },
-  { path: "verifycode", component: CodeByDniComponent },
+  // Antigua consulta por DNI: ahora cada cliente ve los suyos con sesión
+  { path: "verifycode", redirectTo: () => "/profile?tab=tickets" },
   { path: "soat", component: SoatComponent },
   { path: "questions", component: QuestionsComponent },
   { path: "product", component: ProductComponent },

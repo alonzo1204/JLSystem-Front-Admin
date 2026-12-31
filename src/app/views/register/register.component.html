@@ -484,87 +484,7 @@
 
 
 
-  <section id="mis-tickets"
-    class="dni-hero d-flex flex-column justify-content-center align-items-center text-center py-5">
-    <h1 class="dni-title display-5 fw-bold text-light mb-4 animate-fade">
-      ¡Consulta tu Tickets Aquí!
-    </h1>
-
-    <div class="dni-form-container text-white p-4 rounded-4 shadow-lg">
-
-      <form [formGroup]="dniForm" (ngSubmit)="onSubmitDni()" class="w-100">
-        <!-- Tipo de documento -->
-        <div class="mb-3 text-center">
-          <label class="form-label d-block mb-2">Tipo de documento</label>
-
-          <div class="d-flex justify-content-center gap-4 align-items-center">
-            <div class="form-check d-flex align-items-center gap-0">
-              <input class="form-check-input" type="radio" id="searchDni" name="searchDocumentType"
-                [checked]="searchDocumentType === 'DNI'" (change)="onSearchDocumentTypeChange('DNI')" />
-              <label class="form-check-label mb-0 mr-5" for="searchDni">
-                DNI
-              </label>
-            </div>
-
-            <div class="form-check d-flex align-items-center gap-0">
-              <input class="form-check-input" type="radio" id="searchCe" name="searchDocumentType"
-                [checked]="searchDocumentType === 'CE'" (change)="onSearchDocumentTypeChange('CE')" />
-              <label class="form-check-label mb-0" for="searchCe">
-                Carné de Extranjería
-              </label>
-            </div>
-          </div>
-        </div>
-
-
-        <!-- Input documento -->
-        <div class="mb-3 d-flex justify-content-center">
-          <div style="width: 100%; max-width: 520px">
-            <input type="text" class="form-control dni-input text-center" [disabled]="!searchDocumentType"
-              [placeholder]="
-              searchDocumentType === 'DNI'
-                ? 'Ingrese su DNI (8 dígitos)'
-                : 'Ingrese su CE (8 a 12 dígitos)'
-            " formControlName="dni" inputmode="numeric" autocomplete="off" (input)="onSearchDocumentInput($event)" />
-
-            <div class="invalid-feedback d-block text-center" *ngIf="showValidation && !isDocumentValid()">
-              {{
-              documentType === 'DNI'
-              ? 'El DNI debe tener exactamente 8 dígitos'
-              : 'El CE debe tener entre 8 y 12 dígitos'
-              }}
-            </div>
-          </div>
-        </div>
-
-        <!-- Botón -->
-        <div class="d-flex justify-content-center">
-          <div style="width: 100%; max-width: 520px">
-            <button class="btn dni-btn btn-lg w-100" type="submit" [disabled]="loadingDni || dniForm.invalid">
-              {{ loadingDni ? 'Buscando...' : 'Buscar Código' }}
-            </button>
-          </div>
-        </div>
-
-      </form>
-
-
-
-      <div class="text-center mt-3">
-        <span *ngIf="resultMessage" class="dni-result-message d-block mb-3"
-          [ngClass]="{ 'text-success': codeFound, 'text-danger': !codeFound }">
-          {{ resultMessage }}
-        </span>
-
-        <div *ngIf="codeFound" class="d-flex flex-wrap justify-content-center gap-2">
-          <span *ngFor="let ticket of codeFound.split(',')" class="badge fs-6 px-3 py-2"
-            style="background-color: #f26100; color: white">
-            {{ ticket.trim() }}
-          </span>
-        </div>
-      </div>
-    </div>
-  </section>
+  <app-my-tickets-cta></app-my-tickets-cta>
 </div>
 
 <!-- Modal de éxito (overlay local, sin Bootstrap) -->
@@ -575,7 +495,7 @@
     <p class="jl-msg">
       Gracias por participar en eventos JL. Tu pago será <strong>validado</strong> por el
       equipo de JL. Te avisaremos y podrás ver tus tickets en
-      <strong>“Tus Transacciones” el mismo día del sorteo.</strong>
+      <strong>“Mi perfil → Tickets” el mismo día del sorteo.</strong>
     </p>
 
     <div class="jl-actions">
