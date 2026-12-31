@@ -6,17 +6,9 @@ import {
 import { CommonModule } from "@angular/common";
 import { EventService } from "@core/services/event.service";
 import { RouterLink } from "@angular/router";
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from "@angular/forms";
-import { catchError, throwError } from "rxjs";
-import { UserService } from "@core/services/user.service";
-import { RaffleNumberService } from "@core/services/raffleNumber.service";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
+import { MyTicketsCtaComponent } from "@/app/shared/my-tickets-cta/my-tickets-cta.component";
 import { SubscriptionService } from "@core/services/subscription.service";
 import { ClientService } from "@core/services/client.service";
 
@@ -29,7 +21,7 @@ import { ClientService } from "@core/services/client.service";
   imports: [
     CommonModule,
     RouterLink,
-    ReactiveFormsModule,
+    MyTicketsCtaComponent,
     FooterComponent,
     HeaderComponent,
   ],
@@ -57,74 +49,16 @@ export class AllEventsComponent implements OnInit {
 
   // IDs a ocultar SOLO en UI
   private readonly EXCLUDED_IDS = new Set<number>([41]);
-  searchDocumentType: "DNI" | "CE" | null = null;
-  showValidation = false;
-  dniForm: FormGroup;
-  resultMessage = "";
-  codeFound: string | null = null;
-  loading = false;
 
   loadingEvents = false;
   selectedImage: string | null = null;
 
   constructor(
     private eventService: EventService,
-    public fb: FormBuilder,
-    private userService: UserService,
-    private raffleService: RaffleNumberService,
     private subscriptionService: SubscriptionService,
     private clientService: ClientService
   ) {
-    this.dniForm = this.fb.group({
-      eventId: ["", Validators.required],
-      dni: [{ value: "", disabled: true }, Validators.required],
-    });
-    
   }
-  onSearchDocumentTypeChange(type: "DNI" | "CE") {
-    this.searchDocumentType = type;
-    this.showValidation = false;
-  
-    const dniControl = this.dniForm.get("dni");
-  
-    dniControl?.reset();
-    dniControl?.enable();
-  }
-  
-
-  onSearchDocumentInput(event: Event) {
-    const input = event.target as HTMLInputElement;
-    let cleanValue = input.value.replace(/[^0-9]/g, "");
-  
-    if (this.searchDocumentType === "DNI") {
-      cleanValue = cleanValue.slice(0, 8);
-    }
-  
-    if (this.searchDocumentType === "CE") {
-      cleanValue = cleanValue.slice(0, 12);
-    }
-  
-    this.dniForm.get("dni")?.setValue(cleanValue, { emitEvent: false });
-  }
-  
-  
-  isDocumentValid(): boolean {
-    const value: string = this.dniForm.get("dni")?.value || "";
-  
-    if (!this.searchDocumentType) return false;
-  
-    if (this.searchDocumentType === "DNI") {
-      return /^\d{8}$/.test(value);
-    }
-  
-    if (this.searchDocumentType === "CE") {
-      return /^\d{8,12}$/.test(value);
-    }
-  
-    return false;
-  }
-  
-
   ngOnInit(): void {
     this.loadingEvents = true;
 
@@ -202,50 +136,6 @@ export class AllEventsComponent implements OnInit {
   /** Oculta SOLO en pantalla los IDs excluidos (sin tocar allEvents) */
   private hideExcludedIds(events: any[]) {
     return (events || []).filter((ev) => !this.EXCLUDED_IDS.has(ev.id));
-  }
-
-  // ====== DNI Form ======
-  onSubmit(): void {
-    this.showValidation = true;
-
-    if (this.dniForm.invalid || !this.isDocumentValid()) return;
-
-    this.resultMessage = "";
-    this.codeFound = null;
-    this.loading = true;
-
-    const { dni, eventId } = this.dniForm.value;
-
-    this.raffleService
-      .getTicketsByDni(dni, eventId)
-      .pipe(
-        catchError((err) => {
-          this.loading = false;
-          if (err.status === 404) {
-            this.resultMessage = "Usuario no registrado en el evento.";
-          } else if (err.status === 403) {
-            this.resultMessage =
-          "Gracias por registrarte, tu pago está siendo validado.";
-          } else {
-            this.resultMessage = "Ocurrió un error al consultar tus tickets.";
-          }
-          return throwError(() => err);
-        })
-      )
-      .subscribe((res) => {
-        this.loading = false;
-        if (res.total === 0) {
-          this.resultMessage =
-            res.message ||
-          "Gracias por registrarte, tu pago está siendo validado.";
-          this.codeFound = null;
-        } else {
-          this.resultMessage = `Tienes ${res.total} ticket(s): ${res.tickets.join(
-            ", "
-          )}`;
-          this.codeFound = res.tickets.join(", ");
-        }
-      });
   }
 
   // Modal de imágenes (sin cambios)

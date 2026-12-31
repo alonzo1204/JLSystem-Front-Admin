@@ -99,16 +99,6 @@ export class UserService {
     );
   }
 
-  // ✅ Obtener código por DNI (público)
-  getCodeByDni(dni: string): Observable<{ code: string }> {
-    return this.http.get<{ code: string }>(`${this.apiUrl}/code/${dni}`).pipe(
-      catchError(err => {
-        console.error('Error al obtener código por DNI:', err);
-        return throwError(() => err);
-      })
-    );
-  }
-
   // ✅ Obtener usuarios por código de evento (admin)
   getUsersByEventCode(eventCode: string): Observable<User[]> {
     return this.http.get<User[]>(`${this.apiUrl}/event/code/${eventCode}`, {

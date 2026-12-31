@@ -28,14 +28,6 @@ export interface RaffleNumbersResponse {
   numbers: RaffleNumber[];
 }
 
-export interface RaffleNumbersByDniResponse {
-  total: number;
-  dni: string;
-  eventId: number | null;
-  tickets: string[];
-  message?: string; // ✅ <-- Agregado
-}
-
 export interface GroupedTickets {
   dni: string;
   name: string;

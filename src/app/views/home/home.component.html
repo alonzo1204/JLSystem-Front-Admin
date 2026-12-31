@@ -390,9 +390,7 @@
               </a>
 
 
-              <a [routerLink]="['/register']" [queryParams]="{
-                eventId: event.id
-              }" fragment="mis-tickets" class="nrc-btn-my-tickets">
+              <a routerLink="/profile" [queryParams]="{ tab: 'tickets' }" class="nrc-btn-my-tickets">
                 <i class="fas fa-ticket-alt"></i>
                 Ver mis Tickets
               </a>

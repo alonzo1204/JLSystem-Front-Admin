@@ -6,7 +6,6 @@ import { SecurityAuthService } from "./auth.service";
 import {
   GenerateRaffleNumbersRequest,
   GenerateRaffleNumbersResponse,
-  RaffleNumbersByDniResponse,
   RaffleNumbersResponse,
 } from "@/app/models/raffleNumber.model";
 
@@ -78,27 +77,5 @@ export class RaffleNumberService {
       link.click();
       link.remove();
     });
-  }
-
-  getTicketsByDni(
-    dni: string,
-    eventId?: number
-  ): Observable<RaffleNumbersByDniResponse> {
-    let params = new HttpParams().set("dni", dni);
-    if (eventId) {
-      params = params.set("eventId", eventId.toString());
-    }
-
-    return this.http
-      .get<RaffleNumbersByDniResponse>(`${this.apiUrl}/by-dni`, {
-        headers: this.getHeaders(),
-        params,
-      })
-      .pipe(
-        catchError((error) => {
-          console.error("Error al obtener tickets por DNI:", error);
-          return throwError(() => error);
-        })
-      );
   }
 }

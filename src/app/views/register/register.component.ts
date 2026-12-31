@@ -16,14 +16,12 @@ import { User } from "@/app/models/user.model";
 
 import { EventService } from "@core/services/event.service";
 import { UserService } from "@core/services/user.service";
-import { RaffleNumberService } from "@core/services/raffleNumber.service";
 
 import { ActivatedRoute, Router } from "@angular/router";
 
 import {
   catchError,
   map,
-  throwError,
   of,
   forkJoin,
 } from "rxjs";
@@ -31,11 +29,7 @@ import {
 import { Location as NgLocation } from "@angular/common";
 
 import {
-  FormBuilder,
-  FormGroup,
-  Validators,
   FormsModule,
-  ReactiveFormsModule,
 } from "@angular/forms";
 
 import {
@@ -47,6 +41,7 @@ import { FirebaseStorageService } from "@core/services/firebase-storage.service"
 
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
+import { MyTicketsCtaComponent } from "@/app/shared/my-tickets-cta/my-tickets-cta.component";
 
 import {
   UbigeoService,
@@ -62,11 +57,11 @@ import {
   standalone: true,
   imports: [
     FormsModule,
-    ReactiveFormsModule,
     NgIf,
     CommonModule,
     FooterComponent,
     HeaderComponent,
+    MyTicketsCtaComponent,
   ],
 })
 export class RegisterComponent
@@ -252,24 +247,6 @@ export class RegisterComponent
 
 
   /* ======================================================
-     BÚSQUEDA DNI / CE
-  ====================================================== */
-
-  dniForm!: FormGroup;
-
-  searchDocumentType:
-    | "DNI"
-    | "CE"
-    | null = null;
-
-  loadingDni = false;
-
-  resultMessage = "";
-
-  codeFound: string | null = null;
-
-
-  /* ======================================================
      OUTPUTS
   ====================================================== */
 
@@ -288,10 +265,8 @@ export class RegisterComponent
   ====================================================== */
 
   constructor(
-    private fb: FormBuilder,
     private eventService: EventService,
     private userService: UserService,
-    private raffleService: RaffleNumberService,
     private route: ActivatedRoute,
     private firebaseStorage: FirebaseStorageService,
     private router: Router,
@@ -399,146 +374,6 @@ export class RegisterComponent
     return this.documentType === "DNI"
       ? /^\d{8}$/.test(value)
       : /^\d{8,12}$/.test(value);
-  }
-
-
-  /* ======================================================
-     BÚSQUEDA – DOCUMENTO
-  ====================================================== */
-
-  onSearchDocumentTypeChange(
-    type: "DNI" | "CE"
-  ): void {
-
-    this.searchDocumentType =
-      type;
-
-    const ctrl =
-      this.dniForm.get("dni");
-
-    ctrl?.reset();
-
-    ctrl?.enable();
-
-    ctrl?.setValidators([
-      Validators.required,
-      Validators.pattern(
-        type === "DNI"
-          ? /^\d{8}$/
-          : /^\d{8,12}$/
-      ),
-    ]);
-
-    ctrl?.updateValueAndValidity();
-  }
-
-
-  onSearchDocumentInput(
-    event: Event
-  ): void {
-
-    if (
-      !this.searchDocumentType
-    ) {
-      return;
-    }
-
-    const input =
-      event.target as HTMLInputElement;
-
-    const cleanValue =
-      this.sanitizeDocumentValue(
-        input.value,
-        this.searchDocumentType
-      );
-
-    input.value =
-      cleanValue;
-
-    this.dniForm
-      .get("dni")
-      ?.setValue(
-        cleanValue,
-        {
-          emitEvent: false,
-        }
-      );
-  }
-
-
-  onSubmitDni(): void {
-
-    if (
-      this.dniForm.invalid ||
-      !this.searchDocumentType
-    ) {
-      return;
-    }
-
-    this.loadingDni = true;
-
-    this.resultMessage = "";
-
-    this.codeFound = null;
-
-    const dni =
-      this.dniForm.value.dni;
-
-    const eventId =
-      this.user.eventId;
-
-
-    this.raffleService
-      .getTicketsByDni(
-        dni,
-        eventId
-      )
-      .pipe(
-        catchError(
-          (err) => {
-
-            this.loadingDni =
-              false;
-
-            this.resultMessage =
-              err.status === 404
-                ? "Usuario no registrado en este evento."
-                : "Ocurrió un error al consultar el código.";
-
-            return throwError(
-              () => err
-            );
-          }
-        )
-      )
-      .subscribe(
-        (res) => {
-
-          this.loadingDni =
-            false;
-
-          if (
-            res.total === 0
-          ) {
-
-            this.resultMessage =
-              res.message ||
-              "Gracias por registrarte, tu pago está siendo validado. La generación de tus Tickets se realizará el día del sorteo.";
-
-            this.codeFound =
-              null;
-
-          } else {
-
-            this.resultMessage =
-              `Tienes ${res.total} ticket(s):`;
-
-            this.codeFound =
-              res.tickets.join(", ");
-          }
-
-        }
-      );
   }
 
 
@@ -823,18 +658,6 @@ export class RegisterComponent
   ====================================================== */
 
   ngOnInit(): void {
-
-    this.dniForm =
-      this.fb.group({
-        dni: [
-          {
-            value: "",
-            disabled: true,
-          },
-          Validators.required,
-        ],
-      });
-
 
     this.user.location =
       "Lima";
