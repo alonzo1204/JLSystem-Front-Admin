@@ -14,4 +14,17 @@ import {CookiesModalComponent} from '@/app/shared/footer/modals/cookies-modal/co
 })
 export class FooterComponent {
   readonly year = new Date().getFullYear();
+
+  readonly groups = [
+    { id: 'explora', title: 'Explora' },
+    { id: 'legal', title: 'Legal' },
+    { id: 'ayuda', title: 'Ayuda' },
+  ];
+
+  /** Solo cuenta en celular, donde los enlaces se despliegan */
+  openGroup: string | null = null;
+
+  toggle(id: string): void {
+    this.openGroup = this.openGroup === id ? null : id;
+  }
 }

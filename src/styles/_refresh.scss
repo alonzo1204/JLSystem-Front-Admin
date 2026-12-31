@@ -63,8 +63,7 @@ app-footer button:focus-visible,
     .jlo-product-card,
     .product-section .card,
     .dni-form-container,
-    .terms-document .terms-section,
-    .jl-footer__col {
+    .terms-document .terms-section {
       animation: jl-rise linear backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
@@ -307,8 +306,7 @@ app-footer button:focus-visible,
 }
 
 /* ---------- Franja de redes ---------- */
-.custom-footer,
-.jl-footer {
+.custom-footer {
   font-family: "Poppins", sans-serif;
 }
 
@@ -808,126 +806,6 @@ app-footer button:focus-visible,
     max-width: 100%;
     height: auto;
   }
-}
-
-/* ---------- Footer ---------- */
-.jl-footer {
-  position: relative;
-  color: var(--jl-dim);
-  background: radial-gradient(60% 120% at 0% 100%, rgba(20, 32, 107, 0.4), transparent 70%),
-    radial-gradient(60% 120% at 100% 100%, rgba(122, 0, 0, 0.4), transparent 70%), #060607;
-  border-top: 1px solid var(--jl-line);
-  padding: 56px 0 28px;
-  font-size: 0.93rem;
-
-  a,
-  button {
-    display: inline-block;
-    padding: 5px 0;
-    border: 0;
-    background: none;
-    color: #dfe0e6;
-    text-align: left;
-    text-decoration: none;
-    transition: color 0.2s ease;
-
-    &:hover {
-      color: #ff5a5f;
-    }
-  }
-
-  h3 {
-    margin: 0 0 12px;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #fff;
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  p {
-    margin: 0 0 8px;
-  }
-}
-
-.jl-footer__grid {
-  display: grid;
-  gap: 36px 48px;
-  grid-template-columns: 1.5fr 1fr 1fr 1.4fr;
-
-  @media (max-width: 991.98px) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  @media (max-width: 575.98px) {
-    gap: 32px 20px;
-
-    >:first-child,
-    >:last-child {
-      grid-column: 1 / -1;
-    }
-  }
-}
-
-.jl-footer__logo {
-  width: 150px;
-  height: auto;
-  margin-bottom: 14px;
-}
-
-.jl-footer__socials {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-
-  a {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    transition: background 0.2s ease;
-
-    &:hover {
-      background: var(--jl-r);
-      color: #fff;
-    }
-  }
-}
-
-.jl-footer .jl-footer__whatsapp {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
-  padding: 11px 20px;
-  border-radius: 999px;
-  background: var(--jl-r);
-  color: #fff;
-  font-weight: 600;
-
-  &:hover {
-    background: #a30309;
-    color: #fff;
-  }
-}
-
-.jl-footer__legal {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--jl-line);
-  font-size: 0.85rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

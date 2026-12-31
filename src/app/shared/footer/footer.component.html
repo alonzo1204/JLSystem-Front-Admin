@@ -1,68 +1,75 @@
 <footer class="jl-footer">
-  <div class="container">
-    <div class="jl-footer__grid">
-      <div class="jl-footer__col">
-        <img src="assets/img/logoJL.webp" alt="JL Pasión por las Motos" class="jl-footer__logo" width="150" height="150" loading="lazy" />
-        <p>Sorteos, equipamiento y servicios para motociclistas.</p>
 
-        <div class="jl-footer__socials">
-          <a href="https://www.tiktok.com/@jloficial1.0" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i
-              class="fab fa-tiktok"></i></a>
-          <a href="https://www.instagram.com/jl_vz28/" target="_blank" rel="noopener noreferrer"
-            aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-          <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank" rel="noopener noreferrer"
-            aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-          <a href="https://www.youtube.com/@jl_vz28" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i
-              class="fab fa-youtube"></i></a>
-        </div>
-      </div>
+  <div class="jl-footer-top">
+    <a class="jl-footer-flag" routerLink="/home" aria-label="JL Pasión Por Las Motos, ir al inicio">
+      <img src="assets/img-webp/logoJL-header.webp" alt="" loading="lazy" />
+    </a>
+    <p>Sorteos, equipamiento y servicios para motociclistas.</p>
+    <ng-container *ngTemplateOutlet="socials"></ng-container>
+    <a class="jl-footer-go" href="https://wa.me/51920582911?text=Hola,%20necesito%20ayuda%20JL" target="_blank"
+      rel="noopener noreferrer">
+      <i class="fab fa-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp
+    </a>
+  </div>
 
-      <nav class="jl-footer__col" aria-label="Secciones">
-        <h3>Explora</h3>
-        <ul>
+  <div class="jl-footer-cols">
+    <section *ngFor="let group of groups" [class.is-open]="openGroup === group.id">
+      <!-- PC: título. Celular: botón que despliega los enlaces -->
+      <h3>{{ group.title }}</h3>
+      <button type="button" class="jl-footer-toggle" (click)="toggle(group.id)"
+        [attr.aria-expanded]="openGroup === group.id" [attr.aria-controls]="'jl-footer-' + group.id">
+        {{ group.title }}
+      </button>
+
+      <ul [id]="'jl-footer-' + group.id" [ngSwitch]="group.id">
+        <ng-container *ngSwitchCase="'explora'">
           <li><a routerLink="/allevents">Sorteos</a></li>
           <li><a routerLink="/jl-originals">JL Originals</a></li>
           <li><a routerLink="/new-motorcycles">Motos nuevas</a></li>
           <li><a routerLink="/used-motorcycles">Motos seminuevas</a></li>
           <li><a routerLink="/soat">SOAT y seguros</a></li>
           <li><a routerLink="/allplans">Suscripciones</a></li>
-        </ul>
-      </nav>
-
-      <div class="jl-footer__col">
-        <h3>Legal</h3>
-        <ul>
+        </ng-container>
+        <ng-container *ngSwitchCase="'legal'">
           <li><a routerLink="/terms-and-conditions">Términos y condiciones</a></li>
           <li><button type="button" data-bs-toggle="modal" data-bs-target="#privacyModal">Política de privacidad</button></li>
           <li><button type="button" data-bs-toggle="modal" data-bs-target="#rulesModal">Reglamento</button></li>
           <li><button type="button" data-bs-toggle="modal" data-bs-target="#cookiesModal">Cookies</button></li>
-          <li>
-            <a href="mailto:brath_surf21&#64;hotmail.com?subject=Libro%20de%20Reclamaciones">Libro de Reclamaciones</a>
-          </li>
-        </ul>
-      </div>
-
-      <div class="jl-footer__col">
-        <h3>¿Necesitas ayuda?</h3>
-        <p>Lunes a viernes de 9 a.&nbsp;m. a 6 p.&nbsp;m.<br />Sábados de 9 a.&nbsp;m. a 2 p.&nbsp;m.</p>
-        <a class="jl-footer__whatsapp" href="https://wa.me/51920582911?text=Hola,%20necesito%20ayuda%20JL"
-          target="_blank" rel="noopener noreferrer">
-          <i class="fab fa-whatsapp"></i> Escríbenos por WhatsApp
-        </a>
-        <ul>
+          <li><a href="mailto:brath_surf21&#64;hotmail.com?subject=Libro%20de%20Reclamaciones">Libro de Reclamaciones</a></li>
+        </ng-container>
+        <ng-container *ngSwitchCase="'ayuda'">
           <li><a href="https://t.me/+5IhtaSBp--w2YTIx" target="_blank" rel="noopener noreferrer">Telegram</a></li>
           <li><a href="mailto:brath_surf21&#64;hotmail.com">brath_surf21&#64;hotmail.com</a></li>
           <li><a routerLink="/questions">Preguntas frecuentes</a></li>
-        </ul>
-      </div>
-    </div>
+        </ng-container>
+      </ul>
+    </section>
 
-    <div class="jl-footer__legal">
-      <span>© {{ year }} JL Pasión por las Motos</span>
-      <span>JL Motors Company, RUC 20608175718</span>
-    </div>
+    <section class="jl-footer-hours">
+      <h3>Horario</h3>
+      <p>Lunes a viernes de 9 a.&nbsp;m. a 6 p.&nbsp;m.<br />Sábados de 9 a.&nbsp;m. a 2 p.&nbsp;m.</p>
+      <ng-container *ngTemplateOutlet="socials"></ng-container>
+    </section>
+  </div>
+
+  <div class="jl-footer-end">
+    <span>© {{ year }} JL Pasión por las Motos</span>
+    <span>JL Motors Company, RUC 20608175718</span>
   </div>
 </footer>
+
+<ng-template #socials>
+  <div class="jl-footer-socials">
+    <a href="https://www.tiktok.com/@jloficial1.0" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i
+        class="fab fa-tiktok"></i></a>
+    <a href="https://www.instagram.com/jl_vz28/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i
+        class="fab fa-instagram"></i></a>
+    <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank" rel="noopener noreferrer"
+      aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://www.youtube.com/@jl_vz28" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i
+        class="fab fa-youtube"></i></a>
+  </div>
+</ng-template>
 
 <app-privacy-modal></app-privacy-modal>
 <app-rules-modal></app-rules-modal>
