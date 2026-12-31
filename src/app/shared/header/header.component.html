@@ -2,8 +2,8 @@
 
   <div class="jl-header-row">
 
-    <a class="jl-header-brand" routerLink="/home" aria-label="JL Pasión Por Las Motos, ir al inicio">
-      <img src="assets/img/logoJL.webp" alt="" />
+    <a class="jl-header-flag" routerLink="/home" aria-label="JL Pasión Por Las Motos, ir al inicio">
+      <img src="assets/img-webp/logoJL-header.webp" alt="" />
     </a>
 
     <!-- NAVEGACIÓN DESKTOP -->
@@ -24,60 +24,64 @@
           <a routerLink="/product" (click)="closeDropdowns()">Productos tecnológicos</a>
           <a routerLink="/new-motorcycles" (click)="closeDropdowns()">Motos nuevas</a>
           <a routerLink="/used-motorcycles" (click)="closeDropdowns()">Motos seminuevas</a>
+          <a routerLink="/questions" (click)="closeDropdowns()">Preguntas frecuentes</a>
         </div>
       </div>
 
       <a class="jl-header-link" routerLink="/soat" routerLinkActive="is-active">SOAT</a>
-      <a class="jl-header-link" routerLink="/questions" routerLinkActive="is-active">Preguntas</a>
-    </div>
-
-    <!-- ZONA DERECHA -->
-    <div class="jl-header-right">
-      <a class="jl-header-link jl-header-own" routerLink="/profile" [queryParams]="{ tab: 'qrs' }"
+      <a class="jl-header-link" routerLink="/profile" [queryParams]="{ tab: 'qrs' }"
         [class.is-active]="isProfileTab('qrs')">Mis entradas</a>
-      <a class="jl-header-link jl-header-own" routerLink="/profile" [queryParams]="{ tab: 'tickets' }"
+      <a class="jl-header-link" routerLink="/profile" [queryParams]="{ tab: 'tickets' }"
         [class.is-active]="isProfileTab('tickets')">Mis tickets</a>
-
-      <div *ngIf="isLoggedIn; else guest" class="jl-header-user">
-        <button type="button" class="jl-header-user-button" (click)="toggleUserDropdown()"
-          [attr.aria-expanded]="userDropdownOpen" aria-label="Abrir menú de usuario">
-          <span class="jl-header-initial" aria-hidden="true">{{ firstNameOnly.charAt(0) || "J" }}</span>
-          <span class="jl-header-user-name">{{ firstNameOnly }}</span>
-          <i class="fas fa-chevron-down" aria-hidden="true"></i>
-        </button>
-
-        <div class="jl-header-menu jl-header-menu-right" *ngIf="userDropdownOpen">
-          <strong>{{ firstNameOnly }} {{ lastNameOnly }}</strong>
-          <a routerLink="/profile" (click)="closeDropdowns()">Mi perfil</a>
-          <a routerLink="/profile" [queryParams]="{ tab: 'qrs' }" (click)="closeDropdowns()">Mis entradas</a>
-          <a routerLink="/profile" [queryParams]="{ tab: 'tickets' }" (click)="closeDropdowns()">Mis tickets</a>
-          <button type="button" class="jl-header-logout" (click)="logout()">Cerrar sesión</button>
-        </div>
-      </div>
-
-      <ng-template #guest>
-        <a routerLink="/signup" class="jl-header-register">Regístrate</a>
-        <a routerLink="/login" class="jl-header-login">Iniciar sesión</a>
-      </ng-template>
     </div>
 
+    <!-- CUENTA -->
+    <div *ngIf="isLoggedIn; else guest" class="jl-header-user">
+      <button type="button" class="jl-header-go" (click)="toggleUserDropdown()"
+        [attr.aria-expanded]="userDropdownOpen" aria-label="Abrir menú de usuario">
+        <span class="jl-header-user-name">{{ firstNameOnly || "Mi cuenta" }}</span>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </button>
+
+      <div class="jl-header-menu jl-header-menu-right" *ngIf="userDropdownOpen">
+        <strong>{{ firstNameOnly }} {{ lastNameOnly }}</strong>
+        <a routerLink="/profile" (click)="closeDropdowns()">Mi perfil</a>
+        <a routerLink="/profile" [queryParams]="{ tab: 'qrs' }" (click)="closeDropdowns()">Mis entradas</a>
+        <a routerLink="/profile" [queryParams]="{ tab: 'tickets' }" (click)="closeDropdowns()">Mis tickets</a>
+        <button type="button" class="jl-header-logout" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <ng-template #guest>
+      <a routerLink="/signup" class="jl-header-link jl-header-register">Regístrate</a>
+      <a routerLink="/login" class="jl-header-go">Iniciar sesión</a>
+    </ng-template>
+
+    <button type="button" class="jl-header-burger" (click)="mobileMenuOpen = !mobileMenuOpen"
+      [attr.aria-expanded]="mobileMenuOpen" aria-controls="jl-header-panel"
+      [attr.aria-label]="mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 
-  <!-- NAVEGACIÓN MÓVIL: siempre visible, sin hamburguesa -->
+  <!-- CELULAR: accesos principales siempre a la vista -->
   <div class="jl-header-tabs">
-    <a class="jl-header-link" routerLink="/home" routerLinkActive="is-active"
-      [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-    <a class="jl-header-link" routerLink="/allevents" routerLinkActive="is-active">Sorteos</a>
-    <a class="jl-header-link" routerLink="/profile" [queryParams]="{ tab: 'qrs' }"
-      [class.is-active]="isProfileTab('qrs')">Mis entradas</a>
-    <a class="jl-header-link" routerLink="/profile" [queryParams]="{ tab: 'tickets' }"
-      [class.is-active]="isProfileTab('tickets')">Mis tickets</a>
-    <a class="jl-header-link" routerLink="/jl-originals" routerLinkActive="is-active">JL Originals</a>
-    <a class="jl-header-link" routerLink="/product" routerLinkActive="is-active">Productos</a>
-    <a class="jl-header-link" routerLink="/new-motorcycles" routerLinkActive="is-active">Motos nuevas</a>
-    <a class="jl-header-link" routerLink="/used-motorcycles" routerLinkActive="is-active">Seminuevas</a>
-    <a class="jl-header-link" routerLink="/soat" routerLinkActive="is-active">SOAT</a>
-    <a class="jl-header-link" routerLink="/questions" routerLinkActive="is-active">Preguntas</a>
+    <a routerLink="/home" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"><span>Inicio</span></a>
+    <a routerLink="/allevents" routerLinkActive="is-active"><span>Sorteos</span></a>
+    <a routerLink="/jl-originals" routerLinkActive="is-active"><span>Tienda</span></a>
+    <a routerLink="/profile" [queryParams]="{ tab: 'qrs' }" [class.is-active]="isProfileTab('qrs')"><span>Entradas</span></a>
+  </div>
+
+  <!-- CELULAR: el resto de secciones -->
+  <div id="jl-header-panel" class="jl-header-panel" *ngIf="mobileMenuOpen" (click)="mobileMenuOpen = false">
+    <a routerLink="/profile" [queryParams]="{ tab: 'tickets' }">Mis tickets</a>
+    <a routerLink="/product">Productos tecnológicos</a>
+    <a routerLink="/new-motorcycles">Motos nuevas</a>
+    <a routerLink="/used-motorcycles">Motos seminuevas</a>
+    <a routerLink="/soat">SOAT</a>
+    <a routerLink="/allplans">Suscripciones</a>
+    <a routerLink="/questions">Preguntas frecuentes</a>
+    <a *ngIf="!isLoggedIn" routerLink="/signup">Regístrate</a>
   </div>
 
 </nav>

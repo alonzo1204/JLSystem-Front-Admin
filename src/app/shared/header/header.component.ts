@@ -60,6 +60,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   userDropdownOpen = false;
 
+  mobileMenuOpen = false;
+
 
   /* =====================================================
      AUTH
@@ -207,6 +209,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
 
+  @HostListener("document:keydown.escape")
+  onEscape(): void {
+    this.closeDropdowns();
+    this.mobileMenuOpen = false;
+  }
+
+
   /* =====================================================
      CLICK FUERA
   ===================================================== */
@@ -307,7 +316,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ===================================================== */
 
   isServicePage(): boolean {
-    return /^\/(product|new-motorcycles|used-motorcycles)(?![\w-])/.test(
+    return /^\/(product|new-motorcycles|used-motorcycles|questions)(?![\w-])/.test(
       this.router.url
     );
   }

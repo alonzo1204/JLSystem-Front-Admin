@@ -14,13 +14,13 @@
   --jl-line: rgba(255, 255, 255, 0.1);
   --jl-radius: 16px;
   /* Alto del header fijo; en celular incluye la fila de pestañas */
-  --jl-head-h: 90px;
+  --jl-head-h: 94px;
   --jl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 1100px) {
   :root {
-    --jl-head-h: 60px;
+    --jl-head-h: 64px;
   }
 }
 
