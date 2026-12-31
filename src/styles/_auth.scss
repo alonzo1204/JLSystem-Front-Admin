@@ -196,6 +196,53 @@
   }
 }
 
+/* Acceso de clientes: a juego con el header */
+.auth-split:not(.is-admin) {
+  --au: #d00a11;
+  --au-2: #96050a;
+
+  .login-card,
+  .auth-card {
+    border-radius: 14px;
+  }
+
+  .auth-title {
+    font-style: italic;
+  }
+
+  .btn-neo {
+    border-radius: 10px !important;
+
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+      background: linear-gradient(135deg, var(--au), var(--au-2)) !important;
+    }
+  }
+
+  .jl-btn {
+    background: var(--au) !important;
+  }
+
+  /* Campos sin icono a la izquierda */
+  .input-group-neo .form-control:first-child {
+    padding-left: 14px !important;
+  }
+
+  .alert-danger {
+    border-color: rgba(255, 107, 111, 0.5);
+    background: rgba(208, 10, 17, 0.2);
+    color: #ffc4c6;
+  }
+
+  .link-neo {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 /* ---------- Cambio de pantalla (View Transitions) ---------- */
 @keyframes jl-vt-out {
   to {
@@ -221,6 +268,18 @@
 /* Sin mezcla: los fundidos sobre fondo negro no deben aclararse */
 ::view-transition-image-pair(root) {
   isolation: auto;
+}
+
+::view-transition-group(jl-welcome) {
+  z-index: 20;
+}
+
+::view-transition-old(jl-welcome) {
+  display: none;
+}
+
+::view-transition-new(jl-welcome) {
+  animation: none;
 }
 
 ::view-transition-group(jl-header) {

@@ -3,8 +3,11 @@
   [class.overlay-open]="showSuccessModal"
   aria-label="Formulario de registro"
 >
-<h1 class="auth-title">Crea tu cuenta</h1>
-  <p class="auth-subtitle">Es rápido y gratis.</p>
+  @if (social.pending(); as account) {
+  <app-complete-profile [account]="account" />
+  } @else {
+  <h1 class="auth-title">Crea tu cuenta</h1>
+  <p class="auth-subtitle">Ten tu DNI a la mano: es obligatorio.</p>
 
   <!-- Mensajes superiores opcionales -->
   <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
@@ -14,6 +17,8 @@
     {{ successMessage }}
   </p>
 
+  <app-social-buttons separator="o regístrate con tu correo" (failed)="errorMessage = $event" />
+
   <!-- FORM -->
   <form
     [formGroup]="registerForm"
@@ -21,6 +26,10 @@
     class="text-start"
     novalidate
   >
+    <app-dni-input formControlName="dni" [invalid]="submitted && f.dni.invalid">
+      {{ dniMessage }}
+    </app-dni-input>
+
     <!-- Nombre -->
     <div class="mb-3">
       <label class="form-label" for="firstName">Nombre</label>
@@ -123,32 +132,6 @@
       </div>
     </div>
 
-    <!-- DNI -->
-    <div class="mb-3">
-      <label class="form-label" for="dni">DNI</label>
-      <div class="input-group input-group-neo">
-        <span class="input-group-text"><i class="fas fa-id-card"></i></span>
-        <input
-          id="dni"
-          formControlName="dni"
-          type="tel"
-          inputmode="numeric"
-          maxlength="8"
-          class="form-control"
-          placeholder="Ingresa tu DNI o CE"
-          autocomplete="off"
-          (input)="onDigitsOnly('dni', 8)"
-          [ngClass]="{ 'is-invalid': submitted && f.dni.invalid }"
-          [attr.aria-invalid]="submitted && f.dni.invalid"
-        />
-      </div>
-      <div *ngIf="submitted && f.dni.invalid" class="invalid-feedback d-block">
-        <div *ngIf="f.dni.errors?.['required']">DNI requerido.</div>
-        <div *ngIf="f.dni.errors?.['digits']">Debe tener 8 dígitos.</div>
-        <div *ngIf="f.dni.errors?.['taken']">DNI ya registrado.</div>
-      </div>
-    </div>
-
     <!-- Contraseña -->
     <div class="mb-3">
       <label class="form-label" for="password">Contraseña</label>
@@ -244,8 +227,10 @@
   <!-- Enlace a login -->
   <p class="auth-foot">
     ¿Ya tienes una cuenta?
-    <a routerLink="/login" class="link-neo fw-semibold">Inicia sesión aquí</a>
+    <a routerLink="/login" queryParamsHandling="preserve" class="link-neo fw-semibold">Inicia sesión aquí</a>
   </p>
+
+  }
 
   <!-- Overlay local SOLO dentro de la sección -->
 
@@ -271,9 +256,6 @@
         <button class="jl-btn" (click)="confirmSuccess()">¡Entendido!</button>
       </div>
 
-      <div class="jl-redirect" *ngIf="redirectCountdown < 4">
-        Redirigiendo en {{ redirectCountdown }}s…
-      </div>
     </div>
   </div>
 </section>

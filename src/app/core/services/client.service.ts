@@ -4,6 +4,9 @@ import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, map } from "rxjs";
 import { environment } from "../../../environments/environments";
 import type { Client } from "@/app/models/client.model"; // ajusta el path si no usas alias
+import type { ClientSession } from "./client-session.service";
+import type { SocialProfile, SocialProvider } from "./social-auth.service";
+
 type AuthMode = "client" | "admin" | "any" | "none";
 export type DeactivateBody = { currentPassword?: string; reason?: string };
 
@@ -62,6 +65,35 @@ export class ClientService {
 
   login(data: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/login`, data, {
+      headers: this.buildHeaders("none"),
+    });
+  }
+
+  /** Entra con Google o Facebook, o avisa que falta crear la cuenta */
+  socialLogin(
+    provider: SocialProvider,
+    idToken: string
+  ): Observable<ClientSession | { needsProfile: true; profile: SocialProfile }> {
+    return this.http.post<ClientSession | { needsProfile: true; profile: SocialProfile }>(
+      `${this.apiUrl}/${provider}`,
+      { idToken },
+      { headers: this.buildHeaders("none") }
+    );
+  }
+
+  /** Sin `token` en la respuesta, la cuenta espera la confirmación del correo */
+  socialRegister(
+    provider: SocialProvider,
+    data: {
+      idToken: string;
+      dni: string;
+      firstName: string;
+      lastName: string;
+      phone: string;
+      imageUrl: string | null;
+    }
+  ): Observable<ClientSession> {
+    return this.http.post<ClientSession>(`${this.apiUrl}/${provider}/register`, data, {
       headers: this.buildHeaders("none"),
     });
   }

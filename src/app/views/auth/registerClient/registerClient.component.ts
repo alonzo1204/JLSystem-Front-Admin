@@ -10,6 +10,11 @@ import {
   ValidationErrors,
 } from "@angular/forms";
 import { ClientService } from "@core/services/client.service";
+import { SocialAuthService } from "@core/services/social-auth.service";
+import { DniInputComponent } from "@/app/shared/dni-input/dni-input.component";
+import { WelcomeService } from "@/app/shared/welcome/welcome.service";
+import { SocialButtonsComponent } from "../social/social-buttons.component";
+import { CompleteProfileComponent } from "../social/complete-profile.component";
 import { Router, RouterLink } from "@angular/router";
 import { NgClass, NgIf } from "@angular/common";
 import { Subject } from "rxjs";
@@ -19,7 +24,7 @@ import { takeUntil, finalize } from "rxjs/operators";
   selector: "app-register-client",
   standalone: true,
   templateUrl: "./registerClient.component.html",
-  imports: [ReactiveFormsModule, NgClass, NgIf, RouterLink],
+  imports: [ReactiveFormsModule, NgClass, NgIf, RouterLink, DniInputComponent, SocialButtonsComponent, CompleteProfileComponent],
   styleUrls: ["./registerClient.component.scss"],
 })
 export class RegisterClientComponent implements OnInit, OnDestroy {
@@ -30,8 +35,6 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
 
   // Modal de éxito
   showSuccessModal = false;
-  redirectCountdown = 4;
-  private redirectTimer: any = null;
 
   // Estado de envío (para el botón)
   isSubmitting = false;
@@ -45,7 +48,9 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private clientService: ClientService,
-    private router: Router
+    private router: Router,
+    private welcome: WelcomeService,
+    readonly social: SocialAuthService
   ) {}
 
   ngOnInit(): void {
@@ -82,13 +87,11 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
 
     // Sanitizar siempre
     this.bindDigitsSanitizer("phone", 9);
-    this.bindDigitsSanitizer("dni", 8);
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    if (this.redirectTimer) clearInterval(this.redirectTimer);
     document.body.classList.remove("modal-open");
     document.body.style.overflow = "";
   }
@@ -116,7 +119,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
     };
   }
 
-  private bindDigitsSanitizer(controlName: "phone" | "dni", maxLen: number) {
+  private bindDigitsSanitizer(controlName: "phone", maxLen: number) {
     const ctrl = this.registerForm.get(controlName);
     ctrl?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val) => {
       const clean = String(val ?? "")
@@ -129,7 +132,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDigitsOnly(controlName: "phone" | "dni", maxLen: number) {
+  onDigitsOnly(controlName: "phone", maxLen: number) {
     const ctrl = this.registerForm.get(controlName);
     if (!ctrl) return;
     const clean = String(ctrl.value ?? "")
@@ -164,12 +167,19 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
     return this.registerForm.get("confirmPassword")!;
   }
 
+  get dniMessage(): string {
+    if (this.submitted && this.dni.errors?.["taken"]) return "Este DNI ya tiene una cuenta.";
+    if (this.submitted && this.dni.invalid) {
+      return "Escribe los 8 dígitos de tu DNI. Sin él no podemos crear tu cuenta.";
+    }
+    return "Con tu DNI identificamos tus tickets y entregamos los premios. Después no se puede cambiar.";
+  }
+
   // ===== SUBMIT =====
   register(): void {
     this.submitted = true;
 
     this.onDigitsOnly("phone", 9);
-    this.onDigitsOnly("dni", 8);
     this.registerForm.updateValueAndValidity({ emitEvent: false });
 
     if (this.registerForm.invalid) {
@@ -198,10 +208,10 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
           this.registerForm.reset();
           this.submitted = false;
 
-          // Abrir modal + bloquear scroll del fondo
-          this.showSuccessModal = true;
-          this.redirectCountdown = 4;
-          document.body.classList.add("modal-open");
+          this.welcome.play("register", payload.firstName, () => {
+            this.showSuccessModal = true;
+            document.body.classList.add("modal-open");
+          });
         },
         error: (err) => {
           const code = err?.error?.code ?? err?.status;
@@ -232,21 +242,8 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Botón del modal: iniciar cuenta regresiva y redirigir
+  // Botón del modal
   confirmSuccess() {
-    if (this.redirectTimer) clearInterval(this.redirectTimer);
-    this.redirectCountdown = 4;
-
-    this.redirectTimer = setInterval(() => {
-      this.redirectCountdown--;
-      if (this.redirectCountdown <= 0) {
-        clearInterval(this.redirectTimer);
-        this.redirectTimer = null;
-        this.showSuccessModal = false;
-        document.body.classList.remove("modal-open");
-        document.body.style.overflow = "";
-        this.router.navigateByUrl("/"); // Home
-      }
-    }, 1000); // 2s → 1s → 0
+    this.router.navigate(["/login"], { queryParamsHandling: "preserve" });
   }
 }

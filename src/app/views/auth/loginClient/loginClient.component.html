@@ -1,10 +1,15 @@
 <section class="login-hero">
   <div class="login-card">
+    @if (social.pending(); as account) {
+    <app-complete-profile [account]="account" />
+    } @else {
     <img src="assets/img/logoJL.webp" alt="JL Pasión por las Motos" class="auth-logo" width="104" height="104" />
     <h1 class="auth-title">Bienvenido, rider</h1>
     <p class="auth-subtitle">Inicia sesión para ver tus tickets y premios.</p>
 
     <p *ngIf="errorMessage" class="alert alert-danger py-2 px-3 mb-3" role="alert">{{ errorMessage }}</p>
+
+    <app-social-buttons (failed)="errorMessage = $event" />
 
     <form [formGroup]="signInForm" (ngSubmit)="login()" novalidate>
       <div class="mb-3">
@@ -49,7 +54,8 @@
 
     <p class="auth-foot">
       ¿No tienes cuenta?
-      <a routerLink="/signup" class="link-neo fw-semibold">Regístrate</a>
+      <a routerLink="/signup" queryParamsHandling="preserve" class="link-neo fw-semibold">Regístrate</a>
     </p>
+    }
   </div>
 </section>

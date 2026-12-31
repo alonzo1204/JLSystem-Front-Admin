@@ -1,0 +1,105 @@
+.dni {
+  margin-bottom: 18px;
+}
+
+label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+
+  small {
+    color: #ff9a9d;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+}
+
+.box {
+  position: relative;
+}
+
+input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::selection {
+    background: transparent;
+    color: transparent;
+  }
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+
+  span {
+    display: grid;
+    place-items: center;
+    height: 52px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .is-filled {
+    background: #1a2a8f;
+    box-shadow: none;
+    animation: stamp 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .is-next {
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+}
+
+.is-invalid .slots span:not(.is-filled) {
+  box-shadow: inset 0 0 0 1px #ff6b6f;
+}
+
+.is-full .slots span {
+  background: #176c47;
+}
+
+p {
+  margin: 8px 0 0;
+  color: #b4b7c3;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.is-invalid p {
+  color: #ff9a9d;
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slots span {
+    animation: none !important;
+  }
+}

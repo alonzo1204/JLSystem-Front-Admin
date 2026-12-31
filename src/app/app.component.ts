@@ -8,10 +8,11 @@ import {
 
 } from 'ngx-progressbar'
 import { FormsModule } from '@angular/forms';
+import { WelcomeComponent } from '@/app/shared/welcome/welcome.component';
 import {CookieBannerComponent} from '@components/cookies/cookie-banner.component';
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NgProgressModule, FormsModule,NgbPaginationModule, NgbModalModule, NgbCollapseModule, CookieBannerComponent, NgbDropdownModule],
+  imports: [RouterOutlet, NgProgressModule, FormsModule,NgbPaginationModule, NgbModalModule, NgbCollapseModule, CookieBannerComponent, NgbDropdownModule, WelcomeComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
