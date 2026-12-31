@@ -1228,27 +1228,27 @@ body.modal-open {
 
 /* Color base para TODA la columna Vendidos (header + celdas) */
 .table :is(th, td).col-vendidos {
-  background: #f5f9ff !important;
+  background: rgba(90, 140, 255, 0.1) !important;
   /* azul muy suave */
 }
 
 /* Mantén el resaltado cuando pasas el mouse por la fila */
 .table-hover tbody tr:hover :is(th, td).col-vendidos {
-  background: #e8f2ff !important;
+  background: rgba(90, 140, 255, 0.18) !important;
 }
 
 /* Opcional: matiz distinto si hay ventas (>0) o es 0 */
 .table td.col-vendidos.has-sales {
-  background: #ecfff4 !important;
+  background-color: rgba(0, 184, 120, 0.14) !important;
   /* verde muy suave */
-  color: #0f6b37;
+  color: var(--bs-success-text-emphasis) !important;
   font-weight: 700;
 }
 
 .table td.col-vendidos.zero-sales {
-  background: #fff7ed !important;
+  background-color: rgba(150, 150, 160, 0.14) !important;
   /* naranja muy suave */
-  color: #9c6a00;
+  color: var(--bs-secondary-color) !important;
   font-weight: 600;
 }
 

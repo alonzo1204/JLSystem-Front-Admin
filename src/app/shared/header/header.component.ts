@@ -236,7 +236,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     if (
       !target.closest(
-        ".jl-header-user-wrapper"
+        ".jl-header-user"
       )
     ) {
 
@@ -305,6 +305,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   /* =====================================================
      PROFILE TAB ACTIVA
   ===================================================== */
+
+  isServicePage(): boolean {
+    return /^\/(product|new-motorcycles|used-motorcycles)(?![\w-])/.test(
+      this.router.url
+    );
+  }
+
 
   isProfileTab(
     tab: "qrs" | "tickets"

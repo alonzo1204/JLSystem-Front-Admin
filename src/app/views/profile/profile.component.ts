@@ -16,7 +16,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { of, firstValueFrom } from "rxjs";
 import { map, catchError, finalize } from "rxjs/operators";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
@@ -34,6 +34,7 @@ import {
   MyRaffleEvent,
 } from "../../core/services/entry-pass.service";
 
+type Tab = "perfil" | "suscripcion" | "recibos" | "qrs" | "tickets";
 type Gender = "M" | "F" | "Otro";
 type EntryPassVM = EntryPass & { _open?: boolean };
 
@@ -75,11 +76,12 @@ interface PurchaseRow {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterLink,
     HeaderComponent,
     FooterComponent,
   ],
   templateUrl: "./profile.component.html",
-  styleUrls: ["../../../styles-landing.scss"],
+  styleUrls: ["../../../styles-landing.scss", "./profile.component.scss"],
   encapsulation: ViewEncapsulation.None,
 })
 export class ProfileComponent implements OnInit, OnDestroy {
@@ -92,7 +94,15 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private entryPass = inject(EntryPassService);
   private sanitizer = inject(DomSanitizer);
 
-  activeTab = signal<"perfil" | "suscripcion" | "tickets" | "qrs" | "recibos">("perfil");
+  readonly tabs: { id: Tab; label: string; icon: string }[] = [
+    { id: "perfil", label: "Mis datos", icon: "fa-user" },
+    { id: "suscripcion", label: "Suscripción", icon: "fa-crown" },
+    { id: "recibos", label: "Compras", icon: "fa-shopping-bag" },
+    { id: "qrs", label: "Entradas", icon: "fa-qrcode" },
+    { id: "tickets", label: "Tickets", icon: "fa-ticket-alt" },
+  ];
+  activeTab = signal<Tab>("perfil");
+  copiedCode = signal<string | null>(null);
 
   // State base
   loading = signal<boolean>(true);
@@ -159,9 +169,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
   previewBlobUrl: Record<string, string> = {};      // URL cruda para revocar
   previewLoading: Record<string, boolean> = {};
   previewError: Record<string, string | null> = {};
-
-  // Viewer flyer
-  viewer = { open: false, url: "", title: "" };
 
   private readonly PW_POLICY = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
 
@@ -234,32 +241,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.route.queryParamMap.subscribe(
       (params) => {
 
-        const tab =
-          params.get("tab");
-
-
-        const validTabs = [
-          "perfil",
-          "suscripcion",
-          "recibos",
-          "qrs",
-          "tickets"
-        ] as const;
-
-
-        if (
-          tab &&
-          validTabs.includes(
-            tab as typeof validTabs[number]
-          )
-        ) {
-
-          this.setTab(
-            tab as typeof validTabs[number]
-          );
-
-        }
-
+        const tab = this.tabs.find((t) => t.id === params.get("tab"));
+        this.setTab(tab?.id ?? "perfil");
       }
     );
 
@@ -590,6 +573,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   @HostListener("document:keydown.escape")
   onEsc() {
     if (this.showDeactivateModal()) this.closeDeactivateModal();
+    this.closeCancelSubModal();
+    this.closeImageModal();
   }
 
   confirmDeactivate() {
@@ -731,9 +716,12 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
   }
 
-  setTab(
-    tab: "perfil" | "suscripcion" | "tickets" | "qrs" | "recibos"
-  ): void {
+  /** La pestaña vive en la URL: así funcionan los enlaces del header y el botón atrás. */
+  goTab(tab: Tab): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { tab } });
+  }
+
+  setTab(tab: Tab): void {
 
     this.activeTab.set(tab);
 
@@ -747,7 +735,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     if (
       tab === "qrs" &&
-      !this.ticketLoading()
+      !this.qrLoading()
     ) {
       this.loadMyQrs();
     }
@@ -778,6 +766,28 @@ export class ProfileComponent implements OnInit, OnDestroy {
     return this.dateDiffInDays(new Date(s.startAt), new Date(s.endAt));
   }
 
+  remainingDays(): number {
+    return Math.max(0, this.daysLeft() ?? 0);
+  }
+
+  planInterval(sub: Subscription): string {
+    const plan = sub.plan;
+    if (plan?.interval === "year") return "año";
+    const months = plan?.intervalCount ?? 1;
+    return months === 1 ? "mes" : `${months} meses`;
+  }
+
+  subStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      active: "Activa",
+      pending_validation: "En revisión",
+      past_due: "Pago pendiente",
+      canceled_grace: "Cancelada, vigente",
+      canceled_expired: "Vencida",
+    };
+    return labels[status] ?? status;
+  }
+
   progressPct(): number {
     const s = this.activeSub();
     if (!s) return 0;
@@ -793,8 +803,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.imgModalAlt.set(alt);
     this.showImgModal.set(true);
     setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(".img-modal-backdrop");
-      el?.focus();
+      document.getElementById("closeImage")?.focus();
     }, 0);
   }
 
@@ -802,18 +811,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.showImgModal.set(false);
     this.imgModalUrl.set(null);
     this.imgModalAlt.set(null);
-  }
-
-  openFlyer(url: string, title?: string) {
-    if (!url) return;
-    this.viewer = { open: true, url, title: title || "" };
-    document.body.style.overflow = "hidden";
-  }
-
-  closeFlyer() {
-    this.viewer.open = false;
-    this.viewer.url = "";
-    document.body.style.overflow = "";
   }
 
   goToProfile() {
@@ -884,7 +881,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   async copyCode(code: string) {
     try {
       await navigator.clipboard.writeText(code);
-      alert("Código copiado: " + code);
+      this.copiedCode.set(code);
+      setTimeout(() => this.copiedCode.set(null), 2000);
     } catch {
       alert("No se pudo copiar el código");
     }
@@ -892,29 +890,24 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
 
   private loadMyQrs() {
-    this.ticketLoading.set(true);
-    this.ticketError.set(null);
+    this.qrLoading.set(true);
+    this.qrError.set(null);
 
     this.entryPass
       .getMyTickets()
-      .pipe(finalize(() => this.ticketLoading.set(false)))
+      .pipe(finalize(() => this.qrLoading.set(false)))
       .subscribe({
-        next: ({ data }) => {
-          const list: EntryPassVM[] = (data || []).map((t) => ({
-            ...t,
-            _open: false,
-          }));
-          this.myQrs.set(list);
-        },
-        error: (err) => {
-          this.ticketError.set(
-            err?.error?.message || err?.message || "No se pudieron cargar tus tickets."
-          );
-        },
+        next: ({ data }) =>
+          this.myQrs.set((data || []).map((t) => ({ ...t, _open: false }))),
+        error: (err) =>
+          this.qrError.set(
+            err?.error?.message || "No se pudieron cargar tus entradas."
+          ),
       });
   }
 
   private loadMyRaffleTickets() {
+    if (!this.profile?.dni) return;
 
     this.ticketLoading.set(true);
     this.ticketError.set(null);
@@ -948,10 +941,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
 
-  // private loadMyQrs() {
-  //   this.qrLoading.set(true);
-  //   this.qrError.set(null);
-  // }
   // Botones PDF
   onOpenMyTicketPdf(code: string) {
     this.entryPass.openMyTicketPdfWindow(code);

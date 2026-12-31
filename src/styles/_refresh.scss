@@ -13,7 +13,15 @@
   --jl-surface-2: #17181f;
   --jl-line: rgba(255, 255, 255, 0.1);
   --jl-radius: 16px;
+  /* Alto del header fijo; en celular incluye la fila de pestañas */
+  --jl-head-h: 90px;
   --jl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --jl-head-h: 60px;
+  }
 }
 
 body {
@@ -69,132 +77,17 @@ app-footer button:focus-visible,
   }
 }
 
-/* ---------- Header ---------- */
-.jl-header {
-  view-transition-name: jl-header;
-  background: rgba(6, 6, 7, 0.82);
-  border-bottom: 0;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--jl-r) 0%, var(--jl-r-deep) 38%, #14206b 100%);
-    transform: scaleX(0.16);
-    transform-origin: left;
-    transition: transform 0.6s var(--jl-ease);
-  }
-}
-
-.jl-header-scrolled {
-  background: rgba(6, 6, 7, 0.95);
-
-  &::after {
-    transform: scaleX(1);
-  }
-}
-
-.jl-header-link {
-  height: 40px;
-  padding: 0 13px;
-  font-size: 13.5px;
-  font-weight: 500;
-  border-radius: 999px;
-
-  &:hover {
-    transform: none;
-  }
-
-  &.jl-header-link-active {
-    background: linear-gradient(135deg, var(--jl-r), var(--jl-r-deep));
-    border-color: transparent;
-    box-shadow: none;
-
-    &::after {
-      display: none;
-    }
-  }
-}
-
-@media (max-width: 1599.98px) {
-  .jl-header-brand-text {
-    display: none;
-  }
-}
-
-.jl-header-dropdown-arrow,
-.jl-header-user-chevron {
-  transition: transform 0.25s var(--jl-ease);
-}
-
-[aria-expanded="true"]>.jl-header-dropdown-arrow,
-[aria-expanded="true"]>.jl-header-user-chevron {
-  transform: rotate(180deg);
-}
-
-.jl-header-login {
-  background: var(--jl-r) !important;
-  color: #fff !important;
-  border-radius: 999px !important;
-  transition: background 0.2s ease, transform 0.15s ease;
-
-  &:hover {
-    background: #a30309 !important;
-  }
-}
-
-.jl-header-register {
-  border-radius: 999px !important;
-}
-
-.jl-header-login:active,
-.jl-header-register:active,
-.jl-header-mobile-item:active {
-  transform: scale(0.97);
-}
-
-.jl-header-dropdown-menu,
-.jl-header-user-menu {
-  background: rgba(16, 17, 22, 0.98);
-  border: 1px solid var(--jl-line);
-  border-radius: 14px;
-  transform-origin: top;
-  animation: jl-pop 0.2s var(--jl-ease);
-}
-
-@keyframes jl-pop {
-  from {
-    opacity: 0;
-    scale: 0.96;
-  }
-}
-
-.jl-header-mobile-item {
-  border-radius: 999px;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-
-.jl-header-mobile-item-active {
-  background: linear-gradient(135deg, var(--jl-r), var(--jl-r-deep)) !important;
-  border-color: transparent !important;
-}
-
 /* ---------- Banners ---------- */
-@media (min-width: 992px) {
-  .banner-container {
-    margin-top: 78px;
-  }
-}
-
-@media (max-width: 991.98px) {
-  .eventos-section {
-    margin-top: 8.5rem !important;
-  }
-}
-
-.banner-container {
+.banner-container,
+.jlo-banner {
   position: relative;
+  margin-top: var(--jl-head-h);
+}
+
+@media (max-width: 1099.98px) {
+  .eventos-section {
+    margin-top: 7.5rem !important;
+  }
 }
 
 .banner-image {
@@ -917,132 +810,6 @@ app-footer button:focus-visible,
   }
 }
 
-/* ---------- Perfil ---------- */
-.jl-profile-page {
-  --jlp-text: #f4f4f6;
-  background: radial-gradient(70% 40% at 0% 0%, rgba(20, 32, 107, 0.4), transparent 70%), #060607;
-  color: var(--jl-ink);
-}
-
-.jl-profile-layout,
-.jl-profile-content {
-  background: #0c0d11;
-  border-color: var(--jl-line);
-}
-
-.jl-profile-sidebar {
-  background: #0a0a0e;
-  border-color: var(--jl-line);
-}
-
-.jl-profile-sidebar-divider {
-  background: var(--jl-line);
-}
-
-.jl-profile-menu-item {
-  color: #c9cbd4;
-
-  &:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-  }
-
-  &:not(.active) .jl-profile-menu-icon {
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
-  }
-}
-
-/* clip conserva las esquinas y, a diferencia de hidden, deja funcionar sticky */
-.jl-profile-shell,
-.jl-profile-layout {
-  overflow: clip;
-}
-
-.jl-profile-mobile-nav {
-  background: #0a0a0e !important;
-  border-color: var(--jl-line) !important;
-}
-
-.jl-profile-mobile-tab:not(.active) {
-  color: #c9cbd4;
-}
-
-.jl-profile-section-kicker {
-  display: none;
-}
-
-.jl-profile-section-head h2,
-.jl-profile-panel-head h3,
-.jl-profile-danger-text h3 {
-  color: #fff;
-}
-
-.jl-profile-section-head p,
-.jl-profile-panel-head p,
-.jl-profile-danger-text p {
-  color: var(--jl-dim);
-}
-
-.jl-profile-panel {
-  background: var(--jl-surface);
-  border-color: var(--jl-line);
-  box-shadow: none;
-}
-
-.jl-profile-panel-icon,
-.jl-profile-danger-icon {
-  background: rgba(196, 9, 15, 0.18);
-  color: #ff6a6e;
-}
-
-.jl-profile-field label {
-  color: #d5d7df;
-}
-
-.jl-profile-input-wrap input,
-.jl-profile-input-wrap select,
-.jl-profile-country {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  color-scheme: dark;
-
-  &:focus {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: #ff4d52;
-    box-shadow: 0 0 0 3px rgba(196, 9, 15, 0.25);
-  }
-}
-
-.jl-profile-input-wrap select option {
-  background: #17181f;
-}
-
-.jl-profile-secondary-btn,
-.jl-profile-danger-btn {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #fff;
-
-  &:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.jl-profile-danger-btn:hover:not(:disabled) {
-  background: #ad2929;
-}
-
-.jl-profile-danger-panel {
-  background: rgba(196, 9, 15, 0.08);
-  border-color: rgba(196, 9, 15, 0.35);
-}
-
-.jl-profile-danger-text span {
-  color: #ff8a8d;
-}
-
 /* ---------- Footer ---------- */
 .jl-footer {
   position: relative;
@@ -1168,9 +935,7 @@ app-footer button:focus-visible,
   .carousel-track,
   .banner-image,
   .animate-fade,
-  .image-modal,
-  .jl-header-dropdown-menu,
-  .jl-header-user-menu {
+  .image-modal {
     animation: none;
   }
 

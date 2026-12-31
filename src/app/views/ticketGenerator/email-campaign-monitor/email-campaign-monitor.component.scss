@@ -3,7 +3,7 @@
 ========================================================== */
 
 .campaign-page {
-    background: #f5f7fb;
+    background: var(--bs-body-bg);
     height: 100vh;
     overflow: hidden;
     display: flex;
@@ -25,7 +25,7 @@
 }
 
 .campaign-content::-webkit-scrollbar-thumb {
-    background: #c8cfda;
+    background: var(--bs-border-color);
     border-radius: 20px;
 }
 
@@ -39,7 +39,7 @@
     top: 0;
     z-index: 999;
 
-    background: #fff;
+    background: var(--bs-secondary-bg);
 
     border-radius: 18px;
 
@@ -68,7 +68,7 @@
 
     border-radius: 50%;
 
-    background: #eef3ff;
+    background: var(--bs-tertiary-bg);
 
     display: flex;
 
@@ -100,7 +100,7 @@
 
 .header-center p {
 
-    color: #7b7b7b;
+    color: var(--bs-secondary-color);
 
     margin: 0;
 
@@ -190,7 +190,7 @@
 
     background: white;
 
-    border-bottom: 1px solid #ececec;
+    border-bottom: 1px solid var(--bs-border-color);
 
     font-weight: 600;
 
@@ -216,7 +216,7 @@
 
 .stat-title {
 
-    color: #777;
+    color: var(--bs-secondary-color);
 
     font-size: 13px;
 
@@ -262,7 +262,7 @@
 
     overflow: hidden;
 
-    background: #edf1f6;
+    background: var(--bs-tertiary-bg);
 
 }
 
@@ -290,7 +290,7 @@
 
 .stat-box {
 
-    background: #f7f8fb;
+    background: var(--bs-tertiary-bg);
 
     border-radius: 14px;
 
@@ -302,7 +302,7 @@
 
 .stat-box .title {
 
-    color: #777;
+    color: var(--bs-secondary-color);
 
     font-size: 13px;
 
@@ -328,7 +328,7 @@
 
     overflow-y: auto;
 
-    background: #fafafa;
+    background: var(--bs-tertiary-bg);
 
 }
 
@@ -340,7 +340,7 @@
 
 .logs-body::-webkit-scrollbar-thumb {
 
-    background: #c9ced7;
+    background: var(--bs-border-color);
 
     border-radius: 20px;
 
@@ -356,13 +356,13 @@
 
     transition: .2s;
 
-    border-bottom: 1px solid #ececec;
+    border-bottom: 1px solid var(--bs-border-color);
 
 }
 
 .log-row:hover {
 
-    background: #f4f8ff;
+    background: var(--bs-tertiary-bg);
 
 }
 
@@ -372,7 +372,7 @@
 
     font-weight: bold;
 
-    color: #777;
+    color: var(--bs-secondary-color);
 
 }
 
@@ -438,7 +438,7 @@
 
 .participants-table::-webkit-scrollbar-thumb {
 
-    background: #c9ced7;
+    background: var(--bs-border-color);
 
     border-radius: 20px;
 
@@ -476,7 +476,7 @@
 
 .participants-table tbody tr:hover {
 
-    background: #f5fbff;
+    background: var(--bs-tertiary-bg);
 
 }
 

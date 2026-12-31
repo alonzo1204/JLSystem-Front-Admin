@@ -2,6 +2,7 @@ import {
   ApplicationConfig,
   importProvidersFrom,
   isDevMode,
+  LOCALE_ID,
   provideZoneChangeDetection,
 } from "@angular/core";
 import { provideRouter, withViewTransitions } from "@angular/router";
@@ -19,14 +20,19 @@ import {
   provideHttpClient,
   withFetch,
 } from "@angular/common/http";
-import { DecimalPipe } from "@angular/common";
+import { DecimalPipe, registerLocaleData } from "@angular/common";
+import localeEsPe from "@angular/common/locales/es-PE";
 import { CookieService } from "ngx-cookie-service";
 import { BrowserModule } from "@angular/platform-browser";
 import { AuthInterceptor } from "@/app/interceptors/auth.interceptor";
 import { SecurityAuthInterceptor } from "@/app/interceptors/securityAuth.interceptor";
 
+// Fechas en español; los montos conservan el punto decimal
+registerLocaleData(localeEsPe);
+
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: LOCALE_ID, useValue: "es-PE" },
     DecimalPipe,
     CookieService,
     provideZoneChangeDetection({ eventCoalescing: true }),

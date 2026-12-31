@@ -1,155 +1,298 @@
-/* Estilo base del dropdown */
-.navbar-nav .dropdown-menu {
-  background-color: #000000;
-  border: none;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.3);
-  padding: 0.5rem 0;
-  min-width: 220px;
-  border-radius: 8px;
-  z-index: 1000;
-  margin-top: 12px !important;
-
+/* La altura vive en --jl-head-h (styles/_refresh.scss): las páginas la usan para su margen superior */
+.jl-header,
+.jl-header * {
+  box-sizing: border-box;
 }
 
-/* Estilo de cada ítem */
-.navbar-nav .dropdown-menu .dropdown-item {
-  color: #fff;
-padding: 0.5rem 1rem;
-font-weight: 400;
-transition: background-color 0.2s ease;
+.jl-header {
+  view-transition-name: jl-header;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1050;
+  background: rgba(6, 6, 7, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  transition: background 0.3s ease;
+
+  /* Hilo de luz con los colores de la marca */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--jl-r) 22%, #ff4d52 34%, var(--jl-r-deep) 55%, #2a3cb8 80%, transparent);
+    opacity: 0.45;
+    transition: opacity 0.4s ease;
+  }
 }
 
-/* Hover de los ítems */
-.navbar-nav .dropdown-menu .dropdown-item:hover {
-  background-color: #5c5b5b;
-  color: #ffffff; /* un toque dorado opcional */
-}
+.jl-header-scrolled {
+  background: rgba(6, 6, 7, 0.92);
 
-/* Mostrar dropdown al pasar el mouse */
-@media (min-width: 992px) {
-  .navbar-nav .dropdown:hover > .dropdown-menu {
-    display: block;
+  &::after {
     opacity: 1;
-    visibility: visible;
   }
 }
 
-
-/* Oculto por defecto */
-.navbar-nav .dropdown-menu {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.navbar-nav .dropdown.show .dropdown-menu {
-  opacity: 1;
-  visibility: visible;
-  display: block;
-}
-
-.navbar-nav .dropdown-menu::before,
-.navbar-nav .dropdown-menu::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* Desktop: fondo negro */
-@media (min-width: 992px) {
-  .navbar-nav .dropdown-menu {
-    background-color: #000000 !important;
-  }
-}
-
-/* Responsive: fondo gris */
-@media (max-width: 991.98px) {
-  #navbar-toggler .dropdown-menu {
-    background-color: #444343 !important;
-    box-shadow: none !important;
-  }
-}
-
-.navbar-nav .dropdown-menu .dropdown-item {
-  font-size: 15px !important;
-}
-
-@media (max-width: 991.98px) {
-  #navbar-toggler .dropdown-menu {
-    box-shadow: none !important;
-  }
-}
-
-.dropdown-menu-start {
-  left: auto !important;
-  right: 0 !important;
-}
-
-@media (max-width: 991.98px) {
-  .auth-buttons {
-    display: flex;
-    gap: 10px; /* espacio entre botones */
-  }
-
-  .auth-buttons a {
-    flex: 1; /* ambos ocupan mismo ancho */
-    text-align: center;
-  }
-}
-
-/* Grupo de botones en desktop */
-.jl-buttons-desktop {
+.jl-header-row {
+  height: 60px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 28px;
   display: flex;
-  flex-direction: row;
-  gap: 8px;
+  align-items: center;
+  gap: 28px;
 }
 
-/* BOTÓN REGÍSTRATE */
-.btn-jl-register {
-  background: linear-gradient(150deg, #200808, #b40505);
-  color: #ffffff;
-  padding: 5px 40px;
-  border-radius: 30px;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  display: inline-block;
-  transition: all .25s ease;
-  white-space: nowrap;
-
-  &:hover {
-    background: linear-gradient(150deg, #200808, #a80404);
-    transform: translateY(-2px);
-    color: #ffffff;
-  }
+.jl-header-brand img {
+  display: block;
+  height: 58px;
+  width: auto;
 }
 
-/* BOTÓN INICIAR SESIÓN */
-.btn-jl-login {
-  border: 2px solid #ffffff90;
-  color: #fff;
-  padding: 5px 35px;
-  border-radius: 30px;
-  font-size: 1rem;
+.jl-header-nav,
+.jl-header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.jl-header-right {
+  margin-left: auto;
+}
+
+/* ---------- Enlaces ---------- */
+.jl-header-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 60px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #b4b7c2;
+  font-size: 13.5px;
   font-weight: 500;
   text-decoration: none;
-  display: inline-block;
-  transition: all .25s ease;
   white-space: nowrap;
+  transition: color 0.2s ease;
 
-  &:hover {
-    background: #ffffff10;
-    border-color: #fff;
-    transform: translateY(-2px);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 12px 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: #ff3b41;
+    box-shadow: 0 -2px 14px 1px rgba(255, 40, 46, 0.75);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--jl-ease);
+  }
+
+  &:hover,
+  &.is-active {
+    color: #fff;
+  }
+
+  &.is-active::after {
+    transform: scaleX(1);
   }
 }
 
-/* Responsive */
-@media (max-width: 992px) {
-  .btn-jl-register,
-  .btn-jl-login {
-    width: 100%;
-    text-align: center;
-    font-size: 1rem;
-    padding: 5px 18px;
+.fa-chevron-down {
+  font-size: 9px;
+  transition: transform 0.25s var(--jl-ease);
+}
+
+[aria-expanded="true"] .fa-chevron-down {
+  transform: rotate(180deg);
+}
+
+/* ---------- Menús ---------- */
+.jl-header-dropdown,
+.jl-header-user {
+  position: relative;
+}
+
+.jl-header-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  padding: 6px;
+  display: grid;
+  border: 1px solid var(--jl-line);
+  border-radius: 14px;
+  background: #111218;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+  transform-origin: top;
+  animation: jl-head-pop 0.2s var(--jl-ease);
+
+  strong {
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 13.5px;
+  }
+
+  a,
+  button {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: #c9cbd4;
+    font-size: 13.5px;
+    text-align: left;
+    text-decoration: none;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+  }
+
+  .jl-header-logout {
+    color: #ff8a8d;
+  }
+}
+
+.jl-header-menu-right {
+  left: auto;
+  right: 0;
+}
+
+@keyframes jl-head-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* ---------- Cuenta ---------- */
+.jl-header-user-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin-left: 10px;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--jl-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.jl-header-initial {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--jl-r), var(--jl-r-deep));
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.jl-header-user-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jl-header-register,
+.jl-header-login {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.jl-header-register:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.jl-header-login {
+  background: var(--jl-r);
+
+  &:hover {
+    background: #e01219;
+  }
+}
+
+.jl-header-tabs {
+  display: none;
+}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width: 1099.98px) {
+  .jl-header-row {
+    height: 50px;
+    padding: 0 14px;
+  }
+
+  .jl-header-brand img {
+    height: 48px;
+  }
+
+  .jl-header-nav,
+  .jl-header-own {
+    display: none;
+  }
+
+  .jl-header-user-button {
+    height: 36px;
+  }
+
+  .jl-header-login {
+    height: 34px;
+    padding: 0 14px;
+  }
+
+  .jl-header-tabs {
+    display: flex;
+    padding: 0 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .jl-header-link {
+      flex: none;
+      height: 40px;
+      padding: 0 11px;
+      font-size: 13px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .jl-header-menu,
+  .jl-header-link::after {
+    animation: none;
+    transition: none;
   }
 }

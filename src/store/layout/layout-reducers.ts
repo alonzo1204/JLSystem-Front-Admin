@@ -30,7 +30,7 @@ export interface LayoutState {
 // IntialState
 export const initialState: LayoutState = {
   LAYOUT: LAYOUT_TYPES.VERTICAL,
-  LAYOUT_THEME: LAYOUT_COLOR_TYPES.LIGHTMODE,
+  LAYOUT_THEME: LAYOUT_COLOR_TYPES.DARKMODE,
   LAYOUT_MODE: LAYOUT_MODE_TYPES.FLUIDMODE,
   TOPBAR_COLOR: TOPBAR_COLOR_TYPES.LIGHT,
   MENU_COLOR: MENU_COLOR_TYPES.LIGHT,
@@ -63,6 +63,24 @@ export const layoutReducer = createReducer(
   })),
   on(appActions.resetState, () => initialState)
 )
+
+// El panel pasó a oscuro por defecto: quita una sola vez el tema claro que
+// quedó guardado. Después se respeta lo que elija cada persona.
+const THEME_MIGRATION = 'jl_dark_default'
+try {
+  if (!localStorage.getItem(THEME_MIGRATION)) {
+    const saved = localStorage.getItem('app')
+    if (saved) {
+      localStorage.setItem(
+        'app',
+        saved.replace('"LAYOUT_THEME":"light"', '"LAYOUT_THEME":"dark"')
+      )
+    }
+    localStorage.setItem(THEME_MIGRATION, '1')
+  }
+} catch {
+  // Sin localStorage no hay nada que migrar
+}
 
 // Configuration for localStorageSync
 export function localStorageSyncReducer(reducer: any) {

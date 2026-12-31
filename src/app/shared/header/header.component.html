@@ -1,343 +1,83 @@
-<nav id="jl-header-main" class="jl-header" [class.jl-header-scrolled]="isScrolled">
+<nav id="jl-header-main" class="jl-header" [class.jl-header-scrolled]="isScrolled" aria-label="Principal">
 
-  <!-- =====================================================
-       FILA PRINCIPAL
-  ====================================================== -->
+  <div class="jl-header-row">
 
-  <div class="jl-header-main-row">
-
-    <!-- LOGO -->
-    <a class="jl-header-brand" [routerLink]="['/home']" aria-label="Ir al inicio">
-      <img src="assets/img/logoJL.webp" alt="JL Pasión Por Las Motos" class="jl-header-logo" />
-
-      <span class="jl-header-brand-text">
-        <strong>JL•</strong>
-        <span>Pasión Por Las Motos</span>
-      </span>
+    <a class="jl-header-brand" routerLink="/home" aria-label="JL Pasión Por Las Motos, ir al inicio">
+      <img src="assets/img/logoJL.webp" alt="" />
     </a>
 
+    <!-- NAVEGACIÓN DESKTOP -->
+    <div class="jl-header-nav">
+      <a class="jl-header-link" routerLink="/home" routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+      <a class="jl-header-link" routerLink="/allevents" routerLinkActive="is-active">Sorteos</a>
+      <a class="jl-header-link" routerLink="/jl-originals" routerLinkActive="is-active">JL Originals</a>
 
-    <!-- =====================================================
-         NAVEGACIÓN DESKTOP
-    ====================================================== -->
-
-    <div class="jl-header-desktop-nav">
-
-      <a class="jl-header-link" routerLink="/home" routerLinkActive="jl-header-link-active"
-        [routerLinkActiveOptions]="{ exact: true }">
-        Inicio
-      </a>
-
-
-      <a class="jl-header-link" routerLink="/allevents" routerLinkActive="jl-header-link-active">
-        Sorteos
-      </a>
-
-
-      <!-- SERVICIOS -->
-      <div class="jl-header-dropdown" [class.jl-header-dropdown-open]="servicesDropdownOpen">
-
-        <button type="button" class="jl-header-link jl-header-dropdown-trigger" (click)="toggleServicesDropdown()"
-          [attr.aria-expanded]="servicesDropdownOpen">
+      <div class="jl-header-dropdown">
+        <button type="button" class="jl-header-link" [class.is-active]="isServicePage()"
+          (click)="toggleServicesDropdown()" [attr.aria-expanded]="servicesDropdownOpen">
           Servicios
-
-          <i class="fas fa-chevron-down jl-header-dropdown-arrow"></i>
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
         </button>
 
-
-        <div class="jl-header-dropdown-menu" *ngIf="servicesDropdownOpen">
-
-          <a routerLink="/product" class="jl-header-dropdown-item" (click)="closeDropdowns()">
-            <i class="fas fa-microchip"></i>
-
-            Productos Tecnológicos
-          </a>
-
-
-          <a routerLink="/new-motorcycles" class="jl-header-dropdown-item" (click)="closeDropdowns()">
-            <i class="fas fa-motorcycle"></i>
-
-            Motos Nuevas
-          </a>
-
-
-          <a routerLink="/used-motorcycles" class="jl-header-dropdown-item" (click)="closeDropdowns()">
-            <i class="fas fa-tags"></i>
-
-            Motos Seminuevas
-          </a>
-
+        <div class="jl-header-menu" *ngIf="servicesDropdownOpen">
+          <a routerLink="/product" (click)="closeDropdowns()">Productos tecnológicos</a>
+          <a routerLink="/new-motorcycles" (click)="closeDropdowns()">Motos nuevas</a>
+          <a routerLink="/used-motorcycles" (click)="closeDropdowns()">Motos seminuevas</a>
         </div>
-
       </div>
 
-      <a class="jl-header-link" routerLink="/jl-originals" routerLinkActive="jl-header-link-active">
-        JL Originals
-      </a>
-
-      <a class="jl-header-link" routerLink="/soat" routerLinkActive="jl-header-link-active">
-        SOAT
-      </a>
-
-
-      <a class="jl-header-link" routerLink="/questions" routerLinkActive="jl-header-link-active">
-        Preguntas Frecuentes
-      </a>
-
-
-      <!-- MIS ENTRADAS -->
-      <a class="jl-header-link jl-header-special-link" [routerLink]="['/profile']" [queryParams]="{ tab: 'qrs' }"
-        [class.jl-header-link-active]="isProfileTab('qrs')">
-        <i class="fas fa-qrcode"></i>
-
-        Mis Entradas
-      </a>
-
-
-      <!-- MIS TICKETS -->
-      <a class="jl-header-link jl-header-special-link" [routerLink]="['/profile']" [queryParams]="{ tab: 'tickets' }"
-        [class.jl-header-link-active]="isProfileTab('tickets')">
-        <i class="fas fa-ticket-alt"></i>
-
-        Mis Tickets
-      </a>
-
+      <a class="jl-header-link" routerLink="/soat" routerLinkActive="is-active">SOAT</a>
+      <a class="jl-header-link" routerLink="/questions" routerLinkActive="is-active">Preguntas</a>
     </div>
 
-
-    <!-- =====================================================
-         ZONA DERECHA
-    ====================================================== -->
-
+    <!-- ZONA DERECHA -->
     <div class="jl-header-right">
+      <a class="jl-header-link jl-header-own" routerLink="/profile" [queryParams]="{ tab: 'qrs' }"
+        [class.is-active]="isProfileTab('qrs')">Mis entradas</a>
+      <a class="jl-header-link jl-header-own" routerLink="/profile" [queryParams]="{ tab: 'tickets' }"
+        [class.is-active]="isProfileTab('tickets')">Mis tickets</a>
 
-      <!-- REDES DESKTOP -->
-      <div class="jl-header-socials">
-
-        <a href="https://www.tiktok.com/@jloficial1.0" target="_blank" rel="noopener noreferrer"
-          class="jl-header-social" aria-label="TikTok">
-          <i class="fab fa-tiktok"></i>
-        </a>
-
-
-        <a href="https://www.facebook.com/profile.php?id=100067511791778" target="_blank" rel="noopener noreferrer"
-          class="jl-header-social" aria-label="Facebook">
-          <i class="fab fa-facebook-f"></i>
-        </a>
-
-
-        <a href="https://www.instagram.com/jl_vz28/" target="_blank" rel="noopener noreferrer" class="jl-header-social"
-          aria-label="Instagram">
-          <i class="fab fa-instagram"></i>
-        </a>
-
-
-        <a href="https://www.youtube.com/@jl_vz28" target="_blank" rel="noopener noreferrer" class="jl-header-social"
-          aria-label="YouTube">
-          <i class="fab fa-youtube"></i>
-        </a>
-
-      </div>
-
-
-      <!-- =====================================================
-           USUARIO LOGUEADO
-      ====================================================== -->
-
-      <div *ngIf="isLoggedIn; else desktopGuest" class="jl-header-user-wrapper">
-
+      <div *ngIf="isLoggedIn; else guest" class="jl-header-user">
         <button type="button" class="jl-header-user-button" (click)="toggleUserDropdown()"
           [attr.aria-expanded]="userDropdownOpen" aria-label="Abrir menú de usuario">
-
-          <i class="fas fa-user-circle jl-header-user-icon"></i>
-
-
-          <span class="jl-header-user-name">
-            {{ firstNameOnly }}
-          </span>
-
-
-          <i class="fas fa-chevron-down jl-header-user-chevron"></i>
-
+          <span class="jl-header-initial" aria-hidden="true">{{ firstNameOnly.charAt(0) || "J" }}</span>
+          <span class="jl-header-user-name">{{ firstNameOnly }}</span>
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
         </button>
 
-
-        <!-- MENU USUARIO -->
-        <div class="jl-header-user-menu" *ngIf="userDropdownOpen">
-
-          <div class="jl-header-user-info">
-
-            <span class="jl-header-user-info-label">
-              Hola,
-            </span>
-
-            <strong>
-              {{ firstNameOnly }} {{ lastNameOnly }}
-            </strong>
-
-          </div>
-
-
-          <!-- PERFIL -->
-          <a routerLink="/profile" class="jl-header-user-menu-item" (click)="closeDropdowns()">
-            <i class="fas fa-user"></i>
-
-            Mi perfil
-          </a>
-
-
-          <!-- ENTRADAS -->
-          <a [routerLink]="['/profile']" [queryParams]="{ tab: 'qrs' }" class="jl-header-user-menu-item"
-            (click)="closeDropdowns()">
-            <i class="fas fa-qrcode"></i>
-
-            Mis Entradas
-          </a>
-
-
-          <!-- TICKETS -->
-          <a [routerLink]="['/profile']" [queryParams]="{ tab: 'tickets' }" class="jl-header-user-menu-item"
-            (click)="closeDropdowns()">
-            <i class="fas fa-ticket-alt"></i>
-
-            Mis Tickets
-          </a>
-
-
-          <div class="jl-header-user-divider"></div>
-
-
-          <!-- LOGOUT -->
-          <button type="button" class="jl-header-user-menu-item jl-header-logout" (click)="logout()">
-            <i class="fas fa-sign-out-alt"></i>
-
-            Cerrar sesión
-          </button>
-
+        <div class="jl-header-menu jl-header-menu-right" *ngIf="userDropdownOpen">
+          <strong>{{ firstNameOnly }} {{ lastNameOnly }}</strong>
+          <a routerLink="/profile" (click)="closeDropdowns()">Mi perfil</a>
+          <a routerLink="/profile" [queryParams]="{ tab: 'qrs' }" (click)="closeDropdowns()">Mis entradas</a>
+          <a routerLink="/profile" [queryParams]="{ tab: 'tickets' }" (click)="closeDropdowns()">Mis tickets</a>
+          <button type="button" class="jl-header-logout" (click)="logout()">Cerrar sesión</button>
         </div>
-
       </div>
 
-
-      <!-- =====================================================
-           NO LOGUEADO
-      ====================================================== -->
-
-      <ng-template #desktopGuest>
-
-        <div class="jl-header-auth">
-
-          <a routerLink="/signup" class="jl-header-register">
-            Regístrate
-          </a>
-
-
-          <a routerLink="/login" class="jl-header-login">
-            Iniciar Sesión
-          </a>
-
-        </div>
-
+      <ng-template #guest>
+        <a routerLink="/signup" class="jl-header-register">Regístrate</a>
+        <a routerLink="/login" class="jl-header-login">Iniciar sesión</a>
       </ng-template>
-
     </div>
 
   </div>
 
-
-  <!-- =====================================================
-       NAVEGACIÓN RESPONSIVE
-       SIN HAMBURGUESA
-  ====================================================== -->
-
-  <div class="jl-header-mobile-nav">
-
-    <div class="jl-header-mobile-scroll">
-
-      <!-- INICIO -->
-      <a routerLink="/home" routerLinkActive="jl-header-mobile-item-active" [routerLinkActiveOptions]="{ exact: true }"
-        class="jl-header-mobile-item">
-        <i class="fas fa-home"></i>
-
-        <span>Inicio</span>
-      </a>
-
-
-      <!-- SORTEOS -->
-      <a routerLink="/allevents" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-ticket-alt"></i>
-
-        <span>Sorteos</span>
-      </a>
-
-
-      <!-- PRODUCTOS -->
-      <a routerLink="/product" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-microchip"></i>
-
-        <span>Productos</span>
-      </a>
-
-
-      <!-- JL ORIGINALS -->
-      <a routerLink="/jl-originals" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-helmet-safety"></i>
-        <span>JL Originals</span>
-      </a>
-
-      <!-- MOTOS NUEVAS -->
-      <a routerLink="/new-motorcycles" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-motorcycle"></i>
-
-        <span>Motos Nuevas</span>
-      </a>
-
-
-      <!-- SEMINUEVAS -->
-      <a routerLink="/used-motorcycles" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-tags"></i>
-
-        <span>Seminuevas</span>
-      </a>
-
-
-      <!-- SOAT -->
-      <a routerLink="/soat" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-shield-alt"></i>
-
-        <span>SOAT</span>
-      </a>
-
-
-      <!-- PREGUNTAS -->
-      <a routerLink="/questions" routerLinkActive="jl-header-mobile-item-active" class="jl-header-mobile-item">
-        <i class="fas fa-question-circle"></i>
-
-        <span>Preguntas</span>
-      </a>
-
-
-      <!-- MIS ENTRADAS -->
-      <a [routerLink]="['/profile']" [queryParams]="{ tab: 'qrs' }"
-        [class.jl-header-mobile-item-active]="isProfileTab('qrs')"
-        class="jl-header-mobile-item jl-header-mobile-special">
-        <i class="fas fa-qrcode"></i>
-
-        <span>Mis Entradas</span>
-      </a>
-
-
-      <!-- MIS TICKETS -->
-      <a [routerLink]="['/profile']" [queryParams]="{ tab: 'tickets' }"
-        [class.jl-header-mobile-item-active]="isProfileTab('tickets')"
-        class="jl-header-mobile-item jl-header-mobile-special">
-        <i class="fas fa-ticket-alt"></i>
-
-        <span>Mis Tickets</span>
-      </a>
-
-    </div>
-
+  <!-- NAVEGACIÓN MÓVIL: siempre visible, sin hamburguesa -->
+  <div class="jl-header-tabs">
+    <a class="jl-header-link" routerLink="/home" routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a class="jl-header-link" routerLink="/allevents" routerLinkActive="is-active">Sorteos</a>
+    <a class="jl-header-link" routerLink="/profile" [queryParams]="{ tab: 'qrs' }"
+      [class.is-active]="isProfileTab('qrs')">Mis entradas</a>
+    <a class="jl-header-link" routerLink="/profile" [queryParams]="{ tab: 'tickets' }"
+      [class.is-active]="isProfileTab('tickets')">Mis tickets</a>
+    <a class="jl-header-link" routerLink="/jl-originals" routerLinkActive="is-active">JL Originals</a>
+    <a class="jl-header-link" routerLink="/product" routerLinkActive="is-active">Productos</a>
+    <a class="jl-header-link" routerLink="/new-motorcycles" routerLinkActive="is-active">Motos nuevas</a>
+    <a class="jl-header-link" routerLink="/used-motorcycles" routerLinkActive="is-active">Seminuevas</a>
+    <a class="jl-header-link" routerLink="/soat" routerLinkActive="is-active">SOAT</a>
+    <a class="jl-header-link" routerLink="/questions" routerLinkActive="is-active">Preguntas</a>
   </div>
 
 </nav>
