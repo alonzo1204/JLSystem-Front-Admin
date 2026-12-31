@@ -1,0 +1,30 @@
+<section class="md-list">
+  <div class="md-tools"><ng-content select="[tools]" /></div>
+  <div class="md-items" #list (keydown.arrowdown)="move($event, 1)" (keydown.arrowup)="move($event, -1)">
+    @for (item of items; track item.id) {
+      <button type="button" class="md-item" [class.is-active]="item === selected"
+        [attr.aria-current]="item === selected ? 'true' : null" (click)="select(item)">
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
+      </button>
+    } @empty {
+      <p class="md-empty">{{ empty }}</p>
+    }
+  </div>
+  <div class="md-foot"><ng-content select="[foot]" /></div>
+</section>
+
+<section class="md-detail" aria-label="Detalle">
+  <div class="md-panel" #panel tabindex="-1">
+    <button type="button" class="md-back" (click)="close()">
+      <i class="ri-arrow-left-line" aria-hidden="true"></i> Volver a la lista
+    </button>
+    @if (selected) {
+      <ng-container *ngTemplateOutlet="detail; context: { $implicit: selected }" />
+    }
+  </div>
+  @if (selected && actions) {
+    <div class="md-actions">
+      <ng-container *ngTemplateOutlet="actions; context: { $implicit: selected }" />
+    </div>
+  }
+</section>

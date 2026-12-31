@@ -1,5 +1,5 @@
-<div class="container">
-  <h2 class="mb-4">Generador de Tickets</h2>
+<div class="adm-narrow">
+  <h2 class="adm-title">Generador de Tickets</h2>
 
   <!-- Seleccionar evento -->
   <div class="mb-3">
@@ -14,33 +14,30 @@
 
   <!-- Números por ticket -->
   <div class="mb-3">
-    <label for="numbersPerTicket" class="form-label">Números por Ticket</label>
+    <label for="numbersPerTicket" class="form-label">Números por ticket</label>
     <input type="number" id="numbersPerTicket" class="form-control" [value]="numbersPerTicket" disabled />
   </div>
 
-  <!-- Botón generar -->
-  <button class="btn btn-primary w-100" (click)="generate()" [disabled]="!selectedEventId || isLoading">
-    {{ isLoading ? "Generando..." : "Generar Tickets Aleatorios" }}
-  </button>
-
-  <button class="btn btn-success w-100 mt-2" (click)="downloadRaffleExcel()" [disabled]="!selectedEventId">
-    📥 Descargar Excel de Ticketsoki
-  </button>
-
-  <button class="btn btn-warning w-100 mt-2" (click)="openCampaignMonitor()" [disabled]="!selectedEventId">
-
-    📧 Enviar Correos Masivos
-
-  </button>
-  <div *ngIf="!hasMinimumForRaffle && selectedEventId" class="alert alert-warning mt-2">
-    ⚠️ Este evento aún no tiene suficientes tickets vendidos para generar la
+  <div class="adm-buttons">
+    <button type="button" class="btn btn-primary" (click)="generate()" [disabled]="!selectedEventId || isLoading">
+      <i class="ri-shuffle-line" aria-hidden="true"></i> {{ isLoading ? "Generando…" : "Generar tickets aleatorios" }}
+    </button>
+    <button type="button" class="btn btn-light" (click)="downloadRaffleExcel()" [disabled]="!selectedEventId">
+      <i class="ri-download-2-line" aria-hidden="true"></i> Descargar Excel de tickets
+    </button>
+    <button type="button" class="btn btn-light" (click)="openCampaignMonitor()" [disabled]="!selectedEventId">
+      <i class="ri-mail-send-line" aria-hidden="true"></i> Enviar correos masivos
+    </button>
+  </div>
+  <div *ngIf="!hasMinimumForRaffle && selectedEventId" class="alert alert-warning mt-3">
+    Este evento aún no tiene suficientes tickets vendidos para generar la
     ruleta. Se requieren al menos <strong>260 códigos</strong>. Si desea
     continuar, se generarán solo <strong>números aleatorios</strong>.
   </div>
 
   <!-- Resultados -->
   <div class="mt-4" *ngIf="result">
-    <h5 class="text-success">✅ {{ result.message }}</h5>
+    <h5 class="text-success">{{ result.message }}</h5>
     <p><strong>Usuarios afectados:</strong> {{ result.totalUsers }}</p>
     <p>
       <strong>Total de números generados:</strong> {{ result.totalNumbers }}
@@ -79,7 +76,7 @@
 <ng-template #generateSuccessModal let-modal>
   <div class="modal-filled bg-success text-white">
     <div class="modal-header">
-      <h4 class="modal-title">✔ Números generados</h4>
+      <h4 class="modal-title">Números generados</h4>
       <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Close"></button>
     </div>
     <div class="modal-body">

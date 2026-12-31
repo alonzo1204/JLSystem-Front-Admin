@@ -88,6 +88,7 @@ export class UsersComponent implements OnInit {
         this.events = data;
         if (data.length > 0) {
           this.selectedEventCode = data[0].eventCode!;
+          this.selectedEvent = data[0];
           this.loadUsersByEventCode(this.selectedEventCode);
         }
       },
@@ -249,7 +250,8 @@ export class UsersComponent implements OnInit {
     }
 
     this.collectionSize = this.filteredUsers.length;
-    if (resetPage) this.currentPage = 1;
+    const pages = Math.max(1, Math.ceil(this.collectionSize / this.itemsPerPage));
+    this.currentPage = resetPage ? 1 : Math.min(this.currentPage, pages);
     this.updatePaginatedUsers();
   }
 
@@ -531,7 +533,7 @@ export class UsersComponent implements OnInit {
     });
   }
 
-  openAddModal(): void {
+  openAdd(): void {
     const selectedEvent = this.events.find(
       (e) => e.eventCode === this.selectedEventCode
     );

@@ -1,46 +1,25 @@
-<div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Gestión de Productos</h4>
-    <div class="d-flex gap-2">
-      <button class="btn btn-primary" (click)="openImport()">
-        <i class="ri-upload-2-line"></i> Importar catálogo
-      </button>
-      <button class="btn btn-soft-secondary" (click)="openAdd()">Agregar</button>
-    </div>
-  </div>
-  <div class="card-body">
-    <div class="row mb-3">
-      <label class="col-form-label col-auto">Filtrar:</label>
-      <div class="col">
-        <input
-          class="form-control"
-          [(ngModel)]="filter"
-          (ngModelChange)="applyFilter()"
-          placeholder="Nombre o marca"
-        />
-      </div>
-    </div>
-
-    <app-list-products
-      [displayedProducts]="paginated"
-      [remove]="openDelete.bind(this)"
-      (edit)="openEdit($event)"
-      (openPhoto)="openPhoto($event)"
-      (toggleStatus)="onToggleProductStatus($event)"
-    ></app-list-products>
-
-    <ngb-pagination
-      class="d-flex justify-content-end mt-3"
-      [collectionSize]="collectionSize"
-      [pageSize]="itemsPerPage"
-      [(page)]="currentPage"
-      (pageChange)="onPageChange($event)"
-      [boundaryLinks]="true"
-      [maxSize]="5"
-      size="sm"
-    ></ngb-pagination>
-  </div>
-</div>
+<app-list-products [displayedProducts]="paginated" (edit)="openEdit($event)" (openPhoto)="openPhoto($event)"
+  (toggleStatus)="onToggleProductStatus($event)" (changed)="load()">
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [(ngModel)]="filter" (ngModelChange)="applyFilter()" placeholder="Buscar por nombre o marca" aria-label="Buscar por nombre o marca" />
+  </label>
+  <select tools class="md-select" [(ngModel)]="sort" (ngModelChange)="applyFilter()" aria-label="Ordenar">
+    <option value="">Orden de registro</option>
+    <option value="name">Nombre, de la A a la Z</option>
+    <option value="-name">Nombre, de la Z a la A</option>
+    <option value="brand">Marca, de la A a la Z</option>
+    <option value="-brand">Marca, de la Z a la A</option>
+    <option value="price">Precio, de menor a mayor</option>
+    <option value="-price">Precio, de mayor a menor</option>
+    <option value="stock">Stock, de menor a mayor</option>
+    <option value="-stock">Stock, de mayor a menor</option>
+  </select>
+  <button tools type="button" class="md-btn" (click)="openImport()">
+    <i class="ri-upload-2-line" aria-hidden="true"></i> Importar catálogo</button>
+  <ngb-pagination foot *ngIf="collectionSize > itemsPerPage" [collectionSize]="collectionSize" [pageSize]="itemsPerPage"
+    [(page)]="currentPage" (pageChange)="onPageChange($event)" [maxSize]="3" [rotate]="true" size="sm"></ngb-pagination>
+</app-list-products>
 
 <!-- Modals -->
 <ng-template #editModal let-modal>

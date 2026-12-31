@@ -1,136 +1,61 @@
-<div *ngIf="displayedVehicles.length === 0" class="text-muted">
-  No hay vehículos registrados.
-</div>
+<app-master-detail [items]="displayedVehicles" empty="No hay motos para mostrar.">
+  <ng-content select="[tools]" ngProjectAs="[tools]" />
+  <ng-content select="[foot]" ngProjectAs="[foot]" />
 
-<div *ngIf="displayedVehicles.length > 0" class="table-responsive">
-  <table class="table table-hover align-middle mb-0">
-    <thead class="table-light">
-      <tr>
-        <th>Nombre Propietario</th>
-        <th>Marca</th>
-        <th>Modelo</th>
-        <th>Año Fab.</th>
-        <th>Precio (Soles)</th>
-        <th>Soat</th>
-        <th>Revisión Tec.</th>
-        <th>Kilometraje</th>
-        <th>Ubicacion</th>
-        <th>Visible</th>
-        <th>Descripcion</th>
-        <th>Foto</th>
-        <th class="text-center">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let vehicle of displayedVehicles">
-        <td>{{ vehicle.name }}</td>
-        <td>{{ vehicle.brand }}</td>
-        <td>{{ vehicle.model || "—" }}</td>
-        <td>{{ vehicle.year || "—" }}</td>
-        <td>S/ {{ vehicle.price }}</td>
-        <td>{{ vehicle.soat ? "Sí" : "No" }}</td>
-        <td>{{ vehicle.technicalInspection ? "Sí" : "No" }}</td>
-        <td>{{ vehicle.mileage ?? "—" }} km</td>
-        <td>{{ vehicle.district || "—" }}</td>
+  <ng-template #row let-vehicle>
+    <img *ngIf="vehicle.imgUrls?.[0]; else noThumb" class="md-thumb" [src]="vehicle.imgUrls[0]" alt="" loading="lazy" />
+    <ng-template #noThumb><span class="md-thumb"><i class="ri-image-line" aria-hidden="true"></i></span></ng-template>
+    <span class="md-text">
+      <b>{{ vehicle.brand }} {{ vehicle.model }}</b>
+      <small>S/ {{ vehicle.price }}, {{ vehicle.name }}</small>
+    </span>
+    <span class="md-state" [class.is-ok]="vehicle.status">{{ vehicle.status ? "Visible" : "Oculta" }}</span>
+  </ng-template>
 
-        <td>
-          <input
-            type="checkbox"
-            [checked]="vehicle.status"
-            (change)="onToggleStatus(vehicle)"
-            [id]="'switch-' + vehicle.id"
-            data-switch="success"
-          />
-          <label
-            [for]="'switch-' + vehicle.id"
-            [attr.data-on-label]="'Sí'"
-            [attr.data-off-label]="'No'"
-            class="mb-0 d-block"
-          ></label>
-        </td>
-        <td>
-          <a
-            href="javascript:void(0);"
-            class="link-secondary text-decoration-underline"
-            (click)="showDescription(vehicle.description || 'Sin descripción')"
-          >
-            Ver
-          </a>
-        </td>
-        <td>
-          <a
-            href="javascript:void(0);"
-            class="link-secondary text-decoration-underline"
-            (click)="openPhoto.emit(vehicle.imgUrls || [])"
-          >
-            Ver Fotos
-          </a>
-        </td>
-
-        <td class="text-center">
-          <button
-            class="btn btn-sm btn-soft-primary"
-            (click)="edit.emit(vehicle)"
-          >
-            Editar
-          </button>
-          <button
-            class="btn btn-sm btn-soft-danger"
-            (click)="confirmDelete(vehicle)"
-          >
-            Eliminar
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-<!-- Modal Descripción -->
-<div
-  class="modal fade"
-  id="descriptionModal"
-  tabindex="-1"
-  aria-labelledby="descriptionModalLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0">
-      <div class="modal-header">
-        <h4 class="modal-title" id="descriptionModalLabel">
-          Descripción del Vehiculo
-        </h4>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
+  <ng-template #detail let-vehicle>
+    <div class="md-two">
+      <div class="md-media">
+        <button *ngIf="vehicle.imgUrls?.length; else noPhoto" type="button" (click)="openPhoto.emit(vehicle.imgUrls)"
+          aria-label="Ver todas las fotos">
+          <img [src]="vehicle.imgUrls[0]" [alt]="vehicle.name" />
+          <span *ngIf="vehicle.imgUrls.length > 1">{{ vehicle.imgUrls.length }} fotos</span>
+        </button>
+        <ng-template #noPhoto><p class="md-nophoto">Sin fotos</p></ng-template>
       </div>
-
-      <p class="modal-body text-start">{{ selectedDescription }}</p>
+      <div>
+        <h1>{{ vehicle.brand }} {{ vehicle.model }}</h1>
+        <p class="md-big"><strong>S/ {{ vehicle.price }}</strong></p>
+        <dl class="md-data">
+          <div><dt>Propietario</dt><dd>{{ vehicle.name }}</dd></div>
+          <div><dt>Año de fabricación</dt><dd>{{ vehicle.year || "—" }}</dd></div>
+          <div><dt>Kilometraje</dt><dd>{{ vehicle.mileage ?? "—" }} km</dd></div>
+          <div><dt>Ubicación</dt><dd>{{ vehicle.district || "—" }}</dd></div>
+          <div><dt>SOAT</dt><dd>{{ vehicle.soat ? "Sí" : "No" }}</dd></div>
+          <div><dt>Revisión técnica</dt><dd>{{ vehicle.technicalInspection ? "Sí" : "No" }}</dd></div>
+          <div><dt>Visible en la web</dt><dd><button type="button" class="adm-switch" role="switch" aria-label="Moto visible"
+                [attr.aria-checked]="!!vehicle.status" (click)="onToggleStatus(vehicle)"></button></dd></div>
+        </dl>
+      </div>
     </div>
-  </div>
-</div>
+    <h2>Descripción</h2>
+    <p class="md-prose">{{ vehicle.description || "Sin descripción." }}</p>
+  </ng-template>
+
+  <ng-template #actions let-vehicle>
+    <button type="button" class="md-btn is-danger" (click)="confirmDelete(vehicle)">Eliminar</button>
+    <button type="button" class="md-main is-red" (click)="edit.emit(vehicle)">Editar moto</button>
+  </ng-template>
+</app-master-detail>
 
 <ng-template #deleteConfirmModal let-modal>
   <div class="modal-filled bg-danger text-white">
     <div class="modal-header">
-      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
+      <h4 class="modal-title">Confirmar eliminación</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Cerrar"></button>
     </div>
     <div class="modal-body">
-      ¿Estás seguro de que deseas eliminar el vehículo
-      <strong>{{ vehicleToDelete?.name }}</strong
-      >?
-
-      <div *ngIf="errorMessage" class="alert alert-light text-danger">
-        {{ errorMessage }}
-      </div>
+      ¿Estás seguro de que deseas eliminar la moto <strong>{{ vehicleToDelete?.name }}</strong>?
+      <div *ngIf="errorMessage" class="alert alert-light text-danger">{{ errorMessage }}</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>

@@ -1,14 +1,15 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgClass, NgFor, NgIf } from '@angular/common';
+import { MasterDetailComponent } from "@/app/shared/master-detail/master-detail.component";
 import { ClientWithUsersAndEvents } from '@/app/models/client.model';
 import { ClientService } from '@core/services/client.service';
+import { finalize } from 'rxjs';
 import { DatePipe } from '@angular/common';
 @Component({
   selector: 'app-list-registered-users',
   standalone: true,
   templateUrl: './list-registered-users.component.html',
   styleUrls: ['./list-registered-users.component.scss'],
-  imports: [NgClass, NgFor, NgIf, DatePipe],
+  imports: [DatePipe, MasterDetailComponent],
 })
 export class ListRegisteredUsersComponent {
   @Input() clients: ClientWithUsersAndEvents[] = [];
@@ -37,7 +38,7 @@ export class ListRegisteredUsersComponent {
       ? this.clientService.reactivateAccount(client.id)                   // sin body
       : this.clientService.deactivateAccount(client.id, { reason: 'Admin' }); // sin contraseña
 
-    req$.subscribe({
+    req$.pipe(finalize(() => this.togglingIds.delete(client.id))).subscribe({
       next: () => {
         // reflejar en UI tras éxito
         client.isActive = next;
@@ -47,9 +48,6 @@ export class ListRegisteredUsersComponent {
         // revertir visualmente si falló
         client.isActive = !next;
         alert('No se pudo cambiar el estado del usuario.');
-      },
-      complete: () => {
-        this.togglingIds.delete(client.id);
       },
     });
   }

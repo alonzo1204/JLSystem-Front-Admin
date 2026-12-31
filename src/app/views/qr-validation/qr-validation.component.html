@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card qr-card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h4 class="card-title mb-0">Validación de QR</h4>
 
@@ -45,7 +45,7 @@
     </div>
 
     <!-- Scanner -->
-    <div class="ratio ratio-4x3 mb-3 border rounded overflow-hidden">
+    <div class="scanner ratio mb-3 rounded overflow-hidden">
       <zxing-scanner #scanner [device]="currentDevice" [torch]="torchEnabled"
         (permissionResponse)="onPermissionResponse($event)" (camerasFound)="onCamerasFound($event)"
         (camerasNotFound)="onCamerasNotFound()" (scanSuccess)="onScanSuccess($event)"></zxing-scanner>

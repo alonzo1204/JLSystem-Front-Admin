@@ -38,7 +38,7 @@ export class RegisteredUsersComponent implements OnInit {
   searchTerm: string = '';
 
   // 🔢 Paginación
-  itemsPerPage = 15;
+  itemsPerPage = 20;
   currentPage = 1;
 
   @ViewChild('deleteConfirmModal') deleteConfirmModal!: TemplateRef<any>;
@@ -59,7 +59,7 @@ export class RegisteredUsersComponent implements OnInit {
     this.clientService.getAllClients().subscribe({
       next: (data) => {
         this.clients = data;
-        this.applyFilter();
+        this.applyFilter(false);
       },
       error: (err) => console.error('Error loading clients:', err),
     });
@@ -131,7 +131,7 @@ export class RegisteredUsersComponent implements OnInit {
   }
 
   // 🔍 Filtrar lista
-  applyFilter() {
+  applyFilter(resetPage = true) {
     const term = this.searchTerm.toLowerCase();
     this.clientsFiltered = this.clients.filter(
       (c) =>
@@ -141,7 +141,8 @@ export class RegisteredUsersComponent implements OnInit {
         c.dni?.toString().includes(term)
     );
 
-    this.currentPage = 1; // reset
+    const pages = Math.max(1, Math.ceil(this.clientsFiltered.length / this.itemsPerPage));
+    this.currentPage = resetPage ? 1 : Math.min(this.currentPage, pages);
     this.updatePaginated();
   }
 

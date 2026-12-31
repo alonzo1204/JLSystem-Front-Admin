@@ -1,108 +1,67 @@
 export type MenuItemType = {
   key: string;
   label: string;
-  isTitle?: boolean;
-  icon?: string;
-  url?: string;
-  badge?: {
-    variant: string;
-    text: string;
-  };
-  parentKey?: string;
-  isDisabled?: boolean;
-  collapsed?: boolean;
-  children?: MenuItemType[];
+  icon: string;
+  url: string;
   roles?: string[];
 };
 
-export const MENU_ITEMS: MenuItemType[] = [
+export type MenuGroupType = {
+  key: string;
+  label: string;
+  icon: string;
+  items: MenuItemType[];
+};
+
+export const MENU_GROUPS: MenuGroupType[] = [
   {
-    key: "home-content",
-    label: "Contenido del Home",
-    icon: "ri-image-edit-line",
-    url: "/home-content",
-    roles: ["admin"],
+    key: "raffles",
+    label: "Sorteos",
+    icon: "ri-ticket-2-line",
+    items: [
+      { key: "events", label: "Eventos", icon: "ri-calendar-event-line", url: "/events" },
+      { key: "unvalidated-users", label: "Usuarios No Validados", icon: "ri-user-forbid-line", url: "/unvalidated-users" },
+      { key: "users", label: "Usuarios Generales", icon: "ri-group-line", url: "/users" },
+      { key: "generador", label: "Generador", icon: "ri-magic-line", url: "/generador" },
+      { key: "qr-validation", label: "Validación de QR", icon: "ri-qr-scan-2-line", url: "/qr-validation" },
+    ],
   },
   {
-    key: "events",
-    label: "Eventos",
-    icon: "ri-hand-heart-line",
-    url: "/events",
-  },
-  {
-    key: "users",
-    label: "Usuarios Generales",
-    icon: "ri-group-line",
-    url: "/users",
-  },
-  {
-    key: "unvalidated-users",
-    label: "Usuarios No Validados",
-    icon: "ri-user-forbid-line",
-    url: "/unvalidated-users",
-  },
-  {
-    key: "ticket-generator",
-    label: "Generador",
-    url: "/generador",
-    parentKey: "tickets",
-    icon: "ri-magic-line",
-  },
-  {
-    key: "products",
-    label: "Productos",
-    url: "/products",
-    icon: "ri-shopping-bag-3-line",
-  },
-  {
-    key: "products-jlo",
-    label: "Productos JL Originals",
-    url: "/products-jl-originals",
-    icon: "ri-shopping-bag-3-line",
-  },
-  {
-    key: "used-vehicles",
-    label: "Anuncios Motos Usadas",
-    url: "/used-vehicles",
-    icon: "ri-motorbike-line",
-  },
-  {
-    key: "new-vehicles",
-    label: "Anuncios Motos Nuevas",
-    url: "/new-vehicles",
-    icon: "ri-motorbike-line",
-  },
-  {
-    key: "plans",
-    label: "Planes",
-    url: "/plans",
-    icon: "ri-file-list-3-line",
-  },
-  {
-    key: "registered-users",
-    label: "Usuarios Registrados",
-    url: "/registered-users",
-    icon: "ri-user-add-line",
-  },
-  {
-    key: "subscribed-users",
-    label: "Usuarios Suscritos",
-    url: "/subscribed-users",
+    key: "clients",
+    label: "Clientes",
     icon: "ri-user-star-line",
+    items: [
+      { key: "registered-users", label: "Usuarios Registrados", icon: "ri-user-add-line", url: "/registered-users" },
+      { key: "subscribed-users", label: "Usuarios Suscritos", icon: "ri-user-star-line", url: "/subscribed-users" },
+      { key: "plans", label: "Planes", icon: "ri-file-list-3-line", url: "/plans" },
+      {
+        key: "subscription-benefits",
+        label: "Beneficios de suscripciones",
+        icon: "ri-gift-line",
+        url: "/subscription-benefits",
+        roles: ["admin"],
+      },
+    ],
   },
   {
-    key: "subscription-benefits",
-    label: "Beneficios de suscripciones",
-    url: "/subscription-benefits",
-    icon: "ri-gift-line",
-    roles: ["admin"],
+    key: "store",
+    label: "Tienda",
+    icon: "ri-shopping-bag-3-line",
+    items: [
+      { key: "products", label: "Productos", icon: "ri-shopping-bag-3-line", url: "/products" },
+      { key: "products-jl-originals", label: "Productos JL Originals", icon: "ri-t-shirt-line", url: "/products-jl-originals" },
+      { key: "used-vehicles", label: "Anuncios Motos Usadas", icon: "ri-motorbike-line", url: "/used-vehicles" },
+      { key: "new-vehicles", label: "Anuncios Motos Nuevas", icon: "ri-motorbike-line", url: "/new-vehicles" },
+    ],
   },
   {
-    key: "qr-validation",
-    label: "Validacion de QR",
-    url: "/qr-validation",
-    icon: "ri-qr-scan-2-line",
+    key: "web",
+    label: "Web",
+    icon: "ri-global-line",
+    items: [
+      { key: "home-content", label: "Contenido del Home", icon: "ri-image-edit-line", url: "/home-content", roles: ["admin"] },
+    ],
   },
 ];
 
-export const HORIZONTAL_MENU_ITEM: MenuItemType[] = [...MENU_ITEMS];
+export const MENU_ITEMS: MenuItemType[] = MENU_GROUPS.flatMap((group) => group.items);

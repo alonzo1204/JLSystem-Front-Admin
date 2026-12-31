@@ -1,14 +1,11 @@
 import { Routes } from "@angular/router";
 
 // Layouts
-import { LayoutComponent } from "./layout/layout/layout.component";
 import { MainLayoutComponent } from "./layout/main-layout/main-layout.component";
-import { HorizontalLayoutComponent } from "./layout/horizontal-layout/horizontal-layout.component";
 import { AuthLayoutComponent } from "./layout/auth-layout/auth-layout.component";
 
 // Guards
 import { AuthGuard } from "./guards/auth.guard";
-import { RoleGuard } from "./guards/role.guard";
 import { ClientGuard } from "./guards/client.guard";
 
 // Públicas
@@ -89,7 +86,7 @@ export const routes: Routes = [
   /** Panel: solo administradores */
   {
     path: "",
-    component: LayoutComponent,
+    component: MainLayoutComponent,
     data: { roles: ["admin"] },
     canActivate: [AuthGuard],
     canActivateChild: [AuthGuard],
@@ -101,32 +98,6 @@ export const routes: Routes = [
         canLoad: [AuthGuard],
       },
     ],
-  },
-
-  /** Admin */
-  {
-    path: "",
-    component: MainLayoutComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    canActivateChild: [AuthGuard, RoleGuard],
-    data: { roles: ["admin"] },
-    loadChildren: () =>
-      import("./views/layout-pages/layout.route").then((m) => m.LAYOUT_ROUTES),
-    canLoad: [AuthGuard, RoleGuard],
-  },
-
-  /** Admin horizontal */
-  {
-    path: "",
-    component: HorizontalLayoutComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    canActivateChild: [AuthGuard, RoleGuard],
-    data: { roles: ["admin"] },
-    loadChildren: () =>
-      import("./views/layout-pages/horizontal/detached.route").then(
-        (m) => m.HORIZONTAL_ROUTE
-      ),
-    canLoad: [AuthGuard, RoleGuard],
   },
 
   /** 404 */

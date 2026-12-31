@@ -1,42 +1,13 @@
 <!-- src/app/views/vehicles/vehicles.component.html -->
-<div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">Gestión de Vehículos Nuevos</h4>
-    <button class="btn btn-soft-secondary" (click)="openAdd()">Agregar</button>
-  </div>
-  <div class="card-body">
-    <div class="row mb-3">
-      <label class="col-form-label col-auto">Filtrar:</label>
-      <div class="col">
-        <input
-          class="form-control"
-          [(ngModel)]="filter"
-          (ngModelChange)="applyFilter()"
-          placeholder="Nombre o tipo"
-        />
-      </div>
-    </div>
-
-    <app-list-vehicle
-      [displayedVehicles]="paginated"
-      [remove]="openDelete.bind(this)"
-      (edit)="openEdit($event)"
-      (openPhoto)="openPhoto($event)"
-      (toggleStatus)="onToggleVehicleStatus($event)"
-    ></app-list-vehicle>
-
-    <ngb-pagination
-      class="d-flex justify-content-end mt-3"
-      [collectionSize]="collectionSize"
-      [pageSize]="itemsPerPage"
-      [(page)]="currentPage"
-      (pageChange)="onPageChange($event)"
-      [boundaryLinks]="true"
-      [maxSize]="5"
-      size="sm"
-    ></ngb-pagination>
-  </div>
-</div>
+<app-list-vehicle [displayedVehicles]="paginated" (edit)="openEdit($event)" (openPhoto)="openPhoto($event)"
+  (toggleStatus)="onToggleVehicleStatus($event)" (toggleSoat)="onToggleVehicleSoat($event)" (changed)="load()">
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [(ngModel)]="filter" (ngModelChange)="applyFilter()" placeholder="Buscar por nombre o modelo" aria-label="Buscar por nombre o modelo" />
+  </label>
+  <ngb-pagination foot *ngIf="collectionSize > itemsPerPage" [collectionSize]="collectionSize" [pageSize]="itemsPerPage"
+    [(page)]="currentPage" (pageChange)="onPageChange($event)" [maxSize]="3" [rotate]="true" size="sm"></ngb-pagination>
+</app-list-vehicle>
 
 <!-- Modals -->
 <ng-template #editModal let-modal>

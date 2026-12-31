@@ -1,122 +1,61 @@
-<div *ngIf="users.length === 0" class="text-muted">
-  No hay usuarios registrados para este evento.
-</div>
+<app-master-detail [items]="users" empty="No hay pagos por validar.">
+  <ng-content select="[tools]" ngProjectAs="[tools]" />
+  <ng-content select="[foot]" ngProjectAs="[foot]" />
 
-<div *ngIf="users.length > 0" class="table-responsive">
-  <table class="table table-hover align-middle mb-0">
-    <thead class="table-light">
-      <tr>
-        <th>Código</th>
-        <th>Nombre</th>
-        <th>DNI</th>
-        <th class="d-flex align-items-center gap-2">
-          <i class="fab fa-whatsapp text-success"></i>
-          Teléfono
-        </th>
-        
-        <th>Monto Pagado</th>
-        <!--         <th>Abono Parcial</th> -->
-        <th>Cupos</th>
-        <th>Comprobante</th>
-        <th>Validacion Pago</th>
-        <th>QR</th>
-        <th class="text-center">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr
-        *ngFor="let user of users"
-        [class.table-warning]="!!user?.amountPaid && !!user?.partialAmountPaid"
-      >
-        <td>{{ user.code }}</td>
-        <td>{{ user.firstName }} </td>
-        <td>{{ user.dni }}</td>
-        <td>
-          <a 
-            [href]="'https://wa.me/' + user.phone"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ user.phone }}
-          </a>
-        </td>
+  <ng-template #row let-user>
+    <span class="md-initial" aria-hidden="true">{{ user.firstName?.charAt(0) }}</span>
+    <span class="md-text">
+      <b>{{ user.firstName }}</b>
+      <small>{{ user.ticketsBought }} {{ user.ticketsBought === 1 ? "cupo" : "cupos" }}</small>
+    </span>
+    <span class="md-side">
+      <b>S/ {{ user.amountPaid }}</b>
+      <small *ngIf="user.status" class="is-ok">Validado</small>
+      <small *ngIf="!user.status && isPartial(user)" class="is-warn">Pago parcial</small>
+    </span>
+  </ng-template>
 
-        <td>S/ {{ user.amountPaid }}</td>
-        <!--         <td>S/ {{ user.partialAmountPaid }}</td> -->
+  <ng-template #detail let-user>
+    <div class="md-two">
+      <div class="md-media">
+        <button *ngIf="user.paymentImage; else noReceipt" type="button" (click)="openPhoto.emit(user.paymentImage)"
+          aria-label="Ampliar comprobante">
+          <img [src]="user.paymentImage" [alt]="'Comprobante de ' + user.firstName" />
+        </button>
+        <ng-template #noReceipt><p class="md-nophoto">Sin comprobante</p></ng-template>
+      </div>
+      <div>
+        <h1>{{ user.firstName }}</h1>
+        <p *ngIf="isPartial(user)" class="md-note is-warn">Pago parcial: abonó S/ {{ user.partialAmountPaid }}.</p>
+        <p *ngIf="user.status" class="md-note is-ok">Pago validado.</p>
+        <dl class="md-data">
+          <div><dt>Monto pagado</dt><dd class="is-strong">S/ {{ user.amountPaid }}</dd></div>
+          <div><dt>Cupos</dt><dd>{{ user.ticketsBought }}</dd></div>
+          <div><dt>DNI</dt><dd>{{ user.dni }}</dd></div>
+          <div><dt>WhatsApp</dt><dd><a [href]="'https://wa.me/' + user.phone" target="_blank" rel="noopener noreferrer"><i
+                  class="fab fa-whatsapp" aria-hidden="true"></i> {{ user.phone }}</a></dd></div>
+          <div><dt>Código</dt><dd>{{ user.code }}</dd></div>
+          <div><dt>QR</dt><dd><ng-container *ngIf="busyIds.has(user.id!); else qrReady">Generando…</ng-container>
+              <ng-template #qrReady>
+                <button *ngIf="user.status && user.imgQr; else noQr" type="button" class="md-link"
+                  (click)="viewQr.emit(user)">Ver QR</button>
+                <ng-template #noQr>Sin QR</ng-template>
+              </ng-template></dd></div>
+        </dl>
+      </div>
+    </div>
+  </ng-template>
 
-        <td>{{ user.ticketsBought }}</td>
-        <!-- Ver Foto -->
-        <td>
-          <a
-            href="javascript:void(0);"
-            class="link-secondary text-decoration-underline"
-            (click)="openPhoto.emit(user.paymentImage || '')"
-          >
-            Ver Foto
-          </a>
-        </td>
-        <td>
-          <div class="d-flex align-items-center gap-2">
-            <div>
-              <input
-                type="checkbox"
-                [id]="'switch-' + user.id"
-                [checked]="user.status"
-                (change)="onToggleStatus(user)"
-                [disabled]="busyIds?.has(user.id!)"
-                data-switch="success"
-              />
-              <label
-                [for]="'switch-' + user.id"
-                [attr.data-on-label]="'Sí'"
-                [attr.data-off-label]="'No'"
-                class="mb-0 d-block"
-              ></label>
-            </div>
-            <div
-              *ngIf="busyIds?.has(user.id!)"
-              class="spinner-border spinner-border-sm text-success"
-              role="status"
-            ></div>
-          </div>
-        </td>
-        <td class="text-nowrap">
-          <!-- Generando... -->
-          <ng-container *ngIf="busyIds?.has(user.id!); else qrCell">
-            <span class="text-muted d-inline-flex align-items-center">
-              <span
-                class="spinner-border spinner-border-sm me-1"
-                role="status"
-              ></span>
-              Generando…
-            </span>
-          </ng-container>
-
-          <!-- Celda QR -->
-          <ng-template #qrCell>
-            <ng-container *ngIf="user.status && user.imgQr; else noQr">
-              <a href="javascript:void(0)" (click)="viewQr.emit(user)"
-                >Ver QR</a
-              >
-            </ng-container>
-            <ng-template #noQr>
-              <span class="text-muted">Sin QR</span>
-            </ng-template>
-          </ng-template>
-        </td>
-        <!-- Acciones -->
-        <td class="text-center">
-          <button class="btn btn-sm btn-soft-primary" (click)="edit.emit(user)">
-            Editar
-          </button>
-          <button
-            class="btn btn-sm btn-soft-danger"
-            (click)="remove.emit(user.id!)"
-          >
-            Eliminar
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <ng-template #actions let-user>
+    <button type="button" class="md-btn" (click)="edit.emit(user)">Editar</button>
+    <button type="button" class="md-btn is-danger" (click)="remove.emit(user.id!)">Eliminar</button>
+    <button *ngIf="!user.status; else undo" type="button" class="md-main is-green" [disabled]="savingId !== null"
+      (click)="validate(user)">
+      {{ savingId === user.id ? "Validando…" : "Validar" }}<span *ngIf="savingId !== user.id" class="md-wide">y pasar al siguiente</span>
+    </button>
+    <ng-template #undo>
+      <button type="button" class="md-btn md-push" [disabled]="busyIds.has(user.id!) || savingId !== null"
+        (click)="onToggleStatus(user)">Quitar validación</button>
+    </ng-template>
+  </ng-template>
+</app-master-detail>

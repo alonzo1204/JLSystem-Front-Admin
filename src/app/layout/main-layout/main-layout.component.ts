@@ -1,123 +1,123 @@
-import { ChangeDetectorRef, Component, HostListener, inject, Renderer2 } from '@angular/core'
-import { SidebarComponent } from '../sidebar/sidebar.component'
-import { RouterModule } from '@angular/router'
-import { TopbarComponent } from '../topbar/topbar.component'
-import { RightSidebarComponent } from '../right-sidebar/right-sidebar.component'
-import { NgbOffcanvas, NgbOffcanvasModule } from '@ng-bootstrap/ng-bootstrap'
-import { Store } from '@ngrx/store'
-import { getSidebarsize } from '@/store/layout/layout-selector'
-import { changesidebarsize } from '@/store/layout/layout-action'
-import { LayoutState } from '@/store/layout/layout-reducers'
+import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal, viewChild } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from "@angular/router";
+import { Store } from "@ngrx/store";
+import { filter } from "rxjs";
+import { MENU_GROUPS, MenuItemType } from "@common/menu-meta";
+import { SecurityAuthService } from "@core/services/auth.service";
+import { PendingPaymentsService } from "@core/services/pending-payments.service";
+import { logout } from "@/store/authentication/authentication.actions";
 
+/** Pantallas con botón «Agregar» en la barra superior */
+interface AdminView {
+  openAdd?: () => void;
+}
 
 @Component({
-  selector: 'app-main-layout',
+  selector: "app-main-layout",
   standalone: true,
-  imports: [
-    SidebarComponent,
-    RouterModule,
-    TopbarComponent,
-    NgbOffcanvasModule,
-  ],
-  templateUrl: './main-layout.component.html',
-  styles: ``,
+  imports: [RouterLink, RouterOutlet],
+  templateUrl: "./main-layout.component.html",
 })
-export class MainLayoutComponent {
-  year = new Date().getFullYear()
-  private offcanvasService = inject(NgbOffcanvas)
-  private store = inject(Store)
-  private renderer = inject(Renderer2)
-  title!: string;
-  subTitle!: string;
-  private cdr = inject(ChangeDetectorRef);
+export class MainLayoutComponent implements OnInit, OnDestroy {
+  private readonly router = inject(Router);
+  private readonly store = inject(Store);
+  private readonly auth = inject(SecurityAuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly pending = inject(PendingPaymentsService);
 
-  @HostListener('window:resize', ['$event'])
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>("main");
+  private readonly tabs = viewChild.required<ElementRef<HTMLElement>>("tabs");
+
+  readonly year = new Date().getFullYear();
+  readonly groups = this.visibleGroups();
+  readonly username = this.readUsername();
+
+  readonly view = signal<AdminView | null>(null);
+  readonly accountOpen = signal(false);
+  private readonly url = signal(this.router.url);
+
+  readonly group = computed(
+    () =>
+      this.groups.find((group) => group.items.some((item) => this.isActive(item))) ??
+      this.groups[0]
+  );
+
   ngOnInit(): void {
-    this.store.select('layout').subscribe((data: LayoutState) => {
-      document.documentElement.setAttribute('data-bs-theme', data.LAYOUT_THEME)
+    // El panel siempre es oscuro
+    document.documentElement.setAttribute("data-bs-theme", "dark");
+    document.documentElement.classList.add("adm-on");
 
-      document.documentElement.setAttribute('data-menu-color', data.MENU_COLOR)
-      document.documentElement.setAttribute(
-        'data-topbar-color',
-        data.TOPBAR_COLOR
+    this.pending.load();
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
       )
-      document.documentElement.setAttribute('data-sidenav-size', data.MENU_SIZE)
-    })
-    if (document.documentElement.clientWidth <= 1140) {
-      this.onResize()
+      .subscribe(() => {
+        this.url.set(this.router.url);
+        this.accountOpen.set(false);
+        this.main().nativeElement.scrollTop = 0;
+        this.showActiveTab();
+      });
+    this.showActiveTab();
+  }
+
+  ngOnDestroy(): void {
+    document.documentElement.classList.remove("adm-on");
+  }
+
+  isActive(item: MenuItemType): boolean {
+    const path = this.url().split(/[?#]/)[0];
+    return path === item.url || path.startsWith(`${item.url}/`);
+  }
+
+  onActivate(component: AdminView): void {
+    // El outlet se activa mientras se pinta la plantilla
+    queueMicrotask(() => this.view.set(component));
+  }
+
+  toggleAccount(event: MouseEvent): void {
+    event.stopPropagation();
+    this.accountOpen.update((open) => !open);
+  }
+
+  @HostListener("document:click")
+  @HostListener("document:keydown.escape")
+  closeAccount(): void {
+    this.accountOpen.set(false);
+  }
+
+  logout(): void {
+    this.store.dispatch(logout());
+    this.router.navigate(["/admin"]);
+  }
+
+  /** En celular las secciones se deslizan: deja a la vista la actual */
+  private showActiveTab(): void {
+    setTimeout(() => {
+      const tabs = this.tabs().nativeElement;
+      const active = tabs.querySelector<HTMLElement>(".is-active");
+      if (active) tabs.scrollLeft = active.offsetLeft - tabs.offsetLeft - 40;
+    });
+  }
+
+  private visibleGroups() {
+    const role = this.auth.getRole() ?? "guest";
+    return MENU_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.roles || item.roles.includes(role)),
+    })).filter((group) => group.items.length);
+  }
+
+  private readUsername(): string {
+    const stored = localStorage.getItem("username");
+    if (stored) return stored;
+    try {
+      const client = JSON.parse(localStorage.getItem("clientData") || "{}");
+      return [client?.firstName, client?.lastName].filter(Boolean).join(" ") || "Usuario";
+    } catch {
+      return "Usuario";
     }
-  }
-  onActivate(componentReference: any) {
-    this.subTitle = componentReference.subTitle;
-    this.title = componentReference.title;
-    this.cdr.detectChanges();
-  }
-
-  onResize() {
-    if (
-      document.documentElement.clientWidth <= 1140 &&
-      document.documentElement.clientWidth >= 768
-    ) {
-      this.store.dispatch(changesidebarsize({ size: 'condensed' }))
-    } else if (document.documentElement.clientWidth <= 768) {
-      this.store.dispatch(changesidebarsize({ size: 'full' }))
-    } else {
-      this.store.dispatch(changesidebarsize({ size: 'default' }))
-      document.documentElement.classList.remove('sidebar-enable')
-      const backdrop = document.querySelector('.offcanvas-backdrop')
-      if (backdrop) this.renderer.removeChild(document.body, backdrop)
-    }
-
-    this.store.select(getSidebarsize).subscribe((size: string) => {
-      this.renderer.setAttribute(
-        document.documentElement,
-        'data-sidenav-size',
-        size
-      )
-    })
-  }
-  onSettingsButtonClicked() {
-    this.offcanvasService.open(RightSidebarComponent, {
-      position: 'end',
-      backdrop: true,
-    })
-  }
-
-  onToggleMobileMenu() {
-    this.store.select(getSidebarsize).subscribe((size: any) => {
-      document.documentElement.setAttribute('data-sidenav-size', size)
-    })
-
-    const size = document.documentElement.getAttribute('data-sidenav-size')
-
-    document.documentElement.classList.toggle('sidebar-enable')
-    if (size != 'full') {
-      if (document.documentElement.classList.contains('sidebar-enable')) {
-        this.store.dispatch(changesidebarsize({ size: 'condensed' }))
-      } else {
-        this.store.dispatch(changesidebarsize({ size: 'default' }))
-      }
-    } else {
-      this.showBackdrop()
-    }
-  }
-  showBackdrop() {
-    const backdrop = this.renderer.createElement('div')
-    this.renderer.addClass(backdrop, 'offcanvas-backdrop')
-    this.renderer.addClass(backdrop, 'fade')
-    this.renderer.addClass(backdrop, 'show')
-    this.renderer.appendChild(document.body, backdrop)
-    this.renderer.setStyle(document.body, 'overflow', 'hidden')
-
-    if (window.innerWidth > 1040) {
-      this.renderer.setStyle(document.body, 'paddingRight', '15px')
-    }
-
-    this.renderer.listen(backdrop, 'click', () => {
-      document.documentElement.classList.remove('sidebar-enable')
-      this.renderer.removeChild(document.body, backdrop)
-      this.renderer.setStyle(document.body, 'overflow', null)
-      this.renderer.setStyle(document.body, 'paddingRight', null)
-    })
   }
 }

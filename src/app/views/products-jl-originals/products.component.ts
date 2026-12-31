@@ -28,9 +28,11 @@ import { ImportCatalogComponent } from "./components/import-catalog/import-catal
 export class ProductsComponent implements OnInit {
   products: Product[] = [];
   filter: string = "";
+  /** Campo de orden; con «-» delante, descendente */
+  sort = "";
   filtered: Product[] = [];
   currentPage = 1;
-  itemsPerPage = 10;
+  itemsPerPage = 20;
   collectionSize = 0;
   paginated: Product[] = [];
 
@@ -39,7 +41,6 @@ export class ProductsComponent implements OnInit {
   modalRef: any;
   selectedImages: string[] = [];
   enlargedImageUrl: string = "";
-  @ViewChild("deleteModal") deleteModal!: TemplateRef<any>;
   @ViewChild("photoModal") photoModal!: TemplateRef<any>;
   @ViewChild("zoomModal") zoomModal!: TemplateRef<any>;
   @ViewChild("editModal") editModal!: TemplateRef<any>;
@@ -58,12 +59,12 @@ export class ProductsComponent implements OnInit {
     this.productService.getAdminProductListJLO().subscribe({
       next: (d) => {
         this.products = d;
-        this.applyFilter();
+        this.applyFilter(false);
       },
     });
   }
 
-  applyFilter(): void {
+  applyFilter(resetPage = true): void {
     const term = this.filter.toLowerCase().trim();
     this.filtered = term
       ? this.products.filter(
@@ -72,9 +73,25 @@ export class ProductsComponent implements OnInit {
           p.brand.toLowerCase().includes(term)
       )
       : [...this.products];
+    this.sortFiltered();
     this.collectionSize = this.filtered.length;
-    this.currentPage = 1;
+    const pages = Math.max(1, Math.ceil(this.collectionSize / this.itemsPerPage));
+    this.currentPage = resetPage ? 1 : Math.min(this.currentPage, pages);
     this.updatePage();
+  }
+
+  private sortFiltered(): void {
+    if (!this.sort) return;
+    const step = this.sort.startsWith("-") ? -1 : 1;
+    const field = this.sort.replace("-", "") as "name" | "brand" | "price" | "stock";
+    this.filtered.sort((a, b) => {
+      const [x, y] = [a[field], b[field]];
+      // Sin dato, siempre al final
+      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+      return field === "name" || field === "brand"
+        ? step * String(x).localeCompare(String(y), "es")
+        : step * (Number(x) - Number(y));
+    });
   }
 
   updatePage(): void {
@@ -111,9 +128,6 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  openDelete(id: number): void {
-    /* similar a event */
-  }
 
   openPhoto(urls: string[]): void {
     this.selectedImages = urls;

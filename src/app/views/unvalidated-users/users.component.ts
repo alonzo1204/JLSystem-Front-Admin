@@ -13,6 +13,7 @@ import { ListUsersComponent } from "@views/unvalidated-users/components/list-use
 import { EditUserComponent } from "@views/unvalidated-users/components/edit-users/edit-users.component";
 import { AddUserComponent } from "@views/unvalidated-users/components/add-users/add-users.component";
 
+import { PendingPaymentsService } from "@core/services/pending-payments.service";
 import { EntryPassService } from "../../core/services/entry-pass.service";
 import { firstValueFrom } from "rxjs";
 
@@ -69,7 +70,8 @@ export class UsersComponent implements OnInit {
     private modalService: NgbModal,
     private entryPass: EntryPassService,
     private firebaseStorage: FirebaseStorageService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private pendingPayments: PendingPaymentsService
   ) {}
 
   ngOnInit(): void {
@@ -129,11 +131,16 @@ export class UsersComponent implements OnInit {
     }
 
     this.collectionSize = this.filteredUsers.length;
-    if (resetPage) this.currentPage = 1;
+    const pages = Math.max(1, Math.ceil(this.collectionSize / this.itemsPerPage));
+    this.currentPage = resetPage ? 1 : Math.min(this.currentPage, pages);
     this.updatePaginatedUsers();
   }
 
   updatePaginatedUsers(): void {
+    this.pendingPayments.update(
+      this.selectedEventCode,
+      this.users.filter((user) => !user.status).length
+    );
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
     this.paginatedUsers = this.filteredUsers.slice(start, end);
@@ -316,7 +323,7 @@ export class UsersComponent implements OnInit {
     });
   }
 
-  openAddModal(): void {
+  openAdd(): void {
     const selectedEvent = this.events.find(
       (e) => e.eventCode === this.selectedEventCode
     );

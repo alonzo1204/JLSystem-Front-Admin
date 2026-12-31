@@ -1,184 +1,61 @@
-<div *ngIf="displayedProducts.length === 0" class="text-muted">
-  No hay productos registrados.
-</div>
+<app-master-detail [items]="displayedProducts" empty="No hay productos para mostrar.">
+  <ng-content select="[tools]" ngProjectAs="[tools]" />
+  <ng-content select="[foot]" ngProjectAs="[foot]" />
 
-<div *ngIf="displayedProducts.length > 0" class="table-responsive">
-  <table class="table table-hover align-middle mb-0">
-    <thead class="table-light">
-      <tr>
-        <th>
-          Nombre
-          <i
-            class="bi"
-            [ngClass]="{
-              'bi-arrow-down-up': sortField !== 'name',
-              'bi-arrow-up': sortField === 'name' && sortDirection === 'asc',
-              'bi-arrow-down': sortField === 'name' && sortDirection === 'desc'
-            }"
-            (click)="sortBy('name')"
-            style="cursor: pointer; margin-left: 6px;"
-          ></i>
-        </th>
-        <th>
-          Marca
-          <i
-            class="bi"
-            [ngClass]="{
-              'bi-arrow-down-up': sortField !== 'brand',
-              'bi-arrow-up': sortField === 'brand' && sortDirection === 'asc',
-              'bi-arrow-down': sortField === 'brand' && sortDirection === 'desc'
-            }"
-            (click)="sortBy('brand')"
-            style="cursor: pointer; margin-left: 6px;"
-          ></i>
-        </th>
-        <th>Modelo</th>
-        <th>
-          Precio
-          <i
-            class="bi"
-            [ngClass]="{
-      'bi-arrow-down-up': sortField !== 'price',
-      'bi-arrow-up': sortField === 'price' && sortDirection === 'asc',
-      'bi-arrow-down': sortField === 'price' && sortDirection === 'desc'
-    }"
-            (click)="sortBy('price')"
-            style="cursor: pointer; margin-left: 6px;"
-          ></i>
-        </th>
-        <th>Descuento</th>
-        <th>
-          Stock
-          <i
-            class="bi"
-            [ngClass]="{
-      'bi-arrow-down-up': sortField !== 'stock',
-      'bi-arrow-up': sortField === 'stock' && sortDirection === 'asc',
-      'bi-arrow-down': sortField === 'stock' && sortDirection === 'desc'
-    }"
-            (click)="sortBy('stock')"
-            style="cursor: pointer; margin-left: 6px;"
-          ></i>
-        </th>
-        <th>Garantía</th>
-        <th>Tipo</th>
-        <th>Estado</th>
-        <th>Descripcion</th>
-        <th>Imagen</th>
-        <th class="text-center">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let product of displayedProducts">
-        <td>{{ product.name }}</td>
-        <td>{{ product.brand }}</td>
-        <td>{{ product.model || "—" }}</td>
-        <td>S/ {{ product.price }}</td>
-        <td>{{ product.discount ?? 0 }}</td>
-        <td>{{ product.stock ?? "Consultar" }}</td>
-        <td>{{ product.warranty ? product.warranty + " meses" : "—" }}</td>
-        <td>{{ productTypes[product.type ?? -1] || "Desconocido" }}</td>
+  <ng-template #row let-product>
+    <img *ngIf="product.imgUrls?.[0]; else noThumb" class="md-thumb" [src]="product.imgUrls[0]" alt="" loading="lazy" />
+    <ng-template #noThumb><span class="md-thumb"><i class="ri-image-line" aria-hidden="true"></i></span></ng-template>
+    <span class="md-text">
+      <b>{{ product.name }}</b>
+      <small>S/ {{ product.price }}</small>
+    </span>
+    <span class="md-state" [class.is-ok]="product.status">{{ product.status ? "Visible" : "Oculto" }}</span>
+  </ng-template>
 
-        <td>
-          <input
-            type="checkbox"
-            [checked]="product.status"
-            (change)="onToggleStatus(product)"
-            [id]="'switch-' + product.id"
-            data-switch="success"
-          />
-          <label
-            [for]="'switch-' + product.id"
-            [attr.data-on-label]="'Sí'"
-            [attr.data-off-label]="'No'"
-            class="mb-0 d-block"
-          ></label>
-        </td>
-        <td>
-          <a
-            href="javascript:void(0);"
-            class="link-secondary text-decoration-underline"
-            (click)="showDescription(product.description || 'Sin descripción')"
-          >
-            Ver
-          </a>
-        </td>
-        <td>
-          <a
-            href="javascript:void(0);"
-            class="link-secondary text-decoration-underline"
-            (click)="openPhoto.emit(product.imgUrls || [])"
-          >
-            Ver Fotos
-          </a>
-        </td>
-
-        <td class="text-center">
-          <button
-            class="btn btn-sm btn-soft-primary"
-            (click)="edit.emit(product)"
-          >
-            Editar
-          </button>
-          <button
-            class="btn btn-sm btn-soft-danger"
-            (click)="confirmDelete(product)"
-          >
-            Eliminar
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<!-- Modal Descripción -->
-<div
-  class="modal fade"
-  id="descriptionModal"
-  tabindex="-1"
-  aria-labelledby="descriptionModalLabel"
-  aria-hidden="true"
->
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0">
-      <div class="modal-header">
-        <h4 class="modal-title" id="descriptionModalLabel">
-          Descripción del Producto
-        </h4>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
+  <ng-template #detail let-product>
+    <div class="md-two">
+      <div class="md-media">
+        <button *ngIf="product.imgUrls?.length; else noPhoto" type="button" (click)="openPhoto.emit(product.imgUrls)"
+          aria-label="Ver todas las fotos">
+          <img [src]="product.imgUrls[0]" [alt]="product.name" />
+          <span *ngIf="product.imgUrls.length > 1">{{ product.imgUrls.length }} fotos</span>
+        </button>
+        <ng-template #noPhoto><p class="md-nophoto">Sin fotos</p></ng-template>
       </div>
-
-      <p class="modal-body text-start">{{ selectedDescription }}</p>
+      <div>
+        <h1>{{ product.name }}</h1>
+        <p class="md-big"><strong>S/ {{ product.price }}</strong></p>
+        <dl class="md-data">
+          <div><dt>Marca</dt><dd>{{ product.brand }}</dd></div>
+          <div><dt>Modelo</dt><dd>{{ product.model || "—" }}</dd></div>
+          <div><dt>Descuento</dt><dd>{{ product.discount ?? 0 }}</dd></div>
+          <div><dt>Stock</dt><dd>{{ product.stock ?? "Consultar" }}</dd></div>
+          <div><dt>Garantía</dt><dd>{{ product.warranty ? product.warranty + " meses" : "—" }}</dd></div>
+          <div><dt>Tipo</dt><dd>{{ productTypes[product.type ?? -1] || "Desconocido" }}</dd></div>
+          <div><dt>Visible en la web</dt><dd><button type="button" class="adm-switch" role="switch" aria-label="Producto visible"
+                [attr.aria-checked]="!!product.status" (click)="onToggleStatus(product)"></button></dd></div>
+        </dl>
+      </div>
     </div>
-  </div>
-</div>
+    <h2>Descripción</h2>
+    <p class="md-prose">{{ product.description || "Sin descripción." }}</p>
+  </ng-template>
+
+  <ng-template #actions let-product>
+    <button type="button" class="md-btn is-danger" (click)="confirmDelete(product)">Eliminar</button>
+    <button type="button" class="md-main is-red" (click)="edit.emit(product)">Editar producto</button>
+  </ng-template>
+</app-master-detail>
 
 <ng-template #deleteConfirmModal let-modal>
   <div class="modal-filled bg-danger text-white">
     <div class="modal-header">
-      <h4 class="modal-title">⚠ Confirmar Eliminación</h4>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        (click)="modal.dismiss()"
-        aria-label="Close"
-      ></button>
+      <h4 class="modal-title">Confirmar eliminación</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()" aria-label="Cerrar"></button>
     </div>
     <div class="modal-body">
-      ¿Estás seguro de que deseas eliminar el producto
-      <strong>{{ productToDelete?.name }}</strong
-      >?
-
-      <!-- Mostrar error si existe -->
-      <div *ngIf="errorMessage" class="alert alert-light text-danger">
-        {{ errorMessage }}
-      </div>
+      ¿Estás seguro de que deseas eliminar el producto <strong>{{ productToDelete?.name }}</strong>?
+      <div *ngIf="errorMessage" class="alert alert-light text-danger">{{ errorMessage }}</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>

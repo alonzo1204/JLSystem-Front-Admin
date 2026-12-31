@@ -1,109 +1,55 @@
-<div *ngIf="displayedEvents.length === 0" class="text-muted">
-  No hay eventos registrados.
-</div>
+<app-master-detail [items]="enrichedEvents" empty="No hay eventos para mostrar.">
+  <ng-content select="[tools]" ngProjectAs="[tools]" />
+  <ng-content select="[foot]" ngProjectAs="[foot]" />
 
-<div *ngIf="displayedEvents.length > 0" class="table-responsive">
-  <table class="table table-hover align-middle mb-0">
-    <thead class="table-light">
-      <tr>
-        <th>Código</th>
-        <th>Nombre</th>
-        <th>Inicio</th>
-        <th>Fin</th>
-        <th>Precio</th>
-        <th>Cupos Totales</th>
-        <th>Disponibles</th>
-        <th>Vendidos</th>
-<!--         <th>Tickets x Cupo</th> -->
-        <th>Estado</th>
-        <th>Evento con QR</th>
-        <th>Descripción</th><!--  -->
-        <th>Foto</th>
-        <th class="text-center">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let event of enrichedEvents">
-        <td>{{ event.id }}</td>
-        <td>{{ event.name }}</td>
-        <td>{{ event.startDate }}</td>
-        <td>{{ event.endDate }}</td>
-        <td>S/ {{ event.price }}</td>
-        <td>{{ event.ticketCount ?? "—" }}</td>
-        <td>{{ event.disponibles ?? "—" }}</td>
-        <td
-          class="col-vendidos"
-          [class.has-sales]="(event.vendidos ?? 0) > 0"
-          [class.zero-sales]="(event.vendidos ?? 0) === 0"
-        >
-          {{ event.vendidos ?? "—" }}
-        </td>
-<!--         <td>{{ event.ticketsPerSlot ?? "—" }}</td> -->
-        <!-- Estado (switch personalizado) -->
-        <td>
+  <ng-template #row let-event>
+    <img *ngIf="event.imageUrl; else noThumb" class="md-thumb" [src]="event.imageUrl" alt="" loading="lazy" />
+    <ng-template #noThumb><span class="md-thumb"><i class="ri-image-line" aria-hidden="true"></i></span></ng-template>
+    <span class="md-text">
+      <b>{{ event.name }}</b>
+      <small>{{ event.vendidos ?? "—" }} de {{ event.ticketCount ?? "—" }} vendidos</small>
+    </span>
+    <span class="md-state" [class.is-ok]="event.status">{{ event.status ? "Activo" : "Inactivo" }}</span>
+  </ng-template>
+
+  <ng-template #detail let-event>
+    <div class="md-two">
+      <div class="md-media">
+        <button *ngIf="event.imageUrl; else noPhoto" type="button" (click)="openPhoto.emit(event.imageUrl)"
+          aria-label="Ampliar foto del evento">
+          <img [src]="event.imageUrl" [alt]="'Flyer de ' + event.name" />
+        </button>
+        <ng-template #noPhoto><p class="md-nophoto">Sin foto</p></ng-template>
+      </div>
+      <div>
+        <h1>{{ event.name }}</h1>
+        <p class="md-big">
+          <strong>{{ event.vendidos ?? "—" }}</strong> de {{ event.ticketCount ?? "—" }} cupos vendidos
+        </p>
+        <div class="md-bar"><i [style.width.%]="soldPercent(event)"></i></div>
+        <dl class="md-data">
+          <div><dt>Código</dt><dd>{{ event.id }}</dd></div>
+          <div><dt>Precio</dt><dd>S/ {{ event.price }}</dd></div>
+          <div><dt>Inicio</dt><dd>{{ event.startDate }}</dd></div>
+          <div><dt>Fin</dt><dd>{{ event.endDate }}</dd></div>
+          <div><dt>Disponibles</dt><dd>{{ event.disponibles ?? "—" }}</dd></div>
+          <div><dt>Evento con QR</dt><dd>{{ event.qrEnabled ? "Habilitado" : "Deshabilitado" }}</dd></div>
           <div>
-            <input
-              type="checkbox"
-              [id]="'switch-' + event.id"
-              [checked]="event.status"
-              (change)="onToggleStatus(event)"
-              data-switch="success"
-            />
-            <label
-              [for]="'switch-' + event.id"
-              [attr.data-on-label]="'Sí'"
-              [attr.data-off-label]="'No'"
-              class="mb-0 d-block"
-            ></label>
+            <dt>Activo</dt>
+            <dd><button type="button" class="adm-switch" role="switch" aria-label="Evento activo"
+                [attr.aria-checked]="!!event.status" (click)="onToggleStatus(event)"></button></dd>
           </div>
-        </td>
-        <td>
-          <span
-            class="badge"
-            [ngClass]="event.qrEnabled ? 'bg-success' : 'bg-danger'"
-          >
-            {{ event.qrEnabled ? "Habilitado" : "Deshabilitado" }}
-          </span>
-        </td>
+        </dl>
+      </div>
+    </div>
+    <ng-container *ngIf="event.description">
+      <h2>Descripción</h2>
+      <p class="md-prose">{{ event.description }}</p>
+    </ng-container>
+  </ng-template>
 
-        <!-- Descripción con modal -->
-        <td>
-          <button
-            type="button"
-            class="btn btn-link btn-sm p-0"
-            (click)="showDescription(event.description!)"
-          >
-            Ver
-          </button>
-        </td>
-
-        <!-- Ver Foto -->
-        <td>
-          <a
-            href="javascript:void(0);"
-            class="link-secondary text-decoration-underline"
-            (click)="openPhoto.emit(event.imageUrl || '')"
-          >
-            Ver Foto
-          </a>
-        </td>
-
-        <!-- Acciones -->
-        <td class="text-center">
-          <button
-            class="btn btn-sm btn-soft-primary"
-            (click)="edit.emit(event)"
-          >
-            Editar
-          </button>
-          <button
-            class="btn btn-sm btn-soft-danger"
-            (click)="remove(event.id!)"
-          >
-            Eliminar
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <ng-template #actions let-event>
+    <button type="button" class="md-btn is-danger" (click)="remove(event.id!)">Eliminar</button>
+    <button type="button" class="md-main is-red" (click)="edit.emit(event)">Editar evento</button>
+  </ng-template>
+</app-master-detail>

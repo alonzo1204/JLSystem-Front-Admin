@@ -28,7 +28,7 @@ export class VehiclesComponent implements OnInit {
   filter: string = "";
   filtered: Vehicle[] = [];
   currentPage = 1;
-  itemsPerPage = 10;
+  itemsPerPage = 20;
   collectionSize = 0;
   paginated: Vehicle[] = [];
 
@@ -38,7 +38,6 @@ export class VehiclesComponent implements OnInit {
   selectedImages: string[] = [];
   enlargedImageUrl: string = "";
 
-  @ViewChild("deleteModal") deleteModal!: TemplateRef<any>;
   @ViewChild("photoModal") photoModal!: TemplateRef<any>;
   @ViewChild("zoomModal") zoomModal!: TemplateRef<any>;
   @ViewChild("editModal") editModal!: TemplateRef<any>;
@@ -57,12 +56,12 @@ export class VehiclesComponent implements OnInit {
     this.vehicleService.getUsedVehicleList().subscribe({
       next: (data) => {
         this.vehicles = data;
-        this.applyFilter();
+        this.applyFilter(false);
       },
     });
   }
 
-  applyFilter(): void {
+  applyFilter(resetPage = true): void {
     const term = this.filter.toLowerCase().trim();
     this.filtered = term
       ? this.vehicles.filter(
@@ -73,7 +72,8 @@ export class VehiclesComponent implements OnInit {
         )
       : [...this.vehicles];
     this.collectionSize = this.filtered.length;
-    this.currentPage = 1;
+    const pages = Math.max(1, Math.ceil(this.collectionSize / this.itemsPerPage));
+    this.currentPage = resetPage ? 1 : Math.min(this.currentPage, pages);
     this.updatePage();
   }
 
@@ -102,9 +102,6 @@ export class VehiclesComponent implements OnInit {
     });
   }
 
-  openDelete(id: number): void {
-    // Agregar lógica de confirmación de eliminación si se desea
-  }
 
   openPhoto(urls: string[]): void {
     this.selectedImages = urls;

@@ -5,7 +5,7 @@ import {
   ViewChild,
 } from "@angular/core";
 
-import { NgIf } from "@angular/common";
+import { NgIf, NgTemplateOutlet } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 
 import {
@@ -20,7 +20,7 @@ import { apiErrorMessage } from "@core/helper/api-error";
 import { SubscriptionService } from "@core/services/subscription.service";
 import { Subscription } from "@/app/models/subscription.model";
 
-import { ListSubscribedUsersComponent } from "./components/list-subscribed-users/list-subscribed-users.component";
+import { ListSubscribedUsersComponent, SubscriptionVariant } from "./components/list-subscribed-users/list-subscribed-users.component";
 import { AddSubscribedUsersComponent } from "./components/add-subscribed-users/add-subscribed-users.component";
 import { EditSubscribedUsersComponent } from "./components/edit-subscribed-users/edit-subscribed-users.component";
 
@@ -31,12 +31,15 @@ import { EditSubscribedUsersComponent } from "./components/edit-subscribed-users
   styleUrls: ["./subscribed-users.component.scss"],
   imports: [
     NgIf,
+    NgTemplateOutlet,
     FormsModule,
     ListSubscribedUsersComponent,
     NgbPagination,
   ],
 })
 export class SubscribedUsersComponent implements OnInit {
+
+  tab: SubscriptionVariant = "pending";
   // =====================================================
   // LISTAS ORIGINALES
   // =====================================================
@@ -73,7 +76,7 @@ export class SubscribedUsersComponent implements OnInit {
   // PAGINACIÓN
   // =====================================================
 
-  itemsPerPage = 10;
+  itemsPerPage = 20;
 
   currentPagePending = 1;
   currentPageActive = 1;

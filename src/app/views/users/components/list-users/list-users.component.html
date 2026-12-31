@@ -1,640 +1,89 @@
-<!-- =====================================================
-     SIN USUARIOS
-====================================================== -->
+<app-master-detail [items]="users" empty="No hay usuarios para mostrar.">
+  <ng-content select="[tools]" ngProjectAs="[tools]" />
+  <ng-content select="[foot]" ngProjectAs="[foot]" />
 
-<div *ngIf="users.length === 0" class="text-muted">
-  No hay usuarios registrados para este evento.
-</div>
-
-
-<!-- =====================================================
-     CONTENIDO
-====================================================== -->
-
-<div *ngIf="users.length > 0">
-
-
-  <!-- =====================================================
-     RESUMEN / TOTALES
-====================================================== -->
-
-  <div class="row g-3 mb-4 stats-container">
-
-    <!-- USUARIOS -->
-    <div class="col-md-6 col-xl">
-      <div class="stat-card stat-users">
-
-        <div class="stat-icon">
-          <i class="fas fa-users"></i>
-        </div>
-
-        <div class="stat-content">
-          <span class="stat-label">
-            Usuarios registrados
-          </span>
-
-          <div class="stat-value">
-            {{ totalUsuarios }}
-          </div>
-
-          <span class="stat-description">
-            Participantes del evento
-          </span>
-        </div>
-
-      </div>
-    </div>
-
-
-    <!-- TICKETS COMPRADOS -->
-    <div class="col-md-6 col-xl">
-      <div class="stat-card stat-tickets">
-
-        <div class="stat-icon">
-          <i class="fas fa-ticket-alt"></i>
-        </div>
-
-        <div class="stat-content">
-          <span class="stat-label">
-            Tickets comprados
-          </span>
-
-          <div class="stat-value">
-            {{ totalTicketsComprados }}
-          </div>
-
-          <span class="stat-description">
-            Cupos adquiridos
-          </span>
-        </div>
-
-      </div>
-    </div>
-
-
-    <!-- VALIDADOS -->
-    <div class="col-md-6 col-xl">
-      <div class="stat-card stat-validated">
-
-        <div class="stat-icon">
-          <i class="fas fa-check-circle"></i>
-        </div>
-
-        <div class="stat-content">
-          <span class="stat-label">
-            Tickets validados
-          </span>
-
-          <div class="stat-value">
-            {{ totalTicketsValidados }}
-          </div>
-
-          <span class="stat-description">
-            <strong>{{ totalUsuariosValidados }}</strong>
-            usuarios con pago validado
-          </span>
-        </div>
-
-      </div>
-    </div>
-
-
-    <!-- NO VALIDADOS -->
-    <div class="col-md-6 col-xl">
-      <div class="stat-card stat-pending">
-
-        <div class="stat-icon">
-          <i class="fas fa-exclamation-circle"></i>
-        </div>
-
-        <div class="stat-content">
-          <span class="stat-label">
-            Tickets no validados
-          </span>
-
-          <div class="stat-value">
-            {{ totalTicketsNoValidados }}
-          </div>
-
-          <span class="stat-description">
-            <strong>{{ totalUsuariosNoValidados }}</strong>
-            usuarios pendientes
-          </span>
-        </div>
-
-      </div>
-    </div>
-
-
-    <!-- INTEGRIDAD -->
-    <div class="col-md-6 col-xl">
-      <div class="stat-card" [class.stat-integrity-ok]="totalesCorrectos"
-        [class.stat-integrity-error]="!totalesCorrectos">
-
-        <div class="stat-icon">
-          <i class="fas" [class.fa-shield-alt]="totalesCorrectos"
-            [class.fa-exclamation-triangle]="!totalesCorrectos"></i>
-        </div>
-
-        <div class="stat-content">
-
-          <span class="stat-label">
-            Integridad
-          </span>
-
-          <div *ngIf="totalesCorrectos" class="integrity-status integrity-ok">
-            <i class="fas fa-check-circle"></i>
-            CORRECTO
-          </div>
-
-          <div *ngIf="!totalesCorrectos" class="integrity-status integrity-error">
-            <i class="fas fa-exclamation-triangle"></i>
-            REVISAR
-          </div>
-
-          <span class="stat-description">
-            {{
-            totalesCorrectos
-            ? "Los totales son consistentes"
-            : "Existen diferencias en los totales"
-            }}
-          </span>
-
-        </div>
-
-      </div>
-    </div>
-
+  <div tools class="md-stats" *ngIf="displayedUsers.length">
+    <p><b>{{ totalUsuarios }}</b> usuarios</p>
+    <p><b>{{ totalTicketsComprados }}</b> tickets</p>
+    <p class="is-ok" [title]="totalUsuariosValidados + ' usuarios con pago validado'">
+      <b>{{ totalTicketsValidados }}</b> validados</p>
+    <p class="is-warn" [title]="totalUsuariosNoValidados + ' usuarios pendientes'">
+      <b>{{ totalTicketsNoValidados }}</b> pendientes</p>
+    <p *ngIf="!totalesCorrectos" class="md-stats-error">Existen diferencias en los totales. Revísalos.</p>
   </div>
 
-
-  <!-- =====================================================
-       TABLA
-  ====================================================== -->
-
-  <div class="table-responsive">
-
-    <table class="table table-hover align-middle mb-0">
-
-      <thead class="table-light">
-
-        <tr>
-
-          <th>
-            Código
-          </th>
-
-          <th>
-            Nombre
-          </th>
-
-          <th>
-            DNI
-          </th>
-
-          <th class="d-flex align-items-center gap-2">
-
-            <i class="fab fa-whatsapp text-success"></i>
-
-            Teléfono
-
-          </th>
-
-          <th>
-            Monto Pagado
-          </th>
-
-          <th>
-            Cupos
-          </th>
-
-          <!-- NUEVO -->
-          <th>Plan</th>
-          <th>Duplicidad</th>
-          <th>Uso</th>
-          <th>Restantes</th>
-
-          <th>
-            Comprobante
-          </th>
-
-          <th>
-            Imagen
-          </th>
-
-          <th>
-            Validación Pago
-          </th>
-
-          <th *ngIf="qrEnabled">
-            QR
-          </th>
-
-          <th class="text-center">
-            Acciones
-          </th>
-
-        </tr>
-
-      </thead>
-
-
-      <tbody>
-
-        <tr *ngFor="let user of users" [class.table-warning]="
-    !user.isSubscriptionBonus &&
-    !!user?.amountPaid &&
-    !!user?.partialAmountPaid
-  " [class.table-danger]="
-    !user.isSubscriptionBonus &&
-    !user?.paymentImage
-  " [class.subscription-bonus-row]="
-    user.isSubscriptionBonus
-  ">
-
-          <!-- =====================================================
-               CÓDIGO
-          ====================================================== -->
-
-          <td>
-            {{ user.code }}
-          </td>
-
-
-          <!-- =====================================================
-               NOMBRE
-          ====================================================== -->
-
-          <td>
-            {{ user.firstName }}
-          </td>
-
-
-          <!-- =====================================================
-               DNI
-          ====================================================== -->
-
-          <td>
-            {{ user.dni }}
-          </td>
-
-
-          <!-- =====================================================
-               TELÉFONO
-          ====================================================== -->
-
-          <td>
-
-            <a [href]="'https://wa.me/' + user.phone" target="_blank" rel="noopener noreferrer">
-              {{ user.phone }}
-            </a>
-
-          </td>
-
-
-          <!-- =====================================================
-               MONTO PAGADO
-          ====================================================== -->
-
-          <td>
-
-            S/ {{ user.amountPaid }}
-
-          </td>
-
-
-          <!-- =====================================================
-               CUPOS / TICKETS
-          ====================================================== -->
-
-          <td>
-
-            <strong>
-              {{ user.ticketsBought ?? 0 }}
-            </strong>
-
-          </td>
-
-
-          <!-- ==============================
-     PLAN
-================================ -->
-
-          <td>
-            <ng-container *ngIf="hasSubscription(user); else noSubscription">
-
-              <span class="badge bg-primary">
-                {{ getPlanName(user) }}
-              </span>
-
-            </ng-container>
-
-            <ng-template #noSubscription>
-
-              <span class="badge bg-secondary">
-                No
-              </span>
-
-            </ng-template>
-          </td>
-
-
-          <!-- ==============================
-     ESTADO DUPLICIDAD
-================================ -->
-
-          <td>
-
-            <span [class]="getDuplicationStatusClass(user)">
-              {{ getDuplicationStatus(user) }}
-            </span>
-
-          </td>
-
-
-          <!-- ==============================
-     USADAS / LÍMITE
-================================ -->
-
-          <td>
-
-            <ng-container *ngIf="hasSubscription(user); else noDuplication">
-
-              <strong>
-                {{ getDuplicationUsed(user) }}
-              </strong>
-
-              <span class="text-muted">
-                /
-                {{ getDuplicationLimit(user) }}
-              </span>
-
-            </ng-container>
-
-            <ng-template #noDuplication>
-
-              <span class="text-muted">
-                0 / 0
-              </span>
-
-            </ng-template>
-
-          </td>
-
-
-          <!-- ==============================
-     DUPLICACIONES RESTANTES
-================================ -->
-
-          <td>
-
-            <ng-container *ngIf="hasSubscription(user); else zeroRemaining">
-
-              <span class="badge" [class.bg-success]="getDuplicationRemaining(user) > 0"
-                [class.bg-danger]="getDuplicationRemaining(user) === 0">
-
-                {{ getDuplicationRemaining(user) }}
-
-              </span>
-
-            </ng-container>
-
-            <ng-template #zeroRemaining>
-
-              <span class="badge bg-secondary">
-                0
-              </span>
-
-            </ng-template>
-
-          </td>
-          <!-- =====================================================
-               VER COMPROBANTE
-          ====================================================== -->
-
-          <td>
-
-            <!-- BONUS -->
-            <span *ngIf="user.isSubscriptionBonus" class="badge bg-light text-success border">
-              <i class="fas fa-gift me-1"></i>
-              Beneficio
-            </span>
-
-
-            <!-- COMPRA CON COMPROBANTE -->
-            <a *ngIf="
-      !user.isSubscriptionBonus &&
-      user.paymentImage
-    " href="javascript:void(0);" class="link-secondary text-decoration-underline" (click)="
-      openPhoto.emit(
-        user.paymentImage || ''
-      )
-    ">
-              Ver Foto
-            </a>
-
-
-            <!-- COMPRA SIN COMPROBANTE -->
-            <span *ngIf="
-      !user.isSubscriptionBonus &&
-      !user.paymentImage
-    " class="text-muted">
-              Sin comprobante
-            </span>
-
-          </td>
-
-
-          <!-- =====================================================
-               MINIATURA
-          ====================================================== -->
-
-          <td>
-
-            <!-- BONUS -->
-            <span *ngIf="user.isSubscriptionBonus" class="text-success fw-semibold">
-              <i class="fas fa-gift me-1"></i>
-              Bonus automático
-            </span>
-
-
-            <!-- IMAGEN NORMAL -->
-            <img *ngIf="
-      !user.isSubscriptionBonus &&
-      user.paymentImage
-    " [src]="user.paymentImage" alt="Comprobante" width="150" height="170" style="
-      object-fit: cover;
-      border-radius: 6px;
-      cursor: pointer;
-    " (click)="
-      openPhoto.emit(
-        user.paymentImage
-      )
-    " />
-
-
-            <!-- SIN IMAGEN -->
-            <span *ngIf="
-      !user.isSubscriptionBonus &&
-      !user.paymentImage
-    " class="text-muted">
-              Sin imagen
-            </span>
-
-          </td>
-
-          <!-- =====================================================
-               VALIDACIÓN PAGO
-          ====================================================== -->
-
-          <td>
-
-            <div class="
-                d-flex
-                align-items-center
-                gap-2
-              ">
-
-              <div>
-
-                <input type="checkbox" [id]="'switch-' + user.id" [checked]="user.status"
-                  (change)="onToggleStatus(user)" [disabled]="
-    busyIds?.has(user.id!) ||
-    user.isSubscriptionBonus
-  " data-switch="success" />
-
-
-                <label [for]="
-                    'switch-' +
-                    user.id
-                  " [attr.data-on-label]="'Sí'" [attr.data-off-label]="'No'" class="mb-0 d-block"></label>
-
-              </div>
-
-
-              <div *ngIf="
-                  busyIds?.has(user.id!)
-                " class="
-                  spinner-border
-                  spinner-border-sm
-                  text-success
-                " role="status">
-              </div>
-
-            </div>
-
-          </td>
-
-
-          <!-- =====================================================
-               QR
-          ====================================================== -->
-
-          <td *ngIf="qrEnabled" class="text-nowrap">
-
-
-            <ng-container *ngIf="
-                busyIds?.has(user.id!);
-                else qrCell
-              ">
-
-              <span class="
-                  text-muted
-                  d-inline-flex
-                  align-items-center
-                ">
-
-                <span class="
-                    spinner-border
-                    spinner-border-sm
-                    me-1
-                  " role="status"></span>
-
-                Generando…
-
-              </span>
-
-            </ng-container>
-
-
-            <ng-template #qrCell>
-
-
-              <ng-container *ngIf="
-                  user.status &&
-                  user.imgQr;
-                  else noQr
-                ">
-
-                <a href="javascript:void(0)" (click)="
-                    viewQr.emit(user)
-                  ">
-
-                  Ver QR
-
-                </a>
-
-              </ng-container>
-
-
-              <ng-template #noQr>
-
-                <span class="text-muted">
-                  Sin QR
-                </span>
-
-              </ng-template>
-
-
-            </ng-template>
-
-          </td>
-
-
-          <!-- =====================================================
-               ACCIONES
-          ====================================================== -->
-
-          <!-- =====================================================
-     ACCIONES
-====================================================== -->
-
-          <td class="text-center">
-
-            <!-- COMPRA NORMAL -->
-            <ng-container *ngIf="!user.isSubscriptionBonus; else bonusActions">
-
-              <button class="btn btn-sm btn-soft-primary me-1" (click)="edit.emit(user)">
-                Editar
-              </button>
-
-              <button class="btn btn-sm btn-soft-danger" [disabled]="hasBonus(user)"
-                [title]="hasBonus(user) ? 'Esta compra tiene un bonus de suscripción y no se puede eliminar' : ''"
-                (click)="remove.emit(user.id!)">
-                Eliminar
-              </button>
-
-            </ng-container>
-
-
-            <!-- BONUS SUSCRIPCIÓN -->
-            <ng-template #bonusActions>
-
-              <button type="button" class="btn btn-sm btn-light" disabled
-                title="Este registro fue generado automáticamente por una suscripción">
-                <i class="fas fa-lock me-1"></i>
-                Automático
-              </button>
-
-            </ng-template>
-
-          </td>
-        </tr>
-
-      </tbody>
-
-    </table>
-
-  </div>
-
-</div>
+  <ng-template #row let-user>
+    <span class="md-initial" aria-hidden="true">
+      <i *ngIf="user.isSubscriptionBonus; else initial" class="ri-gift-line"></i>
+      <ng-template #initial>{{ user.firstName?.charAt(0) }}</ng-template>
+    </span>
+    <span class="md-text">
+      <b>{{ user.firstName }}</b>
+      <small>{{ user.ticketsBought ?? 0 }} {{ user.ticketsBought === 1 ? "cupo" : "cupos" }}<ng-container
+          *ngIf="user.isSubscriptionBonus">, bonus</ng-container></small>
+    </span>
+    <span class="md-side">
+      <b>S/ {{ user.amountPaid }}</b>
+      <small [class]="rowState(user).css">{{ rowState(user).text }}</small>
+    </span>
+  </ng-template>
+
+  <ng-template #detail let-user>
+    <div class="md-two">
+      <div class="md-media">
+        <button *ngIf="user.paymentImage; else noReceipt" type="button" (click)="openPhoto.emit(user.paymentImage)"
+          aria-label="Ampliar comprobante">
+          <img [src]="user.paymentImage" [alt]="'Comprobante de ' + user.firstName" />
+        </button>
+        <ng-template #noReceipt><p class="md-nophoto">{{ user.isSubscriptionBonus ? "Bonus automático" : "Sin comprobante" }}</p></ng-template>
+      </div>
+      <div>
+        <h1>{{ user.firstName }}</h1>
+        <p *ngIf="user.isSubscriptionBonus" class="md-note is-ok">
+          Bonus generado automáticamente por una suscripción. No se edita ni se elimina.</p>
+        <p *ngIf="!user.isSubscriptionBonus && isPartial(user)" class="md-note is-warn">
+          Pago parcial: abonó S/ {{ user.partialAmountPaid }}.</p>
+        <dl class="md-data">
+          <div><dt>Pago</dt><dd>{{ user.status ? "Validado" : "Por validar" }}</dd></div>
+          <div><dt>Monto pagado</dt><dd class="is-strong">S/ {{ user.amountPaid }}</dd></div>
+          <div><dt>Cupos</dt><dd>{{ user.ticketsBought ?? 0 }}</dd></div>
+          <div><dt>DNI</dt><dd>{{ user.dni }}</dd></div>
+          <div><dt>WhatsApp</dt><dd><a [href]="'https://wa.me/' + user.phone" target="_blank" rel="noopener noreferrer"><i
+                  class="fab fa-whatsapp" aria-hidden="true"></i> {{ user.phone }}</a></dd></div>
+          <div><dt>Código</dt><dd>{{ user.code }}</dd></div>
+          <div *ngIf="qrEnabled"><dt>QR</dt><dd><ng-container *ngIf="busyIds.has(user.id!); else qrReady">Generando…</ng-container>
+              <ng-template #qrReady>
+                <button *ngIf="user.status && user.imgQr; else noQr" type="button" class="md-link"
+                  (click)="viewQr.emit(user)">Ver QR</button>
+                <ng-template #noQr>Sin QR</ng-template>
+              </ng-template></dd></div>
+        </dl>
+        <h2>Suscripción</h2>
+        <p *ngIf="!hasSubscription(user)" class="md-prose">Sin plan.</p>
+        <dl *ngIf="hasSubscription(user)" class="md-data">
+          <div><dt>Plan</dt><dd>{{ getPlanName(user) }}</dd></div>
+          <div><dt>Duplicidad</dt><dd>{{ getDuplicationStatus(user) }}</dd></div>
+          <div><dt>Usadas</dt><dd>{{ getDuplicationUsed(user) }} de {{ getDuplicationLimit(user) }}</dd></div>
+          <div><dt>Restantes</dt><dd>{{ getDuplicationRemaining(user) }}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #actions let-user>
+    <p *ngIf="user.isSubscriptionBonus; else purchase" class="md-prose">Registro automático</p>
+    <ng-template #purchase>
+      <button type="button" class="md-btn" (click)="edit.emit(user)">Editar</button>
+      <button type="button" class="md-btn is-danger" [disabled]="hasBonus(user)"
+        [title]="hasBonus(user) ? 'Esta compra tiene un bonus de suscripción y no se puede eliminar' : ''"
+        (click)="remove.emit(user.id!)">Eliminar</button>
+      <button *ngIf="!user.status; else undo" type="button" class="md-main is-green"
+        [disabled]="busyIds.has(user.id!) || savingId !== null" (click)="onToggleStatus(user)">
+        {{ savingId === user.id ? "Validando…" : "Validar pago" }}</button>
+      <ng-template #undo>
+        <button type="button" class="md-btn md-push" [disabled]="busyIds.has(user.id!) || savingId !== null"
+          (click)="onToggleStatus(user)">Quitar validación</button>
+      </ng-template>
+    </ng-template>
+  </ng-template>
+</app-master-detail>

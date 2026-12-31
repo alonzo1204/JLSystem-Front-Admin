@@ -1,152 +1,50 @@
-<div *ngIf="actionError" class="alert alert-danger" role="alert">
+<div *ngIf="actionError" class="alert alert-danger adm-alert" role="alert">
   {{ actionError }}
 </div>
 
-<!-- =====================================================
-     SUSCRIPCIONES PENDIENTES
-====================================================== -->
-<div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">
-      Suscripciones Pendientes
+<app-list-subscribed-users *ngIf="tab === 'pending'" [items]="pendingSubscriptionsPaginated" variant="pending" empty="No hay suscripciones por validar."
+  [processingIds]="processing" (togglePayment)="onTogglePayment($event)" (viewReceipt)="openReceipt($event)"
+  (edit)="openEdit($event)" (delete)="openDelete($event)">
+  <ng-container tools *ngTemplateOutlet="tabs"></ng-container>
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [(ngModel)]="filterPending" (ngModelChange)="onSearchChange('pending')" placeholder="Buscar por nombre, DNI o plan" aria-label="Buscar por nombre, DNI o plan" />
+  </label>
+  <ngb-pagination foot *ngIf="pendingSubscriptionsFiltered.length > itemsPerPage" [collectionSize]="pendingSubscriptionsFiltered.length" [pageSize]="itemsPerPage"
+    [(page)]="currentPagePending" (pageChange)="onPageChangePending($event)" [maxSize]="3" [rotate]="true" size="sm"></ngb-pagination>
+</app-list-subscribed-users>
 
-      <span class="badge bg-warning ms-2">
-        {{ pendingSubscriptions.length }}
-      </span>
-    </h4>
+<app-list-subscribed-users *ngIf="tab === 'active'" [items]="subscriptionsPaginated" variant="active" empty="No hay suscripciones activas."
+  [processingIds]="processing" (togglePayment)="onTogglePayment($event)" (viewReceipt)="openReceipt($event)"
+  (edit)="openEdit($event)" (delete)="openDelete($event)">
+  <ng-container tools *ngTemplateOutlet="tabs"></ng-container>
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [(ngModel)]="filterActive" (ngModelChange)="onSearchChange('active')" placeholder="Buscar por nombre, DNI o plan" aria-label="Buscar por nombre, DNI o plan" />
+  </label>
+  <ngb-pagination foot *ngIf="subscriptionsFiltered.length > itemsPerPage" [collectionSize]="subscriptionsFiltered.length" [pageSize]="itemsPerPage"
+    [(page)]="currentPageActive" (pageChange)="onPageChangeActive($event)" [maxSize]="3" [rotate]="true" size="sm"></ngb-pagination>
+</app-list-subscribed-users>
 
-    <button type="button" class="btn btn-soft-secondary" (click)="openAdd()">
-      Agregar Suscripción
-    </button>
+<app-list-subscribed-users *ngIf="tab === 'canceled'" [items]="canceledSubscriptionsPaginated" variant="canceled" empty="No hay suscripciones canceladas."
+  [processingIds]="processing" (togglePayment)="onTogglePayment($event)" (viewReceipt)="openReceipt($event)"
+  (edit)="openEdit($event)" (delete)="openDelete($event)">
+  <ng-container tools *ngTemplateOutlet="tabs"></ng-container>
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [(ngModel)]="filterCanceled" (ngModelChange)="onSearchChange('canceled')" placeholder="Buscar por nombre, DNI o plan" aria-label="Buscar por nombre, DNI o plan" />
+  </label>
+  <ngb-pagination foot *ngIf="canceledSubscriptionsFiltered.length > itemsPerPage" [collectionSize]="canceledSubscriptionsFiltered.length" [pageSize]="itemsPerPage"
+    [(page)]="currentPageCanceled" (pageChange)="onPageChangeCanceled($event)" [maxSize]="3" [rotate]="true" size="sm"></ngb-pagination>
+</app-list-subscribed-users>
+
+<ng-template #tabs>
+  <div class="md-tabs" role="group" aria-label="Estado de la suscripción">
+    <button type="button" [attr.aria-pressed]="tab === 'pending'" (click)="tab = 'pending'">Por validar <b>{{ pendingSubscriptions.length }}</b></button>
+    <button type="button" [attr.aria-pressed]="tab === 'active'" (click)="tab = 'active'">Activas <b>{{ subscriptions.length }}</b></button>
+    <button type="button" [attr.aria-pressed]="tab === 'canceled'" (click)="tab = 'canceled'">Canceladas <b>{{ canceledSubscriptions.length }}</b></button>
   </div>
-
-  <div class="card-body">
-    <!-- Filtro -->
-    <div class="mb-3 row align-items-center">
-      <label for="filter-pending" class="col-sm-auto col-form-label">
-        Filtrar búsqueda
-      </label>
-
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <input id="filter-pending" class="form-control" type="text" [(ngModel)]="filterPending"
-          (ngModelChange)="onSearchChange('pending')" placeholder="Buscar por nombre, DNI..." autocomplete="off" />
-      </div>
-    </div>
-
-    <!-- Tabla -->
-    <app-list-subscribed-users *ngIf="pendingSubscriptionsPaginated.length > 0" [items]="pendingSubscriptionsPaginated"
-      variant="pending" [processingIds]="processing" (togglePayment)="onTogglePayment($event)" (edit)="openEdit($event)"
-      (viewReceipt)="openReceipt($event)" (delete)="openDelete($event)">
-    </app-list-subscribed-users>
-
-    <!-- Sin resultados -->
-    <div *ngIf="pendingSubscriptionsPaginated.length === 0" class="text-center text-muted py-4">
-      No se encontraron suscripciones pendientes.
-    </div>
-
-    <!-- Paginación -->
-    <ngb-pagination *ngIf="pendingSubscriptionsFiltered.length > itemsPerPage" class="d-flex justify-content-end mt-3"
-      [collectionSize]="pendingSubscriptionsFiltered.length" [pageSize]="itemsPerPage" [(page)]="currentPagePending"
-      (pageChange)="onPageChangePending($event)" [boundaryLinks]="true" [maxSize]="5" [rotate]="true" size="sm">
-    </ngb-pagination>
-  </div>
-</div>
-
-<!-- =====================================================
-     SUSCRIPCIONES ACTIVAS
-====================================================== -->
-<div class="card mt-4">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">
-      Suscripciones Activas
-
-      <span class="badge bg-success ms-2">
-        {{ subscriptions.length }}
-      </span>
-    </h4>
-
-    <button type="button" class="btn btn-soft-secondary" (click)="openAdd()">
-      Agregar Suscripción
-    </button>
-  </div>
-
-  <div class="card-body">
-    <!-- Filtro -->
-    <div class="mb-3 row align-items-center">
-      <label for="filter-active" class="col-sm-auto col-form-label">
-        Filtrar búsqueda
-      </label>
-
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <input id="filter-active" class="form-control" type="text" [(ngModel)]="filterActive"
-          (ngModelChange)="onSearchChange('active')" placeholder="Buscar por nombre, DNI..." autocomplete="off" />
-      </div>
-    </div>
-
-    <!-- Tabla -->
-    <app-list-subscribed-users *ngIf="subscriptionsPaginated.length > 0" [items]="subscriptionsPaginated"
-      variant="active" [processingIds]="processing" (viewReceipt)="openReceipt($event)" (edit)="openEdit($event)"
-      (delete)="openDelete($event)">
-    </app-list-subscribed-users>
-
-    <!-- Sin resultados -->
-    <div *ngIf="subscriptionsPaginated.length === 0" class="text-center text-muted py-4">
-      No se encontraron suscripciones activas.
-    </div>
-
-    <!-- Paginación -->
-    <ngb-pagination *ngIf="subscriptionsFiltered.length > itemsPerPage" class="d-flex justify-content-end mt-3"
-      [collectionSize]="subscriptionsFiltered.length" [pageSize]="itemsPerPage" [(page)]="currentPageActive"
-      (pageChange)="onPageChangeActive($event)" [boundaryLinks]="true" [maxSize]="5" [rotate]="true" size="sm">
-    </ngb-pagination>
-  </div>
-</div>
-
-<!-- =====================================================
-     SUSCRIPCIONES CANCELADAS
-====================================================== -->
-<div class="card mt-4">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h4 class="card-title mb-0">
-      Suscripciones Canceladas
-
-      <span class="badge bg-danger ms-2">
-        {{ canceledSubscriptions.length }}
-      </span>
-    </h4>
-  </div>
-
-  <div class="card-body">
-    <!-- Filtro -->
-    <div class="mb-3 row align-items-center">
-      <label for="filter-canceled" class="col-sm-auto col-form-label">
-        Filtrar búsqueda
-      </label>
-
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <input id="filter-canceled" class="form-control" type="text" [(ngModel)]="filterCanceled"
-          (ngModelChange)="onSearchChange('canceled')" placeholder="Buscar por nombre, DNI..." autocomplete="off" />
-      </div>
-    </div>
-
-    <!-- Tabla -->
-    <app-list-subscribed-users *ngIf="canceledSubscriptionsPaginated.length > 0"
-      [items]="canceledSubscriptionsPaginated" variant="canceled" [processingIds]="processing" (edit)="openEdit($event)"
-      (delete)="openDelete($event)">
-    </app-list-subscribed-users>
-
-    <!-- Sin resultados -->
-    <div *ngIf="canceledSubscriptionsPaginated.length === 0" class="text-center text-muted py-4">
-      No se encontraron suscripciones canceladas.
-    </div>
-
-    <!-- Paginación -->
-    <ngb-pagination *ngIf="canceledSubscriptionsFiltered.length > itemsPerPage" class="d-flex justify-content-end mt-3"
-      [collectionSize]="canceledSubscriptionsFiltered.length" [pageSize]="itemsPerPage" [(page)]="currentPageCanceled"
-      (pageChange)="onPageChangeCanceled($event)" [boundaryLinks]="true" [maxSize]="5" [rotate]="true" size="sm">
-    </ngb-pagination>
-  </div>
-</div>
+</ng-template>
 
 <!-- =====================================================
      MODAL DE CONFIRMACIÓN DE ELIMINACIÓN

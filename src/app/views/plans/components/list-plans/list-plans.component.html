@@ -1,53 +1,26 @@
-<table class="table table-bordered table-hover">
-  <thead>
-  <tr>
-    <th>Código</th>
-    <th>Nombre</th>
-    <th>Intervalo</th>
-    <th>Precio</th>
-    <th>Moneda</th>
-    <th>Acciones</th>
-    <th>Activo</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr *ngFor="let plan of plans">
-    <td>{{ plan.code }}</td>
-    <td>{{ plan.name }}</td>
-    <td>{{ intervalLabels[plan.interval] }} ({{ plan.intervalCount }})</td>
-    <td>{{ plan.price | currency: plan.currency }}</td>
-    <td>{{ plan.currency }}</td>
-    <td>
-      <div>
-        <input
-          type="checkbox"
-          [id]="'switch-' + plan.id"
-          [checked]="plan.isActive"
-          (change)="onToggleActive(plan)"
-          data-switch="success"
-        />
-        <label
-          [for]="'switch-' + plan.id"
-          [attr.data-on-label]="'Sí'"
-          [attr.data-off-label]="'No'"
-          class="mb-0 d-block"
-        ></label>
-      </div>
-    </td>
+<app-master-detail [items]="plans" empty="No hay planes registrados.">
+  <ng-template #row let-plan>
+    <span class="md-text">
+      <b>{{ plan.name }}</b>
+      <small>{{ plan.price | currency: plan.currency }}, {{ intervalLabels[plan.interval] | lowercase }}</small>
+    </span>
+    <span class="md-state" [class.is-ok]="plan.isActive">{{ plan.isActive ? "Activo" : "Inactivo" }}</span>
+  </ng-template>
 
-    <td>
-      <button class="btn btn-sm btn-primary me-1" (click)="edit.emit(plan)">
-        Editar
-      </button>
-      <button class="btn btn-sm btn-danger" (click)="delete.emit(plan)">
-        Eliminar
-      </button>
-    </td>
-  </tr>
-  </tbody>
-</table>
+  <ng-template #detail let-plan>
+    <h1>{{ plan.name }}</h1>
+    <p class="md-big"><strong>{{ plan.price | currency: plan.currency }}</strong> {{ intervalLabels[plan.interval] | lowercase }}</p>
+    <dl class="md-data is-wide">
+      <div><dt>Código</dt><dd>{{ plan.code }}</dd></div>
+      <div><dt>Intervalo</dt><dd>{{ intervalLabels[plan.interval] }} ({{ plan.intervalCount }})</dd></div>
+      <div><dt>Moneda</dt><dd>{{ plan.currency }}</dd></div>
+      <div><dt>Activo</dt><dd><button type="button" class="adm-switch" role="switch" aria-label="Plan activo"
+                [attr.aria-checked]="!!plan.isActive" (click)="toggleActive.emit(plan)"></button></dd></div>
+    </dl>
+  </ng-template>
 
-<div *ngIf="!plans || plans.length === 0" class="text-center p-3">
-  No hay planes registrados.
-</div>
-
+  <ng-template #actions let-plan>
+    <button type="button" class="md-btn is-danger" (click)="delete.emit(plan)">Eliminar</button>
+    <button type="button" class="md-main is-red" (click)="edit.emit(plan)">Editar plan</button>
+  </ng-template>
+</app-master-detail>

@@ -1,56 +1,20 @@
-<div class="row">
-  <div class="col-lg-12">
-    <div class="card">
-      <!-- Encabezado -->
-      <div class="card-header border-bottom border-dashed d-flex flex-wrap gap-2 justify-content-between align-items-center">
-        <h4 class="card-title mb-0">Gestión de Usuarios</h4>
+<app-list-users [users]="paginatedUsers" [displayedUsers]="filteredUsers" [qrEnabled]="!!selectedEvent?.qrEnabled" [busyIds]="qrBusy"
+  (toggleStatus)="onToggleUserStatus($event)" (edit)="openEditModal($event)" (remove)="openDeleteModal($event)"
+  (openPhoto)="openPhotoModal($event)" (viewQr)="openQrModal($event)">
+  <select tools class="md-select" [(ngModel)]="selectedEventCode" (ngModelChange)="onEventChange($event)"
+    aria-label="Evento">
+    <option *ngFor="let event of events" [value]="event.eventCode">{{ event.name }}</option>
+  </select>
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [(ngModel)]="filter" (ngModelChange)="onSearchChange()" placeholder="Buscar por nombre, DNI o código" aria-label="Buscar por nombre, DNI o código" />
+  </label>
+  <button tools type="button" class="md-btn" (click)="downloadUserReport()" [disabled]="!selectedEventCode">
+    <i class="ri-download-2-line" aria-hidden="true"></i> Descargar reporte</button>
+  <ngb-pagination foot *ngIf="collectionSize > itemsPerPage" [collectionSize]="collectionSize" [pageSize]="itemsPerPage"
+    [(page)]="currentPage" (pageChange)="onPageChange($event)" [maxSize]="3" [rotate]="true" size="sm"></ngb-pagination>
+</app-list-users>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <select class="form-select flex-grow-1 w-auto" [(ngModel)]="selectedEventCode"
-            (change)="onEventChange(selectedEventCode)">
-            <option *ngFor="let event of events" [value]="event.eventCode">
-              {{ event.name }}
-            </option>
-          </select>
-
-          <button type="button" class="btn btn-soft-secondary" (click)="openAddModal()">
-            Agregar
-          </button>
-
-          <button type="button" class="btn btn-soft-primary" (click)="downloadUserReport()"
-            [disabled]="!selectedEventCode">
-            Descargar Reporte de Usuarios
-          </button>
-        </div>
-      </div>
-
-      <div class="card-body">
-        <!-- Buscador -->
-        <div class="mb-3 row">
-          <label for="table-filtering-search" class="col-sm-auto col-form-label">
-            Filtrar Búsqueda
-          </label>
-          <div class="col-sm-6 col-md-4 col-lg-3">
-            <input id="table-filtering-search" class="form-control" type="text" [(ngModel)]="filter"
-              (ngModelChange)="onSearchChange()" placeholder="Buscar por nombre, DNI, código..." />
-          </div>
-        </div>
-
-        <!-- Tabla de usuarios -->
-        <app-list-users [users]="paginatedUsers" [displayedUsers]="filteredUsers" [busyIds]="qrBusy"
-          (toggleStatus)="onToggleUserStatus($event)" (edit)="openEditModal($event)" (remove)="openDeleteModal($event)"
-          (openPhoto)="openPhotoModal($event)" [qrEnabled]="selectedEvent?.qrEnabled"
-          (viewQr)="openQrModal($event)"></app-list-users>
-
-        <!-- Paginación con ng-bootstrap -->
-        <ngb-pagination class="d-flex justify-content-end mt-3" [collectionSize]="collectionSize"
-          [pageSize]="itemsPerPage" [(page)]="currentPage" (pageChange)="onPageChange($event)" [boundaryLinks]="true"
-          [maxSize]="5" size="sm">
-        </ngb-pagination>
-      </div>
-    </div>
-  </div>
-</div>
 <ng-template #photoModal let-modal let-imgUrl="imgUrl">
   <div class="modal-header">
     <h4 class="modal-title">Foto del Evento</h4>

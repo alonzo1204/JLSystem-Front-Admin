@@ -5,32 +5,31 @@ import {
   EventEmitter,
   TemplateRef,
   ViewChild,
-  OnInit,
 } from "@angular/core";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
-import { CommonModule, NgForOf, NgIf } from "@angular/common";
+import { NgIf } from "@angular/common";
 import { Vehicle } from "@/app/models/vehicle.model";
 import { VehicleService } from "@core/services/vehicle.service";
-declare var bootstrap: any;
+import { MasterDetailComponent } from "@/app/shared/master-detail/master-detail.component";
 
 @Component({
   selector: "app-list-vehicle",
   standalone: true,
-  imports: [CommonModule, NgForOf, NgIf],
+  imports: [NgIf, MasterDetailComponent],
   templateUrl: "./list-vehicles.component.html",
 })
-export class ListVehiclesComponent implements OnInit {
+export class ListVehiclesComponent {
   @Input() displayedVehicles: Vehicle[] = [];
-  @Input() remove!: (id: number) => void;
 
   @Output() openPhoto = new EventEmitter<string[]>();
+  /** Se eliminó un registro */
+  @Output() changed = new EventEmitter<void>();
   @Output() edit = new EventEmitter<Vehicle>();
   @Output() toggleStatus = new EventEmitter<{ id: number; status: boolean }>();
   @Output() toggleSoat = new EventEmitter<{ id: number; soat: boolean }>();
 
   @ViewChild("deleteConfirmModal") deleteConfirmModal!: TemplateRef<any>;
 
-  selectedDescription: string = "";
   vehicleToDelete: Vehicle | null = null;
   errorMessage = "";
 
@@ -39,15 +38,7 @@ export class ListVehiclesComponent implements OnInit {
     private modalService: NgbModal
   ) {}
 
-  ngOnInit(): void {
-    this.loadVehicles();
-  }
 
-  loadVehicles(): void {
-    this.vehicleService.getNewVehicleList().subscribe((data) => {
-      this.displayedVehicles = data;
-    });
-  }
 
   onToggleStatus(vehicle: Vehicle): void {
     vehicle.status = !vehicle.status;
@@ -59,16 +50,10 @@ export class ListVehiclesComponent implements OnInit {
     this.toggleSoat.emit({ id: vehicle.id!, soat: vehicle.soat });
   }
 
-  showDescription(description: string): void {
-    this.selectedDescription = description;
-    const modal = new bootstrap.Modal(
-      document.getElementById("descriptionModal")
-    );
-    modal.show();
-  }
 
   confirmDelete(vehicle: Vehicle): void {
     this.vehicleToDelete = vehicle;
+    this.errorMessage = "";
     this.modalService.open(this.deleteConfirmModal, { centered: true });
   }
 
@@ -79,11 +64,10 @@ export class ListVehiclesComponent implements OnInit {
       next: () => {
         this.vehicleToDelete = null;
         this.modalService.dismissAll();
-        this.loadVehicles();
+        this.changed.emit();
       },
       error: () => {
         this.errorMessage = "Error al eliminar el vehículo.";
-        this.modalService.dismissAll();
       },
     });
   }

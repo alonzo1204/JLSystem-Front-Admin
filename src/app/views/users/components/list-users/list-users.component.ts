@@ -4,22 +4,42 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnChanges,
   Output,
 } from "@angular/core";
 
 import { User } from "@/app/models/user.model";
-import { NgForOf, NgIf } from "@angular/common";
+import { NgIf } from "@angular/common";
+import { MasterDetailComponent } from "@/app/shared/master-detail/master-detail.component";
 
 @Component({
   selector: "app-list-users",
   standalone: true,
-  imports: [
-    NgForOf,
-    NgIf,
-  ],
+  imports: [NgIf, MasterDetailComponent],
   templateUrl: "./list-users.component.html",
 })
-export class ListUsersComponent {
+export class ListUsersComponent implements OnChanges {
+
+  /** Compra que se está guardando; el padre entrega una lista nueva al terminar */
+  savingId: number | null = null;
+
+  ngOnChanges(): void {
+    this.savingId = null;
+  }
+
+  isPartial(user: User): boolean {
+    return !!user.amountPaid && !!user.partialAmountPaid;
+  }
+
+  rowState(user: User): { text: string; css: string } {
+    if (!user.isSubscriptionBonus) {
+      if (!user.paymentImage) return { text: "Sin comprobante", css: "is-bad" };
+      if (this.isPartial(user)) return { text: "Pago parcial", css: "is-warn" };
+    }
+    return user.status
+      ? { text: "Validado", css: "is-ok" }
+      : { text: "Por validar", css: "is-warn" };
+  }
 
   /* =====================================================
      INPUTS
@@ -54,6 +74,8 @@ export class ListUsersComponent {
   }
 
   onToggleStatus(user: User): void {
+
+    this.savingId = user.id!;
 
     const updatedUser = {
       ...user,
@@ -186,43 +208,23 @@ export class ListUsersComponent {
   getDuplicationStatus(user: User): string {
 
     if (!this.hasSubscription(user)) {
-      return "SIN PLAN";
+      return "Sin plan";
     }
 
     if (this.usedInCurrentEvent(user)) {
-      return "USADO EN ESTE EVENTO";
+      return "Usada en este evento";
     }
 
     if (
       this.getDuplicationRemaining(user) <= 0
     ) {
-      return "AGOTADA";
+      return "Agotada";
     }
 
-    return "DISPONIBLE";
+    return "Disponible";
   }
 
 
-  getDuplicationStatusClass(
-    user: User
-  ): string {
-
-    if (!this.hasSubscription(user)) {
-      return "badge bg-secondary";
-    }
-
-    if (this.usedInCurrentEvent(user)) {
-      return "badge bg-info";
-    }
-
-    if (
-      this.getDuplicationRemaining(user) <= 0
-    ) {
-      return "badge bg-danger";
-    }
-
-    return "badge bg-success";
-  }
 
   /* =====================================================
      ESTADÍSTICAS

@@ -1,15 +1,12 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Plan } from "@/app/models/plan.model";
-import {CurrencyPipe, NgForOf, NgIf} from '@angular/common';
+import { CurrencyPipe, LowerCasePipe } from '@angular/common';
+import { MasterDetailComponent } from "@/app/shared/master-detail/master-detail.component";
 
 @Component({
   selector: 'app-list-plans',
   templateUrl: './list-plans.component.html',
-  imports: [
-    NgIf,
-    NgForOf,
-    CurrencyPipe
-  ],
+  imports: [CurrencyPipe, LowerCasePipe, MasterDetailComponent],
   styleUrls: ['./list-plans.component.scss']
 })
 export class ListPlansComponent {

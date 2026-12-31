@@ -165,10 +165,17 @@ describe("Pantallas existentes con las reglas de beneficios", () => {
       fixture.componentInstance.users = users;
       fixture.componentInstance.displayedUsers = users;
       fixture.detectChanges();
-      const remove = Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(".btn-soft-danger")
-      );
-      expect(remove.map((button) => button.disabled)).toEqual([true, false]);
+      const root = fixture.nativeElement as HTMLElement;
+      const removeButton = () =>
+        root.querySelector<HTMLButtonElement>(".md-actions .is-danger");
+      const disabledFor = (index: number) => {
+        root.querySelectorAll<HTMLButtonElement>(".md-item")[index].click();
+        fixture.detectChanges();
+        return removeButton()?.disabled;
+      };
+      expect(disabledFor(0)).toBeTrue();
+      expect(disabledFor(1)).withContext("bonus").toBeUndefined();
+      expect(disabledFor(2)).toBeFalse();
     });
 
     it("al rechazarla el servidor, muestra el motivo y retira el botón", () => {

@@ -1,18 +1,9 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  TemplateRef,
-  ViewChild,
-  OnChanges,
-  SimpleChanges,
-} from "@angular/core";
-import { CommonModule, NgForOf, NgIf } from "@angular/common";
-import { forkJoin, map } from "rxjs";
-
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from "@angular/core";
+import { NgIf } from "@angular/common";
+import { Subscription, catchError, forkJoin, map, of } from "rxjs";
 import { Event } from "@/app/models/event.model";
 import { EventService } from "@core/services/event.service";
+import { MasterDetailComponent } from "@/app/shared/master-detail/master-detail.component";
 
 /* Extendemos el evento para añadir los stats */
 interface EventWithStats extends Event {
@@ -23,78 +14,66 @@ interface EventWithStats extends Event {
 @Component({
   selector: "app-list-events",
   standalone: true,
-  imports: [CommonModule, NgForOf, NgIf],
+  imports: [NgIf, MasterDetailComponent],
   templateUrl: "./list-events.component.html",
 })
-export class ListEventsComponent implements OnChanges {
-  /* -------- Entradas y salidas -------- */
+export class ListEventsComponent implements OnChanges, OnDestroy {
   @Input() displayedEvents: Event[] = [];
   @Input() remove!: (id: number) => void;
-
   @Output() openPhoto = new EventEmitter<string>();
-  @Output() openDescription = new EventEmitter<string>();
   @Output() edit = new EventEmitter<Event>();
 
-  /* -------- ViewChild para modal de edición (si lo usas) -------- */
-  @ViewChild("editModal", { static: true }) editModal!: TemplateRef<any>;
-
-  /* -------- Datos enriquecidos -------- */
   enrichedEvents: EventWithStats[] = [];
-  loading = true;
+  private stats?: Subscription;
 
   constructor(private eventService: EventService) {}
 
-  /* Se dispara cada vez que cambia la lista recibida */
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes["displayedEvents"] && this.displayedEvents.length) {
-      this.loadStats();
-    }
+    if (changes["displayedEvents"]) this.loadStats();
   }
 
-  /* ------------ Métodos ------------ */
+  ngOnDestroy(): void {
+    this.stats?.unsubscribe();
+  }
+
+  /** Muestra la lista al instante y agrega las ventas cuando llegan */
   private loadStats(): void {
-    this.loading = true;
+    this.stats?.unsubscribe();
+    this.enrichedEvents = [...this.displayedEvents];
+    if (!this.displayedEvents.length) return;
 
-    const requests = this.displayedEvents.map((ev) =>
-      this.eventService.getAvailableTickets(ev.id!).pipe(
-        map((stats) => ({
-          ...ev,
-          vendidos: stats.vendidos,
-          disponibles: stats.disponibles,
-        }))
+    this.stats = forkJoin(
+      this.displayedEvents.map((event) =>
+        this.eventService.getAvailableTickets(event.id!).pipe(
+          map((stats) => ({
+            ...event,
+            vendidos: stats.vendidos,
+            disponibles: stats.disponibles,
+          })),
+          // Un evento sin datos no deja a los demás sin los suyos
+          catchError(() => of<EventWithStats>(event))
+        )
       )
-    );
-
-    forkJoin(requests).subscribe({
-      next: (rows) => {
-        this.enrichedEvents = rows;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error("Error al obtener stats:", err);
-        /* Fallback: mostramos la lista sin stats */
-        this.enrichedEvents = [...this.displayedEvents];
-        this.loading = false;
-      },
-    });
+    ).subscribe((rows) => (this.enrichedEvents = rows));
   }
 
-  showDescription(desc: string) {
-    this.openDescription.emit(desc);
+  soldPercent(event: EventWithStats): number {
+    if (!event.ticketCount || !event.vendidos) return 0;
+    return Math.min(100, (event.vendidos / event.ticketCount) * 100);
   }
 
   onToggleStatus(event: Event): void {
     const updatedStatus = !event.status;
-
-    this.eventService
-      .updateEvent(event.id!, { status: updatedStatus })
-      .subscribe({
-        next: () => {
-          event.status = updatedStatus; // Actualizamos visualmente
-        },
-        error: () => {
-          alert("Error al actualizar el estado del evento.");
-        },
-      });
+    this.eventService.updateEvent(event.id!, { status: updatedStatus }).subscribe({
+      next: () => {
+        // La fila puede ser una copia con ventas: se actualizan ambas
+        for (const row of [...this.enrichedEvents, ...this.displayedEvents]) {
+          if (row.id === event.id) row.status = updatedStatus;
+        }
+      },
+      error: () => {
+        alert("Error al actualizar el estado del evento.");
+      },
+    });
   }
 }

@@ -41,7 +41,6 @@ export class EventsComponent implements OnInit {
   @ViewChild('modalAdd', { static: false }) modalAdd!: TemplateRef<any>;
   @ViewChild('deleteModal', { static: false }) deleteModal!: TemplateRef<any>;
   @ViewChild('photoModal', { static: false }) photoModal!: TemplateRef<any>;
-  @ViewChild('descriptionModal', { static: false }) descriptionModal!: TemplateRef<any>;
   @ViewChild('editModal', { static: false }) editModal!: TemplateRef<any>;
 
   constructor(private eventService: EventService, private modalService: NgbModal) {}
@@ -82,6 +81,10 @@ export class EventsComponent implements OnInit {
     this.updatePaginatedEvents();
   }
 
+  openAdd(): void {
+    this.openModal(this.modalAdd);
+  }
+
   openModal(modalRef: TemplateRef<any>): void {
     this.modalService.open(modalRef, { centered: true, windowClass: 'custom-small-modal' });
   }
@@ -91,23 +94,19 @@ export class EventsComponent implements OnInit {
     this.modalService.open(this.photoModal, { centered: true });
   }
 
-  openDescriptionModal(description: string): void {
-    this.modalData.description = description;
-    this.modalService.open(this.descriptionModal, { centered: true });
-  }
 
   loadEvents(): void {
     this.eventService.getEventList().subscribe({
       next: (data) => {
         this.events = data;
-        this.applyFilter();
+        this.applyFilter(false);
       },
       error: (err) => {
         console.error('Error al cargar eventos:', err);
       }
     });
   }
-  applyFilter(): void {
+  applyFilter(resetPage = true): void {
     const term = this.filter.toLowerCase().trim();
 
     if (!term) {
@@ -120,7 +119,8 @@ export class EventsComponent implements OnInit {
     }
 
     this.collectionSize = this.filteredEvents.length;
-    this.currentPage = 1;
+    const pages = Math.max(1, Math.ceil(this.collectionSize / this.itemsPerPage));
+    this.currentPage = resetPage ? 1 : Math.min(this.currentPage, pages);
     this.updatePaginatedEvents();
   }
 

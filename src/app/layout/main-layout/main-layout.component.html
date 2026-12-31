@@ -1,27 +1,50 @@
-<div class="wrapper">
-  <app-sidebar />
-  <div class="color-line"></div>
+<div class="adm">
+  <a class="adm-flag" routerLink="/events" aria-label="JL, ir a Eventos">
+    <img src="assets/img-webp/logoJL-header.webp" alt="" />
+  </a>
 
-  <app-topbar [title]="title" [subTitle]="subTitle"
-    (settingsButtonClicked)="onSettingsButtonClicked()"
-    (mobileMenuButtonClicked)="onToggleMobileMenu()"
-  />
-  <div class="page-content">
-    <div class="page-container">
-      <router-outlet  (activate)="onActivate($event)"/>
-    </div>
-    <footer class="footer">
-      <div class="page-container">
-        <div class="row">
-          <div class="col-md-6 text-center text-md-start">
-            {{ year }} - By
-            <span
-              class="fw-bold text-decoration-underline text-uppercase text-reset fs-12"
-              >UMBRELLA HUB</span>
-          </div>
+  <nav class="adm-tabs" [attr.aria-label]="'Secciones de ' + group().label" #tabs>
+    @for (item of group().items; track item.key) {
+      <a [routerLink]="item.url" [class.is-active]="isActive(item)"
+        [attr.aria-current]="isActive(item) ? 'page' : null"><span>{{ item.label }}</span></a>
+    }
+  </nav>
 
-        </div>
+  <div class="adm-account">
+    <button type="button" class="adm-avatar" (click)="toggleAccount($event)" [attr.aria-expanded]="accountOpen()"
+      aria-label="Mi cuenta">{{ username.charAt(0) }}</button>
+    @if (accountOpen()) {
+      <div class="adm-menu">
+        <p>{{ username }}</p>
+        <a href="/home" target="_blank" rel="noopener"><i class="ri-external-link-line" aria-hidden="true"></i> Ver la
+          web</a>
+        <button type="button" (click)="logout()"><i class="ri-logout-box-line" aria-hidden="true"></i> Cerrar
+          sesión</button>
+        <small>{{ year }}, por Umbrella Hub</small>
       </div>
-    </footer>
+    }
   </div>
+
+  @if (view()?.openAdd) {
+    <button type="button" class="adm-add" (click)="view()!.openAdd!()">
+      <i class="ri-add-line" aria-hidden="true"></i> Agregar
+    </button>
+  }
+
+  <nav class="adm-rail" aria-label="Menú principal">
+    @for (entry of groups; track entry.key) {
+      <a [routerLink]="entry.items[0].url" [class.is-active]="entry === group()"
+        [attr.aria-current]="entry === group() ? 'true' : null">
+        <i [class]="entry.icon" aria-hidden="true"></i>
+        <span>{{ entry.label }}</span>
+        @if (entry.key === 'raffles' && pending.count()) {
+          <b class="adm-count" [title]="pending.count() + ' pagos por validar'">{{ pending.count() }}</b>
+        }
+      </a>
+    }
+  </nav>
+
+  <main class="adm-main" #main>
+    <router-outlet (activate)="onActivate($event)" />
+  </main>
 </div>
