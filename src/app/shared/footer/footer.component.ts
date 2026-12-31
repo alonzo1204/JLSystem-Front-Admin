@@ -1,14 +1,13 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import {PrivacyModalComponent} from '@/app/shared/footer/modals/privacy-modal/privacy-modal.component';
 import {RulesModalComponent} from '@/app/shared/footer/modals/rules-modal/rules-modal.component';
 import {CookiesModalComponent} from '@/app/shared/footer/modals/cookies-modal/cookies-modal.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, RouterModule, PrivacyModalComponent, RulesModalComponent, CookiesModalComponent],
+  imports: [CommonModule, RouterModule, RulesModalComponent, CookiesModalComponent],
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss']
 })

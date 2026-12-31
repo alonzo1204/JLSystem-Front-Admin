@@ -32,7 +32,7 @@
         </ng-container>
         <ng-container *ngSwitchCase="'legal'">
           <li><a routerLink="/terms-and-conditions">Términos y condiciones</a></li>
-          <li><button type="button" data-bs-toggle="modal" data-bs-target="#privacyModal">Política de privacidad</button></li>
+          <li><a href="/privacidad">Política de privacidad</a></li>
           <li><button type="button" data-bs-toggle="modal" data-bs-target="#rulesModal">Reglamento</button></li>
           <li><button type="button" data-bs-toggle="modal" data-bs-target="#cookiesModal">Cookies</button></li>
           <li><a href="mailto:brath_surf21&#64;hotmail.com?subject=Libro%20de%20Reclamaciones">Libro de Reclamaciones</a></li>
@@ -71,6 +71,5 @@
   </div>
 </ng-template>
 
-<app-privacy-modal></app-privacy-modal>
 <app-rules-modal></app-rules-modal>
 <app-cookies-modal></app-cookies-modal>
