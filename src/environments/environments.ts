@@ -8,5 +8,5 @@ export const environment = {
    * Agregar cada uno recién cuando esté activado en Firebase Authentication y
    * el backend lo acepte. En desarrollo se muestran siempre.
    */
-  socialProviders: [] as string[],
+  socialProviders: ["google", "facebook"] as string[],
 };
