@@ -1,0 +1,630 @@
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$red: #d00a11;
+$blue: #1a2a8f;
+
+:host {
+  display: block;
+}
+
+.cockpit {
+  --power: 0;
+  position: relative;
+  overflow: hidden;
+  background: #08080a;
+  color: #fff;
+
+  // El fondo pasa de azul a rojo a medida que sube la cilindrada
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.9s;
+  }
+
+  &::before {
+    background: radial-gradient(62% 90% at 78% 52%, rgba(40, 66, 230, 0.55), transparent 72%);
+    opacity: calc(1.1 - var(--power));
+  }
+
+  &::after {
+    background: radial-gradient(70% 100% at 78% 56%, rgba(208, 10, 17, 0.7), transparent 74%);
+    opacity: calc(var(--power) * var(--power));
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  max-width: 1400px;
+  min-height: min(calc(100svh - var(--jl-head-h, 64px)), 860px);
+  margin: 0 auto;
+  padding: 44px 24px 52px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(46px, 6.3vw, 104px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+
+  span {
+    display: block;
+  }
+}
+
+.lead {
+  max-width: 34ch;
+  margin: 20px 0 26px;
+  color: #d3d5de;
+  font-size: 19px;
+  line-height: 1.45;
+
+  strong {
+    color: #fff;
+  }
+}
+
+/* ---------- Marchas ---------- */
+.gears {
+  display: flex;
+  gap: 6px;
+  max-width: 540px;
+  padding: 0 8px;
+
+  button {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 64px;
+    padding: 0 6px;
+    border: 0;
+    background: #1c1e28;
+    color: #c9ccd8;
+    font-family: inherit;
+    cursor: pointer;
+    transform: skewX(-14deg);
+    transition: background 0.2s, color 0.2s, transform 0.25s $ease;
+
+    > span {
+      display: block;
+      transform: skewX(14deg);
+    }
+
+    &:hover {
+      background: #2b2e3d;
+      color: #fff;
+    }
+
+    &:active {
+      transform: skewX(-14deg) scale(0.96);
+    }
+
+    &.is-on {
+      background: #fff;
+      color: #0a0a0d;
+      transform: skewX(-14deg) translateY(-6px);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+  }
+
+  b {
+    font-size: 25px;
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  small {
+    margin-left: 2px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+/* ---------- Oferta ---------- */
+.deal {
+  min-height: 152px;
+  margin-top: 26px;
+
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    color: #d3d5de;
+    font-size: 17px;
+  }
+
+  strong {
+    color: #fff;
+  }
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(46px, 5vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    color: #d3d5de;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+}
+
+.terms {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 8px 0;
+  color: #e6e8ef;
+  font-size: 16px;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: $red;
+  }
+
+  a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &.is-missing input {
+    outline: 3px solid #ff6b70;
+    outline-offset: 2px;
+  }
+}
+
+.terms-error {
+  min-height: 24px;
+  margin: 0 0 6px;
+  color: #ff9a9d;
+  font-size: 15px;
+}
+
+.state {
+  margin: 28px 0 18px;
+  color: #d3d5de;
+  font-size: 17px;
+}
+
+.go {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  margin: 4px 0 0 9px;
+  padding: 19px 40px;
+  border: 0;
+  background: $red;
+  color: #fff;
+  font-family: inherit;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transform: skewX(-16deg);
+  transition: background 0.2s, transform 0.2s $ease;
+
+  span {
+    position: relative;
+    display: block;
+    transform: skewX(16deg);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(-140%);
+  }
+
+  &:hover {
+    background: #ee1a22;
+    color: #fff;
+  }
+
+  &:active {
+    transform: skewX(-16deg) scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+}
+
+.is-home .go {
+  margin-top: 18px;
+}
+
+/* ---------- Tacómetro ---------- */
+.dial {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 660px, calc(100svh - 150px));
+  aspect-ratio: 1;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.face {
+  fill: #0d0e13;
+  stroke: #2a2d3a;
+  stroke-width: 3;
+}
+
+.track,
+.heat {
+  fill: none;
+  stroke-width: 18;
+}
+
+.track {
+  stroke: #20222c;
+}
+
+.heat {
+  stroke-dasharray: calc(var(--power) * 100) 100;
+}
+
+.tick {
+  stroke: #777c90;
+  stroke-width: 2;
+
+  &.is-long {
+    stroke: #fff;
+    stroke-width: 3.5;
+  }
+}
+
+.mark {
+  fill: #a9adbd;
+  font-size: 23px;
+  font-style: italic;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: opacity 0.3s;
+
+  // La aguja ocupa su lugar y el número se lee grande abajo
+  &.is-on {
+    opacity: 0;
+  }
+}
+
+.needle {
+  fill: $red;
+  transform-origin: 200px 200px;
+}
+
+.shake {
+  transform-origin: 200px 200px;
+}
+
+.hub {
+  fill: #1c1e28;
+  stroke: #3a3e50;
+  stroke-width: 3;
+}
+
+.hub-in {
+  fill: $red;
+}
+
+.readout {
+  position: absolute;
+  right: 0;
+  bottom: 7%;
+  left: 0;
+  margin: 0;
+  color: #fff;
+  text-align: center;
+
+  b {
+    font-size: clamp(44px, 5.4vw, 82px);
+    font-style: italic;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    margin-left: 4px;
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  span {
+    display: block;
+    min-height: 30px;
+    color: #d3d5de;
+    font-size: 20px;
+    font-weight: 600;
+  }
+}
+
+.lanes i {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  width: 30%;
+  height: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  opacity: 0;
+}
+
+/* ---------- Home: el tacómetro sale del encuadre ---------- */
+.is-home {
+  background: linear-gradient(104deg, $blue 0 47%, #08080a 47.1%);
+
+  &::before {
+    background: radial-gradient(46% 90% at 88% 50%, rgba(40, 66, 230, 0.5), transparent 74%);
+  }
+
+  &::after {
+    background: radial-gradient(44% 96% at 90% 56%, rgba(208, 10, 17, 0.75), transparent 76%);
+  }
+
+  .inner {
+    min-height: 760px;
+  }
+
+  .lead,
+  .deal li,
+  .price small {
+    color: #dfe4ff;
+  }
+
+  .gears button:not(.is-on) {
+    background: #0f1a61;
+    color: #dfe4ff;
+
+    &:hover {
+      background: #0a1246;
+    }
+  }
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  // Pasa de largo y regresa, como una aguja de verdad
+  .needle {
+    transition: transform 1s cubic-bezier(0.3, 1.45, 0.45, 1);
+  }
+
+  .heat {
+    transition: stroke-dasharray 0.85s $ease;
+  }
+
+  .is-redline .shake {
+    animation: shake 0.16s 0.9s linear infinite;
+  }
+
+  .lanes i {
+    animation: lane 1.5s calc(var(--n) * -0.43s) linear infinite;
+  }
+
+  .go::before {
+    animation: shine 3.8s 1.5s $ease infinite;
+  }
+
+  .copy h1 span,
+  .copy h2 span {
+    animation: enter 0.7s $ease backwards;
+  }
+
+  .copy h1 span + span,
+  .copy h2 span + span {
+    animation-delay: 0.1s;
+  }
+
+  .gears button {
+    animation: gear 0.5s $ease backwards;
+
+    @for $i from 1 through 6 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{$i * 0.07}s;
+      }
+    }
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(-0.7deg);
+  }
+
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes lane {
+  0% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+
+  15% {
+    opacity: calc(var(--power) * 0.6);
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+    transform: translateX(-330%);
+  }
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-140%);
+  }
+
+  35%,
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: -60px 0;
+  }
+}
+
+@keyframes gear {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width: 899.98px) {
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    padding: 28px 20px 44px;
+  }
+
+  // Título, tacómetro y marchas juntos: se ve la aguja al elegir
+  .copy {
+    display: contents;
+  }
+
+  h1,
+  h2 {
+    font-size: clamp(46px, 14.4vw, 96px);
+  }
+
+  .lead {
+    max-width: none;
+    margin: 12px 0 18px;
+    font-size: 17px;
+  }
+
+  .dial {
+    order: 1;
+    align-self: center;
+    width: min(86vw, 400px);
+    // El borde de abajo está vacío: las marchas se acercan
+    margin-bottom: 4px;
+  }
+
+  .gears,
+  .deal,
+  .terms,
+  .terms-error,
+  .go,
+  .state {
+    order: 2;
+  }
+
+  .gears {
+    align-self: stretch;
+    max-width: none;
+
+    b {
+      font-size: 21px;
+    }
+
+    small {
+      font-size: 12px;
+    }
+  }
+
+  .deal {
+    min-height: 140px;
+    margin-top: 20px;
+
+    li {
+      font-size: 16px;
+    }
+  }
+
+  .terms {
+    margin-top: 6px;
+  }
+
+  .go {
+    margin: 6px 9px 0;
+    padding-inline: 16px;
+    text-align: center;
+  }
+
+  .readout b {
+    font-size: 50px;
+  }
+
+  .readout small {
+    font-size: 19px;
+  }
+
+  .readout span {
+    min-height: 26px;
+    font-size: 17px;
+  }
+
+  .is-home {
+    background: linear-gradient(172deg, $blue 0 46%, #08080a 46.1%);
+
+    .inner {
+      min-height: 0;
+    }
+
+    .gears button:not(.is-on) {
+      background: #1c1e28;
+    }
+  }
+}

@@ -49,6 +49,10 @@ import {
 } from "@/app/shared/header/header.component";
 
 import {
+  PlanCockpitComponent,
+} from "@/app/shared/plan-cockpit/plan-cockpit.component";
+
+import {
   SellVehicleComponent,
 } from "@/app/shared/sell-vehicle/sell-vehicle.component";
 
@@ -111,6 +115,7 @@ interface TermsAcceptance {
     RouterLink,
     FooterComponent,
     HeaderComponent,
+    PlanCockpitComponent,
     SellVehicleComponent,
     FormsModule,
   ],

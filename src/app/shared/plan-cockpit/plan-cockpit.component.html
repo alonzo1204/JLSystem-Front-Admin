@@ -1,0 +1,92 @@
+<section class="cockpit" [class.is-home]="home" [style.--power]="power()" aria-labelledby="planTitle">
+  <div class="lanes" aria-hidden="true">
+    @for (top of [9, 22, 36, 51, 67, 81, 92]; track top) {<i [style.top.%]="top" [style.--n]="$index"></i>}
+  </div>
+
+  <div class="inner">
+    <div class="copy">
+      @if (home) {
+        <h2 id="planTitle"><span>Acelera</span> <span>tu suerte</span></h2>
+      } @else {
+        <h1 id="planTitle"><span>Elige tu</span> <span>cilindrada</span></h1>
+      }
+      <p class="lead">Suscríbete y duplicamos tus tickets: <strong>compras 5 y juegas con 10.</strong></p>
+
+      @if (plans().length) {
+        <div class="gears" role="group" aria-label="Planes">
+          @for (item of plans(); track item.id; let i = $index) {
+            <button type="button" [class.is-on]="index() === i" [attr.aria-pressed]="index() === i"
+              [attr.aria-label]="item.name + ', ' + soles(item.price) + ', ' + item.duration" (click)="choose(i)">
+              <span><b>{{ item.gear }}</b>@if (item.cc) {<small>cc</small>}</span>
+            </button>
+          }
+        </div>
+      }
+
+      @if (plan(); as plan) {
+        <div class="deal">
+          <p class="price"><span class="visually-hidden">{{ soles(plan.price) }}</span><span aria-hidden="true">{{ soles(count().price) }}</span>
+            <small>por {{ plan.duration }}</small></p>
+          <ul>
+            <li><strong>Tickets dobles</strong> en {{ plan.doubles === 1 ? "1 sorteo" : "hasta " + plan.doubles + " sorteos" }}</li>
+            @if (plan.saving) {
+              <li><strong>Ahorras {{ soles(plan.saving) }}</strong> frente a pagar mes a mes</li>
+            } @else {
+              <li><strong>La forma más fácil</strong> de empezar</li>
+            }
+          </ul>
+        </div>
+
+        @if (home) {
+          <a class="go" routerLink="/allplans" [queryParams]="{ plan: plan.id }"><span>Quiero este plan</span></a>
+        } @else {
+          <label class="terms" [class.is-missing]="missing()">
+            <input #terms type="checkbox" [checked]="accepted()" (change)="accept(terms.checked)" aria-describedby="termsError" />
+            <span>Acepto los <a routerLink="/terms-and-conditions" fragment="suscripciones">términos y condiciones</a></span>
+          </label>
+          <p id="termsError" class="terms-error" role="alert">{{ missing() ? "Marca esta casilla para continuar." : "" }}</p>
+          <button type="button" class="go" (click)="go(terms)"><span>Suscribirme por {{ soles(plan.price) }}</span></button>
+        }
+      } @else if (status() === "error") {
+        <p class="state" role="alert">No pudimos cargar los planes.</p>
+        <button type="button" class="go" (click)="load()"><span>Reintentar</span></button>
+      } @else if (status() === "ready" && !plans().length) {
+        <p class="state">Por ahora no hay planes disponibles.</p>
+      } @else {
+        <div class="deal is-waiting" role="status"><span class="visually-hidden">Cargando planes</span></div>
+      }
+    </div>
+
+    <div class="dial" [class.is-redline]="plans().length > 1 && index() === plans().length - 1" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="planHeat" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="360" y2="0">
+            <stop offset="0" stop-color="#3b55ff" />
+            <stop offset="0.45" stop-color="#f4f4f6" />
+            <stop offset="0.75" stop-color="#ff2a33" />
+            <stop offset="1" stop-color="#d00a11" />
+          </linearGradient>
+        </defs>
+        <circle class="face" cx="200" cy="200" r="196" />
+        <path class="track" d="M52.8 285 A170 170 0 1 1 347.2 285" />
+        <path class="heat" d="M52.8 285 A170 170 0 1 1 347.2 285" pathLength="100" stroke="url(#planHeat)" />
+        @for (tick of ticks; track tick.angle) {
+          <line class="tick" [class.is-long]="tick.long" x1="200" y1="48" x2="200" [attr.y2]="tick.long ? 64 : 55"
+            [attr.transform]="'rotate(' + tick.angle + ' 200 200)'" />
+        }
+        @for (mark of marks(); track $index) {
+          <text class="mark" [class.is-on]="index() === $index" [attr.x]="mark.x" [attr.y]="mark.y">{{ mark.text }}</text>
+        }
+        <g class="needle" [style.transform]="'rotate(' + angle() + 'deg)'">
+          <g class="shake"><polygon points="193,214 207,214 202.4,46 197.6,46" /></g>
+        </g>
+        <circle class="hub" cx="200" cy="200" r="25" />
+        <circle class="hub-in" cx="200" cy="200" r="9" />
+      </svg>
+      <p class="readout">
+        @if (plan()?.cc) {<b>{{ count().cc }}</b><small>cc</small>}
+        <span>{{ plan()?.name?.replace((plan()?.cc ?? "") + "cc ", "") }}</span>
+      </p>
+    </div>
+  </div>
+</section>

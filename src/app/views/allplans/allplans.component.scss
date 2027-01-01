@@ -1,0 +1,522 @@
+/* Página de planes. Todo lleva el prefijo pl-; el tacómetro tiene sus propios estilos */
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$red: #d00a11;
+$blue: #1a2a8f;
+$gutter: max(20px, calc((100vw - 1360px) / 2));
+
+.pl {
+  padding-top: var(--jl-head-h);
+  overflow-x: clip;
+  background: #08080a;
+  color: #f4f4f6;
+  color-scheme: dark;
+  font-family: "Poppins", sans-serif;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  > section {
+    padding: 88px $gutter;
+  }
+
+  > section h2 {
+    margin: 0;
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(34px, 4.6vw, 68px);
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  > section p {
+    margin: 0;
+  }
+}
+
+/* ---------- Tickets dobles ---------- */
+.pl > .pl-double {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+  align-items: center;
+  background: $red;
+
+  .pl-double-copy > p:first-of-type {
+    max-width: 34ch;
+    margin: 18px 0 28px;
+    color: #ffe4e5;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+}
+
+.pl-stepper {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 7px;
+  background: #0a0a0d;
+  transform: skewX(-14deg);
+
+  button {
+    width: 60px;
+    height: 60px;
+    border: 0;
+    background: #fff;
+    color: #0a0a0d;
+    font-family: inherit;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover:not(:disabled) {
+      background: #dfe1e9;
+    }
+
+    &:disabled {
+      background: #8d8f99;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #0a0a0d;
+      outline-offset: 2px;
+    }
+  }
+
+  span {
+    min-width: 168px;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 600;
+    text-align: center;
+    transform: skewX(14deg);
+  }
+
+  b {
+    display: inline-block;
+    min-width: 1.2ch;
+    font-size: 25px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pl > section .pl-total {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 24px;
+  color: #fff;
+  font-size: 27px;
+  font-style: italic;
+  font-weight: 700;
+
+  strong {
+    font-size: clamp(84px, 9vw, 140px);
+    font-weight: 900;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pl-tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 46px 30px;
+  align-content: center;
+  min-height: 430px;
+}
+
+.pl-pair {
+  position: relative;
+  height: 84px;
+}
+
+.pl-ticket {
+  position: absolute;
+  inset: 0 24px 0 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #0a0a0d;
+  // Muescas de un boleto
+  mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) 100% 0 / 51% 100% no-repeat;
+  rotate: -4deg;
+
+  b {
+    font-size: 19px;
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  &.is-gift {
+    background: #0a0a0d;
+    color: #fff;
+    place-items: end center;
+    padding-bottom: 7px;
+    rotate: 5deg;
+    translate: 24px 32px;
+
+    b {
+      font-size: 17px;
+    }
+  }
+}
+
+.pl > section .pl-small {
+  grid-column: 1 / -1;
+  max-width: 92ch;
+  color: #ffe4e5;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ---------- Comparación ---------- */
+.pl-compare {
+  table {
+    width: 100%;
+    margin-top: 40px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  tr > :first-child {
+    width: 40%;
+  }
+
+  thead th {
+    padding: 18px 8px;
+    color: #c9ccd8;
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 700;
+    text-align: center;
+
+    b {
+      font-size: clamp(25px, 2.7vw, 40px);
+      font-weight: 900;
+    }
+  }
+
+  tbody tr {
+    border-top: 1px solid #23252f;
+  }
+
+  tbody th {
+    padding: 17px 16px 17px 0;
+    color: #e6e8ef;
+    font-size: 17px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  tbody td {
+    padding: 12px 8px;
+    color: #d3d5de;
+    font-size: 17px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  strong {
+    color: #fff;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  td,
+  thead th {
+    transition: background 0.3s;
+  }
+
+  .is-on {
+    background: #171a33;
+  }
+
+  thead .is-on {
+    background: $blue;
+    color: #fff;
+  }
+
+  i {
+    color: #37c98a;
+    font-size: 25px;
+    line-height: 1;
+  }
+}
+
+.pl-none {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: #5a5e70;
+  vertical-align: middle;
+}
+
+/* ---------- Pasos ---------- */
+.pl-start {
+  background: linear-gradient(104deg, $blue 0 42%, #11194f 42.1%);
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    margin: 44px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 25px;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  span {
+    color: #dfe4ff;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+}
+
+/* ---------- Dudas ---------- */
+.pl > .pl-doubts {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+
+  details {
+    margin-bottom: 8px;
+    background: #15161d;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "+";
+      color: #ff5a5f;
+      font-size: 28px;
+      line-height: 1;
+      transition: rotate 0.25s $ease;
+    }
+
+    &:hover {
+      background: #1c1e28;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: -3px;
+    }
+  }
+
+  details[open] summary::after {
+    rotate: 45deg;
+  }
+
+  details p {
+    padding: 0 22px 22px;
+    color: #d3d5de;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  div > p {
+    margin-top: 20px;
+    color: #c2c5d0;
+    font-size: 16px;
+  }
+
+  a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.pl > .pl-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  background: $red;
+
+  button {
+    margin-right: 10px;
+    padding: 19px 42px;
+    border: 0;
+    background: #fff;
+    color: #0a0a0d;
+    font-family: inherit;
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 800;
+    cursor: pointer;
+    transform: skewX(-16deg);
+    transition: background 0.2s;
+
+    span {
+      display: block;
+      transform: skewX(16deg);
+    }
+
+    &:hover {
+      background: #e3e5ec;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #0a0a0d;
+      outline-offset: 4px;
+    }
+  }
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .pl-pair {
+    animation: pl-drop 0.45s $ease backwards;
+  }
+
+  // El regalo sale de detrás del ticket comprado
+  .pl-ticket.is-gift {
+    animation: pl-split 0.6s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .pl-start li,
+    .pl-compare tbody tr {
+      animation: pl-enter linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes pl-drop {
+  from {
+    opacity: 0;
+    translate: 0 -50px;
+  }
+}
+
+@keyframes pl-split {
+  from {
+    rotate: -4deg;
+    translate: 0 0;
+  }
+}
+
+@keyframes pl-enter {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width: 899.98px) {
+  .pl > section {
+    padding-block: 60px;
+  }
+
+  .pl > .pl-double,
+  .pl > .pl-doubts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pl-tickets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 18px;
+    align-content: start;
+    min-height: 0;
+    padding-bottom: 34px;
+  }
+
+  .pl-ticket b {
+    font-size: 17px;
+  }
+
+  .pl-start {
+    background: $blue;
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+    }
+  }
+}
+
+@media (max-width: 699.98px) {
+  // El beneficio arriba y los cuatro planes debajo
+  .pl-compare {
+    table,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      position: sticky;
+      z-index: 2;
+      top: var(--jl-head-h);
+      display: block;
+      background: #08080a;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+
+    tr > :first-child {
+      width: auto;
+      grid-column: 1 / -1;
+    }
+
+    thead td {
+      display: none;
+    }
+
+    thead th {
+      padding: 12px 2px;
+      font-size: 13px;
+    }
+
+    tbody th {
+      padding: 14px 0 6px;
+      font-size: 16px;
+    }
+
+    tbody td {
+      padding: 8px 2px 12px;
+      font-size: 15px;
+    }
+
+    strong {
+      font-size: 18px;
+    }
+  }
+}

@@ -52,14 +52,10 @@ app-footer button:focus-visible,
   @supports (animation-timeline: view()) {
 
     .slide,
-    .subs-head,
-    .subs-benefits .benefit,
-    .subs-tiers .tier,
     .social-banner>*,
     .faq-item,
     .soat-benefits .benefit-card,
     .logos-soat img,
-    .plans-grid .plan-card,
     .jlo-product-card,
     .product-section .card,
     .dni-form-container,
@@ -232,77 +228,6 @@ app-footer button:focus-visible,
   from {
     opacity: 0;
   }
-}
-
-/* ---------- Planes en el home ---------- */
-.subs-highlight__wrap {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  max-width: 1200px;
-}
-
-.subs-title {
-  font-size: clamp(1.7rem, 3.4vw, 2.75rem);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-  color: #fff;
-}
-
-.subs-benefits {
-  gap: 0 32px;
-}
-
-.subs-benefits .benefit {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  grid-column: span 12;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 10px 0;
-  font-weight: 500;
-
-  i {
-    flex: 0 0 22px;
-    text-align: center;
-    color: #9b87ff;
-  }
-
-  @media (min-width: 576px) {
-    grid-column: span 6;
-  }
-
-  @media (min-width: 992px) {
-    grid-column: span 4;
-  }
-}
-
-.tier {
-  padding: 22px 20px;
-  border-radius: var(--jl-radius);
-
-  &:hover {
-    transform: none;
-  }
-
-  &:hover::before {
-    transform: none;
-    opacity: 0.8;
-  }
-}
-
-.tier__tagline {
-  text-align: left !important;
-}
-
-.subs-btn {
-  padding: 14px 32px;
-  border-radius: 999px;
-  font-weight: 600;
 }
 
 /* ---------- Franja de redes ---------- */
@@ -598,8 +523,7 @@ app-footer button:focus-visible,
 
 .soat-hero h1,
 .soat-benefits h2,
-.soat-companies h2,
-.plans-section h1 {
+.soat-companies h2 {
   color: #fff;
 }
 
@@ -630,47 +554,6 @@ app-footer button:focus-visible,
   .logos-soat img {
     height: 92px;
   }
-}
-
-/* ---------- Planes ---------- */
-@media (min-width: 1201px) {
-  .plans-grid {
-    --card-w: calc(25% - 1rem);
-  }
-}
-
-.plans-grid {
-  gap: 1.25rem;
-  padding-top: 1rem;
-}
-
-.plan-card {
-  background: linear-gradient(180deg, rgba(23, 24, 31, 0.92), rgba(10, 11, 16, 0.97)),
-    url("/assets/img/FLYER_BN.webp") center/cover no-repeat;
-  border: 1px solid var(--jl-line);
-  border-radius: 20px;
-  box-shadow: none;
-  padding: 22px 20px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: none;
-    border-color: rgba(112, 87, 255, 0.7);
-  }
-
-  &.is-selected {
-    border-color: var(--jl-violet);
-    box-shadow: 0 0 0 2px var(--jl-violet), 0 18px 50px rgba(112, 87, 255, 0.28);
-  }
-
-  &.is-recommended {
-    outline: 0;
-    color: var(--card-ink);
-  }
-}
-
-.plan-reco {
-  color: #fff;
 }
 
 /* ---------- JL Originals ---------- */
