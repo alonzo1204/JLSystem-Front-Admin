@@ -9,7 +9,7 @@
   <app-confirm-email [email]="social.unconfirmedEmail()!" />
   } @else {
   <h1 class="auth-title">Crea tu cuenta</h1>
-  <p class="auth-subtitle">Ten tu DNI a la mano: es obligatorio.</p>
+  <p class="auth-subtitle">Ten a la mano tu DNI o carné de extranjería: es obligatorio.</p>
 
   <!-- Mensajes superiores opcionales -->
   <p *ngIf="errorMessage?.length" class="alert alert-danger py-2 px-3 mb-3">
@@ -28,9 +28,8 @@
     class="text-start"
     novalidate
   >
-    <app-dni-input formControlName="dni" [invalid]="submitted && f.dni.invalid">
-      {{ dniMessage }}
-    </app-dni-input>
+    <app-dni-input formControlName="dni" [invalid]="submitted && f.dni.invalid"
+      [taken]="submitted && !!f.dni.errors?.['taken']" />
 
     <!-- Nombre -->
     <div class="mb-3">

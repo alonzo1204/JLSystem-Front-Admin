@@ -51,6 +51,46 @@ describe("Registro con Google o Facebook", () => {
     })
   );
 
+  const chooseCe = (fixture: ReturnType<typeof open>) => {
+    const radio: HTMLInputElement = fixture.nativeElement.querySelector('input[type=radio][value="CE"]');
+    radio.click();
+    fixture.detectChanges();
+  };
+
+  ["", "1234567", "1234567890123"].forEach((number) =>
+    it(`con el carné «${number}» no crea la cuenta`, () => {
+      const fixture = open();
+      chooseCe(fixture);
+      fixture.componentInstance.form.patchValue({ dni: number });
+      fixture.componentInstance.save();
+      fixture.detectChanges();
+      http.expectNone(() => true);
+      expect(fixture.nativeElement.textContent).toContain("Escribe el número de tu carné");
+    })
+  );
+
+  it("con carné de extranjería crea la cuenta y conserva los ceros", () => {
+    const fixture = open();
+    chooseCe(fixture);
+    const field: HTMLInputElement = fixture.nativeElement.querySelector("#social-dni");
+    field.value = "001 234 567";
+    field.dispatchEvent(new Event("input"));
+    fixture.componentInstance.save();
+    const request = http.expectOne((req) => req.url.endsWith("/clients/google/register"));
+    expect(request.request.body.dni).toBe("001234567");
+    request.flush({ token: "t", client: { firstName: "Ana" } });
+  });
+
+  it("al volver a DNI no queda el carné recortado", () => {
+    const fixture = open();
+    chooseCe(fixture);
+    fixture.componentInstance.form.patchValue({ dni: "001234567" });
+    expect(fixture.componentInstance.form.controls.dni.valid).toBeTrue();
+    fixture.nativeElement.querySelector('input[type=radio][value="DNI"]').click();
+    expect(fixture.componentInstance.form.controls.dni.value).toBe("");
+    expect(fixture.componentInstance.form.controls.dni.valid).toBeFalse();
+  });
+
   it("con el DNI completo crea la cuenta e inicia sesión", () => {
     const fixture = open();
     fixture.componentInstance.form.patchValue({ dni: "12345678" });
