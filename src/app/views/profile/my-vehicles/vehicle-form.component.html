@@ -1,0 +1,155 @@
+<header class="jlp-head">
+  <h2>{{ item ? "Corrige tu anuncio" : "Publica tu moto" }}</h2>
+  <p>Completa los datos y envíala. Un administrador la revisa antes de que se vea en la web.</p>
+</header>
+
+@if (item?.rejectionReason) {
+  <p class="jlp-alert"><strong>Qué debes corregir:</strong> {{ item!.rejectionReason }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <section class="jlp-card">
+    <h3>Fotos</h3>
+    <p>Hasta {{ maxPhotos }}. La primera es la portada del anuncio.</p>
+
+    <div class="photos" [class.is-wrong]="submitted() && !photos().length">
+      @for (photo of photos(); track photo.preview) {
+        <figure class="photo" [class.is-loading]="!photo.url">
+          <img [src]="photo.preview" [alt]="'Foto ' + ($index + 1)" />
+          @if (!photo.url) {
+            <span class="photo-bar" role="status"><span class="visually-hidden">Subiendo foto</span></span>
+          }
+          <figcaption>
+            @if ($first) {
+              <b>Portada</b>
+            } @else {
+              <button type="button" (click)="makeCover(photo)">Hacer portada</button>
+            }
+            <button type="button" class="photo-x" (click)="removePhoto(photo)" [attr.aria-label]="'Quitar foto ' + ($index + 1)">
+              <i class="fas fa-times" aria-hidden="true"></i></button>
+          </figcaption>
+        </figure>
+      }
+      @if (photos().length < maxPhotos) {
+        <label class="drop" [class.is-over]="dragging()" [class.is-first]="!photos().length"
+          (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+          <input #file type="file" accept="image/*" multiple (change)="onFiles(file)" aria-describedby="photoError" />
+          <i class="fas fa-camera" aria-hidden="true"></i>
+          <span>{{ photos().length ? "Agregar otra" : "Sube las fotos de tu moto" }}</span>
+        </label>
+      }
+    </div>
+    <p id="photoError" class="jlp-err" role="alert">{{ photoError() }}</p>
+  </section>
+
+  <section class="jlp-card">
+    <h3>Tu moto</h3>
+    <div class="jlp-fields">
+      <label [class.is-wrong]="brandMissing">Marca
+        <select formControlName="brand">
+          <option value="" disabled>Elige una marca</option>
+          @for (brand of brands(); track brand) {
+            <option [value]="brand">{{ brand }}</option>
+          }
+          <option [value]="otherBrand">Otra marca</option>
+        </select>
+        @if (form.value.brand === otherBrand) {
+          <input formControlName="newBrand" type="text" maxlength="60" placeholder="Escribe la marca" aria-label="Escribe la marca" />
+        }
+        @if (brandMissing) { <small class="jlp-err">Elige o escribe la marca.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('model')">Modelo
+        <input formControlName="model" type="text" maxlength="80" />
+        @if (invalid("model")) { <small class="jlp-err">Ingresa el modelo.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('year')">Año
+        <input formControlName="year" type="number" inputmode="numeric" min="1950" [max]="maxYear" />
+        @if (invalid("year")) { <small class="jlp-err">Ingresa un año entre 1950 y {{ maxYear }}.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('mileage')">Kilometraje
+        <input formControlName="mileage" type="number" inputmode="numeric" min="0" />
+        @if (invalid("mileage")) { <small class="jlp-err">Ingresa el kilometraje sin puntos ni comas.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('price')">Precio en soles
+        <input formControlName="price" type="number" inputmode="decimal" min="1" step="any" />
+        @if (invalid("price")) {
+          <small class="jlp-err">Ingresa un precio entre S/ 1 y S/ 1,000,000.</small>
+        } @else if (form.value.price) {
+          <small class="hint">S/ {{ form.value.price | number: "1.0-2" }}</small>
+        }
+      </label>
+      <label [class.is-wrong]="invalid('ownerCount')">Número de propietarios (opcional)
+        <input formControlName="ownerCount" type="number" inputmode="numeric" min="1" />
+        @if (invalid("ownerCount")) { <small class="jlp-err">Ingresa un número entre 1 y 50.</small> }
+      </label>
+      <label>Método de pago (opcional)
+        <select formControlName="paymentMethod">
+          <option value="">Sin especificar</option>
+          @for (method of paymentMethods; track method) {
+            <option [value]="method">{{ method }}</option>
+          }
+        </select>
+      </label>
+      <label>Último mantenimiento (opcional)
+        <input formControlName="lastMaintenance" type="date" min="1950-01-01" [max]="today" />
+      </label>
+      <div class="checks">
+        <label class="check"><input formControlName="soat" type="checkbox" /><span>SOAT vigente</span></label>
+        <label class="check"><input formControlName="technicalInspection" type="checkbox" /><span>Revisión técnica</span></label>
+      </div>
+      <label class="jlp-wide" [class.is-wrong]="invalid('description')">Descripción (opcional)
+        <textarea formControlName="description" rows="4" maxlength="2000"
+          placeholder="Estado, accesorios, papeles y todo lo que quieras contar"></textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="jlp-card">
+    <h3>Dónde está</h3>
+    <div class="jlp-fields">
+      <label [class.is-wrong]="invalid('department')">Departamento
+        <select formControlName="department" (change)="onDepartment()">
+          <option value="" disabled>Elige</option>
+          @for (option of departments(); track option.code) { <option [value]="option.name">{{ option.name }}</option> }
+        </select>
+        @if (invalid("department")) { <small class="jlp-err">Elige el departamento.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('province')">Provincia
+        <select formControlName="province" (change)="onProvince()">
+          <option value="" disabled>{{ form.value.department ? "Elige" : "Primero el departamento" }}</option>
+          @for (option of provinces(); track option.code) { <option [value]="option.name">{{ option.name }}</option> }
+        </select>
+        @if (invalid("province")) { <small class="jlp-err">Elige la provincia.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('district')">Distrito
+        <select formControlName="district">
+          <option value="" disabled>{{ form.value.province ? "Elige" : "Primero la provincia" }}</option>
+          @for (option of districts(); track option.code) { <option [value]="option.name">{{ option.name }}</option> }
+        </select>
+        @if (invalid("district")) { <small class="jlp-err">Elige el distrito.</small> }
+      </label>
+    </div>
+  </section>
+
+  <section class="jlp-card">
+    <h3>Tus datos</h3>
+    <p>Son para que JL te contacte. En la web solo se muestra tu primer nombre, sin tu celular.</p>
+    <div class="jlp-fields two">
+      <label [class.is-wrong]="invalid('name')">Nombre del propietario
+        <input formControlName="name" type="text" maxlength="120" autocomplete="name" />
+        @if (invalid("name")) { <small class="jlp-err">Ingresa el nombre del propietario.</small> }
+      </label>
+      <label [class.is-wrong]="invalid('phone')">Celular
+        <input formControlName="phone" type="tel" maxlength="13" autocomplete="tel-national" placeholder="987 654 321" />
+        @if (invalid("phone")) { <small class="jlp-err">Ingresa 9 dígitos que empiecen en 9.</small> }
+      </label>
+    </div>
+  </section>
+
+  <div class="send">
+    <p class="jlp-err" role="alert">{{ error() }}</p>
+    <button type="button" class="jlp-btn" [disabled]="sending()" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="go" [disabled]="sending()">
+      <span>{{ sending() ? "Enviando…" : item ? "Enviar de nuevo" : "Enviar a revisión" }}</span></button>
+  </div>
+</form>

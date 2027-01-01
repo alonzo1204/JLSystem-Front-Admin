@@ -48,6 +48,10 @@ import {
 } from "@/app/shared/header/header.component";
 
 import {
+  SellVehicleComponent,
+} from "@/app/shared/sell-vehicle/sell-vehicle.component";
+
+import {
   EventService,
 } from "@core/services/event.service";
 
@@ -106,6 +110,7 @@ interface TermsAcceptance {
     RouterLink,
     FooterComponent,
     HeaderComponent,
+    SellVehicleComponent,
     FormsModule,
   ],
 

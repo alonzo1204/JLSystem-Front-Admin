@@ -18,6 +18,8 @@
           [attr.aria-current]="activeTab() === tab.id ? 'page' : null" (click)="goTab(tab.id)">
           <i class="fas" [ngClass]="tab.icon" aria-hidden="true"></i>
           <span>{{ tab.label }}</span>
+          <b class="jlp-news" *ngIf="tab.id === 'motos' && vehicleNews().length">{{ vehicleNews().length }}<span
+              class="visually-hidden"> sin leer</span></b>
         </button>
       </nav>
     </aside>
@@ -368,6 +370,9 @@
           </article>
         </ng-container>
       </section>
+
+      <!-- =============== MIS MOTOS EN VENTA =============== -->
+      <app-my-vehicles *ngSwitchCase="'motos'" [client]="profile" class="jlp-view"></app-my-vehicles>
 
     </div>
   </div>

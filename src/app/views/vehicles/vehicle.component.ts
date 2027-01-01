@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ViewEncapsulation } from "@angular/core";
 import { NgbCollapseModule, NgbPagination } from "@ng-bootstrap/ng-bootstrap";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import { HeaderComponent } from "@/app/shared/header/header.component";
+import { SellVehicleComponent } from "@/app/shared/sell-vehicle/sell-vehicle.component";
 import { Vehicle } from "@/app/models/vehicle.model";
 import { VehicleService } from "@core/services/vehicle.service";
 import { FormsModule } from "@angular/forms";
@@ -26,6 +27,7 @@ import { CommonModule } from "@angular/common";
     NgbModalModule,
     HeaderComponent,
     FooterComponent,
+    SellVehicleComponent,
     NgIf,
     NgForOf,
     FormsModule,

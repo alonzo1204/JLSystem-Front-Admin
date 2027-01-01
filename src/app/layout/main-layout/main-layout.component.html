@@ -6,7 +6,10 @@
   <nav class="adm-tabs" [attr.aria-label]="'Secciones de ' + group().label" #tabs>
     @for (item of group().items; track item.key) {
       <a [routerLink]="item.url" [class.is-active]="isActive(item)"
-        [attr.aria-current]="isActive(item) ? 'page' : null"><span>{{ item.label }}</span></a>
+        [attr.aria-current]="isActive(item) ? 'page' : null"><span>{{ item.label }}</span>
+        @if (item.key === 'vehicle-submissions' && submissions.counts().pending) {
+          <b class="adm-tab-count">{{ submissions.counts().pending }}</b>
+        }</a>
     }
   </nav>
 
@@ -39,6 +42,9 @@
         <span>{{ entry.label }}</span>
         @if (entry.key === 'raffles' && pending.count()) {
           <b class="adm-count" [title]="pending.count() + ' pagos por validar'">{{ pending.count() }}</b>
+        }
+        @if (entry.key === 'store' && submissions.counts().pending) {
+          <b class="adm-count" [title]="submissions.counts().pending + ' motos por aprobar'">{{ submissions.counts().pending }}</b>
         }
       </a>
     }

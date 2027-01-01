@@ -1,0 +1,132 @@
+@if (error() && !asking()) {
+  <div class="alert alert-danger adm-alert" role="alert">{{ error() }}</div>
+}
+@if (done()) {
+  <div class="alert alert-success adm-alert" role="status">{{ done() }}</div>
+}
+
+<app-master-detail [items]="visible()" [advance]="tab().status === 'PENDING'"
+  [empty]="loading() ? 'Cargando motos…' : filter() ? 'Ninguna moto coincide con la búsqueda.' : tab().empty">
+  <div tools class="md-tabs" role="group" aria-label="Estado del anuncio">
+    @for (option of tabs; track option.status) {
+      <button type="button" [attr.aria-pressed]="option === tab()" (click)="open(option)">{{ option.label }}
+        <b>{{ counts()[option.total] }}</b></button>
+    }
+  </div>
+  <label tools class="md-search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input type="search" [ngModel]="filter()" (ngModelChange)="filter.set($event)"
+      placeholder="Buscar por moto, vendedor o DNI" aria-label="Buscar por moto, vendedor o DNI" />
+  </label>
+
+  <ng-template #row let-item>
+    <img class="md-thumb" [src]="item.imgUrls[0]" alt="" loading="lazy" />
+    <span class="md-text">
+      <b>{{ item.brand }} {{ item.model }}</b>
+      <small>S/ {{ item.price | number: "1.0-2" }}, {{ item.name }}</small>
+    </span>
+    <span class="md-state">{{ (item.reviewedAt || item.createdAt) | date: "d MMM" }}</span>
+  </ng-template>
+
+  <ng-template #detail let-item>
+    <div class="md-two">
+      <div class="md-media">
+        <button type="button" (click)="showPhotos(item)" aria-label="Ver todas las fotos">
+          <img [src]="item.imgUrls[0]" [alt]="item.brand + ' ' + item.model" />
+          @if (item.imgUrls.length > 1) {
+            <span>{{ item.imgUrls.length }} fotos</span>
+          }
+        </button>
+      </div>
+      <div>
+        <h1>{{ item.brand }} {{ item.model }}</h1>
+        <p class="md-big"><strong>S/ {{ item.price | number: "1.0-2" }}</strong></p>
+        <dl class="md-data">
+          <div><dt>Año de fabricación</dt><dd>{{ item.year }}</dd></div>
+          <div><dt>Kilometraje</dt><dd>{{ item.mileage | number }} km</dd></div>
+          <div><dt>Ubicación</dt><dd>{{ item.district }}</dd></div>
+          <div><dt>SOAT vigente</dt><dd>{{ item.soat ? "Sí" : "No" }}</dd></div>
+          <div><dt>Revisión técnica</dt><dd>{{ item.technicalInspection ? "Sí" : "No" }}</dd></div>
+          <div><dt>Propietarios</dt><dd>{{ item.ownerCount || "—" }}</dd></div>
+          <div><dt>Último mantenimiento</dt><dd>{{ (item.lastMaintenance | date: "d MMM y") || "—" }}</dd></div>
+          <div><dt>Método de pago</dt><dd>{{ item.paymentMethod || "—" }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    @if (item.status === "REJECTED") {
+      <h2>Motivo del rechazo</h2>
+      <p class="md-prose">{{ item.rejectionReason }}</p>
+    }
+    @if (item.status === "APPROVED") {
+      <h2>En la web</h2>
+      <p class="md-prose">{{ !item.vehicle ? "El anuncio se eliminó de Anuncios Motos Usadas." : item.vehicle.status ?
+        "Visible en motos seminuevas. Para cambiarla u ocultarla, entra a Anuncios Motos Usadas." :
+        "Oculta. Puedes mostrarla desde Anuncios Motos Usadas." }}</p>
+    }
+
+    <h2>Descripción</h2>
+    <p class="md-prose">{{ item.description || "Sin descripción." }}</p>
+
+    <h2>Vendedor</h2>
+    <dl class="md-data is-wide">
+      <div><dt>Propietario</dt><dd>{{ item.name }}</dd></div>
+      <div><dt>Celular</dt><dd><a [href]="whatsapp(item)" target="_blank" rel="noopener">{{ item.phone }}</a></dd></div>
+      <div><dt>Cuenta</dt><dd>{{ item.client?.firstName }} {{ item.client?.lastName }}</dd></div>
+      <div><dt>DNI</dt><dd>{{ item.client?.dni || "—" }}</dd></div>
+      <div><dt>Correo</dt><dd>{{ item.client?.email || "—" }}</dd></div>
+      <div><dt>Enviado</dt><dd>{{ item.createdAt | date: "d MMM y, h:mm a" }}</dd></div>
+    </dl>
+  </ng-template>
+
+  <ng-template #actions let-item>
+    @if (item.status === "PENDING") {
+      <button type="button" class="md-btn is-danger" [disabled]="busy()" (click)="askReason(item)">Rechazar</button>
+      <button type="button" class="md-main is-green" [disabled]="busy()" (click)="approve(item)">
+        {{ busy() ? "Guardando…" : "Aprobar y publicar" }}</button>
+    } @else {
+      <a class="md-btn" [href]="whatsapp(item)" target="_blank" rel="noopener">
+        <i class="ri-whatsapp-line" aria-hidden="true"></i> Escribir al vendedor</a>
+    }
+  </ng-template>
+</app-master-detail>
+
+<ng-template #rejectModal let-modal>
+  <form (ngSubmit)="reject()">
+    <div class="modal-header">
+      <h4 class="modal-title">Rechazar {{ current?.brand }} {{ current?.model }}</h4>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label" for="rejectReason">Motivo</label>
+      <textarea id="rejectReason" name="reason" class="form-control" rows="4" maxlength="500" [(ngModel)]="reason"
+        aria-describedby="rejectHelp" ngbAutofocus></textarea>
+      <p id="rejectHelp" class="form-text">El vendedor lo lee en su correo y en su perfil, y puede corregir el anuncio.</p>
+      <div class="d-grid gap-2">
+        @for (text of reasons; track text) {
+          <button type="button" class="btn btn-light justify-content-start text-start" (click)="reason = text">{{ text }}</button>
+        }
+      </div>
+      @if (error()) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</div>
+      }
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()">Cancelar</button>
+      <button type="submit" class="btn btn-danger" [disabled]="busy() || reason.trim().length < 5">
+        {{ busy() ? "Enviando…" : "Rechazar y avisar" }}</button>
+    </div>
+  </form>
+</ng-template>
+
+<ng-template #photosModal let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">Fotos de {{ current?.brand }} {{ current?.model }}</h4>
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body d-grid gap-3">
+    @for (url of current?.imgUrls; track url) {
+      <img class="img-fluid mx-auto" [src]="url" [alt]="'Foto ' + ($index + 1)" />
+    }
+  </div>
+</ng-template>

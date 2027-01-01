@@ -51,6 +51,7 @@ export const MENU_GROUPS: MenuGroupType[] = [
       { key: "products", label: "Productos", icon: "ri-shopping-bag-3-line", url: "/products" },
       { key: "products-jl-originals", label: "Productos JL Originals", icon: "ri-t-shirt-line", url: "/products-jl-originals" },
       { key: "used-vehicles", label: "Anuncios Motos Usadas", icon: "ri-motorbike-line", url: "/used-vehicles" },
+      { key: "vehicle-submissions", label: "Motos por Aprobar", icon: "ri-checkbox-circle-line", url: "/vehicle-submissions" },
       { key: "new-vehicles", label: "Anuncios Motos Nuevas", icon: "ri-motorbike-line", url: "/new-vehicles" },
     ],
   },

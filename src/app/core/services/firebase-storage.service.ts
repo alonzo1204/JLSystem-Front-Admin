@@ -52,6 +52,25 @@ export class FirebaseStorageService {
   }
 
   /**
+   * Foto tomada con el celular: la reduce para que entre en el límite de
+   * Storage (5 MB) y, al redibujarla, le quita la ubicación y demás datos ocultos.
+   */
+  async uploadPhoto(file: File, folder: string): Promise<string> {
+    if (file.type && !file.type.startsWith("image/")) {
+      throw new Error("El archivo no es una imagen.");
+    }
+    // Safari no genera WebP
+    const type = this.makeCanvas(1, 1).canvas
+      .toDataURL("image/webp")
+      .startsWith("data:image/webp")
+      ? "image/webp"
+      : "image/jpeg";
+    const blob = await this.convertToWebP(file, 4.5 * 1024 * 1024, type);
+    const name = `${this.slugifyBaseName(file.name).slice(0, 24) || "foto"}.${type.split("/")[1]}`;
+    return this.uploadImage(new File([blob], name, { type }), folder);
+  }
+
+  /**
    * 🚀 NUEVO: Subir PDF (para tickets/QR)
    * - No convierte ni comprime.
    * - Guarda con contentType application/pdf
@@ -97,7 +116,11 @@ export class FirebaseStorageService {
   // ======================
   // Conversión robusta a WebP (para uploadImage)
   // ======================
-  private async convertToWebP(file: File, maxSize: number): Promise<Blob> {
+  private async convertToWebP(
+    file: File,
+    maxSize: number,
+    type = "image/webp"
+  ): Promise<Blob> {
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isHeic =
       /image\/heic|image\/heif/i.test(file.type) ||
@@ -131,10 +154,10 @@ export class FirebaseStorageService {
 
     // Compresión dinámica
     let quality = 0.85;
-    let blob = await this.toBlobAsync(canvas, "image/webp", quality);
+    let blob = await this.toBlobAsync(canvas, type, quality);
     while (blob.size > maxSize && quality > 0.5) {
       quality -= 0.05;
-      blob = await this.toBlobAsync(canvas, "image/webp", quality);
+      blob = await this.toBlobAsync(canvas, type, quality);
     }
 
     if (blob.size > maxSize) {

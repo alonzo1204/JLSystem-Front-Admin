@@ -1,0 +1,264 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* ---------- Primera moto ---------- */
+.start {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 340px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #0d0e14 30%, #7a0000);
+
+  img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 58%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 30%;
+    clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%);
+    animation: ride-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  h3 {
+    max-width: 9em;
+    font-size: clamp(30px, 4vw, 42px);
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1.04;
+  }
+
+  p {
+    margin: 14px 0 24px;
+    color: #d3d5de;
+    font-size: 15px;
+  }
+}
+
+.start-copy {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  padding: 32px 0 32px 32px;
+}
+
+@keyframes ride-in {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+
+/* ---------- Avisos ---------- */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #5c0206, #2a0709);
+  animation: ride-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  &.is-ok {
+    background: linear-gradient(100deg, #0b5a38, #0b2a20);
+  }
+
+  i {
+    flex: none;
+    width: 24px;
+    color: #fff;
+    font-size: 20px;
+    text-align: center;
+  }
+
+  p {
+    color: #eceef3;
+  }
+
+  strong {
+    color: #fff;
+  }
+}
+
+.retry {
+  margin-left: 12px;
+}
+
+/* ---------- Anuncios ---------- */
+.ad {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+
+  > img {
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    max-height: 240px;
+    object-fit: cover;
+    background: var(--jl-surface-2);
+  }
+
+  &.is-off > img {
+    filter: grayscale(1) brightness(0.6);
+  }
+}
+
+.ad-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+}
+
+.ad-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  h3 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ad-body .ad-price {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-body .ad-reason {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(208, 10, 17, 0.16);
+  color: #ffd0d1;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ad-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+
+  span {
+    margin-right: auto;
+    color: var(--jl-dim);
+    font-size: 13px;
+  }
+}
+
+/* ---------- Enviada ---------- */
+.done {
+  position: relative;
+  overflow: hidden;
+  padding: 92px 32px 36px;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #d00a11, #7a0000);
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(26px, 4vw, 38px);
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1.1;
+    animation: ride-in 0.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  p {
+    max-width: 52ch;
+    margin: 14px auto 24px;
+    color: #ffe4e5;
+    font-size: 15px;
+  }
+
+  .jlp-btn {
+    border-color: #fff;
+  }
+}
+
+.done-flag {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52px;
+  background: repeating-conic-gradient(#fff 0 25%, #0a0a0d 0 50%) 0 0 / 52px 52px;
+  animation: flag 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes flag {
+  from {
+    clip-path: inset(0 100% 0 0);
+    background-position: -260px 0;
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .start {
+    min-height: 0;
+
+    img {
+      position: static;
+      order: -1;
+      width: 100%;
+      height: 210px;
+      clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+    }
+  }
+
+  .start-copy {
+    width: auto;
+    padding: 20px 20px 26px;
+  }
+
+  .ad {
+    grid-template-columns: minmax(0, 1fr);
+
+    > img {
+      max-height: 210px;
+    }
+  }
+
+  .ad-foot span {
+    width: 100%;
+  }
+
+  .ad-foot .jlp-btn {
+    flex: 1 1 auto;
+  }
+
+  .retry {
+    display: flex;
+    margin: 12px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start img,
+  .notice,
+  .done h2,
+  .done-flag {
+    animation: none;
+  }
+}

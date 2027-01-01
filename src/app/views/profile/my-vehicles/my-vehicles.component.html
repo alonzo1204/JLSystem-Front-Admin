@@ -1,0 +1,108 @@
+@if (formOpen()) {
+  <app-vehicle-form [client]="client" [item]="editing()" (sent)="onSent($event)" (cancel)="closeForm()" />
+} @else {
+  @if (sent(); as item) {
+    <div class="done" role="status">
+      <i class="done-flag" aria-hidden="true"></i>
+      <h2>¡Tu {{ item.brand }} ya está en la parrilla!</h2>
+      <p>Vamos a revisar el anuncio. Cuando tengamos la respuesta te avisaremos por correo y en esta sección.</p>
+      <button type="button" class="jlp-btn" (click)="sent.set(null)">Ver mis motos</button>
+    </div>
+  } @else {
+    <header class="jlp-head head">
+      <div>
+        <h2>Mis motos</h2>
+        <p>Las motos que pusiste en venta y el estado de cada anuncio.</p>
+      </div>
+      @if (items().length) {
+        <button type="button" class="jlp-btn jlp-btn-main" [disabled]="full()" (click)="openForm()">Publicar otra moto</button>
+      }
+    </header>
+  }
+
+  @if (full()) {
+    <p class="jlp-note">Tienes 3 motos en revisión. Podrás enviar otra cuando respondamos alguna.</p>
+  }
+
+  @for (item of notices(); track item.id) {
+    <div class="notice" [class.is-ok]="item.status === 'APPROVED'" role="status">
+      <i class="fas" [class.fa-flag-checkered]="item.status === 'APPROVED'"
+        [class.fa-exclamation]="item.status !== 'APPROVED'" aria-hidden="true"></i>
+      <p>
+        @if (item.status === "APPROVED") {
+          <strong>¡Tu {{ item.brand }} {{ item.model }} ya está publicada!</strong> Los compradores ya pueden verla.
+        } @else {
+          <strong>No publicamos tu {{ item.brand }} {{ item.model }}.</strong> Corrige lo que te indicamos abajo y envíala de nuevo.
+        }
+      </p>
+    </div>
+  }
+
+  @if (loading() && !items().length) {
+    <div class="jlp-skeleton" role="status" aria-label="Cargando"></div>
+  } @else if (error()) {
+    <div class="jlp-alert" role="alert">{{ error() }}
+      <button type="button" class="jlp-btn retry" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (!items().length) {
+    <div class="start">
+      <div class="start-copy">
+        <h3>Ahora puedes publicar tu moto</h3>
+        <p>Sube las fotos, pon tu precio y envíala. La revisamos y, si todo está bien, aparece en motos seminuevas.</p>
+        <button type="button" class="jlp-btn jlp-btn-main" (click)="openForm()">Publicar mi moto</button>
+      </div>
+      <img src="assets/img-webp/publica-tu-moto.webp" alt="" />
+    </div>
+  }
+
+  <ul class="jlp-list">
+    @for (item of items(); track item.id) {
+      <li class="jlp-item ad" [class.is-off]="item.status === 'WITHDRAWN'">
+        <img [src]="item.imgUrls[0]" alt="" loading="lazy" />
+        <div class="ad-body">
+          <div class="ad-top">
+            <h3>{{ item.brand }} {{ item.model }} {{ item.year }}</h3>
+            <span class="jlp-chip" [class]="state(item).css">{{ state(item).label }}</span>
+          </div>
+          <p class="ad-price">S/ {{ item.price | number: "1.0-2" }}</p>
+          @if (item.status === "REJECTED") {
+            <p class="ad-reason"><strong>Qué debes corregir:</strong> {{ item.rejectionReason }}</p>
+          } @else {
+            <p>{{ state(item).text }}</p>
+          }
+          <div class="ad-foot">
+            <span>Enviada el {{ item.createdAt | date: "d MMM y" }}</span>
+            @if (item.isPublished) {
+              <a class="jlp-btn" routerLink="/used-motorcycles">Ver en la web</a>
+            }
+            @if (canEdit(item.status)) {
+              <button type="button" class="jlp-btn" [class.jlp-btn-main]="item.status === 'REJECTED'" (click)="openForm(item)">
+                {{ item.status === "REJECTED" ? "Corregir y reenviar" : "Editar" }}</button>
+            }
+            @if (item.status === "PENDING" || item.isPublished) {
+              <button type="button" class="jlp-btn jlp-btn-danger" (click)="askWithdraw(item)">Retirar</button>
+            }
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+@if (toWithdraw(); as item) {
+  <div class="jlp-backdrop" (click)="closeWithdraw()" (keydown.escape)="closeWithdraw()">
+    <div class="jlp-modal" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle" (click)="$event.stopPropagation()">
+      <h3 id="withdrawTitle">¿Retirar tu {{ item.brand }} {{ item.model }}?</h3>
+      <p>{{ item.isPublished ? "Dejará de verse en la web." : "Ya no revisaremos el anuncio." }}
+        Si cambias de idea, tendrás que enviarla otra vez.</p>
+      @if (withdrawError()) {
+        <p class="jlp-err" role="alert">{{ withdrawError() }}</p>
+      }
+      <footer>
+        <button type="button" class="jlp-btn" [disabled]="withdrawing()" (click)="closeWithdraw()">Volver</button>
+        <button type="button" class="jlp-btn jlp-btn-danger" [disabled]="withdrawing()" (click)="withdraw()">
+          {{ withdrawing() ? "Retirando…" : "Retirar anuncio" }}</button>
+      </footer>
+    </div>
+  </div>
+}

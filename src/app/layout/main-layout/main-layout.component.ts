@@ -6,6 +6,7 @@ import { filter } from "rxjs";
 import { MENU_GROUPS, MenuItemType } from "@common/menu-meta";
 import { SecurityAuthService } from "@core/services/auth.service";
 import { PendingPaymentsService } from "@core/services/pending-payments.service";
+import { VehicleSubmissionService } from "@core/services/vehicle-submission.service";
 import { logout } from "@/store/authentication/authentication.actions";
 
 /** Pantallas con botón «Agregar» en la barra superior */
@@ -25,6 +26,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   private readonly auth = inject(SecurityAuthService);
   private readonly destroyRef = inject(DestroyRef);
   readonly pending = inject(PendingPaymentsService);
+  readonly submissions = inject(VehicleSubmissionService);
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>("main");
   private readonly tabs = viewChild.required<ElementRef<HTMLElement>>("tabs");
@@ -49,6 +51,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     document.documentElement.classList.add("adm-on");
 
     this.pending.load();
+    this.submissions.loadCounts();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),

@@ -1,0 +1,46 @@
+<section class="sell" [class.is-in]="shown()" [class.is-running]="running()" aria-labelledby="sellTitle">
+  <div class="tape" aria-hidden="true">
+    <div class="tape-track">
+      @for (_ of tape; track $index) {
+        <span>Publica tu moto</span><i></i>
+      }
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="rider" aria-hidden="true">
+      <i class="edge is-blue"></i>
+      <i class="edge is-red"></i>
+      <div class="frame">
+        <img src="assets/img-webp/publica-tu-moto.webp" alt="" width="1040" height="880" loading="lazy" />
+        @for (top of lines; track top) {
+          <i class="speed" [style.top.%]="top" [style.--n]="$index"></i>
+        }
+      </div>
+      <div class="ad">
+        <strong>Tu moto aquí</strong>
+        <span>S/ tú pones el precio</span>
+        <em class="stamp">Publicada</em>
+      </div>
+    </div>
+
+    <div class="copy">
+      <h2 id="sellTitle">
+        <span class="line"><span>Ahora puedes</span></span>
+        <span class="line is-big"><span>publicar</span></span>
+        <span class="line is-big"><span>tu moto</span></span>
+      </h2>
+      <p>Sube las fotos, pon tu precio y deja que la comunidad JL la vea. Todo desde tu cuenta.</p>
+      <div class="actions">
+        <a class="go" routerLink="/profile" [queryParams]="{ tab: 'motos', nuevo: 1 }"><span>Publicar mi moto</span></a>
+        <a class="see" routerLink="/used-motorcycles">Ver motos en venta</a>
+      </div>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li><strong>Llena el formulario</strong><span>Fotos, datos y precio de tu moto.</span></li>
+    <li><strong>La revisamos</strong><span>Un administrador de JL aprueba el anuncio.</span></li>
+    <li><strong>Sale a la venta</strong><span>Te avisamos y aparece en motos seminuevas.</span></li>
+  </ol>
+</section>

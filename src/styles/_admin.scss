@@ -266,6 +266,19 @@ html.adm-on {
   }
 }
 
+.adm-tab-count {
+  position: relative;
+  min-width: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--adm-red);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
 .adm-count {
   position: absolute;
   top: 6px;

@@ -26,6 +26,8 @@ import { HeaderComponent } from "@/app/shared/header/header.component";
 import { FooterComponent } from "@/app/shared/footer/footer.component";
 import type { Client } from "@/app/models/client.model";
 import { SubscriptionService } from "@/app/core/services/subscription.service";
+import { VehicleSubmissionService } from "@/app/core/services/vehicle-submission.service";
+import { MyVehiclesComponent } from "./my-vehicles/my-vehicles.component";
 import type { Subscription } from "@/app/models/subscription.model";
 
 import {
@@ -34,7 +36,7 @@ import {
   MyRaffleEvent,
 } from "../../core/services/entry-pass.service";
 
-type Tab = "perfil" | "suscripcion" | "recibos" | "qrs" | "tickets";
+type Tab = "perfil" | "suscripcion" | "recibos" | "qrs" | "tickets" | "motos";
 type Gender = "M" | "F" | "Otro";
 type EntryPassVM = EntryPass & { _open?: boolean };
 
@@ -79,6 +81,7 @@ interface PurchaseRow {
     RouterLink,
     HeaderComponent,
     FooterComponent,
+    MyVehiclesComponent,
   ],
   templateUrl: "./profile.component.html",
   styleUrls: ["../../../styles-landing.scss", "./profile.component.scss"],
@@ -93,6 +96,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private subscriptionService = inject(SubscriptionService);
   private entryPass = inject(EntryPassService);
   private sanitizer = inject(DomSanitizer);
+  private submissions = inject(VehicleSubmissionService);
+
+  /** Respuestas del administrador que el cliente aún no vio */
+  readonly vehicleNews = this.submissions.news;
 
   readonly tabs: { id: Tab; label: string; icon: string }[] = [
     { id: "perfil", label: "Mis datos", icon: "fa-user" },
@@ -100,6 +107,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     { id: "recibos", label: "Compras", icon: "fa-shopping-bag" },
     { id: "qrs", label: "Entradas", icon: "fa-qrcode" },
     { id: "tickets", label: "Tickets", icon: "fa-ticket-alt" },
+    { id: "motos", label: "Mis motos", icon: "fa-motorcycle" },
   ];
   activeTab = signal<Tab>("perfil");
   copiedCode = signal<string | null>(null);
@@ -221,6 +229,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
 
     this.loadProfile();
+
+    // Para avisar en el menú. «Mis motos» carga su propia lista
+    if (this.route.snapshot.queryParamMap.get("tab") !== "motos") {
+      this.submissions.loadMine().subscribe({ error: () => {} });
+    }
 
 
     this.cancelSubForm =

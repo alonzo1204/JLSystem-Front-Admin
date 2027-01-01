@@ -43,6 +43,14 @@ export const VIEWS_ROUTES: Route[] = [
     children: USED_VEHICLES_ROUTES,
   },
   {
+    path: "vehicle-submissions",
+    loadComponent: () =>
+      import("@views/vehicle-submissions/vehicle-submissions.component").then(
+        (m) => m.VehicleSubmissionsComponent
+      ),
+    data: { title: "vehicle-submissions" },
+  },
+  {
     path: "new-vehicles",
     children: NEW_VEHICLES_ROUTES,
   },

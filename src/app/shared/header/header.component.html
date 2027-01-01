@@ -24,6 +24,7 @@
           <a routerLink="/product" (click)="closeDropdowns()">Productos tecnológicos</a>
           <a routerLink="/new-motorcycles" (click)="closeDropdowns()">Motos nuevas</a>
           <a routerLink="/used-motorcycles" (click)="closeDropdowns()">Motos seminuevas</a>
+          <a routerLink="/profile" [queryParams]="{ tab: 'motos', nuevo: 1 }" (click)="closeDropdowns()">Publica tu moto</a>
           <a routerLink="/questions" (click)="closeDropdowns()">Preguntas frecuentes</a>
         </div>
       </div>
@@ -48,6 +49,7 @@
         <a routerLink="/profile" (click)="closeDropdowns()">Mi perfil</a>
         <a routerLink="/profile" [queryParams]="{ tab: 'qrs' }" (click)="closeDropdowns()">Mis entradas</a>
         <a routerLink="/profile" [queryParams]="{ tab: 'tickets' }" (click)="closeDropdowns()">Mis tickets</a>
+        <a routerLink="/profile" [queryParams]="{ tab: 'motos' }" (click)="closeDropdowns()">Mis motos</a>
         <button type="button" class="jl-header-logout" (click)="logout()">Cerrar sesión</button>
       </div>
     </div>
@@ -78,6 +80,7 @@
     <a routerLink="/product">Productos tecnológicos</a>
     <a routerLink="/new-motorcycles">Motos nuevas</a>
     <a routerLink="/used-motorcycles">Motos seminuevas</a>
+    <a routerLink="/profile" [queryParams]="{ tab: 'motos', nuevo: 1 }">Publica tu moto</a>
     <a routerLink="/soat">SOAT</a>
     <a routerLink="/allplans">Suscripciones</a>
     <a routerLink="/questions">Preguntas frecuentes</a>
