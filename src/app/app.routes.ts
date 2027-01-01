@@ -16,8 +16,6 @@ import { SoatComponent } from "@views/soat/soat.component";
 import { QuestionsComponent } from "@views/questions/questions.component";
 import { ProductComponent } from "@views/products/product.component";
 import { ProductComponentJLO } from "@views/products-jl-originals/product.component";
-import { VehicleComponent } from "@views/vehicles/vehicle.component";
-import { NewVehicleComponent } from "@views/new-vehicles/new-vehicle.component";
 import { RouletteComponent } from "@views/roulette/roulette.component";
 import { AllPlansComponent } from "@views/allplans/allplans.component";
 import { RegisterPlansComponent } from "@views/registerplans/registerplans.component";
@@ -47,8 +45,16 @@ export const routes: Routes = [
   { path: "questions", component: QuestionsComponent },
   { path: "product", component: ProductComponent },
   { path: "jl-originals", component: ProductComponentJLO },
-  { path: "used-motorcycles", component: VehicleComponent },
-  { path: "new-motorcycles", component: NewVehicleComponent },
+  {
+    path: "used-motorcycles",
+    data: { kind: "used" },
+    loadChildren: () => import("@views/motos/motos.routes").then((m) => m.MOTOS_ROUTES),
+  },
+  {
+    path: "new-motorcycles",
+    data: { kind: "new" },
+    loadChildren: () => import("@views/motos/motos.routes").then((m) => m.MOTOS_ROUTES),
+  },
   { path: "register", component: RegisterComponent },
   { path: "roulette", component: RouletteComponent },
   { path: "registerPlans", component: RegisterPlansComponent },

@@ -1,6 +1,6 @@
 <header class="jlp-head">
   <h2>{{ item ? "Corrige tu anuncio" : "Publica tu moto" }}</h2>
-  <p>Completa los datos y envíala. Un administrador la revisa antes de que se vea en la web.</p>
+  <p>Completa los datos y envíala. Un administrador revisa el anuncio antes de que se vea en la web.</p>
 </header>
 
 @if (item?.rejectionReason) {
@@ -146,10 +146,30 @@
     </div>
   </section>
 
+  <section class="jlp-card pledge" aria-labelledby="pledge">
+    <h3 id="pledge">Tu compromiso de veracidad</h3>
+    @if (pledge(); as pledge) {
+      <p>Léelo bien: al aceptarlo, respondes por lo que publicas.</p>
+      <ul>
+        @for (point of pledge.points; track point) {<li>{{ point }}</li>}
+      </ul>
+      <p class="pledge-warning"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{ pledge.warning }}</p>
+      <label class="check"><input type="checkbox" [checked]="agreed()" (change)="agreed.set(agree.checked)" #agree />
+        <span>{{ pledge.accept }}</span></label>
+      <p class="pledge-foot">Guardaremos tu aceptación con tu documento, la fecha, la hora y la dirección IP.
+        <a href="/terms-and-conditions#vendedores-motos" target="_blank">Leer los Términos y Condiciones</a></p>
+    } @else if (pledgeFailed()) {
+      <p class="jlp-err" role="alert">No pudimos cargar el compromiso y sin él no se puede enviar el anuncio.</p>
+      <button type="button" class="jlp-btn" (click)="loadPledge()">Reintentar</button>
+    } @else {
+      <p role="status">Cargando…</p>
+    }
+  </section>
+
   <div class="send">
-    <p class="jlp-err" role="alert">{{ error() }}</p>
+    <p [class.jlp-err]="error()" role="alert">{{ error() || (agreed() ? "" : "Acepta el compromiso para poder enviar tu moto.") }}</p>
     <button type="button" class="jlp-btn" [disabled]="sending()" (click)="cancel.emit()">Cancelar</button>
-    <button type="submit" class="go" [disabled]="sending()">
+    <button type="submit" class="go" [disabled]="sending() || !agreed()">
       <span>{{ sending() ? "Enviando…" : item ? "Enviar de nuevo" : "Enviar a revisión" }}</span></button>
   </div>
 </form>

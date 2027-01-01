@@ -38,6 +38,15 @@ export interface VehicleSubmission extends Omit<SubmissionInput, "price"> {
   /** Solo en la vista del panel */
   client?: Pick<Client, "id" | "firstName" | "lastName" | "email" | "phone" | "dni"> | null;
   vehicle?: { id: number; status: boolean } | null;
+  declaration?: { version: string; ip: string | null; createdAt: string } | null;
+}
+
+/** Compromiso que el vendedor acepta en cada envío */
+export interface SellerDeclaration {
+  version: string;
+  points: string[];
+  warning: string;
+  accept: string;
 }
 
 export interface SubmissionCounts {

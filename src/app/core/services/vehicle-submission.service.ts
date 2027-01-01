@@ -4,6 +4,7 @@ import { Observable, map, tap } from "rxjs";
 import { environment } from "@environment/environments";
 import { SecurityAuthService } from "@core/services/auth.service";
 import type {
+  SellerDeclaration,
   SubmissionCounts,
   SubmissionInput,
   SubmissionStatus,
@@ -42,7 +43,11 @@ export class VehicleSubmissionService {
       .pipe(map((res) => res.brands));
   }
 
-  send(data: SubmissionInput, id?: number): Observable<VehicleSubmission> {
+  declaration(): Observable<SellerDeclaration> {
+    return this.http.get<SellerDeclaration>(`${this.url}/declaration`);
+  }
+
+  send(data: SubmissionInput & { declarationVersion: string }, id?: number): Observable<VehicleSubmission> {
     return id
       ? this.http.put<VehicleSubmission>(`${this.url}/${id}`, data, this.options())
       : this.http.post<VehicleSubmission>(this.url, data, this.options());

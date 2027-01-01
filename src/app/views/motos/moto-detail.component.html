@@ -1,0 +1,149 @@
+@if (moto(); as moto) {
+  <article class="mt-detail" [class.is-new]="kind === 'new'">
+    <a class="mt-back" [routerLink]="path"><i class="ri-arrow-left-line" aria-hidden="true"></i> {{ kind === "used" ? "Motos seminuevas" : "Motos nuevas" }}</a>
+
+    <div class="mt-detail-top">
+      <div class="mt-gallery">
+        <div class="mt-stage">
+          @if (moto.photos.length) {
+            <div #track class="mt-track" tabindex="0" role="group" aria-label="Fotos. Usa las flechas para cambiar"
+              (scroll)="onScroll(track)" (keydown)="onKey($event, track)">
+              @for (url of moto.photos; track url; let i = $index) {
+                <button type="button" class="mt-slide" tabindex="-1" [attr.aria-label]="'Ampliar foto ' + (i + 1)" (click)="openZoom()">
+                  @if (kind === "used" && i >= photo() - 1 && i <= photo() + 1) {
+                    <img class="mt-slide-back" [src]="url" alt="" />
+                  }
+                  <img [src]="url" [alt]="moto.title + ', foto ' + (i + 1)" [attr.loading]="i ? 'lazy' : null" decoding="async" />
+                </button>
+              }
+            </div>
+            @if (moto.photos.length > 1) {
+              <button type="button" class="mt-arrow" aria-label="Foto anterior" [disabled]="photo() === 0" (click)="go(photo() - 1)"><i class="ri-arrow-left-s-line"></i></button>
+              <button type="button" class="mt-arrow is-next" aria-label="Foto siguiente" [disabled]="photo() === moto.photos.length - 1" (click)="go(photo() + 1)"><i class="ri-arrow-right-s-line"></i></button>
+            }
+            <button type="button" class="mt-expand" (click)="openZoom()"><i class="ri-fullscreen-line" aria-hidden="true"></i> {{ photo() + 1 }} de {{ moto.photos.length }}</button>
+          } @else {
+            <div class="mt-nophoto"><img src="assets/img-webp/logoJL.webp" alt="" /><span>Sin fotos por ahora</span></div>
+          }
+        </div>
+        @if (moto.photos.length > 1) {
+          <div class="mt-thumbs">
+            @for (url of moto.photos; track url; let i = $index) {
+              <button type="button" [class.is-on]="photo() === i" [attr.aria-label]="'Ver foto ' + (i + 1)" (click)="go(i)"><img [src]="url" alt="" loading="lazy" /></button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="mt-info">
+        <h1><small>{{ moto.brand }}</small> {{ moto.model }} @if (moto.year) {<span>{{ moto.year }}</span>}</h1>
+        <p class="mt-price">{{ moto.priceText }} <small>{{ moto.otherPriceText }} aprox.</small></p>
+
+        <div class="mt-board">
+          <div class="is-main">
+            @if (moto.km !== null) {
+              <app-odometer [value]="moto.km" /><span>kilómetros</span>
+            } @else {
+              <strong>Consultar</strong><span>kilometraje</span>
+            }
+          </div>
+          @if (moto.owners) {
+            <div><strong>{{ moto.owners }}</strong><span>{{ moto.owners === 1 ? "dueño" : "dueños" }}</span></div>
+          }
+          @if (moto.place) {
+            <div><strong>{{ moto.place }}</strong><span>ubicación</span></div>
+          }
+        </div>
+
+        <div class="mt-actions">
+          <a class="mt-go" [href]="whatsapp()" target="_blank" rel="noopener"><span><i class="ri-whatsapp-line" aria-hidden="true"></i> Consultar por WhatsApp</span></a>
+          <button type="button" class="mt-share" (click)="share()"><i class="ri-share-forward-line" aria-hidden="true"></i> <span aria-live="polite">{{ copied() ? "Enlace copiado" : "Compartir" }}</span></button>
+        </div>
+        <p class="mt-caution">
+          JL solo publica este anuncio: no vende la moto ni garantiza su estado, sus papeles o su procedencia.
+          <a [href]="report()" target="_blank" rel="noopener">Reportar anuncio</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-sheet">
+      <section aria-labelledby="mtSheet">
+        <h2 id="mtSheet">{{ kind === "used" ? "Lo que declara el vendedor" : "Beneficios que ofrece el vendedor" }}</h2>
+        <ul class="mt-checks">
+          @if (kind === "used") {
+            <li [class.is-no]="!moto.soat"><i [class]="moto.soat ? 'ri-check-line' : 'ri-close-line'" aria-hidden="true"></i> {{ moto.soat ? "Con SOAT" : "Sin SOAT" }}</li>
+            <li [class.is-no]="!moto.inspection"><i [class]="moto.inspection ? 'ri-check-line' : 'ri-close-line'" aria-hidden="true"></i> {{ moto.inspection ? "Con revisión técnica" : "Sin revisión técnica" }}</li>
+            @if (moto.maintenance) {
+              <li><i class="ri-check-line" aria-hidden="true"></i> Último mantenimiento: {{ moto.maintenance | date: "dd/MM/yyyy" }}</li>
+            }
+          } @else {
+            <li><i class="ri-check-line" aria-hidden="true"></i> Trámite de tarjeta y placa gratis</li>
+            @if (moto.soat) {
+              <li><i class="ri-check-line" aria-hidden="true"></i> SOAT de regalo</li>
+            }
+          }
+          @if (moto.payment) {
+            <li><i class="ri-check-line" aria-hidden="true"></i> Pago: {{ moto.payment.toLowerCase() }}</li>
+          }
+        </ul>
+      </section>
+      @if (moto.description) {
+        <section aria-labelledby="mtAbout">
+          <h2 id="mtAbout">{{ kind === "used" ? "Descripción del vendedor" : "Sobre este modelo" }}</h2>
+          <p class="mt-about">{{ moto.description }}</p>
+        </section>
+      }
+    </div>
+  </article>
+
+  <app-moto-notice [kind]="kind" />
+
+  @if (similar().length) {
+    <section class="mt-similar" aria-labelledby="mtSimilar">
+      <h2 id="mtSimilar">También te pueden gustar</h2>
+      <div class="mt-grid is-four" [class.is-new]="kind === 'new'">
+        @for (other of similar(); track other.id) {<app-moto-card [moto]="other" [morph]="false" />}
+      </div>
+    </section>
+  }
+
+  <div class="mt-dock">
+    <strong>{{ moto.priceText }}</strong>
+    <a class="mt-go" [href]="whatsapp()" target="_blank" rel="noopener"><span><i class="ri-whatsapp-line" aria-hidden="true"></i> Consultar</span></a>
+  </div>
+
+  <dialog #zoom class="mt-zoom" [attr.aria-label]="'Fotos de ' + moto.title" (cancel)="$event.preventDefault(); closeZoom()">
+    <div #zoomTrack class="mt-track" tabindex="0" autofocus (scroll)="onScroll(zoomTrack)" (keydown)="onKey($event, zoomTrack)">
+      @for (url of moto.photos; track url; let i = $index) {
+        <div class="mt-slide"><img [src]="url" [alt]="moto.title + ', foto ' + (i + 1)" loading="lazy" /></div>
+      }
+    </div>
+    @if (moto.photos.length > 1) {
+      <button type="button" class="mt-arrow" aria-label="Foto anterior" [disabled]="photo() === 0" (click)="go(photo() - 1, zoomTrack)"><i class="ri-arrow-left-s-line"></i></button>
+      <button type="button" class="mt-arrow is-next" aria-label="Foto siguiente" [disabled]="photo() === moto.photos.length - 1" (click)="go(photo() + 1, zoomTrack)"><i class="ri-arrow-right-s-line"></i></button>
+    }
+    <button type="button" class="mt-close" aria-label="Cerrar fotos" (click)="closeZoom()"><i class="ri-close-line"></i></button>
+  </dialog>
+} @else {
+  <div class="mt-detail">
+    @switch (list.status()) {
+      @case ("loading") {
+        <div class="mt-detail-top" role="status" aria-label="Cargando moto"><span class="mt-ghost is-stage"></span><span class="mt-ghost"></span></div>
+      }
+      @case ("error") {
+        <div class="mt-empty" role="alert">
+          <h1>No pudimos cargar esta moto</h1>
+          <p>Revisa tu conexión e inténtalo de nuevo.</p>
+          <button type="button" class="mt-go" (click)="list.load()"><span>Reintentar</span></button>
+        </div>
+      }
+      @default {
+        <div class="mt-empty">
+          <h1>Esta moto ya no está en venta</h1>
+          <p>Puede que ya se haya vendido. Mira las que siguen disponibles.</p>
+          <a class="mt-go" [routerLink]="path"><span>Ver motos</span></a>
+        </div>
+      }
+    }
+  </div>
+}

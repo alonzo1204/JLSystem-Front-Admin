@@ -1,5 +1,7 @@
 import {
   Component,
+  afterNextRender,
+  inject,
   ViewEncapsulation,
 } from "@angular/core";
 
@@ -8,9 +10,11 @@ import {
 } from "@angular/common";
 
 import {
+  ActivatedRoute,
   RouterLink,
 } from "@angular/router";
 
+import { TERMS_UPDATED, TERMS_VERSION } from "@/app/common/terms-version";
 import {
   HeaderComponent,
 } from "@/app/shared/header/header.component";
@@ -49,15 +53,23 @@ interface TermsSection {
 })
 export class TermsAndConditionsComponent {
 
+  /** Enlaces como /terms-and-conditions#anuncios-motos */
+  constructor() {
+    const fragment = inject(ActivatedRoute).snapshot.fragment;
+    if (fragment) {
+      afterNextRender(() => setTimeout(() => this.scrollToSection(fragment)));
+    }
+  }
+
   /* =====================================================
      INFORMACIÓN DEL DOCUMENTO
   ====================================================== */
 
   readonly termsVersion =
-    "2026.08.01";
+    TERMS_VERSION;
 
   readonly lastUpdated =
-    "3 de agosto de 2026";
+    TERMS_UPDATED;
 
 
   /* =====================================================
@@ -158,8 +170,38 @@ export class TermsAndConditionsComponent {
       },
 
       {
-        id: "modificaciones",
+        id: "anuncios-motos",
         number: "16",
+        title: "Anuncios de motos",
+      },
+
+      {
+        id: "vendedores-motos",
+        number: "17",
+        title: "Compromiso del vendedor",
+      },
+
+      {
+        id: "motos-ilicitas",
+        number: "18",
+        title: "Motos robadas y fraude",
+      },
+
+      {
+        id: "compradores-motos",
+        number: "19",
+        title: "Responsabilidad del comprador",
+      },
+
+      {
+        id: "limite-motos",
+        number: "20",
+        title: "Límite de responsabilidad",
+      },
+
+      {
+        id: "modificaciones",
+        number: "21",
         title: "Modificaciones",
       },
 

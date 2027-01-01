@@ -75,6 +75,9 @@
       <div><dt>Cuenta</dt><dd>{{ item.client?.firstName }} {{ item.client?.lastName }}</dd></div>
       <div><dt>DNI</dt><dd>{{ item.client?.dni || "—" }}</dd></div>
       <div><dt>Correo</dt><dd>{{ item.client?.email || "—" }}</dd></div>
+      <div><dt>Compromiso de veracidad</dt><dd>{{ item.declaration ?
+        "Aceptado el " + (item.declaration.createdAt | date: "d MMM y, h:mm a") + (item.declaration.ip ? ", IP " + item.declaration.ip : "") :
+        "Sin constancia: se envió antes de pedirlo" }}</dd></div>
       <div><dt>Enviado</dt><dd>{{ item.createdAt | date: "d MMM y, h:mm a" }}</dd></div>
     </dl>
   </ng-template>

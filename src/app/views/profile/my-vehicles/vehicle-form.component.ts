@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { finalize } from "rxjs";
 import type { Client } from "@/app/models/client.model";
-import type { SubmissionInput, VehicleSubmission } from "@/app/models/vehicle-submission.model";
+import type { SellerDeclaration, SubmissionInput, VehicleSubmission } from "@/app/models/vehicle-submission.model";
 import { FirebaseStorageService } from "@core/services/firebase-storage.service";
 import { UbigeoOption, UbigeoService } from "@core/services/ubigeo.service";
 import { VehicleSubmissionService } from "@core/services/vehicle-submission.service";
@@ -56,6 +56,11 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
   readonly provinces = signal<UbigeoOption[]>([]);
   readonly districts = signal<UbigeoOption[]>([]);
 
+  /** Viene del servidor, que guarda el mismo texto como constancia */
+  readonly pledge = signal<SellerDeclaration | null>(null);
+  readonly pledgeFailed = signal(false);
+  readonly agreed = signal(false);
+
   readonly submitted = signal(false);
   readonly sending = signal(false);
   readonly error = signal("");
@@ -82,6 +87,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.fill();
+    this.loadPledge();
     // Al corregir, el aviso general ya no corresponde
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -97,6 +103,14 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
       error: () => this.typeBrand(this.item?.brand ?? ""),
     });
     this.ubigeo.getDepartments().subscribe((list) => this.departments.set(list));
+  }
+
+  loadPledge(): void {
+    this.pledgeFailed.set(false);
+    this.service.declaration().subscribe({
+      next: (pledge) => this.pledge.set(pledge),
+      error: () => this.pledgeFailed.set(true),
+    });
   }
 
   ngOnDestroy(): void {
@@ -216,7 +230,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
-    if (this.sending()) return;
+    if (this.sending() || !this.agreed()) return;
     this.submitted.set(true);
     this.error.set("");
 
@@ -242,7 +256,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  private payload(): SubmissionInput {
+  private payload(): SubmissionInput & { declarationVersion: string } {
     const v = this.form.getRawValue();
     return {
       name: v.name!.trim(),
@@ -260,6 +274,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
       technicalInspection: !!v.technicalInspection,
       description: v.description?.trim() || null,
       imgUrls: this.photos().map((photo) => photo.url!),
+      declarationVersion: this.pledge()!.version,
     };
   }
 

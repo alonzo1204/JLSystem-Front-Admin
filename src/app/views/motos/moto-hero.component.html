@@ -1,0 +1,81 @@
+@if (source(); as list) {
+  <section class="mt-hero" [class.is-new]="list.kind === 'new'" aria-labelledby="mtTitle">
+    <div class="mt-hero-copy">
+      <nav class="mt-tabs" aria-label="Tipo de moto">
+        <a [routerLink]="paths.used" [class.is-on]="list.kind === 'used'" [attr.aria-current]="list.kind === 'used' ? 'page' : null"><span>Seminuevas</span></a>
+        <a [routerLink]="paths.new" [class.is-on]="list.kind === 'new'" [attr.aria-current]="list.kind === 'new' ? 'page' : null"><span>Nuevas</span></a>
+      </nav>
+      @if (list.kind === "used") {
+        <h1 id="mtTitle">
+          <span class="mt-line"><span>Tu próxima</span></span>
+          <span class="mt-line is-big"><span>moto</span></span>
+          <span class="mt-line"><span>está aquí</span></span>
+        </h1>
+        <p>
+          @if (list.items().length) {
+            <strong>{{ list.items().length }}</strong> motos seminuevas publicadas.
+          }
+          Mira las fotos, compara y escríbenos por la que te guste.
+        </p>
+      } @else {
+        <h1 id="mtTitle">
+          <span class="mt-line"><span>Estrena</span></span>
+          <span class="mt-line is-big"><span>0 km</span></span>
+        </h1>
+        <p>
+          @if (list.items().length) {
+            <strong>{{ list.items().length }}</strong> modelos nuevos.
+          }
+          Compara precios y escríbenos por el que quieras estrenar.
+        </p>
+      }
+      <a class="mt-go" href="#catalogo" (click)="toCatalog($event)"><span>Ver motos</span></a>
+    </div>
+
+    @if (list.kind === "used") {
+      <div class="mt-strips" (pointerenter)="hover(true)" (pointerleave)="hover(false)">
+        @for (moto of strips(); track moto.id; let i = $index) {
+          <a class="mt-strip" [class.is-on]="active() === i" [style.--n]="i" [routerLink]="[paths.used, moto.id]"
+            [attr.aria-label]="moto.title + ', ' + moto.priceText" (pointerenter)="peek($event, i)" (focus)="show(i)"
+            (click)="store.morph.set('hero-' + moto.id)">
+            <span class="mt-strip-in" [style.view-transition-name]="store.morph() === 'hero-' + moto.id ? 'mt-photo' : null">
+              <img [src]="moto.photos[0]" alt="" decoding="async" />
+            </span>
+            <span class="mt-strip-tag"><strong>{{ moto.brand }} {{ moto.model }}</strong><span>{{ moto.priceText }}</span></span>
+          </a>
+        } @empty {
+          @for (n of [0, 1, 2, 3, 4]; track n) {<span class="mt-strip is-empty"></span>}
+        }
+      </div>
+    } @else {
+      <div class="mt-studio" (pointerenter)="hover(true)" (pointerleave)="hover(false)">
+        <i class="mt-studio-edge" aria-hidden="true"></i>
+        <div class="mt-studio-floor">
+          @for (top of [16, 31, 47, 64, 80]; track top) {
+            <i class="mt-speed" [style.top.%]="top" [style.--n]="$index" aria-hidden="true"></i>
+          }
+        </div>
+        @for (moto of studio(); track moto.id; let i = $index) {
+          <a class="mt-bike" [class.is-on]="active() === i" [class.is-out]="previous() === i && active() !== i"
+            [routerLink]="[paths.new, moto.id]" [attr.tabindex]="active() === i ? 0 : -1"
+            [attr.aria-hidden]="active() === i ? null : true" (click)="store.morph.set('hero-' + moto.id)">
+            <img [src]="moto.photos[0]" [alt]="moto.title"
+              [style.view-transition-name]="store.morph() === 'hero-' + moto.id ? 'mt-photo' : null" />
+            <span class="mt-bike-tag"><strong>{{ moto.brand }} {{ moto.model }}</strong><span>{{ moto.priceText }}</span></span>
+          </a>
+        }
+        <div class="mt-picks">
+          @for (moto of studio(); track moto.id; let i = $index) {
+            <button type="button" [class.is-on]="active() === i" [attr.aria-pressed]="active() === i"
+              [attr.aria-label]="'Ver ' + moto.title" (click)="show(i)"><img [src]="moto.photos[0]" alt="" /></button>
+          }
+        </div>
+        <div hidden>
+          @for (moto of candidates(); track moto.id) {
+            <img [src]="moto.photos[0]" alt="" (load)="onProbe($event, moto)" />
+          }
+        </div>
+      </div>
+    }
+  </section>
+}

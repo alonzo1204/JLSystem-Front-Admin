@@ -1,0 +1,109 @@
+<app-moto-hero [list]="list" />
+
+<section class="mt-catalog" id="catalogo" aria-label="Catálogo de motos">
+  <div class="mt-filters">
+    <label class="mt-search">
+      <i class="ri-search-line" aria-hidden="true"></i>
+      <input type="search" [value]="list.query()" (input)="onSearch($any($event.target).value)"
+        [placeholder]="kind === 'used' ? 'Busca por marca, modelo o distrito' : 'Busca por marca o modelo'" aria-label="Buscar motos" />
+    </label>
+    <label class="mt-select">
+      <span>Precio</span>
+      <select (change)="setRange($any($event.target).value)">
+        <option value="-1" [selected]="list.range() < 0">Todos</option>
+        @for (range of list.ranges; track range.label; let i = $index) {
+          <option [value]="i" [selected]="list.range() === i">{{ range.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="mt-select">
+      <span>Ordenar</span>
+      <select (change)="setOrder($any($event.target).value)">
+        @for (order of orders; track order.value) {
+          <option [value]="order.value" [selected]="list.order() === order.value">{{ order.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (list.brands().length) {
+    <div class="mt-brands" role="group" aria-label="Marca">
+      <button type="button" [class.is-on]="!list.brand()" [attr.aria-pressed]="!list.brand()" (click)="list.brand() && setBrand('')"><span>Todas</span></button>
+      @for (brand of topBrands(); track brand.name) {
+        <button type="button" [class.is-on]="list.brand() === brand.name" [attr.aria-pressed]="list.brand() === brand.name"
+          (click)="setBrand(brand.name)"><span>{{ brand.name }} <small>{{ brand.count }}</small></span></button>
+      }
+      @if (moreBrands().length) {
+        <select [class.is-on]="isMoreBrand()" aria-label="Otras marcas" (change)="setBrand($any($event.target).value)">
+          <option value="" [selected]="!isMoreBrand()">Otras marcas</option>
+          @for (brand of moreBrands(); track brand.name) {
+            <option [value]="brand.name" [selected]="list.brand() === brand.name">{{ brand.name }} ({{ brand.count }})</option>
+          }
+        </select>
+      }
+    </div>
+  }
+
+  <p class="mt-caution">
+    JL solo da el espacio para publicar: no vende estas motos ni garantiza su estado, sus papeles o su procedencia.
+    <a href="#aviso" (click)="toNotice($event)">Qué revisar antes de pagar</a>
+  </p>
+
+  @switch (list.status()) {
+    @case ("loading") {
+      <div class="mt-grid" [class.is-new]="kind === 'new'" role="status" aria-label="Cargando motos">
+        @for (n of [1, 2, 3, 4, 5, 6]; track n) {<span class="mt-ghost"></span>}
+      </div>
+    }
+    @case ("error") {
+      <div class="mt-empty" role="alert">
+        <h2>No pudimos cargar las motos</h2>
+        <p>Revisa tu conexión e inténtalo de nuevo.</p>
+        <button type="button" class="mt-go" (click)="list.load()"><span>Reintentar</span></button>
+      </div>
+    }
+    @default {
+      <p class="mt-count" role="status">
+        <strong>{{ list.results().length }}</strong> {{ list.results().length === 1 ? "moto" : "motos" }}
+        @if (list.filtering()) {
+          <button type="button" (click)="clear()">Quitar filtros</button>
+        }
+      </p>
+      @if (shown().length) {
+        <div class="mt-grid" [class.is-new]="kind === 'new'" [class.is-moving]="moving()" (click)="rememberPlace()">
+          @for (moto of shown(); track moto.id; let i = $index) {
+            <app-moto-card [moto]="moto" [class.is-wide]="kind === 'used' && (i % 10 === 0 || i % 10 === 6)"
+              [style.view-transition-name]="moving() ? 'mt-card-' + moto.id : null" />
+          }
+        </div>
+        @if (shown().length < list.results().length) {
+          <div class="mt-more">
+            <span>Viste {{ shown().length }} de {{ list.results().length }}</span>
+            <progress [value]="shown().length" [max]="list.results().length" aria-hidden="true"></progress>
+            <button type="button" class="mt-go" (click)="more()"><span>Ver más motos</span></button>
+          </div>
+        }
+      } @else {
+        <div class="mt-empty">
+          <h2>No hay motos con esos filtros</h2>
+          <p>Prueba con otra marca o amplía el precio.</p>
+          <button type="button" class="mt-go" (click)="clear()"><span>Ver todas</span></button>
+        </div>
+      }
+    }
+  }
+</section>
+
+<app-moto-notice id="aviso" [kind]="kind" />
+@if (kind === "used") {
+  <app-sell-vehicle />
+} @else {
+  <section class="mt-ally" aria-labelledby="mtAlly">
+    <div>
+      <h2 id="mtAlly">¿Vendes motos nuevas?</h2>
+      <p>Alíate con JL y muestra tus modelos en este catálogo.</p>
+    </div>
+    <a class="mt-go is-light" target="_blank" rel="noopener"
+      href="https://wa.me/51920582911?text=Hola%20JL%2C%20quiero%20aliarme%20para%20vender%20motos%20nuevas%20en%20su%20p%C3%A1gina.%20%C2%BFCu%C3%A1les%20son%20los%20requisitos%3F"><span>Quiero aliarme</span></a>
+  </section>
+}

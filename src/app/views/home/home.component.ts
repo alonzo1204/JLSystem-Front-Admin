@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from "@/app/common/terms-version";
 import {
   Component,
   OnInit,
@@ -192,17 +193,12 @@ export class HomeComponent
   /**
    * Versión actual de los términos.
    *
-   * Cuando realices cambios importantes en los términos,
-   * cambia este valor.
-   *
-   * Ejemplo:
-   * "2026.08.01"
-   * "2026.08.02"
+   * Se cambia en common/terms-version.ts.
    *
    * Si la versión cambia, el modal volverá a mostrarse.
    */
   readonly termsVersion =
-    "2026.08.01";
+    TERMS_VERSION;
 
 
   /**
