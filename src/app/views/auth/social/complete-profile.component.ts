@@ -11,7 +11,7 @@ import {
 } from "@core/services/social-auth.service";
 import { DniInputComponent } from "@/app/shared/dni-input/dni-input.component";
 
-/** Último paso del registro con Google o Facebook: sin DNI no se crea la cuenta */
+/** Último paso del registro con Google o Facebook: sin documento no se crea la cuenta */
 @Component({
   selector: "app-complete-profile",
   standalone: true,
@@ -38,7 +38,7 @@ export class CompleteProfileComponent implements OnInit, AfterViewInit {
 
   readonly form = this.fb.nonNullable.group({
     email: ["", [Validators.required, Validators.email]],
-    dni: ["", [Validators.required, Validators.pattern(/^\d{8}$/)]],
+    dni: ["", Validators.required], // el formato lo valida app-dni-input
     firstName: ["", [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
     lastName: ["", [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
     phone: ["", [Validators.required, Validators.pattern(/^\d{9}$/)]],

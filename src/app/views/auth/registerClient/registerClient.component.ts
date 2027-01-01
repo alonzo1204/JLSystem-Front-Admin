@@ -61,7 +61,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
         lastName: ["", [Validators.required, Validators.maxLength(60)]],
         email: ["", [Validators.required, Validators.email]],
         phone: [""], // validadores se aplican abajo
-        dni: [""], // validadores se aplican abajo
+        dni: ["", Validators.required], // el formato lo valida app-dni-input
         password: [
           "",
           [
@@ -75,16 +75,11 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
       { validators: this.passwordsMatch("password", "confirmPassword") }
     );
 
-    // Validadores exactos para phone/dni
+    // Validador exacto para phone
     const phoneCtrl = this.registerForm.get("phone")!;
     phoneCtrl.clearValidators();
     phoneCtrl.addValidators([Validators.required, this.exactDigits(9)]);
     phoneCtrl.updateValueAndValidity({ emitEvent: false });
-
-    const dniCtrl = this.registerForm.get("dni")!;
-    dniCtrl.clearValidators();
-    dniCtrl.addValidators([Validators.required, this.exactDigits(8)]);
-    dniCtrl.updateValueAndValidity({ emitEvent: false });
 
     // Sanitizar siempre
     this.bindDigitsSanitizer("phone", 9);
@@ -168,14 +163,6 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
     return this.registerForm.get("confirmPassword")!;
   }
 
-  get dniMessage(): string {
-    if (this.submitted && this.dni.errors?.["taken"]) return "Este DNI ya tiene una cuenta.";
-    if (this.submitted && this.dni.invalid) {
-      return "Escribe los 8 dígitos de tu DNI. Sin él no podemos crear tu cuenta.";
-    }
-    return "Con tu DNI identificamos tus tickets y entregamos los premios. Después no se puede cambiar.";
-  }
-
   // ===== SUBMIT =====
   register(): void {
     this.submitted = true;
@@ -232,7 +219,7 @@ export class RegisterClientComponent implements OnInit, OnDestroy {
               dniCtrl.setErrors({ ...(dniCtrl.errors ?? {}), taken: true });
               dniCtrl.markAsTouched();
             }
-            this.errorMessage = "Ya existe un cliente con ese email o DNI.";
+            this.errorMessage = "Ya existe una cuenta con ese correo o documento.";
             this.successMessage = "";
             return;
           }

@@ -9,25 +9,21 @@
     <p>{{ account().profile.email || "Cuenta de " + providerName() }}</p>
   </div>
 </div>
-<p class="lead">Falta un paso: ingresa tu DNI para crear tu cuenta.</p>
+<p class="lead">Falta un paso: ingresa tu documento para crear tu cuenta.</p>
 
 @if (error()) {
   <p class="alert alert-danger py-2 px-3 mb-3" role="alert">{{ error() }}</p>
 }
 @if (exists()) {
   <p class="alert alert-danger py-2 px-3 mb-3" role="alert">
-    Ese DNI o correo ya tiene una cuenta.
+    Ese documento o correo ya tiene una cuenta.
     <a routerLink="/login" (click)="cancel()">Entra con tu contraseña</a>{{ account().provider === "facebook" ? " o con Google" : "" }}, o
     <a routerLink="/forgot-password" (click)="cancel()">recupera tu contraseña</a>.
   </p>
 }
 
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-  <app-dni-input formControlName="dni" inputId="social-dni" [invalid]="invalid('dni')">
-    {{ invalid("dni")
-      ? "Escribe los 8 dígitos de tu DNI. Sin él no podemos crear tu cuenta."
-      : "Con tu DNI identificamos tus tickets y entregamos los premios. Después no se puede cambiar." }}
-  </app-dni-input>
+  <app-dni-input formControlName="dni" inputId="social-dni" [invalid]="invalid('dni')" />
 
   <div class="pair">
     <div>
