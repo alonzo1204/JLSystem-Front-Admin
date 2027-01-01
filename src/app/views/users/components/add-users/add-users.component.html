@@ -208,18 +208,6 @@
       </div>
 
 
-      <!-- EMAIL OCULTO -->
-      <div class="col-md-4" hidden>
-
-        <label class="form-label">
-          Correo Electrónico
-        </label>
-
-        <input type="email" class="form-control" [(ngModel)]="newUser.email" name="email" />
-
-      </div>
-
-
       <!-- TELÉFONO -->
       <div class="col-md-4">
 
@@ -283,6 +271,20 @@
 
       </div>
 
+    </div>
+
+
+    <!-- CORREO -->
+    <div class="mb-3">
+      <label class="form-label" for="purchaseEmail">Correo electrónico</label>
+      <input type="email" class="form-control" id="purchaseEmail" [(ngModel)]="newUser.email" name="email"
+        placeholder="correo@ejemplo.com" autocomplete="off" [class.is-invalid]="showValidation && emailInvalid" />
+      <div *ngIf="showValidation && emailInvalid" class="invalid-feedback">
+        Revisa el correo: no parece válido.
+      </div>
+      <div *ngIf="!newUser.email?.trim()" class="form-text text-warning-emphasis">
+        Sin correo, el cliente no recibirá sus números ni sus entradas.
+      </div>
     </div>
 
 

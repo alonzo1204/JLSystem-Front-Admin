@@ -42,6 +42,12 @@ export class AddUserComponent implements OnInit {
     this.newUser.eventId = this.preselectedEventId;
   }
 
+  /** El correo es opcional, pero si se escribe debe ser válido */
+  get emailInvalid(): boolean {
+    const email = this.newUser.email?.trim();
+    return !!email && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email);
+  }
+
   submit(): void {
     this.showValidation = true;
 
@@ -56,6 +62,7 @@ export class AddUserComponent implements OnInit {
     } = this.newUser;
 
     if (
+      this.emailInvalid ||
       !firstName?.trim() ||
       !lastName?.trim() ||
       !dni?.trim() ||

@@ -18,6 +18,7 @@ import { EntryPassService } from "../../core/services/entry-pass.service";
 import { firstValueFrom } from "rxjs";
 
 import { User } from "@/app/models/user.model";
+import { raffleEmailProblem, sendQrTickets } from "@core/helper/ticket-email";
 import { Event } from "@/app/models/event.model";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 /** Compras que el backend nunca deja eliminar: reintentar no sirve */
@@ -160,12 +161,14 @@ export class UsersComponent implements OnInit {
   // ─────────────── Switch de estado + emisión de QR ───────────────
   async onToggleUserStatus(user: User): Promise<void> {
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
-      next: async () => {
+      next: async (response) => {
         const idx = this.users.findIndex((u) => u.id === user.id);
         if (idx !== -1) this.users[idx].status = user.status;
         this.applyFilter(false);
 
         if (!user.status) return; // sólo cuando se activa
+        const notSent = raffleEmailProblem(response);
+        if (notSent) alert(notSent);
         if (user.isSubscriptionBonus) return; // un bonus no da entrada
         if (this.qrBusy.has(user.id!)) return;
         this.qrBusy.add(user.id!);
@@ -194,6 +197,7 @@ export class UsersComponent implements OnInit {
           );
 
           const newUrls: string[] = [];
+          const emailTickets: { number: string; pdfUrl: string }[] = [];
           for (const p of gen.passes) {
             try {
               const pdfBlob = await firstValueFrom(
@@ -212,6 +216,7 @@ export class UsersComponent implements OnInit {
               );
               await firstValueFrom(this.entryPass.setQrUrl(p.code, url));
               newUrls.push(url);
+              emailTickets.push({ number: p.code, pdfUrl: url });
             } catch (e) {
               console.error("[QR] fallo procesando pase", p.code, e);
             }
@@ -239,6 +244,15 @@ export class UsersComponent implements OnInit {
             (this.users[i] as any).statusQr = true;
             this.applyFilter(false);
           }
+
+          const problem = await sendQrTickets(
+            this.userService,
+            user,
+            ev.name || "Evento",
+            emailTickets,
+            gen.passes.length
+          );
+          if (problem) alert(problem);
         } catch (err) {
           console.error("Error generando QR:", err);
           alert(apiErrorMessage(err, "Error generando los QR del usuario."));

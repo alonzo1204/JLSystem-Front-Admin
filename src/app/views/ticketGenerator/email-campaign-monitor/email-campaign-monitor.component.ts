@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy } from "@angular/core";
+import { Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { interval, Subscription } from "rxjs";
 
@@ -17,7 +17,7 @@ import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
   templateUrl: './email-campaign-monitor.component.html',
   styleUrls: ['./email-campaign-monitor.component.scss']
 })
-export class EmailCampaignMonitorComponent implements OnDestroy {
+export class EmailCampaignMonitorComponent implements OnInit, OnDestroy {
 
   @Input()
   eventId!: number;
@@ -36,6 +36,23 @@ export class EmailCampaignMonitorComponent implements OnDestroy {
     private campaignService: CampaignService,
     public activeModal: NgbActiveModal
   ) { }
+
+  /** Si ya hay una campaña en marcha, también tras un reinicio, la muestra */
+  ngOnInit(): void {
+
+    this.campaignService.getProgress().subscribe({
+
+      next: (res) => {
+
+        if (res.data?.running) this.startPolling();
+
+      },
+
+      error: console.error
+
+    });
+
+  }
 
   startCampaign() {
 
@@ -56,6 +73,12 @@ export class EmailCampaignMonitorComponent implements OnDestroy {
         console.error(err);
 
         this.loading = false;
+
+        alert(
+          err?.error?.error ||
+          err?.error?.message ||
+          "No se pudo iniciar la campaña."
+        );
 
       }
 

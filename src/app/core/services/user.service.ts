@@ -9,7 +9,7 @@ export interface EntryQrTicket {
 
   number: string;
 
-  qrUrl: string;
+  qrUrl?: string;
 
   pdfUrl?: string;
 }

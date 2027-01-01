@@ -17,6 +17,7 @@ import { EntryPassService } from "../../core/services/entry-pass.service";
 import { firstValueFrom } from "rxjs";
 
 import { User } from "@/app/models/user.model";
+import { raffleEmailProblem, sendQrTickets } from "@core/helper/ticket-email";
 import { Event } from "@/app/models/event.model";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { environment }
@@ -278,12 +279,14 @@ export class UsersComponent implements OnInit {
   async onToggleUserStatus(user: User): Promise<void> {
 
     this.userService.updateUser(user.id!, { status: user.status }).subscribe({
-      next: async () => {
+      next: async (response) => {
         const idx = this.users.findIndex((u) => u.id === user.id);
         if (idx !== -1) this.users[idx].status = user.status;
         this.applyFilter(false);
 
         if (!user.status) return; // sólo cuando se activa
+        const notSent = raffleEmailProblem(response);
+        if (notSent) alert(notSent);
         if (user.isSubscriptionBonus) return; // un bonus no da entrada
         if (this.qrBusy.has(user.id!)) return;
         this.qrBusy.add(user.id!);
@@ -396,52 +399,6 @@ export class UsersComponent implements OnInit {
             )
           );
 
-          // ===================================
-          // Payload correo
-          // ===================================
-
-          const payload = {
-
-            email:
-              user.email || "",
-
-            fullName:
-              `${user.firstName} ${user.lastName}`,
-
-            eventName:
-              ev.name || "Evento",
-
-            customMessage:
-              "Tus entradas ya están disponibles. Adjuntamos tus tickets QR para el acceso al evento.",
-
-            tickets:
-              emailTickets,
-          };
-
-          // ===================================
-          // Enviar correo
-          // ===================================
-
-          this.userService
-            .sendEntryQrEmail(payload)
-            .subscribe({
-
-              next: () => {
-
-              },
-
-              error: (err) => {
-
-                console.error(
-                  "Error enviando correo",
-                  err
-                );
-              }
-            });
-
-          this.userService
-            .sendEntryQrEmail(payload)
-
           // Refresca en memoria
           const i = this.users.findIndex((u) => u.id === user.id);
           if (i !== -1) {
@@ -449,6 +406,15 @@ export class UsersComponent implements OnInit {
             (this.users[i] as any).statusQr = true;
             this.applyFilter(false);
           }
+
+          const problem = await sendQrTickets(
+            this.userService,
+            user,
+            ev.name || "Evento",
+            emailTickets,
+            gen.passes.length
+          );
+          if (problem) alert(problem);
         } catch (err) {
           console.error("Error generando QR:", err);
           alert(apiErrorMessage(err, "Error generando los QR del usuario."));
