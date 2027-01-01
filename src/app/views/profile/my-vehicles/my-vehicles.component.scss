@@ -90,8 +90,9 @@
   margin-left: 12px;
 }
 
-/* ---------- Anuncios ---------- */
-.ad {
+/* ---------- Anuncios ----------
+   Sin clases "ad-*": los bloqueadores de publicidad las ocultan */
+.moto {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
 
@@ -109,14 +110,14 @@
   }
 }
 
-.ad-body {
+.moto-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 18px 20px;
 }
 
-.ad-top {
+.moto-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -128,14 +129,14 @@
   }
 }
 
-.ad-body .ad-price {
+.moto-body .moto-price {
   color: #fff;
   font-size: 20px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.ad-body .ad-reason {
+.moto-body .moto-reason {
   padding: 12px 14px;
   border-radius: 10px;
   background: rgba(208, 10, 17, 0.16);
@@ -144,7 +145,7 @@
   overflow-wrap: anywhere;
 }
 
-.ad-foot {
+.moto-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -232,7 +233,7 @@
     padding: 20px 20px 26px;
   }
 
-  .ad {
+  .moto {
     grid-template-columns: minmax(0, 1fr);
 
     > img {
@@ -240,11 +241,11 @@
     }
   }
 
-  .ad-foot span {
+  .moto-foot span {
     width: 100%;
   }
 
-  .ad-foot .jlp-btn {
+  .moto-foot .jlp-btn {
     flex: 1 1 auto;
   }
 

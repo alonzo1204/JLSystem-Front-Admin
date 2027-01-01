@@ -214,7 +214,7 @@ h2 {
   opacity: 0;
 }
 
-.ad {
+.moto-tag {
   position: absolute;
   z-index: 2;
   right: clamp(20px, 5vw, 90px);
@@ -333,7 +333,7 @@ h2 {
     translate: -40px 0;
   }
 
-  .ad {
+  .moto-tag {
     opacity: 0;
     transform: translateX(160px);
   }
@@ -391,7 +391,7 @@ h2 {
       transition-delay: 0.87s;
     }
 
-    .ad {
+    .moto-tag {
       opacity: 1;
       transform: none;
       transition: opacity 0.3s 0.95s, transform 0.6s 0.95s $ease;
@@ -490,7 +490,7 @@ h2 {
     translate: 0 3.4%;
   }
 
-  .ad {
+  .moto-tag {
     right: 34px;
     bottom: 34px;
     padding: 12px 72px 12px 16px;

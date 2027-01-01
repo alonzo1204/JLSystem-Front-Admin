@@ -57,20 +57,20 @@
 
   <ul class="jlp-list">
     @for (item of items(); track item.id) {
-      <li class="jlp-item ad" [class.is-off]="item.status === 'WITHDRAWN'">
+      <li class="jlp-item moto" [class.is-off]="item.status === 'WITHDRAWN'">
         <img [src]="item.imgUrls[0]" alt="" loading="lazy" />
-        <div class="ad-body">
-          <div class="ad-top">
+        <div class="moto-body">
+          <div class="moto-top">
             <h3>{{ item.brand }} {{ item.model }} {{ item.year }}</h3>
             <span class="jlp-chip" [class]="state(item).css">{{ state(item).label }}</span>
           </div>
-          <p class="ad-price">S/ {{ item.price | number: "1.0-2" }}</p>
+          <p class="moto-price">S/ {{ item.price | number: "1.0-2" }}</p>
           @if (item.status === "REJECTED") {
-            <p class="ad-reason"><strong>Qué debes corregir:</strong> {{ item.rejectionReason }}</p>
+            <p class="moto-reason"><strong>Qué debes corregir:</strong> {{ item.rejectionReason }}</p>
           } @else {
             <p>{{ state(item).text }}</p>
           }
-          <div class="ad-foot">
+          <div class="moto-foot">
             <span>Enviada el {{ item.createdAt | date: "d MMM y" }}</span>
             @if (item.isPublished) {
               <a class="jlp-btn" routerLink="/used-motorcycles">Ver en la web</a>
