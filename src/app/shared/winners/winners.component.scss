@@ -1,0 +1,483 @@
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$red: #d00a11;
+
+:host {
+  display: block;
+}
+
+.winners {
+  --card: clamp(300px, min(34vw, 48svh), 500px);
+  position: relative;
+  overflow: hidden;
+  padding: 64px 0 60px;
+  background: #08080a;
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+}
+
+/* La luz del escenario sale de la foto que está al centro.
+   Se desenfoca en pequeño y se agranda: cuesta mucho menos */
+.mood {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  img {
+    position: absolute;
+    inset: 40%;
+    width: 20%;
+    height: 20%;
+    object-fit: cover;
+    filter: blur(12px) brightness(0.72) saturate(1.7);
+    opacity: 0;
+    transform: scale(6.4);
+
+    &.is-on {
+      opacity: 1;
+    }
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#08080a, rgba(8, 8, 10, 0.25) 34%, rgba(8, 8, 10, 0.35) 66%, #08080a);
+  }
+}
+
+h2 {
+  position: relative;
+  margin: 0;
+  padding: 0 20px;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(38px, 5.6vw, 88px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-transform: uppercase;
+
+  span {
+    display: inline-block;
+    margin: 0 0.12em;
+  }
+}
+
+/* ---------- Escenario ---------- */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--card) * 1.2 + 76px);
+  cursor: grab;
+  perspective: 1500px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.is-dragging .stage {
+  cursor: grabbing;
+}
+
+.card {
+  // Distancia al centro, sin signo
+  --a: max(var(--o), -1 * var(--o));
+  position: absolute;
+  overflow: hidden;
+  width: var(--card);
+  aspect-ratio: 5 / 6;
+  padding: 0;
+  border: 0;
+  background: #15161d;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  // Antes de abrirse están todas en un mazo
+  transform: rotate(calc(var(--o) * 5deg)) scale(0.82);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  // Sombra que se aclara al llegar al centro
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #08080a;
+    opacity: min(0.6, calc(var(--a) * 0.34));
+    pointer-events: none;
+  }
+
+  &.is-on {
+    cursor: zoom-in;
+  }
+
+  &.is-empty.is-on {
+    cursor: inherit;
+  }
+
+  &.is-second {
+    opacity: 0;
+  }
+
+  &.is-far {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  &:focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: 5px;
+  }
+}
+
+.is-open .card {
+  transform: translateX(calc(var(--o) * 84%)) translateZ(calc(var(--a) * -260px)) rotateY(calc(var(--o) * -36deg));
+}
+
+@media (min-width: 1500px) {
+  .is-open .card.is-second {
+    opacity: 1;
+  }
+}
+
+/* ---------- El marco vacío ---------- */
+.is-empty {
+  background: $red;
+}
+
+.yours {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+
+  b {
+    font-size: calc(var(--card) * 0.215);
+    font-style: italic;
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+}
+
+// Esquinas del visor de una cámara
+.frame {
+  $line: 7px;
+  $arm: 62px;
+  position: absolute;
+  inset: 8%;
+  background: linear-gradient(#fff 0 0) 0 0 / #{$arm} #{$line}, linear-gradient(#fff 0 0) 0 0 / #{$line} #{$arm},
+    linear-gradient(#fff 0 0) 100% 0 / #{$arm} #{$line}, linear-gradient(#fff 0 0) 100% 0 / #{$line} #{$arm},
+    linear-gradient(#fff 0 0) 0 100% / #{$arm} #{$line}, linear-gradient(#fff 0 0) 0 100% / #{$line} #{$arm},
+    linear-gradient(#fff 0 0) 100% 100% / #{$arm} #{$line}, linear-gradient(#fff 0 0) 100% 100% / #{$line} #{$arm};
+  background-repeat: no-repeat;
+}
+
+canvas {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Controles ---------- */
+.bottom {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px 56px;
+  padding: 0 20px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: #2b2e3d;
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+    transform: skewX(-14deg);
+    transition: background 0.2s, color 0.2s;
+
+    i {
+      transform: skewX(14deg);
+    }
+
+    // En el celular el color se quedaría pegado después de tocar
+    @media (hover: hover) {
+      &:hover {
+        background: #fff;
+        color: #0a0a0d;
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+  }
+}
+
+.bars {
+  display: flex;
+  gap: 5px;
+  width: clamp(110px, 18vw, 230px);
+  margin: 0 8px;
+
+  i {
+    flex: 1;
+    overflow: hidden;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.3);
+    transform: skewX(-14deg);
+  }
+
+  b {
+    display: block;
+    height: 100%;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .is-on b {
+    transform: none;
+  }
+
+  .is-running b {
+    animation: fill var(--time) linear both;
+  }
+
+  .is-paused b {
+    animation-play-state: paused;
+  }
+}
+
+// Mientras alguien mira una foto con el mouse encima, no se la quitamos
+.winners:has(.card.is-on:hover) .bars b {
+  animation-play-state: paused;
+}
+
+.go {
+  position: relative;
+  overflow: hidden;
+  padding: 19px 38px;
+  background: $red;
+  color: #fff;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transform: skewX(-16deg);
+  transition: background 0.2s, transform 0.2s $ease;
+
+  span {
+    position: relative;
+    display: block;
+    transform: skewX(16deg);
+  }
+
+  &:hover {
+    background: #ee1a22;
+    color: #fff;
+  }
+
+  &:active {
+    transform: skewX(-16deg) scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+}
+
+/* ---------- Foto ampliada ---------- */
+dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: rgba(5, 5, 7, 0.94);
+  cursor: zoom-out;
+
+  &[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+  }
+
+  button {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: #0a0a0d;
+    font-size: 26px;
+  }
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 0.85s $ease, opacity 0.5s;
+
+    &::after {
+      transition: opacity 0.6s;
+    }
+  }
+
+  .is-dragging .card,
+  .is-dragging .card::after {
+    transition: none;
+  }
+
+  .mood img {
+    transition: opacity 1.1s;
+  }
+
+  h2 span {
+    opacity: 0;
+    transform: translateY(70%) scale(0.9);
+    transition: opacity 0.4s, transform 0.7s $ease;
+
+    + span {
+      transition-delay: 0.45s;
+    }
+  }
+
+  .is-open h2 span {
+    opacity: 1;
+    transform: none;
+  }
+
+  // Destello al llegar al centro
+  .is-open .card.is-on img {
+    animation: arrive 1s $ease;
+  }
+
+  .is-open .is-empty.is-on {
+    .frame {
+      animation: focus 1.3s 0.35s $ease infinite alternate;
+    }
+
+    .yours b {
+      animation: pop 0.6s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    }
+  }
+
+  dialog[open] img {
+    animation: zoom 0.3s $ease;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    filter: brightness(1.9);
+    transform: scale(1.16);
+  }
+}
+
+@keyframes focus {
+  to {
+    transform: scale(0.93);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 767.98px) {
+  .winners {
+    --card: min(74vw, 50svh, 380px);
+    padding: 48px 0 52px;
+  }
+
+  h2 {
+    font-size: clamp(34px, 10.4vw, 64px);
+
+    span {
+      display: block;
+    }
+  }
+
+  .stage {
+    height: calc(var(--card) * 1.2 + 56px);
+  }
+
+  .is-open .card {
+    transform: translateX(calc(var(--o) * 88%)) translateZ(calc(var(--a) * -180px)) rotateY(calc(var(--o) * -30deg));
+  }
+
+  .frame {
+    inset: 7%;
+  }
+
+  .go {
+    width: calc(100% - 24px);
+    max-width: 420px;
+    padding-inline: 12px;
+  }
+}

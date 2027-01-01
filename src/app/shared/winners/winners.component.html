@@ -1,0 +1,54 @@
+<section class="winners" [class.is-open]="open()" [class.is-dragging]="dragging()" aria-labelledby="winnersTitle">
+  <div class="mood" aria-hidden="true">
+    @for (image of images(); track $index) {
+      <img [src]="image" alt="" loading="lazy" draggable="false" [class.is-on]="index() === $index" />
+    }
+  </div>
+
+  <h2 id="winnersTitle"><span>Ellos ya ganaron.</span> <span>¿Y tú?</span></h2>
+
+  <div #stage class="stage" role="group" aria-label="Fotos de ganadores" (keydown)="onKey($event)"
+    (pointerdown)="grab($event)" (pointermove)="pull($event, stage)" (pointerup)="release($event)"
+    (pointercancel)="release($event)">
+    @for (image of cards(); track $index; let i = $index) {
+      @let o = offset(i);
+      <button type="button" class="card" [class.is-on]="o === 0" [class.is-empty]="!image" [class.is-far]="o > 2 || o < -2"
+        [class.is-second]="o === 2 || o === -2" [style.--o]="o + drag()" [style.z-index]="10 - (o < 0 ? -o : o)"
+        [attr.tabindex]="o === 0 ? 0 : -1" [attr.aria-hidden]="o === 0 ? null : true"
+        [attr.aria-label]="image ? 'Ampliar foto de ganador ' + (i + 1) : 'Aquí va tu foto'" (click)="press(i)">
+        @if (image) {
+          <img [src]="image" [alt]="'Ganador de JL, foto ' + (i + 1)" loading="lazy" draggable="false" />
+        } @else {
+          <span class="frame" aria-hidden="true"></span>
+          <span class="yours"><b>Aquí<br />va tu<br />foto</b></span>
+        }
+      </button>
+    }
+  </div>
+
+  <canvas #confetti aria-hidden="true"></canvas>
+
+  <div class="bottom">
+    <div class="controls">
+      <button type="button" aria-label="Ganador anterior" (click)="move(-1)"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
+      <div class="bars" aria-hidden="true" [style.--time]="timeMs + 'ms'">
+        @for (card of cards(); track $index) {
+          <i [class.is-on]="index() === $index" [class.is-running]="index() === $index && playing()"
+            [class.is-paused]="!visible()"><b (animationend)="timeUp()"></b></i>
+        }
+      </div>
+      <button type="button" aria-label="Siguiente ganador" (click)="move(1)"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+      @if (playing()) {
+        <button type="button" aria-label="Pausar" (click)="playing.set(false)"><i class="ri-pause-line" aria-hidden="true"></i></button>
+      } @else {
+        <button type="button" aria-label="Reproducir" (click)="playing.set(true)"><i class="ri-play-line" aria-hidden="true"></i></button>
+      }
+    </div>
+    <a class="go" routerLink="/allevents"><span>Yo también quiero ganar</span></a>
+  </div>
+
+  <dialog #zoom aria-label="Foto de ganador ampliada" (click)="zoom.close()">
+    @if (cards()[index()]; as image) {<img [src]="image" [alt]="'Ganador de JL, foto ' + (index() + 1)" />}
+    <button type="button" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </dialog>
+</section>

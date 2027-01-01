@@ -50,8 +50,6 @@ app-footer button:focus-visible,
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-
-    .slide,
     .social-banner>*,
     .faq-item,
     .soat-benefits .benefit-card,
@@ -63,11 +61,6 @@ app-footer button:focus-visible,
       animation: jl-rise linear backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
-    }
-
-    /* La tira de fotos se mueve en horizontal: no lleva entrada propia */
-    .slide {
-      animation: none;
     }
   }
 }
@@ -184,44 +177,6 @@ app-footer button:focus-visible,
       font-size: 0.78rem;
     }
   }
-}
-
-/* ---------- Galería de ganadores ---------- */
-.carousel-wrapper {
-  background: #060607;
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
-
-.slide {
-  margin: 0 0.75rem;
-  width: 290px;
-  height: 400px;
-  background: var(--jl-surface);
-  cursor: zoom-in;
-
-  &:hover {
-    transform: none;
-  }
-
-  img {
-    transition: scale 0.5s var(--jl-ease);
-  }
-
-  &:hover img {
-    scale: 1.05;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .slide {
-    width: 220px;
-    height: 305px;
-    margin: 0 0.5rem;
-  }
-}
-
-.image-modal {
-  animation: jl-fade 0.2s ease-out;
 }
 
 @keyframes jl-fade {
@@ -692,11 +647,8 @@ app-footer button:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .carousel-track,
   .banner-image,
-  .animate-fade,
-  .image-modal {
+  .animate-fade {
     animation: none;
   }
 
@@ -705,9 +657,5 @@ app-footer button:focus-visible,
     animation: none;
     opacity: 1;
     transform: none;
-  }
-
-  .carousel-wrapper {
-    overflow-x: auto;
   }
 }

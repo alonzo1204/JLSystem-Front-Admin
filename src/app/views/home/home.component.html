@@ -426,23 +426,16 @@
   <app-sell-vehicle></app-sell-vehicle>
 
   <!-- =====================================================
-       CARRUSEL RESPONSIVE
+       GANADORES
   ====================================================== -->
 
-  <div class="carousel-wrapper" *ngIf="content?.galleryImages?.length">
-
-    <div class="carousel-track">
-
-      <div class="slide" *ngFor="let img of galleryLoop; let i = index"
-        [attr.aria-hidden]="i >= galleryLoop.length / 2 ? true : null" (click)="openModal(img)">
-
-        <img [src]="img" [alt]="'Imagen ' + (i + 1) + ' de JL'" loading="lazy" />
-
-      </div>
-
-    </div>
-
-  </div>
+  @if (content?.galleryImages?.length) {
+    @defer (on viewport; prefetch on idle) {
+      <app-winners [images]="content!.galleryImages" />
+    } @placeholder {
+      <div style="min-height: 800px"></div>
+    }
+  }
 
 
   <!-- =====================================================
@@ -450,17 +443,6 @@
   ====================================================== -->
 
   <app-plan-cockpit [home]="true"></app-plan-cockpit>
-
-
-  <!-- =====================================================
-       MODAL IMAGEN
-  ====================================================== -->
-
-  <div class="image-modal" *ngIf="selectedImage" (click)="closeModal()">
-
-    <img [src]="selectedImage" alt="Imagen ampliada" />
-
-  </div>
 
 
   <!-- =====================================================

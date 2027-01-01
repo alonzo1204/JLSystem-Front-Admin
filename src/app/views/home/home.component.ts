@@ -53,6 +53,10 @@ import {
 } from "@/app/shared/plan-cockpit/plan-cockpit.component";
 
 import {
+  WinnersComponent,
+} from "@/app/shared/winners/winners.component";
+
+import {
   SellVehicleComponent,
 } from "@/app/shared/sell-vehicle/sell-vehicle.component";
 
@@ -117,6 +121,7 @@ interface TermsAcceptance {
     HeaderComponent,
     PlanCockpitComponent,
     SellVehicleComponent,
+    WinnersComponent,
     FormsModule,
   ],
 
@@ -155,9 +160,6 @@ export class HomeComponent
 
   content: HomeContent | null = null;
 
-  /** Galería repetida dos veces: la tira avanza 50% y vuelve sin salto. */
-  galleryLoop: string[] = [];
-
   private contentSubscription?: Subscription;
 
 
@@ -188,7 +190,6 @@ export class HomeComponent
 
   isCollapsed = true;
 
-  selectedImage: string | null = null;
 
 
   /* =====================================================
@@ -458,11 +459,6 @@ export class HomeComponent
     }
 
     this.content = content;
-
-    this.galleryLoop = [
-      ...content.galleryImages,
-      ...content.galleryImages,
-    ];
 
     this.loadAvailableTickets();
   }
@@ -1365,26 +1361,6 @@ export class HomeComponent
 
       }
     );
-  }
-
-
-  /* =====================================================
-     MODAL DE IMÁGENES
-  ====================================================== */
-
-  openModal(
-    img: string
-  ): void {
-
-    this.selectedImage =
-      img;
-  }
-
-
-  closeModal(): void {
-
-    this.selectedImage =
-      null;
   }
 
 
